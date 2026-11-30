@@ -23,6 +23,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -32,9 +33,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * Question mastery as a whole (#193), against the real database: the latest
  * answer per question decides, the same numbers come out of the student's
- * Statistics and the admin's Learner Progress, and the progress series
- * follows the latest answer over time (right → wrong → right dips and rises
- * again instead of only going up).
+ * Statistics and the admin's Learner Progress, the progress series follows
+ * the latest answer over time (right → wrong → right dips and rises again
+ * instead of only going up), and long ranges get one point per week. The
+ * calculations themselves are unit-tested in {@link StatisticsServiceTests}.
  */
 @SpringBootTest
 @ActiveProfiles("test")
@@ -135,7 +137,7 @@ class QuestionMasteryStatisticsTests {
     }
 
     @Test
-    void latestAnswerPerQuestionDecidesAndBothViewsShowTheSameNumbers() {
+    void latestAnswerPerQuestionDecides() {
         // Arrange: first is right, then wrong, then right again; second right
         // twice (a repeat never counts twice); third wrong; fourth untouched.
         answer(first, true, rightDay);
@@ -146,20 +148,31 @@ class QuestionMasteryStatisticsTests {
         answer(first, true, rightAgainDay);
 
         // Act
+        SubjectPerformanceResponse row = studentRow();
+
+        // Assert: 2 of the subject's 4 questions mastered (first and second),
+        // 3 questions answered (6 answers), 50 %.
+        assertThat(row.getMastered()).isEqualTo(2);
+        assertThat(row.getTotal()).isEqualTo(4);
+        assertThat(row.getAnswered()).isEqualTo(3);   // distinct questions, not answers
+        assertThat(row.getPercentage()).isEqualTo(50);
+    }
+
+    @Test
+    void studentAndCourseLeaderSeeTheSameNumbers() {
+        // Arrange: one question mastered, one answered wrong
+        answer(first, true, rightDay);
+        answer(second, false, rightDay);
+
+        // Act
         SubjectPerformanceResponse student = studentRow();
         SubjectPerformanceResponse admin = adminRow();
 
-        // Assert: 2 of the subject's 4 questions mastered (first and second),
-        // 6 counted answers, 50 % — identical for student and course leader.
-        assertThat(student.getMasteredQuestions()).isEqualTo(2);
-        assertThat(student.getTotalQuestions()).isEqualTo(4);
-        assertThat(student.getAnsweredQuestions()).isEqualTo(6);
-        assertThat(student.getMasteryPercentage()).isEqualTo(50);
-
-        assertThat(admin.getMasteredQuestions()).isEqualTo(student.getMasteredQuestions());
-        assertThat(admin.getTotalQuestions()).isEqualTo(student.getTotalQuestions());
-        assertThat(admin.getAnsweredQuestions()).isEqualTo(student.getAnsweredQuestions());
-        assertThat(admin.getMasteryPercentage()).isEqualTo(student.getMasteryPercentage());
+        // Assert: Statistics and Learner Progress share one calculation
+        assertThat(admin.getMastered()).isEqualTo(student.getMastered()).isEqualTo(1);
+        assertThat(admin.getTotal()).isEqualTo(student.getTotal());
+        assertThat(admin.getAnswered()).isEqualTo(student.getAnswered());
+        assertThat(admin.getPercentage()).isEqualTo(student.getPercentage());
     }
 
     @Test
@@ -181,37 +194,58 @@ class QuestionMasteryStatisticsTests {
         // this subject), and days without answers hold the previous day's
         // value instead of disappearing.
         long bankSize = questions.count();
-        assertThat(pointOn(afterFirst, rightDay).masteredQuestions()).isEqualTo(1);
-        assertThat(pointOn(afterFirst, rightDay).masteryPercentage())
+        assertThat(pointOn(afterFirst, rightDay).mastered()).isEqualTo(1);
+        assertThat(pointOn(afterFirst, rightDay).percentage())
                 .isEqualTo(Math.round(100.0 / bankSize));
-        assertThat(pointOn(afterFirst, wrongDay).masteredQuestions())
-                .isEqualTo(pointOn(afterFirst, rightDay).masteredQuestions());
+        assertThat(pointOn(afterFirst, wrongDay).mastered())
+                .isEqualTo(pointOn(afterFirst, rightDay).mastered());
 
-        assertThat(pointOn(afterWrong, wrongDay).masteredQuestions()).isZero();
-        assertThat(pointOn(afterWrong, wrongDay).masteryPercentage()).isZero();
+        assertThat(pointOn(afterWrong, wrongDay).mastered()).isZero();
+        assertThat(pointOn(afterWrong, wrongDay).percentage()).isZero();
 
-        assertThat(pointOn(afterRightAgain, rightAgainDay).masteredQuestions()).isEqualTo(1);
-        assertThat(pointOn(afterRightAgain, rightAgainDay).masteryPercentage())
+        assertThat(pointOn(afterRightAgain, rightAgainDay).mastered()).isEqualTo(1);
+        assertThat(pointOn(afterRightAgain, rightAgainDay).percentage())
                 .isEqualTo(Math.round(100.0 / bankSize));
 
         // The bank's size is the denominator on every day of the series.
-        assertThat(afterRightAgain).allMatch(point -> point.totalQuestions() == bankSize);
+        assertThat(afterRightAgain).allMatch(point -> point.total() == bankSize);
         assertThat(afterRightAgain.getLast().date()).isEqualTo(LocalDate.now());
-        assertThat(afterRightAgain.getLast().masteredQuestions()).isEqualTo(1);
+        assertThat(afterRightAgain.getLast().mastered()).isEqualTo(1);
     }
 
     @Test
-    void studentAndSubjectWithNoAnswersShowZeroMastery() {
+    void twelveWeeksGiveOnePointPerWeekEndingToday() {
+        // Arrange
+        answer(first, true, rightDay);
+
+        // Act
+        List<ProgressOverTimeResponse> points = statisticsService.getProgressOverTime(EMAIL, 12);
+
+        // Assert: 12 calendar weeks, the current one included; every whole
+        // week ends on its Sunday, the current week on today.
+        assertThat(points).hasSize(12);
+        assertThat(points.subList(0, 11))
+                .allMatch(point -> point.date().getDayOfWeek() == DayOfWeek.SUNDAY);
+        assertThat(points.getLast().date()).isEqualTo(LocalDate.now());
+        assertThat(points.getLast().mastered()).isEqualTo(1);
+    }
+
+    @Test
+    void noAnswersShowZeroMastery() {
         SubjectPerformanceResponse student = studentRow();
         SubjectPerformanceResponse admin = adminRow();
 
-        assertThat(student.getMasteredQuestions()).isZero();
-        assertThat(student.getTotalQuestions()).isEqualTo(4);
-        assertThat(student.getAnsweredQuestions()).isZero();
-        assertThat(student.getMasteryPercentage()).isZero();
-        assertThat(admin.getMasteredQuestions()).isZero();
-        assertThat(admin.getTotalQuestions()).isEqualTo(4);
-        assertThat(admin.getMasteryPercentage()).isZero();
+        assertThat(student.getMastered()).isZero();
+        assertThat(student.getTotal()).isEqualTo(4);
+        assertThat(student.getAnswered()).isZero();
+        assertThat(student.getPercentage()).isZero();
+        assertThat(admin.getMastered()).isZero();
+        assertThat(admin.getTotal()).isEqualTo(4);
+        assertThat(admin.getPercentage()).isZero();
+    }
+
+    @Test
+    void noAnswersGiveAnEmptyChart() {
         assertThat(statisticsService.getProgressOverTime(EMAIL, 4)).isEmpty();
     }
 }
