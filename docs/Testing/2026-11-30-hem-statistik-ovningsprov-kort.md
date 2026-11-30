@@ -26,3 +26,33 @@ Three of the four summary cards (number of mock exams, average score, best score
 ## Conclusion
 
 The tests describe the new grouping and the change satisfies them. Remaining for #264: the tile list and component (step 2), layout and CSS (step 3), and the decision about the quick-action buttons (step 4).
+
+
+
+## Hem subtitle
+
+**What and why:** Hem is the starting point of the app, so its subtitle now asks what the learner wants to practise instead of describing progress (Statistik is for progress). We tested that Hem shows "Vad vill du öva på i dag?" and not the old text.
+
+**How:**
+1. Add `Dashboard.test.tsx`: render `Dashboard` in a `MemoryRouter` with `fetch` mocked, and check the new subtitle.
+2. Run `npx vitest run Dashboard` before the change. The new test must fail.
+3. Change `dashboard.subtitle` in `sv.json` and `en.json`.
+4. Run `npx vitest run Dashboard` again, then `npx vitest run`.
+
+**Result:**
+- Before the change: 1 failed (the page still showed "Följ dina inlärningsframsteg.").
+- After the change: 2 files, 3 tests passed in the `Dashboard` run.
+- Full run: 54 files, 356 tests passed.
+- Not yet tested in the running app.
+
+**Conclusion:** The test reproduces the old text and the change fixes it.
+
+## Profil section colour
+
+**What and why:** Wine red is reserved for errors and warnings, so `--color-section-profile` changed from wine (`#5e1a1a`) to leather (`#5a3e22`), as agreed in the group. `--color-danger-bg` stays wine.
+
+**How:** One line changed in `variables.css`. No new test, because it is only a colour. `git grep` shows `5e1a1a` only on `--color-danger-bg` and `5a3e22` only on `--color-section-profile`.
+
+**Result:** Full run: 54 files, 356 tests passed. Not yet looked at in the running app.
+
+**Conclusion:** The colour is ready for the Profil tile.
