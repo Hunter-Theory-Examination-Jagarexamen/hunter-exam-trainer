@@ -89,7 +89,7 @@
   },
   "dashboard": {
     "title": "Home",
-    "subtitle": "Track your learning progress.",
+    "subtitle": "What do you want to practice today?",
     "quickActionsTitle": "Quick Actions",
     "startPractice": "Start Quiz",
     "startMockExam": "Start mock exam",
