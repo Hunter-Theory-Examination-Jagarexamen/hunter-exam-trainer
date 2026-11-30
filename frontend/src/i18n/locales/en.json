@@ -112,8 +112,8 @@
   "statistics": {
     "title": "Statistics",
     "subtitle": "Your progress.",
-    "progressOverTimeTitle": "Questions mastered over time",
-    "progressOverTimeDescription": "Questions mastered by the end of each day, as a share of the question bank. The dots show when you practised.",
+    "progressOverTimeTitle": "Your learning curve",
+    "progressOverTimeDescription": "Share of the whole question bank you had mastered by the end of the day. The dots show when you practised – tap the chart for details.",
     "weeksRangeAria": "Time range for progress over time",
     "last4Weeks": "Last 4 weeks",
     "last8Weeks": "Last 8 weeks",

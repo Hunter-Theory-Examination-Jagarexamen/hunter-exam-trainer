@@ -112,8 +112,8 @@
   "statistics": {
     "title": "Statistik",
     "subtitle": "Dina framsteg.",
-    "progressOverTimeTitle": "Behärskade frågor över tid",
-    "progressOverTimeDescription": "Frågor som behärskats vid dagens slut, som andel av hela frågebanken. Punkterna visar när du övat.",
+    "progressOverTimeTitle": "Din utveckling",
+    "progressOverTimeDescription": "Andel av hela frågebanken som du behärskat vid dagens slut. Punkterna visar när du övat – tryck i diagrammet för detaljer.",
     "weeksRangeAria": "Tidsintervall för framsteg över tid",
     "last4Weeks": "Senaste 4 veckorna",
     "last8Weeks": "Senaste 8 veckorna",
