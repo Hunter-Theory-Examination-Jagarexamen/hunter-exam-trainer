@@ -105,9 +105,10 @@
     "detailsError": "Failed to load the overview. Please try again.",
     "noDetails": "The overview is not available.",
     "cardMockExams": "Mock exams",
-    "cardQuestionsAnswered": "Questions answered",
-    "cardAverageScore": "Average score",
-    "cardBestScore": "Best score"
+    "mockExamCount": "Number",
+    "mockExamAverage": "Average",
+    "mockExamBest": "Best",
+    "cardQuestionsAnswered": "Questions answered"
   },
   "statistics": {
     "title": "Statistics",
