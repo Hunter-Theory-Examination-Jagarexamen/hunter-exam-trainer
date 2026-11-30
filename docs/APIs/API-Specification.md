@@ -31,7 +31,7 @@ endpoints are added to this table, not duplicated elsewhere.
 | GET    | /api/dashboard                | Get dashboard statistics for the logged-in user | Required         |
 | GET    | /api/dashboard/recent         | Get the user's 5 most recent scored mock exams  | Required         |
 | GET    | /api/statistics/subjects      | Get the user's question mastery by subject (practice and eligible mock exam answers) | Required |
-| GET    | /api/statistics/progress      | Get daily question mastery over time             | Required         |
+| GET    | /api/statistics/progress      | Get question mastery over time (`weeks` 1–12, default 4) | Required |
 | GET    | /api/admin/learners           | List all users (admins first, then students) | Required (ADMIN) |
 | GET    | /api/admin/learners/{userId}  | Get one user's progress (`404` if the id doesn't exist) | Required (ADMIN) |
 | GET    | /api/admin/stats              | Get question, subject and learner counts, and unhandled feedback | Required (ADMIN) |
@@ -263,19 +263,32 @@ The statistics are calculated from the stored answers (`attempts`,
   counts nothing yet. Unanswered questions are not counted as answers (in a
   scored mock exam's score they count as not correct).
 - **Per subject** (`/api/statistics/subjects`, `subjectPerformances` in
-  `/api/admin/learners/{userId}`): `masteredQuestions` counts each question
-  whose latest counted answer is correct; `totalQuestions` is every question
-  currently in that subject, including unanswered questions; `answeredQuestions`
-  is the number of counted answers; `masteryPercentage` is mastered ÷ total,
-  rounded (0 when the subject has no questions). Subjects with no answers are
-  included with zero mastered. Student and admin values use the same calculation.
-- **Progress over time** (`/api/statistics/progress?weeks=N`): one point per
-  calendar day in the requested window, oldest first. `date` is the day,
-  `masteredQuestions` is the number mastered at that day's end,
-  `totalQuestions` is the current question bank size, and `masteryPercentage`
-  is mastered ÷ total, rounded. Days without answers retain the previous state.
-  The denominator is current because the schema does not record historical bank
-  sizes. A student with no counted answers or an empty question bank gets no points.
+  `/api/admin/learners/{userId}`): `mastered` counts each question whose
+  latest counted answer is correct; `total` is every question currently in
+  that subject, including unanswered questions; `answered` is the number of
+  questions in the subject answered at least once (a question answered three
+  times counts once); `percentage` is mastered ÷ total, rounded (0 when the
+  subject has no questions). Subjects with no answers are included with zero
+  mastered. Student and admin values use the same calculation.
+
+  ```json
+  { "subjectId": 3, "subjectName": "Ekologi", "mastered": 12, "total": 24, "answered": 15, "percentage": 50 }
+  ```
+- **Progress over time** (`/api/statistics/progress?weeks=N`): the last `N`
+  calendar weeks (Monday–Sunday), the current week included; `N` is 1–12
+  (default 4, values outside are clamped). Up to 4 weeks there is one point
+  per calendar day; above that one point per week, dated the week's last day
+  (the current week: today). Oldest first. `date` is the day, `mastered` is
+  the number mastered at that day's end, `total` is the current question bank
+  size, `percentage` is mastered ÷ total, rounded, and `practised` is `true`
+  when the student gave a counted answer that day (for a weekly point: that
+  week). Days without answers keep the previous state. The denominator is
+  current because the schema does not record historical bank sizes. A student
+  with no counted answers or an empty question bank gets no points.
+
+  ```json
+  { "date": "2026-11-23", "percentage": 28, "mastered": 28, "total": 100, "practised": true }
+  ```
 - **Dashboard** (`/api/dashboard`): `mockExams`, `averageScore` and
   `bestScore` from scored mock exams; `questionsAnswered` = all counted answers
   (practice and mock exams).
