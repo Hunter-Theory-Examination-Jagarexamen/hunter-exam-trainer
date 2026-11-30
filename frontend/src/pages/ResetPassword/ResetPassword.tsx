@@ -1,5 +1,5 @@
 import {useEffect, useState} from "react";
-import {useNavigate} from "react-router-dom";
+import {Link} from "react-router-dom";
 import {useTranslation} from "react-i18next";
 import {Lock} from "lucide-react";
 import TinLidLayout from "../../components/auth/TinLidLayout";
@@ -7,7 +7,6 @@ import {resetPassword} from "../../services/authService";
 
 const ResetPassword = () => {
     const {t} = useTranslation();
-    const navigate = useNavigate();
     const [token] = useState(() => new URLSearchParams(window.location.hash.slice(1)).get("token") ?? "");
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
@@ -82,8 +81,8 @@ const ResetPassword = () => {
                 )}
                 {message && <div className="forgot-message" role="status">{message}</div>}
                 <nav className="tin-links">
-                    {!message && <button type="button" onClick={() => navigate("/forgot-password")}>{t("resetPassword.requestNewLink")}</button>}
-                    <button type="button" onClick={() => navigate("/login")}>{t("resetPassword.backToLogin")}</button>
+                    {!message && <Link to="/forgot-password">{t("resetPassword.requestNewLink")}</Link>}
+                    <Link to="/login">{t("resetPassword.backToLogin")}</Link>
                 </nav>
             </div>
         </TinLidLayout>

@@ -1,5 +1,5 @@
 import {useEffect, useState} from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import {Eye, EyeOff, Lock, Mail} from "lucide-react";
 import "../../styles/auth.css";
 import {
@@ -173,12 +173,8 @@ const LoginForm = ({ notice }: LoginFormProps) => {
 
             {/* The two links at the bottom of the lid (mockup) */}
             <nav className="tin-links">
-                <button type="button" onClick={() => navigate("/forgot-password")}>
-                    {t("auth.forgotPassword")}
-                </button>
-                <button type="button" onClick={() => navigate("/register")}>
-                    {t("auth.createAccountLink")}
-                </button>
+                <Link to="/forgot-password">{t("auth.forgotPassword")}</Link>
+                <Link to="/register">{t("auth.createAccountLink")}</Link>
             </nav>
         </div>
     );

@@ -1,7 +1,7 @@
 import apiClient from "../../api/apiClient";
 import "../../styles/auth.css";
 import {useState} from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Eye, EyeOff } from "lucide-react";
 import LegalDialog from "../legal/LegalDialog";
@@ -220,9 +220,7 @@ const RegisterForm = () => {
 
             {/* At the bottom of the lid, like the links on the login page */}
             <nav className="tin-links">
-                <button type="button" onClick={() => navigate("/login")}>
-                    {t("auth.hasAccount")} {t("auth.loginLink")}
-                </button>
+                <Link to="/login">{t("auth.hasAccount")} {t("auth.loginLink")}</Link>
             </nav>
         </div>
     );

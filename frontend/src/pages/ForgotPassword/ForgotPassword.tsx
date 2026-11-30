@@ -1,5 +1,5 @@
 import {useState} from "react";
-import {useNavigate} from "react-router-dom";
+import {Link} from "react-router-dom";
 import {useTranslation} from "react-i18next";
 import {Mail} from "lucide-react";
 import TinLidLayout from "../../components/auth/TinLidLayout";
@@ -7,7 +7,6 @@ import {forgotPassword} from "../../services/authService.ts";
 
 const ForgotPassword = () => {
     const {t} = useTranslation();
-    const navigate = useNavigate();
 
     const [email, setEmail] = useState("");
     const [message, setMessage] = useState("");
@@ -88,9 +87,7 @@ const ForgotPassword = () => {
                 )}
 
                 <nav className="tin-links">
-                    <button type="button" onClick={() => navigate("/login")}>
-                        {t("forgotPassword.backToLogin")}
-                    </button>
+                    <Link to="/login">{t("forgotPassword.backToLogin")}</Link>
                 </nav>
             </div>
         </TinLidLayout>

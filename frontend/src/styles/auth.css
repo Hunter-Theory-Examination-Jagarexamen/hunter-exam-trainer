@@ -188,11 +188,16 @@
     padding-top: 24px;
 }
 
-.tin-links button {
+/* Real links (they go to another page); inline-flex so the 48 px height
+   also applies to the tappable area, not just the text */
+.tin-links a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;                 /* a long link that wraps stays centred */
     min-height: 48px;                   /* tap target */
     padding: 0 4px;
-    border: none;
-    background: transparent;
+    text-decoration: none;
     font-family: var(--font-body);
     font-size: 1.125rem;                /* 18 px */
     font-style: italic;
@@ -200,18 +205,18 @@
     cursor: pointer;
 }
 
-.tin-links button:hover {
+.tin-links a:hover {
     color: var(--color-link-hover);
 }
 
 /* When the two links wrap onto two rows, the second one goes to the right,
    so they still sit towards the two bottom corners */
-.tin-links > button:last-child {
+.tin-links > a:last-child {
     margin-left: auto;
 }
 
 /* A page with only one link (forgot password): centre it */
-.tin-links > button:only-child {
+.tin-links > a:only-child {
     margin-inline: auto;
 }
 
@@ -384,7 +389,10 @@
     color: var(--color-text-muted);
 
     cursor: pointer;
-    padding: 0.25rem;
+    padding: 0;
+    min-width: 44px;                    /* tap target */
+    min-height: 44px;
+    margin-right: -0.5rem;              /* keeps the icon where it was at the field's edge */
 }
 
 .password-toggle:hover {
@@ -515,7 +523,8 @@
 
 .terms-field label {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
+    min-height: 44px;                   /* the whole row is the tap target for the checkbox */
     gap: 8px;
     font-size: 0.85rem;
     color: var(--color-text);
@@ -523,7 +532,11 @@
 }
 
 .terms-field input {
-    margin-top: 2px;
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    margin: 0;
+    accent-color: var(--color-accent);  /* brass tick box */
     cursor: pointer;
 }
 
