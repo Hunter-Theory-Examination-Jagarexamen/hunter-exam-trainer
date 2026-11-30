@@ -252,6 +252,43 @@
     }
 }
 
+/* Short screens (iPhone SE, small laptop windows): the decoration shrinks
+   first, so the login form fits without scrolling. Fields and the button
+   keep their full size. */
+@media (max-height: 760px) {
+    .tin-lid {
+        padding-top: 64px;
+        padding-bottom: 28px;
+    }
+
+    .tin-emblem {
+        --emblem-scale: 0.55;
+        margin-top: 8px;
+    }
+
+    .tin-slogan {
+        margin-bottom: 14px;
+    }
+}
+
+/* Very short screens, e.g. a phone in landscape: no emblem or slogan, just
+   the app name and the form. Anything still taller than the screen scrolls. */
+@media (max-height: 560px) {
+    .tin-lid {
+        padding-top: 32px;
+        padding-bottom: 24px;
+    }
+
+    .tin-emblem,
+    .tin-slogan {
+        display: none;
+    }
+
+    .tin-title {
+        margin-bottom: 20px;
+    }
+}
+
 /* Computer only (mouse or trackpad): a 600 px lid centred on a dark lacquer
    page, like an inlaid panel. Phones and tablets (touch) keep the full-screen lid. */
 @media (min-width: 768px) and (hover: hover) and (pointer: fine) {
