@@ -18,6 +18,7 @@
   "auth": {
     "loginTitle": "Log In",
     "registerTitle": "Register",
+    "createAccountLink": "Create account",
     "emailLabel": "Email Address",
     "passwordLabel": "Password",
     "loginButton": "Log In",

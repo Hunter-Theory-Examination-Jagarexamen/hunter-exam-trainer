@@ -18,6 +18,7 @@
   "auth": {
     "loginTitle": "Logga in",
     "registerTitle": "Skapa konto",
+    "createAccountLink": "Skapa konto",
     "emailLabel": "E-postadress",
     "passwordLabel": "Lösenord",
     "loginButton": "Logga in",

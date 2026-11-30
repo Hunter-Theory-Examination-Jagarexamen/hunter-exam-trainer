@@ -21,7 +21,7 @@ const TinLidLayout = ({ children }: TinLidLayoutProps) => {
     const { t } = useTranslation();
 
     return (
-        <div className="auth-page">
+        <div className="tin-page">
             <main className="tin-lid">
                 <img className="tin-corner tin-corner-top-left" src={cornerLarge} alt="" width={100} height={100} />
                 <img className="tin-corner tin-corner-top-right" src={cornerLarge} alt="" width={100} height={100} />
