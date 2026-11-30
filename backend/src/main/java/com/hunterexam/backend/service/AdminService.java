@@ -105,7 +105,7 @@ public class AdminService {
                 ? subjectStatsRepository.findAnsweredByUserIn(oneUser)
                 : List.of();
         List<SubjectPerformanceResponse> subjectMastery = shareSubjectStatistics
-                ? statisticsService.subjectPerformanceFor(user)
+                ? statisticsService.subjectMasteryFor(user)
                 : null;
         List<MockExamScore> examScores = shareMockExamResults
                 ? attemptQuestionRepository.findScoredMockExams(oneUser)
@@ -138,8 +138,8 @@ public class AdminService {
                 : subjectMastery.stream()
                         .sorted(Comparator
                                 .comparingLong((SubjectPerformanceResponse row) ->
-                                        row.getTotalQuestions() == 0 ? 1 : 0)
-                                .thenComparingLong(SubjectPerformanceResponse::getMasteryPercentage))
+                                        row.getTotal() == 0 ? 1 : 0)
+                                .thenComparingLong(SubjectPerformanceResponse::getPercentage))
                         .toList();
         MockExamSummary mockExams = shareMockExamResults
                 ? aggregateMockExams(examScores)

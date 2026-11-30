@@ -153,7 +153,7 @@ class AdminServiceTests {
         when(userRepository.findById(1L)).thenReturn(Optional.of(learner));
         when(subjectStatsRepository.findAnsweredByUserIn(List.of(learner)))
                 .thenReturn(List.of(stats(learner, ekologi, 10, 8, practiceTime)));
-        when(statisticsService.subjectPerformanceFor(learner))
+        when(statisticsService.subjectMasteryFor(learner))
                 .thenReturn(List.of(mastery(3L, "Ekologi", 8, 10)));
 
         LearnerProgressResponse lr = adminService.getLearnerProgress(1L);
@@ -163,9 +163,9 @@ class AdminServiceTests {
         assertEquals(practiceTime, lr.lastActivityAt());
         assertEquals(1, lr.subjectPerformances().size());
         assertEquals("Ekologi", lr.subjectPerformances().getFirst().getSubjectName());
-        assertEquals(80, lr.subjectPerformances().getFirst().getMasteryPercentage());
-        assertEquals(8, lr.subjectPerformances().getFirst().getMasteredQuestions());
-        assertEquals(10, lr.subjectPerformances().getFirst().getTotalQuestions());
+        assertEquals(80, lr.subjectPerformances().getFirst().getPercentage());
+        assertEquals(8, lr.subjectPerformances().getFirst().getMastered());
+        assertEquals(10, lr.subjectPerformances().getFirst().getTotal());
     }
 
     @Test
@@ -178,7 +178,7 @@ class AdminServiceTests {
                 .thenReturn(List.of(exam(62, 70, examTime)));
         when(subjectStatsRepository.findAnsweredByUserIn(List.of(learner)))
                 .thenReturn(List.of(stats(learner, ekologi, 10, 7, practiceTime)));
-        when(statisticsService.subjectPerformanceFor(learner))
+        when(statisticsService.subjectMasteryFor(learner))
                 .thenReturn(List.of(mastery(3L, "Ekologi", 7, 10)));
 
         LearnerProgressResponse lr = adminService.getLearnerProgress(1L);
@@ -218,7 +218,7 @@ class AdminServiceTests {
     @Test
     void subjectsAreSortedWeakestFirstWithQuestionlessSubjectsLast() {
         when(userRepository.findById(1L)).thenReturn(Optional.of(learner));
-        when(statisticsService.subjectPerformanceFor(learner)).thenReturn(List.of(
+        when(statisticsService.subjectMasteryFor(learner)).thenReturn(List.of(
                 mastery(3L, "Ekologi", 18, 20),    // 90 %
                 mastery(4L, "Vapen", 4, 10),       // 40 %
                 mastery(5L, "Ny", 0, 0)));         // nothing to master yet
@@ -228,10 +228,10 @@ class AdminServiceTests {
         // Weakest mastery first, and a subject without questions comes last —
         // it cannot be "weakest" when there is nothing to master.
         assertEquals("Vapen", lr.subjectPerformances().get(0).getSubjectName());
-        assertEquals(40, lr.subjectPerformances().get(0).getMasteryPercentage());
-        assertEquals(90, lr.subjectPerformances().get(1).getMasteryPercentage());
+        assertEquals(40, lr.subjectPerformances().get(0).getPercentage());
+        assertEquals(90, lr.subjectPerformances().get(1).getPercentage());
         assertEquals("Ny", lr.subjectPerformances().get(2).getSubjectName());
-        assertEquals(0, lr.subjectPerformances().get(2).getTotalQuestions());
+        assertEquals(0, lr.subjectPerformances().get(2).getTotal());
     }
 
     @Test
@@ -264,7 +264,7 @@ class AdminServiceTests {
         // Not even an empty stand-in that could be read as "no answers", and
         // the mastery calculation itself is never run for a hidden category.
         verifyNoInteractions(subjectStatsRepository);
-        verify(statisticsService, never()).subjectPerformanceFor(any());
+        verify(statisticsService, never()).subjectMasteryFor(any());
     }
 
     @Test
@@ -285,13 +285,13 @@ class AdminServiceTests {
         when(userRepository.findById(1L)).thenReturn(Optional.of(learner));
         when(subjectStatsRepository.findAnsweredByUserIn(List.of(learner)))
                 .thenReturn(List.of(stats(learner, subject(3L, "Ekologi"), 10, 8, practiceTime)));
-        when(statisticsService.subjectPerformanceFor(learner))
+        when(statisticsService.subjectMasteryFor(learner))
                 .thenReturn(List.of(mastery(3L, "Ekologi", 8, 10)));
 
         LearnerProgressResponse lr = adminService.getLearnerProgress(1L);
 
         assertEquals(1, lr.subjectPerformances().size());
-        assertEquals(80, lr.subjectPerformances().getFirst().getMasteryPercentage());
+        assertEquals(80, lr.subjectPerformances().getFirst().getPercentage());
         assertNull(lr.mockExams());
         assertEquals(practiceTime, lr.lastActivityAt());   // only from the shared category
         verifyNoInteractions(attemptQuestionRepository);
@@ -309,7 +309,7 @@ class AdminServiceTests {
         assertNull(lr.mockExams());
         assertNull(lr.lastActivityAt());
         verifyNoInteractions(subjectStatsRepository, attemptQuestionRepository);
-        verify(statisticsService, never()).subjectPerformanceFor(any());
+        verify(statisticsService, never()).subjectMasteryFor(any());
     }
 
     @Test
