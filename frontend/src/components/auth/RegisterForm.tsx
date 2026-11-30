@@ -4,7 +4,6 @@ import {useState} from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Eye, EyeOff } from "lucide-react";
-import logo from "../../assets/images/logo.svg";
 import LegalDialog from "../legal/LegalDialog";
 import TermsContent from "../legal/TermsContent";
 import PrivacyContent from "../legal/PrivacyContent";
@@ -81,24 +80,10 @@ const RegisterForm = () => {
     };
 
     return (
-        <div className="auth-form-container register-form-container">
+        <div className="auth-form-container">
 
             <div className="auth-form-header">
-                <div className="auth-mobile-logo">
-                    <img src={logo} alt={t("brand.logoAlt")} />
-                </div>
-
                 <h2>{t("auth.registerTitle")}</h2>
-
-                <p className="">
-                    {t("auth.hasAccount")}{" "}
-                    <button
-                        type="button"
-                        onClick={() => navigate("/login")}
-                    >
-                        {t("auth.loginLink")}
-                    </button>
-                </p>
             </div>
 
             <form onSubmit={handleRegister}>
@@ -232,6 +217,13 @@ const RegisterForm = () => {
                     {isLoading ? t("auth.creatingAccount") : t("auth.registerButton")}
                 </button>
             </form>
+
+            {/* At the bottom of the lid, like the links on the login page */}
+            <nav className="tin-links">
+                <button type="button" onClick={() => navigate("/login")}>
+                    {t("auth.hasAccount")} {t("auth.loginLink")}
+                </button>
+            </nav>
         </div>
     );
 };

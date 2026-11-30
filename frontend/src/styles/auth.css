@@ -70,7 +70,6 @@
 
 .tin-header {
     text-align: center;
-    margin-top: auto;                   /* with the links' auto margin: spare height is split above and below */
 }
 
 .tin-title {
@@ -85,6 +84,11 @@
 }
 
 /* Ring with laurel, stag centred inside it */
+/* Pages without the emblem: space between the app name and the page heading */
+.tin-title:last-child {
+    margin-bottom: 32px;
+}
+
 /* Every emblem size is a multiple of --emblem-scale, so one value
    resizes the ring, the stag and the stag's place in the ring together. */
 .tin-emblem {
@@ -128,9 +132,15 @@
 .tin-content {
     position: relative;                 /* above the inner lines */
     width: 100%;
-    flex: 1;
+    flex: 1 0 auto;
     display: flex;
     flex-direction: column;
+}
+
+/* Spare height on tall screens: half above the page content, half above the
+   links (their margin-top: auto). The title stays at the top by the corners. */
+.tin-content .auth-form-container > :first-child {
+    margin-top: auto;
 }
 
 /* The page's form fills the lid; the old two-column sizes don't apply here */
@@ -156,6 +166,11 @@
     margin-bottom: 6px;
 }
 
+/* Register: one field per row inside the lid (the old layout had two columns) */
+.tin-content .register-fields {
+    display: block;
+}
+
 .tin-content .input-wrapper {
     min-height: 46px;
 }
@@ -173,7 +188,9 @@
 /* "Glömt lösenord?" and "Skapa konto", pushed to the bottom of the lid */
 .tin-links {
     display: flex;
+    flex-wrap: wrap;                    /* long link texts go on two rows instead of squeezing */
     justify-content: space-between;
+    gap: 0 16px;
     margin-top: auto;
     padding-top: 24px;
 }
@@ -192,6 +209,36 @@
 
 .tin-links button:hover {
     color: var(--color-link-hover);
+}
+
+/* When the two links wrap onto two rows, the second one goes to the right,
+   so they still sit towards the two bottom corners */
+.tin-links > button:last-child {
+    margin-left: auto;
+}
+
+/* A page with only one link (forgot password): centre it */
+.tin-links > button:only-child {
+    margin-inline: auto;
+}
+
+/* Page heading on the password pages, e.g. "Glömt lösenord" and a short help line */
+.tin-content .auth-form-header {
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.tin-content .auth-form-header h2 {
+    margin: 0 0 6px;
+    font-family: var(--font-heading);
+    font-size-adjust: none;
+    font-size: 1.25rem;                 /* 20 px */
+    letter-spacing: 0.08em;
+    color: var(--color-heading);
+}
+
+.tin-content .auth-form-header p {
+    font-size: 1.0625rem;               /* 17 px */
 }
 
 /* The form stays phone-width so the fields don't stretch on wide screens,

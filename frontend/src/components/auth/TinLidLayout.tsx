@@ -8,6 +8,9 @@ import "../../styles/auth.css";
 
 interface TinLidLayoutProps {
     children: ReactNode;
+    // The stag emblem and slogan. Shown on login; the follow-up pages
+    // (register, forgot and reset password) leave them out to stay short.
+    showEmblem?: boolean;
 }
 
 /*
@@ -17,7 +20,7 @@ interface TinLidLayoutProps {
  * The images are decoration only (alt=""), so the page reads the same
  * if they fail to load.
  */
-const TinLidLayout = ({ children }: TinLidLayoutProps) => {
+const TinLidLayout = ({ children, showEmblem = true }: TinLidLayoutProps) => {
     const { t } = useTranslation();
 
     return (
@@ -30,11 +33,15 @@ const TinLidLayout = ({ children }: TinLidLayoutProps) => {
 
                 <header className="tin-header">
                     <h1 className="tin-title">{t("brand.title")}</h1>
-                    <div className="tin-emblem" aria-hidden="true">
-                        <img className="tin-emblem-ring" src={emblemRing} alt="" width={270} height={270} />
-                        <img className="tin-emblem-stag" src={stag} alt="" width={214} height={214} />
-                    </div>
-                    <p className="tin-slogan">{t("auth.slogan")}</p>
+                    {showEmblem && (
+                        <>
+                            <div className="tin-emblem" aria-hidden="true">
+                                <img className="tin-emblem-ring" src={emblemRing} alt="" width={270} height={270} />
+                                <img className="tin-emblem-stag" src={stag} alt="" width={214} height={214} />
+                            </div>
+                            <p className="tin-slogan">{t("auth.slogan")}</p>
+                        </>
+                    )}
                 </header>
 
                 <div className="tin-content">{children}</div>
