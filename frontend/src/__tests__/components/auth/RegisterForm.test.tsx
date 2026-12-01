@@ -81,7 +81,7 @@ describe("RegisterForm", () => {
         await fillForm({ password: "short" });
         await clickCreateAccount();
 
-        expect(screen.getByText("Lösenordet är för kort.")).toBeInTheDocument();
+        expect(screen.getByText("Lösenordet måste vara minst 8 tecken långt.")).toBeInTheDocument();
         expect(apiClient).not.toHaveBeenCalled();
     });
 
