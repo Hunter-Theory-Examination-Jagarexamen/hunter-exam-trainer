@@ -137,7 +137,7 @@ describe("Password Recovery Pages", () => {
             await userEvent.type(confirmInput, "Short1");
             await userEvent.click(submitButton);
 
-            expect(await screen.findByRole("alert")).toHaveTextContent(/8–72 tecken/i);
+            expect(await screen.findByRole("alert")).toHaveTextContent(/minst 8 tecken/i);
             expect(resetPassword).not.toHaveBeenCalled();
         });
     });

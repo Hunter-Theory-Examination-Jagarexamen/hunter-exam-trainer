@@ -258,7 +258,7 @@
   "errors": {
     "EMAIL_TAKEN": "E-postadressen är redan registrerad.",
     "INVALID_CREDENTIALS": "Fel e-postadress eller lösenord.",
-    "PASSWORD_RULE": "Lösenordet måste vara 8–72 tecken långt (å, ä, ö och liknande tecken räknas som två).",
+    "PASSWORD_RULE": "Lösenordet måste vara minst 8 tecken långt.",
     "UNKNOWN_ERROR": "Ett oväntat fel uppstod.",
     "MISSING_FIELDS": "Vänligen fyll i alla fält.",
     "PASSWORD_MISMATCH": "Lösenorden matchar inte.",
