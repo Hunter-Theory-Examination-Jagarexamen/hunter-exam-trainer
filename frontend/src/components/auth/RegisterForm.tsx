@@ -8,6 +8,7 @@ import LegalDialog from "../legal/LegalDialog";
 import TermsContent from "../legal/TermsContent";
 import PrivacyContent from "../legal/PrivacyContent";
 import { errorStatus, isServerUnreachable } from "../../services/apiErrors";
+import { isValidEmail } from "../../utils/email";
 import { PASSWORD_ERROR_KEYS, passwordProblem } from "../../utils/password";
 
 const RegisterForm = () => {
@@ -36,6 +37,11 @@ const RegisterForm = () => {
     // Validates that all form fields are populated
         if (!fullName || !email || !password || !confirmPassword) {
             setError(t("errors.MISSING_FIELDS"));
+            return;
+        }
+    // Validates the email format (the form has noValidate, so the browser doesn't)
+        if (!isValidEmail(email)) {
+            setError(t("errors.INVALID_EMAIL"));
             return;
         }
     // Validates that password matches confirm password
@@ -88,7 +94,7 @@ const RegisterForm = () => {
                 <h2>{t("auth.registerTitle")}</h2>
             </div>
 
-            <form onSubmit={handleRegister}>
+            <form onSubmit={handleRegister} noValidate>
                 <div className="register-fields">
                     {/* Full Name */}
                     <div className="form-field">

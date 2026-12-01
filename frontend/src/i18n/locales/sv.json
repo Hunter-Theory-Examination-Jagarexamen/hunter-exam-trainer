@@ -259,6 +259,7 @@
   "errors": {
     "EMAIL_TAKEN": "E-postadressen är redan registrerad.",
     "INVALID_CREDENTIALS": "Fel e-postadress eller lösenord.",
+    "INVALID_EMAIL": "Ange en giltig e-postadress.",
     "PASSWORD_TOO_SHORT": "Lösenordet måste vara minst 8 tecken långt.",
     "PASSWORD_TOO_LONG": "Lösenordet är för långt.",
     "UNKNOWN_ERROR": "Ett oväntat fel uppstod.",

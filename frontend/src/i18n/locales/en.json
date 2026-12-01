@@ -259,6 +259,7 @@
   "errors": {
     "EMAIL_TAKEN": "Email already registered.",
     "INVALID_CREDENTIALS": "Invalid email or password.",
+    "INVALID_EMAIL": "Enter a valid email address.",
     "PASSWORD_TOO_SHORT": "Password must be at least 8 characters long.",
     "PASSWORD_TOO_LONG": "Password is too long.",
     "UNKNOWN_ERROR": "An unexpected error occurred.",
