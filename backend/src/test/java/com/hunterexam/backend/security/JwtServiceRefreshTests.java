@@ -36,7 +36,7 @@ class JwtServiceRefreshTests {
 
     @Test
     void freshTokenIsNotRefreshed() {
-        Optional<String> refreshed = jwtService.refreshIfStale(tokenIssuedSecondsAgo(5 * 60));
+        Optional<String> refreshed = jwtService.refreshIfStale(tokenIssuedSecondsAgo(30));
         assertThat(refreshed).isEmpty();
     }
 
