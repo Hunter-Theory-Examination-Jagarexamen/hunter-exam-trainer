@@ -39,3 +39,19 @@ The fix should:
 ```bash
 ./mvnw test -Dtest="JwtServiceRefreshTests,ActiveSessionRefreshIntegrationTest"
 npx vitest run src/__tests__/api/apiClient.test.ts
+```
+
+## Result
+
+- **Automated run:** no results were recorded when this log was written.
+- **Manual test in the running app:** not done.
+- **Found later:**
+  - The browser could not read the `X-Refreshed-Token` header (CORS did not
+    expose it), so active students were in practice still logged out after
+    1 hour. Fixed in #268.
+  - A token was refreshed only once it was 30 minutes old, so an inactive
+    student was logged out 30 to 60 minutes after their last request, not
+    after 1 hour. Fixed in #275.
+
+The tested behaviour of the sliding session is in
+`2026-12-01-active-session-refresh-275.md`.

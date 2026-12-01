@@ -250,9 +250,22 @@ public class SecurityConfig {
                 List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
         );
         configuration.setAllowedHeaders(List.of("*"));
+        configuration.setExposedHeaders(List.of(com.hunterexam.backend.security.TokenRefreshFilter.REFRESH_HEADER));
         configuration.setAllowCredentials(true);
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);
         return source;
+    }
+
+    /**
+     * Prevents Spring Boot from registering TokenRefreshFilter globally as a
+     * servlet filter (#268). We only want it to run inside the SecurityFilterChain.
+     */
+    @Bean
+    public org.springframework.boot.web.servlet.FilterRegistrationBean<TokenRefreshFilter> tokenRefreshFilterRegistration(
+        TokenRefreshFilter filter) {
+        var registration = new org.springframework.boot.web.servlet.FilterRegistrationBean<>(filter);
+        registration.setEnabled(false);
+        return registration;
     }
 }

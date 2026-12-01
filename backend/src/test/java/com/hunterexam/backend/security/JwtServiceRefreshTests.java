@@ -1,50 +1,96 @@
 package com.hunterexam.backend.security;
 
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.io.Decoders;
+import io.jsonwebtoken.security.Keys;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import javax.crypto.SecretKey;
+import java.time.Clock;
 import java.time.Instant;
-import java.util.Map;
+import java.time.ZoneOffset;
+import java.util.Date;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+/**
+ * Tests the sliding session rule in {@link JwtService#refreshIfStale}.
+ * The service gets a fixed clock, so "now" is the same moment in every
+ * test and token ages are exact.
+ */
 class JwtServiceRefreshTests {
+
+    // Same test-only secret as in application-test.properties
+    private static final String SECRET =
+            "0123456789012345678901234567890123456789012345678901234567890123";
+
+    /** The moment the request arrives, as seen by the service. */
+    private static final Instant NOW = Instant.parse("2026-12-01T12:00:00Z");
 
     private JwtService jwtService;
 
     @BeforeEach
     void setUp() {
-        jwtService = new JwtService();
-        // Same test secret the other tests use.
-        ReflectionTestUtils.setField(jwtService, "secret",
-            "0123456789012345678901234567890123456789012345678901234567890123");
+        jwtService = new JwtService(Clock.fixed(NOW, ZoneOffset.UTC));
+        // In the app, Spring fills the private "secret" field from @Value("${jwt.secret}")
+        ReflectionTestUtils.setField(jwtService, "secret", SECRET);
     }
 
+    /** A token as the filter would hand it over, issued the given number of seconds before NOW. */
     private Jwt tokenIssuedSecondsAgo(long seconds) {
-        Instant iat = Instant.now().minusSeconds(seconds);
+        Instant iat = NOW.minusSeconds(seconds);
         return Jwt.withTokenValue("dummy")
             .header("alg", "HS256")
             .subject("student@example.test")
             .claim("role", "STUDENT")
             .issuedAt(iat)
-            .expiresAt(iat.plusSeconds(JwtService.TOKEN_LIFETIME_MILLIS / 1000))
+            .expiresAt(iat.plusMillis(JwtService.TOKEN_LIFETIME_MILLIS))
             .build();
+    }
+
+    /** Reads a token back with the service's secret, checking expiry against NOW instead of the real time. */
+    private Claims readToken(String token) {
+        SecretKey key = Keys.hmacShaKeyFor(Decoders.BASE64.decode(SECRET));
+        return Jwts.parser()
+            .verifyWith(key)
+            .clock(() -> Date.from(NOW))
+            .build()
+            .parseSignedClaims(token)
+            .getPayload();
+    }
+
+    /** The refreshed token must start a new full lifetime from this request, for the same user and role. */
+    private void assertValidForAnotherLifetimeFromNow(Optional<String> refreshed) {
+        assertThat(refreshed).isPresent();
+        Claims claims = readToken(refreshed.get());
+        assertThat(claims.getIssuedAt().toInstant()).isEqualTo(NOW);
+        assertThat(claims.getExpiration().toInstant())
+            .isEqualTo(NOW.plusMillis(JwtService.TOKEN_LIFETIME_MILLIS));
+        assertThat(claims.getSubject()).isEqualTo("student@example.test");
+        assertThat(claims.get("role", String.class)).isEqualTo("STUDENT");
     }
 
     @Test
     void freshTokenIsNotRefreshed() {
-        Optional<String> refreshed = jwtService.refreshIfStale(tokenIssuedSecondsAgo(5 * 60));
+        Optional<String> refreshed = jwtService.refreshIfStale(tokenIssuedSecondsAgo(30));
         assertThat(refreshed).isEmpty();
     }
 
     @Test
-    void staleTokenIsRefreshed() {
-        Optional<String> refreshed = jwtService.refreshIfStale(tokenIssuedSecondsAgo(40 * 60));
-        assertThat(refreshed).isPresent();
-        assertThat(refreshed.get()).isNotBlank();
+    void tokenNearEndOfLifeGetsAnotherHour() {
+        Optional<String> refreshed = jwtService.refreshIfStale(tokenIssuedSecondsAgo(59 * 60));
+        assertValidForAnotherLifetimeFromNow(refreshed);
+    }
+
+    @Test
+    void tokenWellBeforeEndOfLifeGetsAnotherHour() {
+        Optional<String> refreshed = jwtService.refreshIfStale(tokenIssuedSecondsAgo(10 * 60));
+        assertValidForAnotherLifetimeFromNow(refreshed);
     }
 
     @Test
