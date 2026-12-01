@@ -537,22 +537,8 @@
 }
 
 .terms-field label {
-    display: flex;
-    align-items: center;
-    min-height: 44px;                   /* the whole row is the tap target for the checkbox */
-    gap: 8px;
     font-size: 0.85rem;
     color: var(--color-text);
-    cursor: pointer;
-}
-
-.terms-field input {
-    flex-shrink: 0;
-    width: 22px;
-    height: 22px;
-    margin: 0;
-    accent-color: var(--color-accent);  /* brass tick box */
-    cursor: pointer;
 }
 
 /* The Terms/Privacy links are buttons that open a pop-up, styled as links. */

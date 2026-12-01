@@ -1,7 +1,7 @@
 import PageTitle from "../../components/common/PageTitle";
 import ResultSummary from "../../components/results/ResultSummary";
 import "../../styles/result.css";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import FeedbackDialog from "../../components/feedback/FeedbackDialog";
@@ -20,6 +20,7 @@ interface ResultData {
 const Result = () => {
     const { t } = useTranslation();
     const location = useLocation();
+    const navigate = useNavigate();
     const [isGivingFeedback, setIsGivingFeedback] = useState(false);
     const [reportedQuestionId, setReportedQuestionId] = useState<number | null>(null);
 
@@ -79,6 +80,11 @@ const Result = () => {
                     </ul>
                 </>
             )}
+
+            <button type="button" className="btn btn-primary result-back-button"
+                    onClick={() => navigate("/dashboard")}>
+                {t("result.backToHome")}
+            </button>
 
             {reportedQuestionId !== null && (
                 <FeedbackDialog

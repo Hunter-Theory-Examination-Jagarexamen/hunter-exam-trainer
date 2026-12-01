@@ -8,6 +8,7 @@ import {
 } from "../../services/authService";
 import { API_BASE_URL } from "../../api/apiClient";
 import { errorStatus, isServerUnreachable } from "../../services/apiErrors";
+import { isValidEmail } from "../../utils/email";
 import { useTranslation } from "react-i18next";
 
 interface LoginFormProps {
@@ -45,6 +46,10 @@ const LoginForm = ({ notice }: LoginFormProps) => {
 
         if(!email || !password) {
             setError(t("auth.enterEmailAndPassword"));
+            return;
+        }
+        if (!isValidEmail(email)) {
+            setError(t("errors.INVALID_EMAIL"));
             return;
         }
 
@@ -92,7 +97,7 @@ const LoginForm = ({ notice }: LoginFormProps) => {
                 </p>
             )}
 
-            <form onSubmit={handleLogin}>
+            <form onSubmit={handleLogin} noValidate>
                 <div className="form-field">
                     <label htmlFor="email">{t("auth.emailLabel")}</label>
 

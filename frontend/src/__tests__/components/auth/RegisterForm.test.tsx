@@ -65,6 +65,16 @@ describe("RegisterForm", () => {
         expect(apiClient).not.toHaveBeenCalled();
     });
 
+    it("shows the app's error and does not register when the email is invalid", async () => {
+        renderRegisterForm();
+
+        await fillForm({ email: "hhh" });
+        await clickCreateAccount();
+
+        expect(screen.getByText("Ange en giltig e-postadress.")).toBeInTheDocument();
+        expect(apiClient).not.toHaveBeenCalled();
+    });
+
     it("shows an error when the passwords do not match", async () => {
         renderRegisterForm();
 

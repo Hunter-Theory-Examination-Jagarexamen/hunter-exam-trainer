@@ -135,10 +135,6 @@
     background-color: color-mix(in srgb, var(--color-accent) 10%, var(--color-surface));
 }
 
-.answer-option input {
-    cursor: pointer;
-}
-
 .answer-option.selected {
     border: 2px solid var(--color-accent);
     background-color: color-mix(in srgb, var(--color-accent) 14%, var(--color-surface));

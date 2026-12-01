@@ -4,6 +4,7 @@ import {useTranslation} from "react-i18next";
 import {Mail} from "lucide-react";
 import TinLidLayout from "../../components/auth/TinLidLayout";
 import {forgotPassword} from "../../services/authService.ts";
+import {isValidEmail} from "../../utils/email";
 
 const ForgotPassword = () => {
     const {t} = useTranslation();
@@ -17,7 +18,11 @@ const ForgotPassword = () => {
         e.preventDefault();
 
         if (!email) {
-            alert(t("forgotPassword.emptyEmailAlert"));
+            setError(t("forgotPassword.emptyEmailAlert"));
+            return;
+        }
+        if (!isValidEmail(email)) {
+            setError(t("errors.INVALID_EMAIL"));
             return;
         }
 
@@ -48,7 +53,7 @@ const ForgotPassword = () => {
                     </p>
                 </div>
 
-                <form onSubmit={handleSubmit}>
+                <form onSubmit={handleSubmit} noValidate>
                     <div className="form-field">
                         <label htmlFor="email">
                             {t("forgotPassword.emailLabel")}
