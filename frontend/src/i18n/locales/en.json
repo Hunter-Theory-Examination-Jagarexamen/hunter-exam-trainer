@@ -148,6 +148,7 @@
     "passwordMismatch": "The new password and confirmation do not match.",
     "passwordSuccess": "Password has been changed",
     "defaultPasswordError": "Could not change password. Please try again.",
+    "currentPasswordIncorrect": "Current password is incorrect.",
     "userInformationTitle": "User information",
     "loadingUser": "Loading user details...",
     "userNotAvailable": "User details are not available.",

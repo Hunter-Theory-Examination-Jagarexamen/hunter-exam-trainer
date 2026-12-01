@@ -148,6 +148,7 @@
     "passwordMismatch": "Det nya lösenordet och bekräftelsen matchar inte.",
     "passwordSuccess": "Lösenordet har ändrats",
     "defaultPasswordError": "Kunde inte ändra lösenord. Försök igen.",
+    "currentPasswordIncorrect": "Nuvarande lösenord är fel.",
     "userInformationTitle": "Användarinformation",
     "loadingUser": "Laddar användardetaljer...",
     "userNotAvailable": "Användardetaljer är inte tillgängliga.",
