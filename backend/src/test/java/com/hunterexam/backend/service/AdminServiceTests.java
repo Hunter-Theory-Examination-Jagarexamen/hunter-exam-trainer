@@ -5,16 +5,14 @@ import com.hunterexam.backend.dto.LearnerProgressResponse;
 import com.hunterexam.backend.dto.LearnerSummaryResponse;
 import com.hunterexam.backend.dto.SubjectPerformanceResponse;
 import com.hunterexam.backend.entity.Role;
-import com.hunterexam.backend.entity.Subject;
-import com.hunterexam.backend.entity.SubjectStats;
 import com.hunterexam.backend.entity.User;
 import com.hunterexam.backend.exception.NotFoundException;
 import com.hunterexam.backend.repository.AttemptQuestionRepository;
 import com.hunterexam.backend.repository.FeedbackRepository;
 import com.hunterexam.backend.repository.QuestionRepository;
 import com.hunterexam.backend.repository.SubjectRepository;
-import com.hunterexam.backend.repository.SubjectStatsRepository;
 import com.hunterexam.backend.repository.UserRepository;
+import com.hunterexam.backend.repository.projection.LastAnswer;
 import com.hunterexam.backend.repository.projection.MockExamScore;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -44,7 +42,6 @@ class AdminServiceTests {
     @Mock AttemptQuestionRepository attemptQuestionRepository;
     @Mock QuestionRepository questionRepository;
     @Mock SubjectRepository subjectRepository;
-    @Mock SubjectStatsRepository subjectStatsRepository;
     @Mock FeedbackRepository feedbackRepository;
     @Mock StatisticsService statisticsService;
 
@@ -54,7 +51,7 @@ class AdminServiceTests {
     @BeforeEach
     void setUp() {
         adminService = new AdminService(userRepository, attemptQuestionRepository,
-                questionRepository, subjectRepository, subjectStatsRepository,
+                questionRepository, subjectRepository,
                 feedbackRepository, statisticsService);
         learner = new User();
         learner.setId(1L);
@@ -82,19 +79,9 @@ class AdminServiceTests {
                 mastered, mastered * 100 / Math.max(total, 1));
     }
 
-    /** A student's running totals in one subject. */
-    private SubjectStats stats(User user, Subject subject, long answered, long correct) {
-        return stats(user, subject, answered, correct, null);
-    }
-
-    /** Same, with the time of the student's latest answer in that subject. */
-    private SubjectStats stats(User user, Subject subject, long answered, long correct,
-                               LocalDateTime lastAnsweredAt) {
-        SubjectStats s = new SubjectStats(user, subject);
-        s.setAnswered(answered);
-        s.setCorrect(correct);
-        s.setLastAnsweredAt(lastAnsweredAt);
-        return s;
+    /** The learner's latest counted answer, as the grouped query returns it. */
+    private List<LastAnswer> lastAnswer(LocalDateTime at) {
+        return List.of(new LastAnswer(learner.getId(), at));
     }
 
     private User user(long id, String fullName, Role role) {
@@ -103,13 +90,6 @@ class AdminServiceTests {
         u.setFullName(fullName);
         u.setRole(role);
         return u;
-    }
-
-    private Subject subject(long id, String name) {
-        Subject s = new Subject();
-        s.setId(id);
-        s.setName(name);
-        return s;
     }
 
     @Test
@@ -149,10 +129,9 @@ class AdminServiceTests {
     @Test
     void learnerWithOnlyPracticeShowsPracticeAndLastActivity() {
         LocalDateTime practiceTime = LocalDateTime.now().minusDays(1);
-        Subject ekologi = subject(3L, "Ekologi");
         when(userRepository.findById(1L)).thenReturn(Optional.of(learner));
-        when(subjectStatsRepository.findAnsweredByUserIn(List.of(learner)))
-                .thenReturn(List.of(stats(learner, ekologi, 10, 8, practiceTime)));
+        when(attemptQuestionRepository.findLastCountedAnswers(List.of(learner)))
+                .thenReturn(lastAnswer(practiceTime));
         when(statisticsService.subjectMasteryFor(learner))
                 .thenReturn(List.of(mastery(3L, "Ekologi", 8, 10)));
 
@@ -172,12 +151,11 @@ class AdminServiceTests {
     void learnerWithBothShowsLatestActivity() {
         LocalDateTime practiceTime = LocalDateTime.now().minusDays(5);
         LocalDateTime examTime = LocalDateTime.now().minusDays(1);  // more recent
-        Subject ekologi = subject(3L, "Ekologi");
         when(userRepository.findById(1L)).thenReturn(Optional.of(learner));
         when(attemptQuestionRepository.findScoredMockExams(List.of(learner)))
                 .thenReturn(List.of(exam(62, 70, examTime)));
-        when(subjectStatsRepository.findAnsweredByUserIn(List.of(learner)))
-                .thenReturn(List.of(stats(learner, ekologi, 10, 7, practiceTime)));
+        when(attemptQuestionRepository.findLastCountedAnswers(List.of(learner)))
+                .thenReturn(lastAnswer(practiceTime));
         when(statisticsService.subjectMasteryFor(learner))
                 .thenReturn(List.of(mastery(3L, "Ekologi", 7, 10)));
 
@@ -199,20 +177,6 @@ class AdminServiceTests {
         LearnerProgressResponse lr = adminService.getLearnerProgress(1L);
 
         assertFalse(lr.mockExams().latestPassed());
-    }
-
-    @Test
-    void lastActivityIsTheNewestAnswerAcrossSubjects() {
-        // Arrange: answers in two subjects; Vapen was answered more recently
-        LocalDateTime older = LocalDateTime.now().minusDays(4);
-        LocalDateTime newer = LocalDateTime.now().minusHours(3);
-        when(userRepository.findById(1L)).thenReturn(Optional.of(learner));
-        when(subjectStatsRepository.findAnsweredByUserIn(List.of(learner))).thenReturn(List.of(
-                stats(learner, subject(3L, "Ekologi"), 10, 8, older),
-                stats(learner, subject(4L, "Vapen"), 5, 2, newer)));
-
-        // Act + Assert
-        assertEquals(newer, adminService.getLearnerProgress(1L).lastActivityAt());
     }
 
     @Test
@@ -263,7 +227,7 @@ class AdminServiceTests {
         assertNull(lr.subjectPerformances());
         // Not even an empty stand-in that could be read as "no answers", and
         // the mastery calculation itself is never run for a hidden category.
-        verifyNoInteractions(subjectStatsRepository);
+        verify(attemptQuestionRepository, never()).findLastCountedAnswers(any());
         verify(statisticsService, never()).subjectMasteryFor(any());
     }
 
@@ -275,7 +239,7 @@ class AdminServiceTests {
         LearnerProgressResponse lr = adminService.getLearnerProgress(1L);
 
         assertNull(lr.mockExams());
-        verifyNoInteractions(attemptQuestionRepository);
+        verify(attemptQuestionRepository, never()).findScoredMockExams(any());
     }
 
     @Test
@@ -283,8 +247,8 @@ class AdminServiceTests {
         learner.setShareMockExamResults(false);
         LocalDateTime practiceTime = LocalDateTime.now().minusDays(1);
         when(userRepository.findById(1L)).thenReturn(Optional.of(learner));
-        when(subjectStatsRepository.findAnsweredByUserIn(List.of(learner)))
-                .thenReturn(List.of(stats(learner, subject(3L, "Ekologi"), 10, 8, practiceTime)));
+        when(attemptQuestionRepository.findLastCountedAnswers(List.of(learner)))
+                .thenReturn(lastAnswer(practiceTime));
         when(statisticsService.subjectMasteryFor(learner))
                 .thenReturn(List.of(mastery(3L, "Ekologi", 8, 10)));
 
@@ -294,7 +258,7 @@ class AdminServiceTests {
         assertEquals(80, lr.subjectPerformances().getFirst().getPercentage());
         assertNull(lr.mockExams());
         assertEquals(practiceTime, lr.lastActivityAt());   // only from the shared category
-        verifyNoInteractions(attemptQuestionRepository);
+        verify(attemptQuestionRepository, never()).findScoredMockExams(any());
     }
 
     @Test
@@ -308,7 +272,7 @@ class AdminServiceTests {
         assertNull(lr.subjectPerformances());
         assertNull(lr.mockExams());
         assertNull(lr.lastActivityAt());
-        verifyNoInteractions(subjectStatsRepository, attemptQuestionRepository);
+        verifyNoInteractions(attemptQuestionRepository);
         verify(statisticsService, never()).subjectMasteryFor(any());
     }
 

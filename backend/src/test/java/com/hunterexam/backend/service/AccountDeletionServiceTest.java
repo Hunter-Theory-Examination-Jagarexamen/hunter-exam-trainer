@@ -8,7 +8,6 @@ import com.hunterexam.backend.entity.FeedbackType;
 import com.hunterexam.backend.entity.Question;
 import com.hunterexam.backend.entity.Role;
 import com.hunterexam.backend.entity.Subject;
-import com.hunterexam.backend.entity.SubjectStats;
 import com.hunterexam.backend.entity.User;
 import com.hunterexam.backend.exception.LastAdminException;
 import com.hunterexam.backend.exception.NotFoundException;
@@ -18,7 +17,6 @@ import com.hunterexam.backend.repository.AttemptRepository;
 import com.hunterexam.backend.repository.FeedbackRepository;
 import com.hunterexam.backend.repository.QuestionRepository;
 import com.hunterexam.backend.repository.SubjectRepository;
-import com.hunterexam.backend.repository.SubjectStatsRepository;
 import com.hunterexam.backend.repository.UserRepository;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
@@ -44,7 +42,6 @@ class AccountDeletionServiceTest {
     @Autowired private UserRepository userRepository;
     @Autowired private AttemptRepository attemptRepository;
     @Autowired private AttemptQuestionRepository attemptQuestionRepository;
-    @Autowired private SubjectStatsRepository subjectStatsRepository;
     @Autowired private FeedbackRepository feedbackRepository;
     @Autowired private QuestionRepository questionRepository;
     @Autowired private SubjectRepository subjectRepository;
@@ -109,7 +106,6 @@ class AccountDeletionServiceTest {
         aq.recordAnswer("A", true, LocalDateTime.now());
         attemptQuestionRepository.save(aq);
 
-        subjectStatsRepository.save(new SubjectStats(user, subject));
         feedbackRepository.save(new Feedback(
             user, FeedbackType.APP, "test message", null, LocalDateTime.now()));
 
@@ -125,7 +121,7 @@ class AccountDeletionServiceTest {
         entityManager.clear();
 
         long attemptsBefore = attemptRepository.count();
-        long statsBefore = subjectStatsRepository.count();
+        long answersBefore = attemptQuestionRepository.count();
 
         assertThatThrownBy(() ->
             accountDeletionService.deleteOwnAccount(user.getEmail(), "not-the-password"))
@@ -136,7 +132,7 @@ class AccountDeletionServiceTest {
 
         assertThat(userRepository.findById(user.getId())).isPresent();
         assertThat(attemptRepository.count()).isEqualTo(attemptsBefore);
-        assertThat(subjectStatsRepository.count()).isEqualTo(statsBefore);
+        assertThat(attemptQuestionRepository.count()).isEqualTo(answersBefore);
     }
 
     @Test
@@ -153,7 +149,7 @@ class AccountDeletionServiceTest {
 
         assertThat(userRepository.findById(userId)).isEmpty();
         assertThat(attemptRepository.count()).isZero();
-        assertThat(subjectStatsRepository.count()).isZero();
+        assertThat(attemptQuestionRepository.count()).isZero();
     }
 
     /**
@@ -284,7 +280,7 @@ class AccountDeletionServiceTest {
         entityManager.clear();
         assertThat(userRepository.findById(studentId)).isPresent();
         assertThat(attemptRepository.findIdsByUser(studentId)).hasSize(1);
-        assertThat(subjectStatsRepository.findAll()).hasSize(1);
+        assertThat(attemptQuestionRepository.findAll()).hasSize(1);
     }
 
     @Test

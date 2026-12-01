@@ -150,8 +150,8 @@ course and are not part of the real theory exam (#221). Practice rounds
 - `attemptId` is required and must come from `/api/exam/start`.
 - The server scores the answers saved with `/answer`; unanswered questions count
   as not correct. The client sends only the exam's id, no answers or question list.
-- Submitting closes the exam (no more answers or submits) and adds each
-  answered question to the student's per-subject totals.
+- Submitting closes the exam (no more answers or submits). Its answers count
+  in statistics (see "Counted answers" below).
 - `400` if more than 60 minutes (+ 2 minutes grace) have passed since start: the
   exam is closed, but not scored. Its answers given within the time limit still
   count in statistics as usual (see "Counted answers" below). `409` if already
@@ -190,7 +190,7 @@ the menu or the browser's back button.
   admin) with `userId`, `fullName`, `email`, `createdAt` and:
 - `subjectPerformances` — performance per subject, weakest first (same numbers as `/api/statistics/subjects`); `null` when the student has not shared this category
 - `mockExams` — mock exam summary (count, latest/best score, latest pass/fail), scored mock exams only; `null` when the student has not shared this category
-- `lastActivityAt` — the latest answer (practice or mock exam) or mock exam submit **among the shared categories**; `null` if there is none (including when nothing is shared)
+- `lastActivityAt` — the latest counted answer (practice or mock exam) or mock exam submit **among the shared categories**; `null` if there is none (including when nothing is shared)
 
 **Question note:** `correctAnswer` in `POST/PUT /api/admin/questions` must be a single letter A–D, matching the correct option's position. (Previously it was the option's text; see #155.)
 
@@ -204,8 +204,8 @@ opting in.
 Two categories, matching what the admin endpoint actually returns:
 
 - `shareSubjectStatistics` — the per-subject performance in Learner Progress.
-  The per-subject totals mix practice answers and mock exam answers, so the
-  two cannot be separated reliably; one flag covers both.
+  The per-subject statistics count practice answers and mock exam answers
+  together, so one flag covers both.
 - `shareMockExamResults` — the scored mock exam summary (count, latest/best
   score, pass/fail).
 
@@ -251,7 +251,7 @@ guarantee GDPR compliance.
 ## Statistics: what the numbers count
 
 The statistics are calculated from the stored answers (`attempts`,
-`attempt_questions`) and the per-subject totals (`subject_stats`).
+`attempt_questions`), with one shared rule for which answers count.
 
 - **Counted answers:** every answered practice question, and every answer a
   student gave **within a mock exam's time limit** (start + 60 minutes +
@@ -290,8 +290,9 @@ The statistics are calculated from the stored answers (`attempts`,
   { "date": "2026-11-23", "percentage": 28, "mastered": 28, "total": 100, "practised": true }
   ```
 - **Dashboard** (`/api/dashboard`): `mockExams`, `averageScore` and
-  `bestScore` from scored mock exams; `questionsAnswered` = all counted answers
-  (practice and mock exams).
+  `bestScore` from scored mock exams; `questionsAnswered` = the number of
+  different questions with a counted answer (practice or mock exam); a
+  question answered three times counts once.
 - **Recent activity** (`/api/dashboard/recent`): the 5 most recent scored mock
   exams, newest first. `id` is the exam's attempt id; `score` is correct ÷
   total questions, rounded.
