@@ -8,7 +8,7 @@ import LegalDialog from "../legal/LegalDialog";
 import TermsContent from "../legal/TermsContent";
 import PrivacyContent from "../legal/PrivacyContent";
 import { errorStatus, isServerUnreachable } from "../../services/apiErrors";
-import { isValidPassword } from "../../utils/password";
+import { PASSWORD_ERROR_KEYS, passwordProblem } from "../../utils/password";
 
 const RegisterForm = () => {
 
@@ -44,8 +44,9 @@ const RegisterForm = () => {
             return;
         }
     // Validates the password rule (same rule as the backend)
-        if (!isValidPassword(password)) {
-            setError(t("errors.PASSWORD_RULE"));
+        const problem = passwordProblem(password);
+        if (problem) {
+            setError(t(PASSWORD_ERROR_KEYS[problem]));
             return;
         }
     // Validates that the user accepted terms and conditions

@@ -4,7 +4,7 @@ import { useState } from "react";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import apiClient from "../../api/apiClient.ts";
-import { isValidPassword } from "../../utils/password.ts";
+import { PASSWORD_ERROR_KEYS, passwordProblem } from "../../utils/password.ts";
 
 const AccountSettings = () => {
     const { t } = useTranslation();
@@ -32,8 +32,9 @@ const AccountSettings = () => {
             return;
         }
 
-        if (!isValidPassword(newPassword)) {
-            setError(t("errors.PASSWORD_RULE"));
+        const problem = passwordProblem(newPassword);
+        if (problem) {
+            setError(t(PASSWORD_ERROR_KEYS[problem]));
             return;
         }
 
