@@ -8,6 +8,7 @@ import LegalDialog from "../legal/LegalDialog";
 import TermsContent from "../legal/TermsContent";
 import PrivacyContent from "../legal/PrivacyContent";
 import { errorStatus, isServerUnreachable } from "../../services/apiErrors";
+import { isValidPassword } from "../../utils/password";
 
 const RegisterForm = () => {
 
@@ -42,9 +43,9 @@ const RegisterForm = () => {
             setError(t("errors.PASSWORD_MISMATCH"));
             return;
         }
-    // Validates minimum password length requirement of 8 characters
-        if(password.length < 8) {
-            setError(t("errors.PASSWORD_TOO_SHORT"));
+    // Validates the password rule (same rule as the backend)
+        if (!isValidPassword(password)) {
+            setError(t("errors.PASSWORD_RULE"));
             return;
         }
     // Validates that the user accepted terms and conditions

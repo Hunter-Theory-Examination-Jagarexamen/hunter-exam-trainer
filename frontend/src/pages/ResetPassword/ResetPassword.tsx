@@ -4,6 +4,7 @@ import {useTranslation} from "react-i18next";
 import {Lock} from "lucide-react";
 import TinLidLayout from "../../components/auth/TinLidLayout";
 import {resetPassword} from "../../services/authService";
+import {isValidPassword} from "../../utils/password";
 
 const ResetPassword = () => {
     const {t} = useTranslation();
@@ -27,8 +28,8 @@ const ResetPassword = () => {
             setError(t("resetPassword.passwordMismatch"));
             return;
         }
-        if (password.length < 8 || new TextEncoder().encode(password).length > 72) {
-            setError(t("resetPassword.passwordLengthError"));
+        if (!isValidPassword(password)) {
+            setError(t("errors.PASSWORD_RULE"));
             return;
         }
         setIsLoading(true);

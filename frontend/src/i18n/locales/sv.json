@@ -75,7 +75,6 @@
     "requestNewLink": "Begär en ny återställningslänk",
     "backToLogin": "Tillbaka till inloggning",
     "passwordMismatch": "Lösenorden matchar inte.",
-    "passwordLengthError": "Lösenordet måste vara minst 8 tecken och högst 72 UTF-8-byte.",
     "defaultError": "Kunde inte återställa lösenordet. Försök igen."
   },
   "dashboard": {
@@ -259,7 +258,7 @@
   "errors": {
     "EMAIL_TAKEN": "E-postadressen är redan registrerad.",
     "INVALID_CREDENTIALS": "Fel e-postadress eller lösenord.",
-    "PASSWORD_TOO_SHORT": "Lösenordet är för kort.",
+    "PASSWORD_RULE": "Lösenordet måste vara 8–72 tecken långt (å, ä, ö och liknande tecken räknas som två).",
     "UNKNOWN_ERROR": "Ett oväntat fel uppstod.",
     "MISSING_FIELDS": "Vänligen fyll i alla fält.",
     "PASSWORD_MISMATCH": "Lösenorden matchar inte.",
