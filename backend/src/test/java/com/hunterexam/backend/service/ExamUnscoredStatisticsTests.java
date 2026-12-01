@@ -12,7 +12,6 @@ import com.hunterexam.backend.entity.AttemptType;
 import com.hunterexam.backend.entity.Question;
 import com.hunterexam.backend.entity.Role;
 import com.hunterexam.backend.entity.Subject;
-import com.hunterexam.backend.entity.SubjectStats;
 import com.hunterexam.backend.entity.User;
 import com.hunterexam.backend.exception.ConflictException;
 import com.hunterexam.backend.exception.ExamTimeLimitExceededException;
@@ -20,8 +19,8 @@ import com.hunterexam.backend.repository.AttemptQuestionRepository;
 import com.hunterexam.backend.repository.AttemptRepository;
 import com.hunterexam.backend.repository.QuestionRepository;
 import com.hunterexam.backend.repository.SubjectRepository;
-import com.hunterexam.backend.repository.SubjectStatsRepository;
 import com.hunterexam.backend.repository.UserRepository;
+import com.hunterexam.backend.repository.projection.CountedAnswer;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -63,7 +62,6 @@ class ExamUnscoredStatisticsTests {
     @Autowired private QuestionRepository questions;
     @Autowired private AttemptRepository attempts;
     @Autowired private AttemptQuestionRepository attemptQuestions;
-    @Autowired private SubjectStatsRepository subjectStats;
     @Autowired private PasswordEncoder passwordEncoder;
     @Autowired private EntityManager entityManager;
 
@@ -142,9 +140,6 @@ class ExamUnscoredStatisticsTests {
             }
             attemptQuestions.saveAndFlush(row);
         }
-        if (!subjectStats.existsByUserAndSubject(student, subject)) {
-            subjectStats.saveAndFlush(new SubjectStats(student, subject));
-        }
         return exam;
     }
 
@@ -155,24 +150,16 @@ class ExamUnscoredStatisticsTests {
     }
 
     /**
-     * The student's totals in the subject used by these tests, read as a
-     * later request would see them: the totals are updated with a bulk
-     * UPDATE that skips the persistence context, so flush the pending
-     * entity writes and clear the session first — otherwise a managed
-     * {@link SubjectStats} still holds its pre-update state.
+     * The student's counted answers, as the statistics read them, after
+     * flushing pending writes and clearing the session so the query sees
+     * what a later request would see.
      */
     private Totals totals() {
         entityManager.flush();
         entityManager.clear();
-        List<Object[]> rows = entityManager.createQuery(
-                        "SELECT s.answered, s.correct FROM SubjectStats s"
-                                + " WHERE s.user.id = :userId AND s.subject.id = :subjectId",
-                        Object[].class)
-                .setParameter("userId", student.getId())
-                .setParameter("subjectId", subject.getId())
-                .getResultList();
-        assertThat(rows).hasSize(1);
-        return new Totals((Long) rows.getFirst()[0], (Long) rows.getFirst()[1]);
+        List<CountedAnswer> counted = attemptQuestions.findCountedAnswers(student);
+        return new Totals(counted.size(),
+                counted.stream().filter(CountedAnswer::isCorrect).count());
     }
 
     private record Totals(long answered, long correct) {}

@@ -9,7 +9,6 @@ import com.hunterexam.backend.entity.AttemptQuestion;
 import com.hunterexam.backend.entity.AttemptType;
 import com.hunterexam.backend.entity.Question;
 import com.hunterexam.backend.entity.Subject;
-import com.hunterexam.backend.entity.SubjectStats;
 import com.hunterexam.backend.entity.User;
 import com.hunterexam.backend.exception.ConflictException;
 import com.hunterexam.backend.exception.NotFoundException;
@@ -17,7 +16,6 @@ import com.hunterexam.backend.repository.AttemptQuestionRepository;
 import com.hunterexam.backend.repository.AttemptRepository;
 import com.hunterexam.backend.repository.QuestionRepository;
 import com.hunterexam.backend.repository.SubjectRepository;
-import com.hunterexam.backend.repository.SubjectStatsRepository;
 import com.hunterexam.backend.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -41,7 +39,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
-import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -63,7 +60,6 @@ class PracticeAttemptServiceTests {
     @Mock AttemptQuestionRepository attemptQuestionRepository;
     @Mock QuestionRepository questionRepository;
     @Mock SubjectRepository subjectRepository;
-    @Mock SubjectStatsRepository subjectStatsRepository;
     @Mock UserRepository userRepository;
 
     private PracticeAttemptService service;
@@ -74,7 +70,7 @@ class PracticeAttemptServiceTests {
     void setUp() {
         service = new PracticeAttemptService(attemptRepository, attemptQuestionRepository,
                 questionRepository, subjectRepository,
-                subjectStatsRepository, userRepository);
+                userRepository);
 
         user = user(1L);
         subject = new Subject();
@@ -146,7 +142,6 @@ class PracticeAttemptServiceTests {
             saved.setId(ATTEMPT_ID);
             return saved;
         });
-        when(subjectStatsRepository.existsByUserAndSubject(user, subject)).thenReturn(true);
 
         PracticeStartResponse response = service.start(5L, EMAIL);
 
@@ -167,24 +162,6 @@ class PracticeAttemptServiceTests {
     }
 
     @Test
-    void start_createsSubjectStatsRow_whenStudentHasNone() {
-        when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
-        when(subjectRepository.findById(5L)).thenReturn(Optional.of(subject));
-        when(questionRepository.findBySubjectId(5L)).thenReturn(List.of(question(100L)));
-        when(attemptRepository.save(any(Attempt.class))).thenAnswer(call -> call.getArgument(0));
-        when(subjectStatsRepository.existsByUserAndSubject(user, subject)).thenReturn(false);
-
-        service.start(5L, EMAIL);
-
-        ArgumentCaptor<SubjectStats> stats = ArgumentCaptor.forClass(SubjectStats.class);
-        verify(subjectStatsRepository).save(stats.capture());
-        assertEquals(user, stats.getValue().getUser());
-        assertEquals(subject, stats.getValue().getSubject());
-        assertEquals(0, stats.getValue().getAnswered());
-        assertEquals(0, stats.getValue().getCorrect());
-    }
-
-    @Test
     void start_closesEarlierRunningRound() {
         Attempt leftRound = runningAttempt(user);
         AttemptQuestion answered = new AttemptQuestion(leftRound, question(100L), 0);
@@ -197,7 +174,6 @@ class PracticeAttemptServiceTests {
                 .thenReturn(List.of(leftRound));
         when(attemptQuestionRepository.findByAttemptIdOrderByPosition(ATTEMPT_ID)).thenReturn(List.of(answered));
         when(attemptRepository.save(any(Attempt.class))).thenAnswer(call -> call.getArgument(0));
-        when(subjectStatsRepository.existsByUserAndSubject(user, subject)).thenReturn(true);
 
         service.start(5L, EMAIL);
 
@@ -212,7 +188,6 @@ class PracticeAttemptServiceTests {
         when(subjectRepository.findById(5L)).thenReturn(Optional.of(subject));
         when(questionRepository.findBySubjectId(5L)).thenReturn(List.of(question(100L)));
         when(attemptRepository.save(any(Attempt.class))).thenAnswer(call -> call.getArgument(0));
-        when(subjectStatsRepository.existsByUserAndSubject(user, subject)).thenReturn(true);
 
         service.start(5L, EMAIL);
 
@@ -255,7 +230,6 @@ class PracticeAttemptServiceTests {
             saved.setId(ATTEMPT_ID);
             return saved;
         });
-        when(subjectStatsRepository.existsByUserAndSubject(eq(user), any(Subject.class))).thenReturn(true);
     }
 
     @Test
@@ -290,9 +264,6 @@ class PracticeAttemptServiceTests {
             assertFalse(rows.getValue().get(position).isAnswered());
         }
 
-        // Every subject of the round gets a totals row, so answers can update it.
-        verify(subjectStatsRepository).existsByUserAndSubject(user, subject);
-        verify(subjectStatsRepository).existsByUserAndSubject(user, other);
     }
 
     @Test
@@ -313,7 +284,6 @@ class PracticeAttemptServiceTests {
         // The round-robin picks one question per subject first, so the small
         // subject is represented even though the big one could fill the round.
         assertTrue(ids.contains(200L));
-        verify(subjectStatsRepository).existsByUserAndSubject(user, small);
     }
 
     @Test
@@ -342,7 +312,6 @@ class PracticeAttemptServiceTests {
         when(attemptQuestionRepository.findByAttemptIdOrderByPosition(ATTEMPT_ID))
                 .thenReturn(List.of(answered));
         when(attemptRepository.save(any(Attempt.class))).thenAnswer(call -> call.getArgument(0));
-        when(subjectStatsRepository.existsByUserAndSubject(user, subject)).thenReturn(true);
 
         service.startRandom(EMAIL);
 
@@ -353,9 +322,8 @@ class PracticeAttemptServiceTests {
     // ---------- answer ----------
 
     @Test
-    void answer_correct_savesAnswerAndAddsOneCorrectToStats() {
+    void answer_correct_savesTheAnswer() {
         AttemptQuestion row = givenRoundWithQuestion(runningAttempt(user));
-        when(subjectStatsRepository.addAnswer(eq(user), eq(subject), eq(1L), any())).thenReturn(1);
 
         PracticeAnswerResponse response = service.answer(ATTEMPT_ID, 100L, "B", EMAIL);
 
@@ -369,38 +337,15 @@ class PracticeAttemptServiceTests {
     }
 
     @Test
-    void answer_wrong_savesAnswerAndAddsZeroCorrectToStats() {
+    void answer_wrong_savesTheAnswer() {
         AttemptQuestion row = givenRoundWithQuestion(runningAttempt(user));
-        when(subjectStatsRepository.addAnswer(eq(user), eq(subject), eq(0L), any())).thenReturn(1);
 
         PracticeAnswerResponse response = service.answer(ATTEMPT_ID, 100L, "C", EMAIL);
 
         assertFalse(response.isCorrect());
         assertEquals("B", response.getCorrectOption());
         assertFalse(row.getCorrect());
-        verify(subjectStatsRepository).addAnswer(eq(user), eq(subject), eq(0L), any());
-    }
-
-    @Test
-    void answer_inARandomRound_updatesTheTotalsOfThatQuestionsOwnSubject() {
-        // A mixed round: the answered question belongs to another subject than
-        // the one the student practised most, so the answer must count there.
-        Subject other = subject(6L, "Jaktvård");
-        Attempt randomRound = new Attempt(user, AttemptType.RANDOM_PRACTICE, LocalDateTime.now());
-        randomRound.setId(ATTEMPT_ID);
-        AttemptQuestion row = new AttemptQuestion(randomRound, question(100L, other), 0);
-
-        when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
-        when(attemptRepository.findById(ATTEMPT_ID)).thenReturn(Optional.of(randomRound));
-        when(attemptQuestionRepository.findByAttemptIdAndQuestionId(ATTEMPT_ID, 100L))
-                .thenReturn(Optional.of(row));
-        when(subjectStatsRepository.addAnswer(eq(user), eq(other), eq(1L), any())).thenReturn(1);
-
-        PracticeAnswerResponse response = service.answer(ATTEMPT_ID, 100L, "B", EMAIL);
-
-        assertTrue(response.isCorrect());
-        verify(subjectStatsRepository).addAnswer(eq(user), eq(other), eq(1L), any());
-        verify(subjectStatsRepository, never()).addAnswer(eq(user), eq(subject), anyLong(), any());
+        verify(attemptQuestionRepository).save(row);
     }
 
     @Test
@@ -440,15 +385,7 @@ class PracticeAttemptServiceTests {
 
         assertThrows(ConflictException.class, () -> service.answer(ATTEMPT_ID, 100L, "B", EMAIL));
         assertEquals("A", row.getChosenOption());
-        verify(subjectStatsRepository, never()).addAnswer(any(), any(), anyLong(), any());
-    }
-
-    @Test
-    void answer_throwsIllegalState_whenSubjectStatsRowIsMissing() {
-        givenRoundWithQuestion(runningAttempt(user));
-        when(subjectStatsRepository.addAnswer(eq(user), eq(subject), eq(1L), any())).thenReturn(0);
-
-        assertThrows(IllegalStateException.class, () -> service.answer(ATTEMPT_ID, 100L, "B", EMAIL));
+        verify(attemptQuestionRepository, never()).save(any());
     }
 
     // ---------- finish ----------

@@ -6,13 +6,11 @@ import com.hunterexam.backend.entity.AttemptType;
 import com.hunterexam.backend.entity.Question;
 import com.hunterexam.backend.entity.Role;
 import com.hunterexam.backend.entity.Subject;
-import com.hunterexam.backend.entity.SubjectStats;
 import com.hunterexam.backend.entity.User;
 import com.hunterexam.backend.repository.AttemptQuestionRepository;
 import com.hunterexam.backend.repository.AttemptRepository;
 import com.hunterexam.backend.repository.QuestionRepository;
 import com.hunterexam.backend.repository.SubjectRepository;
-import com.hunterexam.backend.repository.SubjectStatsRepository;
 import com.hunterexam.backend.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -63,7 +61,6 @@ class StudentResultSharingIntegrationTests {
     @Autowired QuestionRepository questions;
     @Autowired AttemptRepository attempts;
     @Autowired AttemptQuestionRepository attemptQuestions;
-    @Autowired SubjectStatsRepository subjectStats;
     @Autowired PasswordEncoder encoder;
 
     private Subject subject;
@@ -95,12 +92,6 @@ class StudentResultSharingIntegrationTests {
      * and one scored mock exam, 1 of 2 correct (50 %).
      */
     private void giveResults(User student) {
-        SubjectStats stats = new SubjectStats(student, subject);
-        stats.setAnswered(10);
-        stats.setCorrect(8);
-        stats.setLastAnsweredAt(LocalDateTime.now().minusDays(1));
-        subjectStats.saveAndFlush(stats);
-
         LocalDateTime examTime = LocalDateTime.now().minusDays(2);
         Attempt exam = new Attempt(student, AttemptType.MOCK_EXAM, examTime.minusMinutes(30));
         exam.setFinishedAt(examTime);
