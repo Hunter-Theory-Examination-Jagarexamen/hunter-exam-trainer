@@ -294,4 +294,26 @@ class AttemptQuestionRepositoryTests {
                 student.getId(), t.minusHours(2),
                 other.getId(), t.minusMinutes(5)), last);
     }
+
+    @Test
+    void answeredQuestionsAndLastActivityForPracticeAndMockExams() {
+        // Arrange: practice on questions 1 and 2, then a scored mock exam that
+        // answers 1, 2 and 3 again later: question 1 and 2 are answered twice
+        LocalDateTime t = now.truncatedTo(ChronoUnit.SECONDS);
+        saveRound(student, AttemptType.SUBJECT_PRACTICE,
+                t.minusDays(1), t.minusDays(1), t.minusDays(1), false,
+                true, false, null, null);
+        saveRound(student, AttemptType.MOCK_EXAM,
+                t.minusHours(1), t.minusMinutes(30), t.minusMinutes(20), true,
+                true, true, false, null);
+
+        // Act
+        long answered = attemptQuestions.countAnsweredQuestions(student);
+        List<LastAnswer> last = attemptQuestions.findLastCountedAnswers(List.of(student));
+
+        // Assert: 5 answers on 3 different questions; last activity is the
+        // exam's answer time
+        assertEquals(3, answered);
+        assertEquals(List.of(new LastAnswer(student.getId(), t.minusMinutes(30))), last);
+    }
 }
