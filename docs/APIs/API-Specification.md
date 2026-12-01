@@ -418,8 +418,10 @@ value gives `400`.
   `X-Refreshed-Token` header containing a fresh JWT, valid for 60 minutes
   from that request. It is sent when the current token is more than
   1 minute old (1/60 of the token lifetime). Clients should replace their
-  stored token with it. Users are therefore logged out **59 to 60 minutes**
-  after their last request. The backend exposes this header via CORS
+  stored token with it. Users are therefore logged out **about 1 hour**
+  after their last request: 60 to 61 minutes, because the token check
+  accepts a token up to 60 seconds after its expiry (Spring's default
+  clock skew). The backend exposes this header via CORS
   (`Access-Control-Expose-Headers`) so the browser can read it.
 
 
