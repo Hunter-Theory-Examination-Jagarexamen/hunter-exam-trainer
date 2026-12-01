@@ -3,21 +3,22 @@ package com.hunterexam.backend.security;
 import com.hunterexam.backend.entity.Role;
 import com.hunterexam.backend.entity.User;
 import com.hunterexam.backend.repository.UserRepository;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.io.Decoders;
+import io.jsonwebtoken.security.Keys;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 
-import org.springframework.test.web.servlet.MvcResult;
-
+import javax.crypto.SecretKey;
 import java.time.LocalDateTime;
+import java.util.Date;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
 @ActiveProfiles("test")
@@ -26,34 +27,39 @@ class ActiveSessionRefreshIntegrationTest {
 
     @Autowired MockMvc mockMvc;
     @Autowired UserRepository userRepository;
-    @Autowired JwtService jwtService;
+
+    @org.springframework.beans.factory.annotation.Value("${jwt.secret}")
+    String jwtSecret;
 
     @Test
-    void activeSessionGetsRefreshedOnRequest() throws Exception {
-        // Fresh user, so UserExistsJwtAuthenticationConverter passes.
+    void oldTokenGetsANewOneInTheHeader() throws Exception {
+        // 1. Create a user
         User user = new User();
-        user.setEmail("refresh-test@example.test");
-        user.setFullName("Refresh Test");
+        user.setEmail("old-token-test@example.test");
+        user.setFullName("Old Token");
         user.setPassword("x");
         user.setRole(Role.STUDENT);
         user.setCreatedAt(LocalDateTime.now());
         userRepository.save(user);
 
-        // Simulate a 40-minute-old token, which is past the refresh threshold.
-        String staleToken = jwtService.generateToken(user.getEmail(), "STUDENT");
-        // We can't easily backdate the generated token here, so instead:
-        // the filter only refreshes when age >= 30 min. Generate and wait is not viable in a fast test,
-        // so instead test the real path via JwtServiceTests and only assert the integration wiring here.
+        // 2. Create a token that was issued 56 minutes ago (past the 55-minute threshold)
+        SecretKey key = Keys.hmacShaKeyFor(Decoders.BASE64.decode(jwtSecret));
+        String staleToken = Jwts.builder()
+            .subject(user.getEmail())
+            .claim("role", "STUDENT")
+            .issuedAt(new Date(System.currentTimeMillis() - (56 * 60 * 1000)))
+            .expiration(new Date(System.currentTimeMillis() + (4 * 60 * 1000)))
+            .signWith(key, Jwts.SIG.HS256)
+            .compact();
 
-        // Assert the token works.
-        MvcResult result = mockMvc.perform(get("/api/users/me")
-                .header("Authorization", "Bearer " + staleToken)
-                .accept(MediaType.APPLICATION_JSON))
-            .andExpect(status().isOk())
+        // 3. Hit the endpoint
+        var result = mockMvc.perform(get("/api/users/me")
+                .header("Authorization", "Bearer " + staleToken))
             .andReturn();
 
-        // A fresh token isn't due yet, so the response should NOT carry the
-        // refresh header. This proves we don't refresh on every request.
-        assertThat(result.getResponse().getHeader(TokenRefreshFilter.REFRESH_HEADER)).isNull();
+        // 4. Assert the new token is in the header
+        String refreshedToken = result.getResponse().getHeader(TokenRefreshFilter.REFRESH_HEADER);
+        assertThat(refreshedToken).isNotBlank();
+        assertThat(refreshedToken).isNotEqualTo(staleToken);
     }
 }
