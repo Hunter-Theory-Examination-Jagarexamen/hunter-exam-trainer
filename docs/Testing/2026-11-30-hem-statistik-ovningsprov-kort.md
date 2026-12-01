@@ -91,6 +91,7 @@ The tests describe the new grouping and the change satisfies them. Remaining for
 - Computer and phone (393 px): the four tiles show in petrol, navy, plum and leather, two per row on the phone. The statistics cards stay dark, so they do not look like tiles.
 - Each tile opens its page.
 - In the Övningsprov card the labels are on the left and the numbers on the right, on both Hem and Statistik.
-- Not yet tested: a new user with no results, and a short phone (for example 375 x 667).
+- A new user with no results: Hem shows "Ingen aktivitet än" and the Övningsprov card shows zeros, with no errors.
+- Not yet tested: a short phone (for example 375 x 667).
 
-**Conclusion:** The layout works on a computer and a phone. Remaining for #264: the decision about the quick-action buttons, and testing as a new user and on a short phone.
+**Conclusion:** The layout works on a computer and a phone, also for a new user. Remaining: a check on a short phone. The quick-action buttons are left as they are.
