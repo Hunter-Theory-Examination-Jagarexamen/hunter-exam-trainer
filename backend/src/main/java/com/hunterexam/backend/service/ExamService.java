@@ -9,6 +9,7 @@ import com.hunterexam.backend.entity.AttemptQuestion;
 import com.hunterexam.backend.entity.AttemptType;
 import com.hunterexam.backend.entity.Question;
 import com.hunterexam.backend.entity.Subject;
+import com.hunterexam.backend.entity.MockExamTiming;
 import com.hunterexam.backend.entity.SubjectStats;
 import com.hunterexam.backend.entity.User;
 import com.hunterexam.backend.domain.ExamScoring;
@@ -65,7 +66,7 @@ import java.util.stream.Collectors;
 @Service
 public class ExamService {
 
-    private static final long EXAM_TIME_LIMIT_MINUTES = 60;
+    private static final long EXAM_TIME_LIMIT_MINUTES = MockExamTiming.TIME_LIMIT_MINUTES;
 
     /**
      * A short grace period after the time limit, so a submit that arrives
@@ -74,7 +75,7 @@ public class ExamService {
      * {@code limit + grace} minutes after the exam's start ever count
      * (#187), and the progress chart applies the same bound.
      */
-    private static final long SUBMIT_GRACE_MINUTES = 2;
+    private static final long SUBMIT_GRACE_MINUTES = MockExamTiming.GRACE_MINUTES;
     /**
      * "Introduktion" questions are not part of the real theory exam (they
      * introduce the course, and one has a joke option), so they are left
