@@ -273,8 +273,8 @@ The system shall provide each user with a personal profile containing account in
 | FR-053 | The system shall let students choose, per result category, which of their results course leaders may see, and let them change that choice at any time. | High |
 
 Result sharing granularity (#125): two categories — **subject statistics**
-(the per-subject totals mix practice and mock exam answers, so those cannot be
-separated) and **mock exam results**. The default is **private** for new and
+(the per-subject statistics count practice and mock exam answers together, so
+those cannot be separated) and **mock exam results**. The default is **private** for new and
 existing students: nothing is shared until the student opts in. Students always
 see all of their own results; the sharing choice only controls what course
 leaders receive. These are technical controls, not a guarantee of GDPR
