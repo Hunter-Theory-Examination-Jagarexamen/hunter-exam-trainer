@@ -25,9 +25,10 @@ public class JwtService {
      * <p>
      * A refreshed token is valid for a full lifetime from that request, so a
      * student is logged out between "lifetime - refresh age" and "lifetime"
-     * after their last request: 59 to 60 minutes. Written as a share of the
-     * lifetime so a shortened lifetime (e.g. for a manual test) keeps the
-     * same behaviour.
+     * after their last request: 59 to 60 minutes, plus up to 60 seconds of
+     * clock skew allowed by the token check (Spring's default), so about
+     * 1 hour. Written as a share of the lifetime so a shortened lifetime
+     * (e.g. for a manual test) keeps the same behaviour.
      */
     private static final long REFRESH_AFTER_MILLIS = TOKEN_LIFETIME_MILLIS / 60;
 
