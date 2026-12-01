@@ -50,15 +50,15 @@ const SummaryCards = () => {
     return (
         <div className="statistics-cards">
             <Card title={t("statistics.cardMockExams")}>
-                <div>
+                <div className="card-row">
                     <span>{t("statistics.mockExamCount")}</span>
                     <span>{data.mockExams}</span>
                 </div>
-                <div>
+                <div className="card-row">
                     <span>{t("statistics.mockExamAverage")}</span>
                     <span>{data.averageScore}%</span>
                 </div>
-                <div>
+                <div className="card-row">
                     <span>{t("statistics.mockExamBest")}</span>
                     <span>{data.bestScore}%</span>
                 </div>
