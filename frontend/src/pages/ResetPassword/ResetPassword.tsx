@@ -56,7 +56,7 @@ const ResetPassword = () => {
                 {/* A notice that stands on its own: wine box (#259 pattern) */}
                 {!validToken && <p role="alert" className="auth-notice">{t("resetPassword.invalidToken")}</p>}
                 {validToken && !message && (
-                    <form onSubmit={handleSubmit}>
+                    <form onSubmit={handleSubmit} noValidate>
                         <div className="form-field">
                             <label htmlFor="password">{t("resetPassword.passwordLabel")}</label>
                             <div className="input-wrapper">

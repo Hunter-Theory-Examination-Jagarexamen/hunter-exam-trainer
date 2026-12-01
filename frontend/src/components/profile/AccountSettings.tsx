@@ -27,6 +27,11 @@ const AccountSettings = () => {
         setMessage("");
         setError("");
 
+        if (!currentPassword || !newPassword || !confirmPassword) {
+            setError(t("errors.MISSING_FIELDS"));
+            return;
+        }
+
         if (newPassword !== confirmPassword) {
             setError(t("profile.passwordMismatch"));
             return;
@@ -97,6 +102,7 @@ const AccountSettings = () => {
                     <form
                         className="change-password-form"
                         onSubmit={handleChangePassword}
+                        noValidate
                     >
                         <div className="form-group">
                             <label htmlFor="currentPassword">
