@@ -1,14 +1,12 @@
 import {useEffect, useState} from "react";
-import {useNavigate} from "react-router-dom";
+import {Link} from "react-router-dom";
 import {useTranslation} from "react-i18next";
 import {Lock} from "lucide-react";
-import logo from "../../assets/images/logo.svg";
-import "../../styles/auth.css";
+import TinLidLayout from "../../components/auth/TinLidLayout";
 import {resetPassword} from "../../services/authService";
 
 const ResetPassword = () => {
     const {t} = useTranslation();
-    const navigate = useNavigate();
     const [token] = useState(() => new URLSearchParams(window.location.hash.slice(1)).get("token") ?? "");
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
@@ -47,21 +45,14 @@ const ResetPassword = () => {
     };
 
     return (
-        <div className="auth-page login">
-            <div className="auth-brand-panel">
-                <div className="auth-brand-content">
-                    <div className="auth-logo"><img src={logo} alt={t("brand.logoAlt")} /></div>
-                    <h1>{t("brand.title")}</h1>
-                    <p>{t("resetPassword.brandSubtitle")}</p>
-                </div>
-            </div>
+        <TinLidLayout showEmblem={false}>
             <div className="auth-form-container">
                 <div className="auth-form-header">
-                    <div className="auth-mobile-logo"><img src={logo} alt={t("brand.logoAlt")} /></div>
                     <h2>{t("resetPassword.title")}</h2>
                     <p>{t("resetPassword.subtitle")}</p>
                 </div>
-                {!validToken && <p role="alert">{t("resetPassword.invalidToken")}</p>}
+                {/* A notice that stands on its own: wine box (#259 pattern) */}
+                {!validToken && <p role="alert" className="auth-notice">{t("resetPassword.invalidToken")}</p>}
                 {validToken && !message && (
                     <form onSubmit={handleSubmit}>
                         <div className="form-field">
@@ -82,17 +73,19 @@ const ResetPassword = () => {
                                        onChange={(e) => setConfirmPassword(e.target.value)} />
                             </div>
                         </div>
-                        {error && <p role="alert" className="auth-message-error">{error}</p>}
+                        {error && <p role="alert" className="auth-message auth-message-error">{error}</p>}
                         <button type="submit" className="btn btn-primary auth-primary-button" disabled={isLoading}>
                             {isLoading ? t("resetPassword.submittingButton") : t("resetPassword.submitButton")}
                         </button>
                     </form>
                 )}
                 {message && <div className="forgot-message" role="status">{message}</div>}
-                {!message && <p className="auth-switch"><button type="button" onClick={() => navigate("/forgot-password")}>{t("resetPassword.requestNewLink")}</button></p>}
-                <p className="auth-switch"><button type="button" onClick={() => navigate("/login")}>{t("resetPassword.backToLogin")}</button></p>
+                <nav className="tin-links">
+                    {!message && <Link to="/forgot-password">{t("resetPassword.requestNewLink")}</Link>}
+                    <Link to="/login">{t("resetPassword.backToLogin")}</Link>
+                </nav>
             </div>
-        </div>
+        </TinLidLayout>
     );
 };
 

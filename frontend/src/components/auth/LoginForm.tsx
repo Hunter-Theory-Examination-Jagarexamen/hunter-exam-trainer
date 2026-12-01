@@ -1,7 +1,6 @@
 import {useEffect, useState} from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import {Eye, EyeOff, Lock, Mail} from "lucide-react";
-import logo from "../../assets/images/logo.svg";
 import "../../styles/auth.css";
 import {
     checkGoogleLoginEnabled,
@@ -83,14 +82,6 @@ const LoginForm = ({ notice }: LoginFormProps) => {
     return (
         <div className="auth-form-container">
 
-            <div className="auth-form-header">
-                <div className="auth-mobile-logo">
-                    <img src={logo} alt={t("brand.logoAlt")} />
-                </div>
-                <h2>{t("auth.welcomeBack")}</h2>
-                <p>{t("auth.loginSubtitle")}</p>
-            </div>
-
             {notice && (
                 <p role="alert" className="auth-notice">{notice}</p>
             )}
@@ -146,15 +137,6 @@ const LoginForm = ({ notice }: LoginFormProps) => {
 
                 </div>
 
-                <div className="forgot-password">
-                    <button
-                        type="button"
-                        onClick={() => navigate("/forgot-password")}
-                    >
-                        {t("auth.forgotPassword")}
-                    </button>
-                </div>
-
                 {error && (
                     <p role="alert" className="auth-message auth-message-error">
                         {error}
@@ -189,15 +171,11 @@ const LoginForm = ({ notice }: LoginFormProps) => {
                 </>
             )}
 
-            <p className="auth-switch">
-                {t("auth.noAccount")}{" "}
-                <button
-                    type="button"
-                    onClick={() => navigate("/register")}
-                >
-                    {t("auth.goToRegister")}
-                </button>
-            </p>
+            {/* The two links at the bottom of the lid (mockup) */}
+            <nav className="tin-links">
+                <Link to="/forgot-password">{t("auth.forgotPassword")}</Link>
+                <Link to="/register">{t("auth.createAccountLink")}</Link>
+            </nav>
         </div>
     );
 };
