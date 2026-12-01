@@ -75,3 +75,22 @@ The tests describe the new grouping and the change satisfies them. Remaining for
 - Not yet tested in the running app. The tiles have no styling yet (layout and tap targets are the next step of #264).
 
 **Conclusion:** Each tile links to the right page. Remaining: layout and CSS, the decision about the quick-action buttons, and a manual test on a phone and a computer.
+
+## Hem layout and the Övningsprov card rows
+
+**What and why:** The tiles got a layout (two per row on a phone, four on a computer, 110 px high so tap targets are well over 44 px), and the rows in the Övningsprov card got a label on the left and the number on the right. The tile colours are read from the `--color-section-*` variables, so a colour change is one line in `variables.css`. These are CSS and markup changes only, with no new text and no new test.
+
+**How:**
+1. Run `npx vitest run`.
+2. Run the backend and `npm run dev`, log in, and open Hem and Statistik.
+3. Look at Hem on a computer and in the browser's device mode (iPhone 16, 393 px wide).
+4. Tap each tile.
+
+**Result:**
+- Full run: 55 files, 360 tests passed. One run had a timeout in `SubjectIntegration` (5 s) while the computer was busy; it passed alone and on the next full run.
+- Computer and phone (393 px): the four tiles show in petrol, navy, plum and leather, two per row on the phone. The statistics cards stay dark, so they do not look like tiles.
+- Each tile opens its page.
+- In the Övningsprov card the labels are on the left and the numbers on the right, on both Hem and Statistik.
+- Not yet tested: a new user with no results, and a short phone (for example 375 x 667).
+
+**Conclusion:** The layout works on a computer and a phone. Remaining for #264: the decision about the quick-action buttons, and testing as a new user and on a short phone.
