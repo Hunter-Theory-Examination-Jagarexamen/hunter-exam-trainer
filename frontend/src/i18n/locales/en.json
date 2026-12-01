@@ -75,7 +75,6 @@
     "requestNewLink": "Request a new reset link",
     "backToLogin": "Back to login",
     "passwordMismatch": "Passwords do not match.",
-    "passwordLengthError": "Password must be at least 8 characters and at most 72 UTF-8 bytes.",
     "defaultError": "Could not reset password. Please try again."
   },
   "dashboard": {
@@ -149,6 +148,7 @@
     "passwordMismatch": "The new password and confirmation do not match.",
     "passwordSuccess": "Password has been changed",
     "defaultPasswordError": "Could not change password. Please try again.",
+    "currentPasswordIncorrect": "Current password is incorrect.",
     "userInformationTitle": "User information",
     "loadingUser": "Loading user details...",
     "userNotAvailable": "User details are not available.",
@@ -259,7 +259,8 @@
   "errors": {
     "EMAIL_TAKEN": "Email already registered.",
     "INVALID_CREDENTIALS": "Invalid email or password.",
-    "PASSWORD_TOO_SHORT": "Password is too short.",
+    "PASSWORD_TOO_SHORT": "Password must be at least 8 characters long.",
+    "PASSWORD_TOO_LONG": "Password is too long.",
     "UNKNOWN_ERROR": "An unexpected error occurred.",
     "MISSING_FIELDS": "Please fill in all fields.",
     "PASSWORD_MISMATCH": "Passwords do not match.",

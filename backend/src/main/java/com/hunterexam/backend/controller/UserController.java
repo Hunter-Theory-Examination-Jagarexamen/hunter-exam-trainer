@@ -68,7 +68,7 @@ public class UserController {
     @PutMapping("/me/password")
     public ResponseEntity<String> changePassword(
         Authentication authentication,
-        @RequestBody ChangePasswordRequest request) {
+        @Valid @RequestBody ChangePasswordRequest request) {
         try {
             userService.changePassword(
                 authentication.getName(),

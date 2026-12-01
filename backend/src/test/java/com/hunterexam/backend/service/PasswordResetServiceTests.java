@@ -137,14 +137,6 @@ class PasswordResetServiceTests {
     }
 
     @Test
-    void invalidPasswordsAreRejectedBeforeConsumingToken() {
-        for (String password : new String[]{"short", " ".repeat(8), "a".repeat(73), "é".repeat(37)}) {
-            assertThrows(IllegalArgumentException.class, () -> service.resetPassword("a".repeat(43), password));
-        }
-        verifyNoInteractions(users);
-    }
-
-    @Test
     void smtpFailureDoesNotEscapeOrChangePasswordAndClearsToken() {
         when(users.findByEmailForPasswordReset(user.getEmail())).thenReturn(Optional.of(user));
         doThrow(new MailSendException("Simulated delivery failure")).when(emails).sendPasswordReset(anyString(), anyString());

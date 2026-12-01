@@ -53,6 +53,21 @@ paths have no write handlers anymore: an ADMIN call to them answers
 `403`/`401` by the security rules before dispatch. Reads stay on
 `GET /api/subjects` and `GET /api/subjects/{id}` for any authenticated user.
 
+## Passwords: the rule on every endpoint that sets one
+
+`POST /api/auth/register` (`password`), `POST /api/auth/reset-password`
+(`newPassword`) and `PUT /api/users/me/password` (`newPassword`) all use the
+same rule:
+
+- required and not only spaces;
+- at least 8 characters;
+- at most 72 bytes in UTF-8 (BCrypt ignores anything after 72 bytes, so
+  longer passwords are rejected, not cut). Letters like å, ä, ö count as 2 bytes.
+
+A password that breaks the rule answers `400`. `PUT /api/users/me/password`
+also requires `currentPassword`; a wrong current password answers `400`.
+There is no rule about digits or symbols.
+
 ## Question management: request and response
 
 `POST /api/admin/questions` and `PUT /api/admin/questions/{id}` accept the same
