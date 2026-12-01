@@ -56,3 +56,22 @@ The tests describe the new grouping and the change satisfies them. Remaining for
 **Result:** Full run: 54 files, 356 tests passed. Not yet looked at in the running app.
 
 **Conclusion:** The colour is ready for the Profil tile.
+
+
+## Hem tiles
+
+**What and why:** Hem now has four tiles (Quiz, Övningsprov, Statistik, Profil) that lead to the main parts of the app. They are built from one list (route, text key, icon, section colour), so a new tile is one new line. The names and routes are the same as in the sidebar, so a page never has two names. We tested that each tile links to its page.
+
+**How:**
+1. Add `HomeTiles.test.tsx`: render `HomeTiles` in a `MemoryRouter` and check, for each tile, that a link with its name exists and has the right `href`.
+2. Run `npx vitest run HomeTiles` before the component exists. It must fail.
+3. Add `HomeTiles.tsx` and show it on Hem, above the cards.
+4. Run `npx vitest run HomeTiles` again, then `npx vitest run`.
+
+**Result:**
+- Before the component: the test file could not load ("Failed to resolve import").
+- After: 4 of 4 passed.
+- Full run: 55 files, 360 tests passed.
+- Not yet tested in the running app. The tiles have no styling yet (layout and tap targets are the next step of #264).
+
+**Conclusion:** Each tile links to the right page. Remaining: layout and CSS, the decision about the quick-action buttons, and a manual test on a phone and a computer.
