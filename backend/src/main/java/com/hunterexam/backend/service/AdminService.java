@@ -6,17 +6,17 @@ import com.hunterexam.backend.dto.LearnerSummaryResponse;
 import com.hunterexam.backend.dto.MockExamSummary;
 import com.hunterexam.backend.dto.SubjectPerformanceResponse;
 import com.hunterexam.backend.entity.Role;
-import com.hunterexam.backend.entity.SubjectStats;
 import com.hunterexam.backend.entity.User;
 import com.hunterexam.backend.exception.NotFoundException;
 import com.hunterexam.backend.repository.AttemptQuestionRepository;
 import com.hunterexam.backend.repository.FeedbackRepository;
 import com.hunterexam.backend.repository.QuestionRepository;
 import com.hunterexam.backend.repository.SubjectRepository;
-import com.hunterexam.backend.repository.SubjectStatsRepository;
 import com.hunterexam.backend.repository.UserRepository;
+import com.hunterexam.backend.repository.projection.LastAnswer;
 import com.hunterexam.backend.repository.projection.MockExamScore;
 import org.springframework.stereotype.Service;
+import com.hunterexam.backend.domain.ExamScoring;
 
 import java.time.LocalDateTime;
 import java.util.Comparator;
@@ -26,30 +26,27 @@ import java.util.stream.Stream;
 @Service
 public class AdminService {
 
-    private static final int PASS_CORRECT_ANSWERS = 60;
-    private static final int EXAM_TOTAL_QUESTIONS = 70;
-
     private final UserRepository userRepository;
     private final AttemptQuestionRepository attemptQuestionRepository;
     private final QuestionRepository questionRepository;
     private final SubjectRepository subjectRepository;
-    private final SubjectStatsRepository subjectStatsRepository;
     private final FeedbackRepository feedbackRepository;
+    private final StatisticsService statisticsService;
 
     public AdminService(
             UserRepository userRepository,
             AttemptQuestionRepository attemptQuestionRepository,
             QuestionRepository questionRepository,
             SubjectRepository subjectRepository,
-            SubjectStatsRepository subjectStatsRepository,
-            FeedbackRepository feedbackRepository
+            FeedbackRepository feedbackRepository,
+            StatisticsService statisticsService
     ) {
         this.userRepository = userRepository;
         this.attemptQuestionRepository = attemptQuestionRepository;
         this.questionRepository = questionRepository;
         this.subjectRepository = subjectRepository;
-        this.subjectStatsRepository = subjectStatsRepository;
         this.feedbackRepository = feedbackRepository;
+        this.statisticsService = statisticsService;
     }
 
     /**
@@ -80,6 +77,12 @@ public class AdminService {
 
     /**
      * Progress for one user (student or admin), for the admin's detail view.
+     * <p>
+     * Respects the student's sharing choices (#125): a category the student
+     * has not shared is {@code null} in the response and is never even read
+     * from the database, so hidden results cannot leak through the response,
+     * its totals or its timestamps. Students always see their own results
+     * through their own endpoints — only these admin reads are filtered.
      *
      * @throws NotFoundException if no user has this id
      */
@@ -87,27 +90,61 @@ public class AdminService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException("User not found"));
 
+        boolean shareSubjectStatistics = user.isShareSubjectStatistics();
+        boolean shareMockExamResults = user.isShareMockExamResults();
+
         // The repository queries take a list of users; here it's a list of one.
+        // Hidden categories are not queried at all: the mastery calculation
+        // and the answer totals are both behind the sharing flag.
         List<User> oneUser = List.of(user);
+        List<LastAnswer> lastAnswers = shareSubjectStatistics
+                ? attemptQuestionRepository.findLastCountedAnswers(oneUser)
+                : List.of();
+        List<SubjectPerformanceResponse> subjectMastery = shareSubjectStatistics
+                ? statisticsService.subjectMasteryFor(user)
+                : null;
+        List<MockExamScore> examScores = shareMockExamResults
+                ? attemptQuestionRepository.findScoredMockExams(oneUser)
+                : List.of();
+
         return buildLearnerProgress(
                 user,
-                subjectStatsRepository.findAnsweredByUserIn(oneUser),
-                attemptQuestionRepository.findScoredMockExams(oneUser));
+                subjectMastery,
+                lastAnswers,
+                examScores,
+                shareMockExamResults);
     }
 
     private LearnerProgressResponse buildLearnerProgress(
             User learner,
-            List<SubjectStats> subjectStats,
-            List<MockExamScore> examScores
+            List<SubjectPerformanceResponse> subjectMastery,
+            List<LastAnswer> lastAnswers,
+            List<MockExamScore> examScores,
+            boolean shareMockExamResults
     ) {
 
-        // Same calculation as the student's own Statistics page; weakest subject first.
-        List<SubjectPerformanceResponse> perSubject =
-                StatisticsService.toSubjectPerformance(subjectStats).stream()
-                        .sorted(Comparator.comparingLong(SubjectPerformanceResponse::getPercentage))
+        // null means "not shared by this student" — deliberately different
+        // from an empty list or MockExamSummary.empty(), which mean "shared,
+        // but there is no data yet", so hidden results are never shown as
+        // zero performance.
+        // Same numbers as the student's own Statistics page, weakest mastery
+        // first; subjects without questions come last (nothing to master yet).
+        List<SubjectPerformanceResponse> perSubject = subjectMastery == null
+                ? null
+                : subjectMastery.stream()
+                        .sorted(Comparator
+                                .comparingLong((SubjectPerformanceResponse row) ->
+                                        row.getTotal() == 0 ? 1 : 0)
+                                .thenComparingLong(SubjectPerformanceResponse::getPercentage))
                         .toList();
-        MockExamSummary mockExams = aggregateMockExams(examScores);
-        LocalDateTime lastActivity = computeLastActivity(subjectStats, examScores);
+        MockExamSummary mockExams = shareMockExamResults
+                ? aggregateMockExams(examScores)
+                : null;
+
+        // Last activity is derived from the same answers, so it is only
+        // computed from categories the student actually shares; with nothing
+        // shared there is no activity to report.
+        LocalDateTime lastActivity = computeLastActivity(lastAnswers, examScores);
 
         return new LearnerProgressResponse(
                 learner.getId(),
@@ -139,9 +176,7 @@ public class AdminService {
                 .max()
                 .orElse(0);
 
-        boolean latestPassed =
-                latest.total() == EXAM_TOTAL_QUESTIONS
-                        && latest.correct() >= PASS_CORRECT_ANSWERS;
+        boolean latestPassed = ExamScoring.isPassed(latest.correct(), latest.total());
 
         return new MockExamSummary(
                 examScores.size(),
@@ -153,19 +188,20 @@ public class AdminService {
     }
 
     /**
-     * The student's latest answer (practice or mock exam, from the subject
-     * totals) or latest mock exam submit, whichever is newest. An exam's
-     * answers are given before it is submitted, so its {@code finishedAt}
-     * is usually the later one.
+     * The student's latest counted answer (practice or mock exam) or latest
+     * mock exam submit, whichever is newest. An exam's answers are given
+     * before it is submitted, so its {@code finishedAt} is usually the later
+     * one. Callers pass only the categories the student shares, so hidden
+     * activity never shows up here.
      *
-     * @return null when the student has no answers and no exams
+     * @return null when the given categories have no answers and no exams
      */
     private LocalDateTime computeLastActivity(
-            List<SubjectStats> subjectStats,
+            List<LastAnswer> lastAnswers,
             List<MockExamScore> examScores
     ) {
-        Stream<LocalDateTime> answerTimes = subjectStats.stream()
-                .map(SubjectStats::getLastAnsweredAt);
+        Stream<LocalDateTime> answerTimes = lastAnswers.stream()
+                .map(LastAnswer::answeredAt);
         Stream<LocalDateTime> examTimes = examScores.stream()
                 .map(MockExamScore::finishedAt);
 

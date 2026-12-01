@@ -12,6 +12,7 @@ import apiClient from "../../api/apiClient.ts";
 import type { SubjectPerformance } from "../../types/subjectPerformance.ts";
 import ProgressOverTimeChart from "../../components/statistics/ProgressOverTimeChart";
 import type { ProgressPoint } from "../../types/progressOverTime.ts";
+import { summarizeSubjects } from "../../utils/subjectSummary.ts";
 
 const Statistics = () => {
     const { t } = useTranslation();
@@ -28,7 +29,7 @@ const Statistics = () => {
     const [progressOverTime, setProgressOverTime] = useState<ProgressPoint[]>([]);
     const [isLoadingProgressOverTime, setIsLoadingProgressOverTime] = useState(true);
     const [progressOverTimeError, setProgressOverTimeError] = useState("");
-    const [weeksRange, setWeeksRange] = useState(8);
+    const [weeksRange, setWeeksRange] = useState(4);
 
     useEffect(() => {
         const fetchRecentResults = async () => {
@@ -97,23 +98,7 @@ const Statistics = () => {
         void fetchProgressOverTime();
     }, [weeksRange, t]);
 
-    const strongestSubject =
-        subjectPerformance.length > 0
-            ? subjectPerformance.reduce((strongest, current) =>
-                current.percentage > strongest.percentage
-                    ? current
-                    : strongest
-            )
-            : null;
-
-    const needsImprovement =
-        subjectPerformance.length > 0
-            ? subjectPerformance.reduce((lowest, current) =>
-                current.percentage < lowest.percentage
-                    ? current
-                    : lowest
-            )
-            : null;
+    const summary = summarizeSubjects(subjectPerformance);
 
     return (
         <div className="statistics">
@@ -137,6 +122,7 @@ const Statistics = () => {
                         <option value={12}>{t("statistics.last12Weeks")}</option>
                     </select>
                 </div>
+                <p>{t("statistics.progressOverTimeDescription")}</p>
 
                 <div className="statistics-card">
                     {isLoadingProgressOverTime && <p>{t("statistics.loadingProgress")}</p>}
@@ -175,6 +161,8 @@ const Statistics = () => {
                                 <ProgressBar
                                     key={subject.subjectId}
                                     subject={subject.subjectName}
+                                    mastered={subject.mastered}
+                                    total={subject.total}
                                     percentage={subject.percentage}
                                     onClick={() =>
                                         navigate(`/practice/subjects/${subject.subjectId}`)
@@ -218,12 +206,12 @@ const Statistics = () => {
                 <h2>{t("statistics.performanceSummaryTitle")}</h2>
 
                 <div className="statistics-card">
-                    {subjectPerformance.length === 0 ? (
+                    {summary === null ? (
                         <p>{t("statistics.noSubjectPerformance")}</p>
                     ) : (
                         <PerformanceSummary
-                            strongestSubject={strongestSubject?.subjectName ?? ""}
-                            needsImprovement={needsImprovement?.subjectName ?? ""}
+                            strongestSubject={summary.strongest.subjectName}
+                            needsImprovement={summary.weakest?.subjectName}
                         />
                     )}
                 </div>

@@ -1,20 +1,43 @@
 package com.hunterexam.backend.repository;
 
-import com.hunterexam.backend.repository.projection.AnswerOutcome;
+import com.hunterexam.backend.repository.projection.CountedAnswer;
+import com.hunterexam.backend.repository.projection.LastAnswer;
 import com.hunterexam.backend.repository.projection.MockExamScore;
 import com.hunterexam.backend.entity.AttemptQuestion;
+import com.hunterexam.backend.entity.MockExamTiming;
 import com.hunterexam.backend.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
 public interface AttemptQuestionRepository extends JpaRepository<AttemptQuestion, Long> {
+
+    /**
+     * The one rule for which answers count toward the statistics, as a JPQL
+     * condition. Every practice answer counts. A mock exam answer counts when
+     * the exam was scored, or when it ended without a result and the answer
+     * was given within the exam's answer window
+     * ({@link MockExamTiming#ANSWER_WINDOW_MINUTES} minutes from its start).
+     * Unanswered rows and answers in exams still open don't count.
+     * <p>
+     * Every query that counts answers uses this condition, so the statistics
+     * can't drift apart. The query must name the answer {@code q} and its
+     * attempt {@code a}.
+     * <p>
+     * It is in brackets and starts and ends with a space, because a text
+     * block drops the space after the {@code AND} written before it.
+     */
+    String COUNTED_ANSWER = " (q.answeredAt IS NOT NULL"
+            + " AND (a.type <> com.hunterexam.backend.entity.AttemptType.MOCK_EXAM"
+            + " OR a.scored = true"
+            + " OR (a.finishedAt IS NOT NULL"
+            + " AND q.answeredAt <= (a.startedAt + "
+            + MockExamTiming.ANSWER_WINDOW_MINUTES + " minute)))) ";
 
     // Spring builds the query from the method name: WHERE attempt.id = ? AND question.id = ?
     Optional<AttemptQuestion> findByAttemptIdAndQuestionId(Long attemptId, Long questionId);
@@ -43,22 +66,52 @@ public interface AttemptQuestionRepository extends JpaRepository<AttemptQuestion
     List<MockExamScore> findScoredMockExams(@Param("users") Collection<User> users);
 
     /**
-     * The student's answers since the given time, oldest first. Same rule as
-     * {@code SubjectStats}: practice answers, plus mock exam answers only when
-     * the exam was scored (open and late exams don't count).
+     * Every counted answer of the student ({@link #COUNTED_ANSWER}), oldest
+     * first; each stored answer appears at most once.
+     * <p>
+     * All of history is returned (not only a time slice), because the latest
+     * answer per question is what decides mastery, and answers from before a
+     * chart's window still decide its starting state. Equal timestamps are
+     * ordered by the persisted answer id, so the "latest" answer is stable
+     * even when two answers share a timestamp.
+     *
+     * @param user the student
+     * @return their counted answers, ordered by when they were given
      */
     @Query("""
-            SELECT new com.hunterexam.backend.repository.projection.AnswerOutcome(
-                q.answeredAt, q.correct)
+            SELECT new com.hunterexam.backend.repository.projection.CountedAnswer(
+                q.question.id, q.question.subject.id, q.answeredAt, q.correct)
             FROM AttemptQuestion q JOIN q.attempt a
             WHERE a.user = :user
-              AND q.answeredAt >= :since
-              AND (a.type <> com.hunterexam.backend.entity.AttemptType.MOCK_EXAM
-                   OR a.scored = true)
-            ORDER BY q.answeredAt
+              AND """ + COUNTED_ANSWER + """
+            ORDER BY q.answeredAt, q.id
             """)
-    List<AnswerOutcome> findCountedAnswersSince(@Param("user") User user,
-                                                @Param("since") LocalDateTime since);
+    List<CountedAnswer> findCountedAnswers(@Param("user") User user);
+
+    /**
+     * How many different questions the student has a counted answer for:
+     * a question answered three times counts once.
+     */
+    @Query("""
+            SELECT COUNT(DISTINCT q.question.id)
+            FROM AttemptQuestion q JOIN q.attempt a
+            WHERE a.user = :user
+              AND """ + COUNTED_ANSWER)
+    long countAnsweredQuestions(@Param("user") User user);
+
+    /**
+     * When each of the given students last gave a counted answer: one row
+     * per student who has any, so a page needs one query for all students.
+     */
+    @Query("""
+            SELECT new com.hunterexam.backend.repository.projection.LastAnswer(
+                a.user.id, MAX(q.answeredAt))
+            FROM AttemptQuestion q JOIN q.attempt a
+            WHERE a.user IN :users
+              AND """ + COUNTED_ANSWER + """
+            GROUP BY a.user.id
+            """)
+    List<LastAnswer> findLastCountedAnswers(@Param("users") Collection<User> users);
 
     @Modifying
     @Query("delete from AttemptQuestion aq where aq.attempt.id in :attemptIds")

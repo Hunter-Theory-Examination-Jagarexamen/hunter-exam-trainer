@@ -1,13 +1,13 @@
 import apiClient from "../../api/apiClient";
 import "../../styles/auth.css";
 import {useState} from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Eye, EyeOff } from "lucide-react";
-import logo from "../../assets/images/logo.svg";
 import LegalDialog from "../legal/LegalDialog";
 import TermsContent from "../legal/TermsContent";
 import PrivacyContent from "../legal/PrivacyContent";
+import { errorStatus, isServerUnreachable } from "../../services/apiErrors";
 
 const RegisterForm = () => {
 
@@ -67,38 +67,23 @@ const RegisterForm = () => {
     // Redirects user to login page after successful registration
             navigate("/login", { state: { accountCreated: true } });
         } catch (err: unknown) {
-            const errorCode = (err as { code?: string })?.code || "UNKNOWN_ERROR";
-            setError(
-                t(`errors.${errorCode}`,
-                    err instanceof Error && err.message
-                        ? err.message
-                        : t("auth.registerFailed")
-                )
-            );
+            if (isServerUnreachable(err)) {
+                setError(t("serverStatus.error"));
+            } else if (errorStatus(err) === 409) {
+                setError(t("errors.EMAIL_TAKEN"));
+            } else {
+                setError(t("auth.registerFailed"));
+            }
         } finally {
             setIsLoading(false);
         }
     };
 
     return (
-        <div className="auth-form-container register-form-container">
+        <div className="auth-form-container">
 
             <div className="auth-form-header">
-                <div className="auth-mobile-logo">
-                    <img src={logo} alt={t("brand.logoAlt")} />
-                </div>
-
                 <h2>{t("auth.registerTitle")}</h2>
-
-                <p className="">
-                    {t("auth.hasAccount")}{" "}
-                    <button
-                        type="button"
-                        onClick={() => navigate("/login")}
-                    >
-                        {t("auth.loginLink")}
-                    </button>
-                </p>
             </div>
 
             <form onSubmit={handleRegister}>
@@ -218,7 +203,7 @@ const RegisterForm = () => {
                 )}
 
                 {error && (
-                    <p role="alert" style={{ color: "#e53e3e", marginBottom: "1rem", fontSize: "0.875rem" }}>
+                    <p role="alert" className="auth-message auth-message-error">
                         {error}
                     </p>
                 )}
@@ -226,12 +211,17 @@ const RegisterForm = () => {
                 {/* Submit */}
                 <button
                     type="submit"
-                    className="auth-primary-button"
+                    className="btn btn-primary auth-primary-button"
                     disabled={isLoading}
                 >
                     {isLoading ? t("auth.creatingAccount") : t("auth.registerButton")}
                 </button>
             </form>
+
+            {/* At the bottom of the lid, like the links on the login page */}
+            <nav className="tin-links">
+                <Link to="/login">{t("auth.backToLogin")}</Link>
+            </nav>
         </div>
     );
 };

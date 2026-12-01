@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="40 40 80 80">
+<defs>
+<linearGradient id="brass" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#7a5a1e"></stop>
+<stop offset="0.22" stop-color="#e8c773"></stop>
+<stop offset="0.4" stop-color="#a9813a"></stop>
+<stop offset="0.6" stop-color="#f3dc95"></stop>
+<stop offset="0.8" stop-color="#b08a3e"></stop>
+<stop offset="1" stop-color="#6e501a"></stop>
+</linearGradient>
+</defs>
+<g>
+<path d="M46 100 C46 66 66 46 100 46" fill="none" stroke="url(#brass)" stroke-width="1.4"></path>
+<path d="M100 46 c12 0 18 10 10 18 c-7 6 -15 0 -10 -7" fill="none" stroke="url(#brass)" stroke-width="1.2"></path>
+<path d="M46 100 c0 12 10 18 18 10 c6 -7 0 -15 -7 -10" fill="none" stroke="url(#brass)" stroke-width="1.2"></path>
+<circle cx="58" cy="58" r="2.6" fill="url(#brass)"></circle>
+</g>
+</svg>

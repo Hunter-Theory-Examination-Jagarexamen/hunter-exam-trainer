@@ -36,7 +36,7 @@ const StatisticsCards = () => {
     }
 
     if (error) {
-        return <p>{error}</p>;
+        return <p role="alert">{error}</p>;
     }
 
     if (!data) {
@@ -46,16 +46,21 @@ const StatisticsCards = () => {
     return (
         <div className="dashboard-cards">
             <Card title={t("dashboard.cardMockExams")}>
-                {data.mockExams}
+                <div className="card-row">
+                    <span>{t("dashboard.mockExamCount")}</span>
+                    <span>{data.mockExams}</span>
+                </div>
+                <div className="card-row">
+                    <span>{t("dashboard.mockExamAverage")}</span>
+                    <span>{data.averageScore}%</span>
+                </div>
+                <div className="card-row">
+                    <span>{t("dashboard.mockExamBest")}</span>
+                    <span>{data.bestScore}%</span>
+                </div>
             </Card>
             <Card title={t("dashboard.cardQuestionsAnswered")}>
                 {data.questionsAnswered}
-            </Card>
-            <Card title={t("dashboard.cardAverageScore")}>
-                {data.averageScore}%
-            </Card>
-            <Card title={t("dashboard.cardBestScore")}>
-                {data.bestScore}%
             </Card>
         </div>
     );

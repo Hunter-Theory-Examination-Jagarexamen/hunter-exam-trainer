@@ -1,5 +1,8 @@
 export interface ProgressPoint {
-    weekStart: string;
-    accuracy: number;
-    questionsAnswered: number;
+    date: string;
+    percentage: number;
+    mastered: number;
+    total: number;
+    /** The student answered a counted question that day (weekly point: that week). */
+    practised: boolean;
 }

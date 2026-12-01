@@ -3,17 +3,16 @@ package com.hunterexam.backend.service;
 import com.hunterexam.backend.dto.AdminStatsResponse;
 import com.hunterexam.backend.dto.LearnerProgressResponse;
 import com.hunterexam.backend.dto.LearnerSummaryResponse;
+import com.hunterexam.backend.dto.SubjectPerformanceResponse;
 import com.hunterexam.backend.entity.Role;
-import com.hunterexam.backend.entity.Subject;
-import com.hunterexam.backend.entity.SubjectStats;
 import com.hunterexam.backend.entity.User;
 import com.hunterexam.backend.exception.NotFoundException;
 import com.hunterexam.backend.repository.AttemptQuestionRepository;
 import com.hunterexam.backend.repository.FeedbackRepository;
 import com.hunterexam.backend.repository.QuestionRepository;
 import com.hunterexam.backend.repository.SubjectRepository;
-import com.hunterexam.backend.repository.SubjectStatsRepository;
 import com.hunterexam.backend.repository.UserRepository;
+import com.hunterexam.backend.repository.projection.LastAnswer;
 import com.hunterexam.backend.repository.projection.MockExamScore;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -30,7 +29,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -40,8 +42,8 @@ class AdminServiceTests {
     @Mock AttemptQuestionRepository attemptQuestionRepository;
     @Mock QuestionRepository questionRepository;
     @Mock SubjectRepository subjectRepository;
-    @Mock SubjectStatsRepository subjectStatsRepository;
     @Mock FeedbackRepository feedbackRepository;
+    @Mock StatisticsService statisticsService;
 
     private AdminService adminService;
     private User learner;
@@ -49,13 +51,20 @@ class AdminServiceTests {
     @BeforeEach
     void setUp() {
         adminService = new AdminService(userRepository, attemptQuestionRepository,
-                questionRepository, subjectRepository, subjectStatsRepository, feedbackRepository);
+                questionRepository, subjectRepository,
+                feedbackRepository, statisticsService);
         learner = new User();
         learner.setId(1L);
         learner.setFullName("Test Learner");
         learner.setEmail("learner@test.com");
         learner.setRole(Role.STUDENT);
         learner.setCreatedAt(LocalDateTime.now().minusDays(30));
+        // These tests are about aggregation, so the learner shares everything;
+        // the private-by-default behaviour and the filtering itself are
+        // covered by the tests at the bottom of this class and by
+        // StudentResultSharingIntegrationTests.
+        learner.setShareSubjectStatistics(true);
+        learner.setShareMockExamResults(true);
     }
 
     /** One scored mock exam of the learner, as the grouped query returns it. */
@@ -63,19 +72,16 @@ class AdminServiceTests {
         return new MockExamScore(100L, learner.getId(), at, total, correct);
     }
 
-    /** A student's running totals in one subject. */
-    private SubjectStats stats(User user, Subject subject, long answered, long correct) {
-        return stats(user, subject, answered, correct, null);
+    /** One subject's question-mastery row, as the shared calculation returns it. */
+    private SubjectPerformanceResponse mastery(long subjectId, String name,
+                                               long mastered, long total) {
+        return new SubjectPerformanceResponse(subjectId, name, mastered, total,
+                mastered, mastered * 100 / Math.max(total, 1));
     }
 
-    /** Same, with the time of the student's latest answer in that subject. */
-    private SubjectStats stats(User user, Subject subject, long answered, long correct,
-                               LocalDateTime lastAnsweredAt) {
-        SubjectStats s = new SubjectStats(user, subject);
-        s.setAnswered(answered);
-        s.setCorrect(correct);
-        s.setLastAnsweredAt(lastAnsweredAt);
-        return s;
+    /** The learner's latest counted answer, as the grouped query returns it. */
+    private List<LastAnswer> lastAnswer(LocalDateTime at) {
+        return List.of(new LastAnswer(learner.getId(), at));
     }
 
     private User user(long id, String fullName, Role role) {
@@ -84,13 +90,6 @@ class AdminServiceTests {
         u.setFullName(fullName);
         u.setRole(role);
         return u;
-    }
-
-    private Subject subject(long id, String name) {
-        Subject s = new Subject();
-        s.setId(id);
-        s.setName(name);
-        return s;
     }
 
     @Test
@@ -130,10 +129,11 @@ class AdminServiceTests {
     @Test
     void learnerWithOnlyPracticeShowsPracticeAndLastActivity() {
         LocalDateTime practiceTime = LocalDateTime.now().minusDays(1);
-        Subject ekologi = subject(3L, "Ekologi");
         when(userRepository.findById(1L)).thenReturn(Optional.of(learner));
-        when(subjectStatsRepository.findAnsweredByUserIn(List.of(learner)))
-                .thenReturn(List.of(stats(learner, ekologi, 10, 8, practiceTime)));
+        when(attemptQuestionRepository.findLastCountedAnswers(List.of(learner)))
+                .thenReturn(lastAnswer(practiceTime));
+        when(statisticsService.subjectMasteryFor(learner))
+                .thenReturn(List.of(mastery(3L, "Ekologi", 8, 10)));
 
         LearnerProgressResponse lr = adminService.getLearnerProgress(1L);
 
@@ -143,18 +143,21 @@ class AdminServiceTests {
         assertEquals(1, lr.subjectPerformances().size());
         assertEquals("Ekologi", lr.subjectPerformances().getFirst().getSubjectName());
         assertEquals(80, lr.subjectPerformances().getFirst().getPercentage());
+        assertEquals(8, lr.subjectPerformances().getFirst().getMastered());
+        assertEquals(10, lr.subjectPerformances().getFirst().getTotal());
     }
 
     @Test
     void learnerWithBothShowsLatestActivity() {
         LocalDateTime practiceTime = LocalDateTime.now().minusDays(5);
         LocalDateTime examTime = LocalDateTime.now().minusDays(1);  // more recent
-        Subject ekologi = subject(3L, "Ekologi");
         when(userRepository.findById(1L)).thenReturn(Optional.of(learner));
         when(attemptQuestionRepository.findScoredMockExams(List.of(learner)))
                 .thenReturn(List.of(exam(62, 70, examTime)));
-        when(subjectStatsRepository.findAnsweredByUserIn(List.of(learner)))
-                .thenReturn(List.of(stats(learner, ekologi, 10, 7, practiceTime)));
+        when(attemptQuestionRepository.findLastCountedAnswers(List.of(learner)))
+                .thenReturn(lastAnswer(practiceTime));
+        when(statisticsService.subjectMasteryFor(learner))
+                .thenReturn(List.of(mastery(3L, "Ekologi", 7, 10)));
 
         LearnerProgressResponse lr = adminService.getLearnerProgress(1L);
 
@@ -177,33 +180,22 @@ class AdminServiceTests {
     }
 
     @Test
-    void lastActivityIsTheNewestAnswerAcrossSubjects() {
-        // Arrange: answers in two subjects; Vapen was answered more recently
-        LocalDateTime older = LocalDateTime.now().minusDays(4);
-        LocalDateTime newer = LocalDateTime.now().minusHours(3);
+    void subjectsAreSortedWeakestFirstWithQuestionlessSubjectsLast() {
         when(userRepository.findById(1L)).thenReturn(Optional.of(learner));
-        when(subjectStatsRepository.findAnsweredByUserIn(List.of(learner))).thenReturn(List.of(
-                stats(learner, subject(3L, "Ekologi"), 10, 8, older),
-                stats(learner, subject(4L, "Vapen"), 5, 2, newer)));
-
-        // Act + Assert
-        assertEquals(newer, adminService.getLearnerProgress(1L).lastActivityAt());
-    }
-
-    @Test
-    void subjectsAreSortedWeakestFirst() {
-        Subject ekologi = subject(3L, "Ekologi");
-        Subject vapen = subject(4L, "Vapen");
-        when(userRepository.findById(1L)).thenReturn(Optional.of(learner));
-        when(subjectStatsRepository.findAnsweredByUserIn(List.of(learner))).thenReturn(List.of(
-                stats(learner, ekologi, 20, 18),   // 90 %
-                stats(learner, vapen, 10, 4)));    // 40 %
+        when(statisticsService.subjectMasteryFor(learner)).thenReturn(List.of(
+                mastery(3L, "Ekologi", 18, 20),    // 90 %
+                mastery(4L, "Vapen", 4, 10),       // 40 %
+                mastery(5L, "Ny", 0, 0)));         // nothing to master yet
 
         LearnerProgressResponse lr = adminService.getLearnerProgress(1L);
 
+        // Weakest mastery first, and a subject without questions comes last —
+        // it cannot be "weakest" when there is nothing to master.
         assertEquals("Vapen", lr.subjectPerformances().get(0).getSubjectName());
         assertEquals(40, lr.subjectPerformances().get(0).getPercentage());
         assertEquals(90, lr.subjectPerformances().get(1).getPercentage());
+        assertEquals("Ny", lr.subjectPerformances().get(2).getSubjectName());
+        assertEquals(0, lr.subjectPerformances().get(2).getTotal());
     }
 
     @Test
@@ -221,6 +213,75 @@ class AdminServiceTests {
         assertEquals(71, lr.mockExams().latestScore());
         assertEquals(90, lr.mockExams().bestScore());
         assertFalse(lr.mockExams().latestPassed());   // 50 of 70
+    }
+
+    // ----- Sharing choices (#125): hidden results never reach the response -----
+
+    @Test
+    void hiddenSubjectStatisticsAreNotReturnedNorQueried() {
+        learner.setShareSubjectStatistics(false);
+        when(userRepository.findById(1L)).thenReturn(Optional.of(learner));
+
+        LearnerProgressResponse lr = adminService.getLearnerProgress(1L);
+
+        assertNull(lr.subjectPerformances());
+        // Not even an empty stand-in that could be read as "no answers", and
+        // the mastery calculation itself is never run for a hidden category.
+        verify(attemptQuestionRepository, never()).findLastCountedAnswers(any());
+        verify(statisticsService, never()).subjectMasteryFor(any());
+    }
+
+    @Test
+    void hiddenMockExamsAreNotReturnedNorQueried() {
+        learner.setShareMockExamResults(false);
+        when(userRepository.findById(1L)).thenReturn(Optional.of(learner));
+
+        LearnerProgressResponse lr = adminService.getLearnerProgress(1L);
+
+        assertNull(lr.mockExams());
+        verify(attemptQuestionRepository, never()).findScoredMockExams(any());
+    }
+
+    @Test
+    void partiallySharedProgressShowsOnlyTheSharedCategory() {
+        learner.setShareMockExamResults(false);
+        LocalDateTime practiceTime = LocalDateTime.now().minusDays(1);
+        when(userRepository.findById(1L)).thenReturn(Optional.of(learner));
+        when(attemptQuestionRepository.findLastCountedAnswers(List.of(learner)))
+                .thenReturn(lastAnswer(practiceTime));
+        when(statisticsService.subjectMasteryFor(learner))
+                .thenReturn(List.of(mastery(3L, "Ekologi", 8, 10)));
+
+        LearnerProgressResponse lr = adminService.getLearnerProgress(1L);
+
+        assertEquals(1, lr.subjectPerformances().size());
+        assertEquals(80, lr.subjectPerformances().getFirst().getPercentage());
+        assertNull(lr.mockExams());
+        assertEquals(practiceTime, lr.lastActivityAt());   // only from the shared category
+        verify(attemptQuestionRepository, never()).findScoredMockExams(any());
+    }
+
+    @Test
+    void nothingSharedMeansNoResultsAndNoLastActivity() {
+        learner.setShareSubjectStatistics(false);
+        learner.setShareMockExamResults(false);
+        when(userRepository.findById(1L)).thenReturn(Optional.of(learner));
+
+        LearnerProgressResponse lr = adminService.getLearnerProgress(1L);
+
+        assertNull(lr.subjectPerformances());
+        assertNull(lr.mockExams());
+        assertNull(lr.lastActivityAt());
+        verifyNoInteractions(attemptQuestionRepository);
+        verify(statisticsService, never()).subjectMasteryFor(any());
+    }
+
+    @Test
+    void newAccountsArePrivateByDefault() {
+        User fresh = new User();
+
+        assertFalse(fresh.isShareSubjectStatistics());
+        assertFalse(fresh.isShareMockExamResults());
     }
 
     @Test
