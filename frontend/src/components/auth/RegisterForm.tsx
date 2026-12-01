@@ -179,7 +179,7 @@ const RegisterForm = () => {
 
                 {/* Terms */}
                 <div className="terms-field">
-                    <label>
+                    <label className="choice-row">
                         <input
                             type="checkbox"
                             name="terms"

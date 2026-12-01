@@ -43,6 +43,31 @@ textarea {
     font: inherit;
 }
 
+/* Checkboxes and radio buttons: one size and the brass colour everywhere.
+   :where() keeps the specificity low, like the text field rule above. */
+input:where([type="checkbox"], [type="radio"]) {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    margin: 0;
+    accent-color: var(--color-accent);
+    cursor: pointer;
+}
+
+input:where([type="checkbox"], [type="radio"]):disabled {
+    cursor: default;
+}
+
+/* A label around a checkbox or radio button: the whole row, text included,
+   is the tap target, at least 44 px tall. */
+.choice-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    cursor: pointer;
+}
+
 ::placeholder {
     color: var(--color-text-muted);
     opacity: 1;

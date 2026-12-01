@@ -13,7 +13,7 @@
     margin: 1rem 0;
 }
 
-.question-bank-field input,
+.question-bank-field input:not([type="radio"]),
 .question-bank-field textarea,
 .question-bank-field select {
     box-sizing: border-box;
@@ -117,16 +117,6 @@
 .question-bank-field textarea {
     min-height: 5rem;
     resize: vertical;
-}
-
-.question-correct-option {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-}
-
-.question-correct-option input {
-    width: auto;
 }
 
 .mock-exam-summary {

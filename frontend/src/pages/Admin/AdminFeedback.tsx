@@ -78,7 +78,7 @@ const AdminFeedback = () => {
                         <option key={type} value={type}>{t(TYPE_LABEL_KEYS[type])}</option>
                     ))}
                 </select>
-                <label className="admin-feedback-checkbox">
+                <label className="choice-row">
                     <input type="checkbox" checked={showHandled}
                            onChange={event => changeFilter(() => setShowHandled(event.target.checked))} />
                     {t("feedback.admin.showHandled")}

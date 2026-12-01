@@ -72,7 +72,7 @@ const ResultSharingSettings = () => {
 
             {preferences && (
                 <form className="result-sharing-form" onSubmit={handleSave}>
-                    <label className="result-sharing-option">
+                    <label className="choice-row result-sharing-option">
                         <input
                             type="checkbox"
                             checked={preferences.shareSubjectStatistics}
@@ -81,7 +81,7 @@ const ResultSharingSettings = () => {
                         <span>{t("profile.shareSubjectStatisticsLabel")}</span>
                     </label>
 
-                    <label className="result-sharing-option">
+                    <label className="choice-row result-sharing-option">
                         <input
                             type="checkbox"
                             checked={preferences.shareMockExamResults}

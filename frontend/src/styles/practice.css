@@ -242,10 +242,6 @@ Practice Subject-Wise Questions
     box-shadow: inset 6px 0 0 var(--color-danger);
 }
 
-.practice-answer input {
-    margin: 0;
-}
-
 .practice-navigation {
     display: flex;
     justify-content: space-between;

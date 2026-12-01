@@ -104,12 +104,6 @@
     color: var(--color-text);
 }
 
-.admin-feedback-checkbox {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-}
-
 .admin-feedback-list {
     list-style: none;
     padding: 0;
