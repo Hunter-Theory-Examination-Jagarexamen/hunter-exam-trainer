@@ -220,7 +220,7 @@ const RegisterForm = () => {
 
             {/* At the bottom of the lid, like the links on the login page */}
             <nav className="tin-links">
-                <Link to="/login">{t("auth.hasAccount")} {t("auth.loginLink")}</Link>
+                <Link to="/login">{t("auth.backToLogin")}</Link>
             </nav>
         </div>
     );

@@ -26,7 +26,8 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 72px 44px 40px;            /* title 80 px below the lid edge, as in the mockup */
+    padding: 72px 44px 55px;            /* title 80 px below the lid edge; links cradled
+                                           in the bottom corner scrolls, as in the mockup */
     color: var(--color-text);
 }
 
@@ -185,7 +186,7 @@
     justify-content: space-between;
     gap: 0 16px;
     margin-top: auto;
-    padding-top: 24px;
+    padding: 24px 16px 0;               /* 16 px in from the sides: text sits inside the scrolls' curve */
 }
 
 /* Real links (they go to another page); inline-flex so the 48 px height
@@ -250,6 +251,18 @@
     margin-inline: auto;
 }
 
+/* Narrow phones (under 380 px): slightly smaller link text and side padding,
+   so both links still fit on one row inside the scrolls */
+@media (max-width: 380px) {
+    .tin-lid {
+        padding-inline: 36px;
+    }
+
+    .tin-links a {
+        font-size: 1rem;                /* 16 px */
+    }
+}
+
 /* Tall tablets and computers: a larger emblem fills the extra height */
 @media (min-width: 768px) and (min-height: 1000px) {
     .tin-emblem {
@@ -263,16 +276,18 @@
 @media (max-height: 760px) {
     .tin-lid {
         padding-top: 64px;
-        padding-bottom: 28px;
     }
 
+    /* The stag shrinks to 55% and the slogan is hidden, so the links stay
+       cradled in the bottom scrolls and everything fits without scrolling */
     .tin-emblem {
         --emblem-scale: 0.55;
-        margin-top: 8px;
+        margin-top: 0;
+        margin-bottom: 8px;
     }
 
     .tin-slogan {
-        margin-bottom: 14px;
+        display: none;
     }
 }
 
