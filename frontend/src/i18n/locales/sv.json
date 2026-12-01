@@ -254,7 +254,8 @@
     "incorrectAnswers": "Felaktiga svar",
     "unanswered": "Ej besvarade",
     "passed": "Godkänt",
-    "failed": "Ej godkänt"
+    "failed": "Ej godkänt",
+    "backToHome": "Tillbaka till Hem"
   },
   "errors": {
     "EMAIL_TAKEN": "E-postadressen är redan registrerad.",

@@ -254,7 +254,8 @@
     "incorrectAnswers": "Incorrect Answers",
     "unanswered": "Unanswered",
     "passed": "Passed",
-    "failed": "Not passed"
+    "failed": "Not passed",
+    "backToHome": "Back to Home"
   },
   "errors": {
     "EMAIL_TAKEN": "Email already registered.",
