@@ -4,6 +4,7 @@ import StatisticsCards from "../../components/dashboard/StatisticsCards.tsx";
 import "../../styles/dashboard.css"
 import QuickActions from "../../components/dashboard/QuickActions.tsx";
 import RecentActivityList from "../../components/dashboard/RecentActivityList.tsx";
+import HomeTiles from "../../components/dashboard/HomeTiles.tsx";
 
 const Dashboard = () => {
     const {t} = useTranslation();
@@ -14,6 +15,7 @@ const Dashboard = () => {
                 title={t("dashboard.title")}
                 subtitle={t("dashboard.subtitle")}
             />
+            <HomeTiles />
             <StatisticsCards />
 
             <QuickActions />

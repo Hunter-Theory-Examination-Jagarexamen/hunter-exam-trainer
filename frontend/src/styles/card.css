@@ -27,3 +27,10 @@
     color: var(--color-accent);
     text-align: center;
 }
+
+/* A label on the left and its number on the right, e.g. the Övningsprov card */
+.card-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+}

@@ -89,7 +89,7 @@
   },
   "dashboard": {
     "title": "Home",
-    "subtitle": "Track your learning progress.",
+    "subtitle": "What do you want to practice today?",
     "quickActionsTitle": "Quick Actions",
     "startPractice": "Start Quiz",
     "startMockExam": "Start mock exam",
@@ -105,9 +105,10 @@
     "detailsError": "Failed to load the overview. Please try again.",
     "noDetails": "The overview is not available.",
     "cardMockExams": "Mock exams",
-    "cardQuestionsAnswered": "Questions answered",
-    "cardAverageScore": "Average score",
-    "cardBestScore": "Best score"
+    "mockExamCount": "Number",
+    "mockExamAverage": "Average",
+    "mockExamBest": "Best",
+    "cardQuestionsAnswered": "Questions answered"
   },
   "statistics": {
     "title": "Statistics",
@@ -135,9 +136,10 @@
     "loadingSummary": "Loading statistics...",
     "summaryNotAvailable": "Statistics are not available.",
     "cardMockExams": "Mock exams",
+    "mockExamCount": "Number",
+    "mockExamAverage": "Average",
+    "mockExamBest": "Best",
     "cardQuestionsAnswered": "Questions answered",
-    "cardAverageScore": "Average score",
-    "cardBestScore": "Best score",
     "errorRecent": "Failed to load recent results. Please try again.",
     "errorSubject": "Failed to load subject performance. Please try again.",
     "errorProgress": "Failed to load progress over time. Please try again.",
