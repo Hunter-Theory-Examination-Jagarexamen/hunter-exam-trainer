@@ -20,12 +20,18 @@ public class JwtService {
     public static final long TOKEN_LIFETIME_MILLIS = 1000L * 60 * 60;
 
     /**
-     * How old a token must be before a request triggers a refresh (#210).
-     * Set to TOKEN_LIFETIME_MILLIS - 5 minutes. This means if a student is
-     * active, their token refreshes right before it expires. If they are
-     * inactive, it naturally expires after exactly 60 minutes.
+     * How old a token must be before a request triggers a refresh:
+     * 1/60 of the lifetime (1 minute for a 1-hour token).
+     * <p>
+     * A refreshed token is valid for a full lifetime from that request, so a
+     * student is logged out between "lifetime - refresh age" and "lifetime"
+     * after their last request: 59 to 60 minutes, plus up to 60 seconds of
+     * clock skew allowed by the token check (Spring's default), so about
+     * 1 hour. Written as a share of the lifetime so a shortened lifetime
+     * (e.g. for a manual test) keeps the same behaviour.
      */
-    private static final long REFRESH_AFTER_MILLIS = TOKEN_LIFETIME_MILLIS - (1000L * 60 * 5);
+    private static final long REFRESH_AFTER_MILLIS = TOKEN_LIFETIME_MILLIS / 60;
+
     @Value("${jwt.secret}")
     private String secret;
     private final Clock clock;
@@ -43,12 +49,13 @@ public class JwtService {
         SecretKey key = Keys.hmacShaKeyFor(
             Decoders.BASE64.decode(secret)
         );
+        Instant now = clock.instant();
 
         return Jwts.builder()
             .subject(email)
             .claim("role", role)
-            .issuedAt(new Date())
-            .expiration(new Date(System.currentTimeMillis() + TOKEN_LIFETIME_MILLIS))
+            .issuedAt(Date.from(now))
+            .expiration(Date.from(now.plusMillis(TOKEN_LIFETIME_MILLIS)))
             .signWith(key, Jwts.SIG.HS256)
             .compact();
     }

@@ -414,12 +414,14 @@ value gives `400`.
 - `401 Unauthorized` — the JWT is missing, expired, or invalid. The frontend clears the token and redirects to `/login?expired=1`.
 - `403 Forbidden` — the user is logged in but not authorized for this endpoint. The frontend does **not** log them out.
 - `401` from `/api/auth/login` means wrong credentials, not session expiry — the frontend does not redirect.
-- **Sliding session (#210):** any authenticated response may include an
-  `X-Refreshed-Token` header containing a fresh JWT (issued when the current
-  token is more than 55 minutes old). Clients should replace their stored
-  token with it. A token that is not refreshed expires 60 minutes after its
-  issue time, so inactive users are logged out after **exactly 1 hour** of
-  no requests. The backend exposes this header via CORS
+- **Sliding session:** any authenticated response may include an
+  `X-Refreshed-Token` header containing a fresh JWT, valid for 60 minutes
+  from that request. It is sent when the current token is more than
+  1 minute old (1/60 of the token lifetime). Clients should replace their
+  stored token with it. Users are therefore logged out **about 1 hour**
+  after their last request: 60 to 61 minutes, because the token check
+  accepts a token up to 60 seconds after its expiry (Spring's default
+  clock skew). The backend exposes this header via CORS
   (`Access-Control-Expose-Headers`) so the browser can read it.
 
 
