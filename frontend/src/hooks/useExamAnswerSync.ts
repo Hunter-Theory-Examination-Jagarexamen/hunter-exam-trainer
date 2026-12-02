@@ -43,13 +43,17 @@ export function useExamAnswerSync(
     const retryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const mountedRef = useRef(true);
     const retryableRef = useRef(true);
+    // True after a save failed and a retry is waiting; false once a sync run
+    // empties the queue. Pending answers only show as "unsaved" while stalled,
+    // so a normal save shows nothing.
+    const stalledRef = useRef(false);
 
     // Mirrors the refs into React state so the UI can render them.
     const flushStatuses = useCallback(() => {
         if (!mountedRef.current) return;
         const next: Record<string, AnswerSyncStatus> = {};
         for (const [id, entry] of Object.entries(pendingRef.current)) {
-            next[id] = entry.version === versionRef.current ? "unsaved" : "saving";
+            next[id] = stalledRef.current ? "unsaved" : "saving";
         }
         for (const id of Object.keys(blockedRef.current)) {
             next[id] = "blocked";
@@ -100,11 +104,14 @@ export function useExamAnswerSync(
                         return;
                     }
                     // Retryable: leave in pending, flip to "unsaved".
+                    stalledRef.current = true;
                     retryableRef.current = isServerUnreachable(err) || status === undefined || status >= 500 || status === 408 || status === 429;
                     flushStatuses();
                     return;
                 }
             }
+            stalledRef.current = false;
+            flushStatuses();
         };
         syncPromiseRef.current = run().finally(() => { syncPromiseRef.current = null; });
         return syncPromiseRef.current;

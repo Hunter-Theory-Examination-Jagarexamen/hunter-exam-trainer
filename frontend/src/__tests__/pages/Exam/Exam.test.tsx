@@ -287,6 +287,22 @@ describe("Exam page", () => {
         expect(persisted.at(-1)).toBe("C");
     });
 
+    it("shows nothing about saving while a normal save is on its way", async () => {
+        mockBackend();
+        const normal = vi.mocked(apiClient).getMockImplementation()!;
+        let releaseSave!: () => void;
+        vi.mocked(apiClient).mockImplementation(async (url: string, options?: RequestInit) => {
+            if (url.endsWith("/answer")) await new Promise<void>(resolve => { releaseSave = resolve; });
+            return normal(url, options);
+        });
+        renderExam();
+        await userEvent.click(await screen.findByRole("radio", { name: "B1" }));
+        // The save is still on its way: no "not saved" text yet.
+        expect(screen.queryByText("Svaret \u00e4r valt men har \u00e4nnu inte sparats.")).not.toBeInTheDocument();
+        await act(async () => { releaseSave(); });
+        expect(screen.queryByText("Svaret \u00e4r valt men har \u00e4nnu inte sparats.")).not.toBeInTheDocument();
+    });
+
     it("waits for pending answers, then shows an error if they can't be saved within 2s", async () => {
         mockBackend();
         const normal = vi.mocked(apiClient).getMockImplementation()!;
