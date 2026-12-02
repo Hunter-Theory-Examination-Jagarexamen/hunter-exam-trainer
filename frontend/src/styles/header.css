@@ -24,10 +24,6 @@
     margin: 0;
 }
 
-.header-right {
-    font-size: 0.95rem;
-}
-
 .header-logo {
     height: 30px;
     width: auto;
@@ -77,11 +73,6 @@
         text-overflow: ellipsis;
     }
 
-    .header-right {
-        font-size: 0.8rem;
-        white-space: nowrap;
-    }
-
     .header-logo {
         height: 24px;
     }
@@ -91,10 +82,5 @@
         align-items: center;
         justify-content: center;
         flex-shrink: 0;
-    }
-}
-@media (max-width: 400px) {
-    .header-right {
-        display: none;
     }
 }
