@@ -5,7 +5,7 @@ import {useTranslation} from "react-i18next";
 import apiClient from "../../api/apiClient.ts";
 import type {DashboardInfo} from "../../types/dashboardInfo.ts";
 
-const StatisticsCards = () => {
+const SummaryCards = () => {
     const {t} = useTranslation();
     const [data, setData] = useState<DashboardInfo | null>(null);
     const [isLoading, setIsLoading] = useState(true);
@@ -66,4 +66,4 @@ const StatisticsCards = () => {
     );
 };
 
-export default StatisticsCards;
+export default SummaryCards;

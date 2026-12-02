@@ -1,6 +1,6 @@
 import {afterEach, describe, expect, it, vi} from "vitest";
 import {render, screen, within} from "@testing-library/react";
-import StatisticsCards from "../../../components/dashboard/StatisticsCards";
+import SummaryCards from "../../../components/summary/SummaryCards";
 import "../../../i18n/config";
 
 afterEach(() => {
@@ -17,10 +17,10 @@ const stubDashboard = () => {
     ));
 };
 
-describe("StatisticsCards (Hem)", () => {
+describe("SummaryCards (Hem)", () => {
     it("groups the mock exam numbers in one card called Övningsprov (#264)", async () => {
         stubDashboard();
-        render(<StatisticsCards />);
+        render(<SummaryCards />);
 
         const heading = await screen.findByRole("heading", {name: "Övningsprov"});
         const card = heading.closest(".card") as HTMLElement;
@@ -35,7 +35,7 @@ describe("StatisticsCards (Hem)", () => {
 
     it("keeps Besvarade frågor as its own card (#264)", async () => {
         stubDashboard();
-        render(<StatisticsCards />);
+        render(<SummaryCards />);
 
         const heading = await screen.findByRole("heading", {name: "Besvarade frågor"});
         const card = heading.closest(".card") as HTMLElement;
