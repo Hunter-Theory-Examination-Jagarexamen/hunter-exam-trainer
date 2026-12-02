@@ -491,6 +491,7 @@
     "unsavedSubmit": "The exam cannot be submitted until all answers have been saved. Please try again when the connection is restored.",
     "unsavedLeave": "Unsaved answers may be lost if you leave. Stay here and retry synchronization, or confirm leaving to end the exam.",
     "submitFailed": "Failed to submit exam. Your answers are saved on the server — please try again.",
+    "submitFailedUnsaved": "Failed to submit exam, and not all answers have been saved yet. Please try again when the connection works.",
     "questionOf": "Question {{current}} of {{total}}",
     "toggleOverview": "Overview",
     "navigation": {

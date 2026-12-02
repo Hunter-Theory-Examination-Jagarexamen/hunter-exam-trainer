@@ -5,7 +5,7 @@ import ExamNavigation from "../../components/exam/ExamNavigation";
 import ExamOverview from "../../components/exam/ExamOverview";
 import LeaveExamDialog from "../../components/exam/LeaveExamDialog";
 import { useExamBookmarks } from "../../hooks/useExamBookmarks";
-import { useExamAnswerSync } from "../../hooks/useExamAnswerSync";
+import { useExamAnswerSync, type WaitForAllSavedResult } from "../../hooks/useExamAnswerSync";
 import type { ExamQuestion } from "../../types/examQuestion.ts";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useBlocker, useNavigate } from "react-router-dom";
@@ -156,8 +156,10 @@ const Exam = () => {
         setSubmitError(null);
         setAnswerSaveError(null);
 
+        // Read in catch too: the error text depends on whether answers are unsaved.
+        let outcome: WaitForAllSavedResult = "saved";
         try {
-            const outcome = await waitForAllSaved(timeRanOut ? AUTO_SUBMIT_WAIT_MS : SUBMIT_WAIT_MS);
+            outcome = await waitForAllSaved(timeRanOut ? AUTO_SUBMIT_WAIT_MS : SUBMIT_WAIT_MS);
             if (outcome === "timeout" && !timeRanOut) {
                 setAnswerSaveError(t("exam.unsavedSubmit"));
                 return;
@@ -192,7 +194,7 @@ const Exam = () => {
                 return;
             }
 
-            setSubmitError(t("exam.submitFailed"));
+            setSubmitError(t(outcome === "timeout" ? "exam.submitFailedUnsaved" : "exam.submitFailed"));
         }
         finally {
             submitRequest.current = false;

@@ -491,6 +491,7 @@
     "unsavedSubmit": "Provet kan inte lämnas in förrän alla svar har sparats. Försök igen när anslutningen har återställts.",
     "unsavedLeave": "Osparade svar kan gå förlorade om du lämnar. Stanna kvar och försök synkronisera igen, eller bekräfta att du vill avsluta provet.",
     "submitFailed": "Kunde inte lämna in provet. Dina svar är sparade på servern — försök igen.",
+    "submitFailedUnsaved": "Kunde inte lämna in provet, och alla svar har inte sparats ännu. Försök igen när anslutningen fungerar.",
     "questionOf": "Fråga {{current}} av {{total}}",
     "toggleOverview": "Översikt",
     "navigation": {
