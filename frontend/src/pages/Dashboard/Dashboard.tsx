@@ -1,6 +1,6 @@
 import {useTranslation} from "react-i18next";
 import PageTitle from "../../components/common/PageTitle.tsx";
-import StatisticsCards from "../../components/dashboard/StatisticsCards.tsx";
+import SummaryCards from "../../components/summary/SummaryCards.tsx";
 import "../../styles/dashboard.css"
 import QuickActions from "../../components/dashboard/QuickActions.tsx";
 import RecentActivityList from "../../components/dashboard/RecentActivityList.tsx";
@@ -16,7 +16,7 @@ const Dashboard = () => {
                 subtitle={t("dashboard.subtitle")}
             />
             <HomeTiles />
-            <StatisticsCards />
+            <SummaryCards />
 
             <QuickActions />
 
