@@ -30,26 +30,28 @@
     margin-bottom: 1.5rem;
 }
 
-/* --tile-color is set per tile from the section colour list (HomeTiles.tsx).
-   The gradient goes from a lighter shade at the top left to a darker one at
-   the bottom right, built from that colour, so no new hex colours. */
+/* --tile-color is set per tile from the section colour list (HomeTiles.tsx);
+   the gradient is built from it, so no new hex colours. */
 .home-tile {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     align-items: flex-start;
-    aspect-ratio: 7 / 5;                  /* the mockup's shape, the same on every screen width */
+    aspect-ratio: 8 / 5;                  /* the mockup's shape: about 108 px tall on a 390 px phone */
     padding: 0.875rem;
     border-radius: 12px;
     border: 1px solid var(--color-brass-mid);
+    /* As in the mockup: the section colour at the top, the same hue darker at
+       the bottom (30 % towards black in OKLCH matches the mockup's navy).
+       Mixing in OKLCH keeps the hue clean; in sRGB the dark end turns greyish. */
     background: linear-gradient(
-        135deg,
-        color-mix(in srgb, var(--tile-color), white 12%),
-        color-mix(in srgb, var(--tile-color), black 35%)
+        160deg,
+        var(--tile-color),
+        color-mix(in oklch, var(--tile-color), black 30%)
     );
     box-shadow:
-        0 4px 10px rgba(0, 0, 0, 0.45),              /* soft shadow: lifted off the lid */
-        inset 0 1px 0 rgba(255, 250, 225, 0.15);     /* faint light on the top edge */
+        0 3px 8px rgba(0, 0, 0, 0.5),                /* soft shadow: lifted off the lid */
+        inset 0 1px 0 color-mix(in srgb, var(--color-brass-light) 20%, transparent);   /* brass light on the top edge */
     color: var(--color-text);
     text-decoration: none;
 }
@@ -59,10 +61,10 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 36px;
-    height: 36px;
+    width: 40px;
+    height: 40px;
     border-radius: 50%;
-    border: 1px solid var(--color-brass-mid);
+    border: 1.5px solid var(--color-brass-light);
     color: var(--color-brass-light);
 }
 
@@ -70,9 +72,9 @@
    A long label wraps onto two lines instead of shrinking. */
 .home-tile-label {
     font-family: var(--font-heading);
-    font-size: 0.85rem;
-    font-weight: 600;
-    letter-spacing: 0.12em;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
     line-height: 1.25;
     overflow-wrap: break-word;
 }

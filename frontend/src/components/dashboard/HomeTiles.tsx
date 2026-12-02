@@ -25,7 +25,7 @@ const HomeTiles = () => {
                     style={{"--tile-color": color} as CSSProperties}
                 >
                     <span className="home-tile-icon">
-                        <Icon size={20} aria-hidden="true" />
+                        <Icon size={22} aria-hidden="true" />
                     </span>
                     <span className="home-tile-label">{t(textKey)}</span>
                 </Link>
