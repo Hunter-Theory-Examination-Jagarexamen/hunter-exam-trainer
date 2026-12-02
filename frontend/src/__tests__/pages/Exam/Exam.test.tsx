@@ -463,6 +463,7 @@ describe("Exam page", () => {
         await act(async () => { await vi.advanceTimersByTimeAsync(60 * 60 * 1000); });
         // Time is up, but the answer isn't saved: no hand-in yet.
         expect(calledEndpoints()).not.toContain("/api/exam/submit");
+        expect(screen.getByText("Tiden är slut. Provet lämnas in så snart dina svar har sparats.")).toBeInTheDocument();
 
         unavailable = false;
         await act(async () => { window.dispatchEvent(new Event("online")); });

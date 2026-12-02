@@ -487,6 +487,7 @@
     "startNotEnough": "Det finns inte tillräckligt många frågor för att starta provet.",
     "answerSaveFailed": "Svaret kunde inte sparas.",
     "unsavedAnswer": "Svaret är valt men har ännu inte sparats.",
+    "timeUpSaving": "Tiden är slut. Provet lämnas in så snart dina svar har sparats.",
     "blockedAnswer": "Det här svaret kunde inte sparas och räknas som obesvarat.",
     "blockedSummary_one": "{{count}} svar kunde inte sparas.",
     "blockedSummary_other": "{{count}} svar kunde inte sparas.",

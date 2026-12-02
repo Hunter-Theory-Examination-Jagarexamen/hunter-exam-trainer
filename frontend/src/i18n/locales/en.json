@@ -487,6 +487,7 @@
     "startNotEnough": "Not enough questions available to start the exam.",
     "answerSaveFailed": "Your answer could not be saved.",
     "unsavedAnswer": "The answer is selected but has not been saved yet.",
+    "timeUpSaving": "Time is up. The exam will be handed in as soon as your answers are saved.",
     "blockedAnswer": "This answer could not be saved and will be counted as unanswered.",
     "blockedSummary_one": "{{count}} answer could not be saved.",
     "blockedSummary_other": "{{count}} answers could not be saved.",

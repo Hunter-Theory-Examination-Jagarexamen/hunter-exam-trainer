@@ -413,6 +413,9 @@ const Exam = () => {
 
                     {/* Pinned to the bottom of the screen. */}
                     <div className="exam-bottom-bar">
+                        {timeLeft === 0 && isSubmitting && pendingCount > 0 && (
+                            <p role="status" className="exam-unsaved-status">{t("exam.timeUpSaving")}</p>
+                        )}
                         {answerSaveError && (
                             <p role="alert" className="exam-submit-error">{answerSaveError}</p>
                         )}
