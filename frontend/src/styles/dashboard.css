@@ -57,12 +57,6 @@
     margin-top: 2rem;
 }
 
-.quick-actions {
-    padding: 1rem;
-    display: flex;
-    gap: 10px;
-}
-
 /* Dashboard sections */
 .dashboard-section {
     margin-top: 32px;
@@ -73,50 +67,6 @@
     font-size: 20px;
     font-weight: 600;
 }
-
-/* Recent activity container */
-.recent-activity {
-    /* As wide as the four stat cards above (4 × 260px + 3 gaps), so the
-       columns stay close enough to read across */
-    max-width: calc(4 * 260px + 3 * 1.5rem);
-    background: var(--color-lacquer-dark);   /* dark like the stat cards above */
-    border-radius: 12px;
-    padding: 0;
-    overflow: hidden;
-    border: 1px solid var(--color-border);
-    box-shadow: var(--shadow-card);
-}
-
-
-/* Header row */
-.recent-activity-header {
-    display: grid;
-    grid-template-columns: 2fr 1fr 1fr;
-    align-items: center;
-    padding: 16px 20px;
-    border-bottom: 1px solid var(--color-border);  /* brass line under the header */
-    font-size: 0.95rem;
-    font-weight: 600;
-    color: var(--color-label);
-}
-
-
-/* Activity rows */
-.recent-activity-row {
-    display: grid;
-    grid-template-columns: 2fr 1fr 1fr;
-    align-items: center;
-    padding: 16px 20px;
-    border-bottom: 1px solid var(--color-border);
-    font-size: 1rem;
-}
-
-/* Remove border from the last row */
-.recent-activity-row:last-child {
-    border-bottom: none;
-}
-
-
 
 @media (max-width: 768px) {
 
@@ -129,57 +79,10 @@
         grid-template-columns: 1fr;
         gap: 1rem;
     }
-
-    /* Quick Actions */
-    .quick-actions {
-        padding: 1rem 0;
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-    }
-
-    .quick-actions .btn {
-        width: 100%;
-    }
-
-    /* Recent Activity */
-    .recent-activity {
-        width: 100%;
-        overflow: hidden;
-    }
-
-    .recent-activity-header {
-        display: none;
-    }
-
-    .recent-activity-row {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 8px;
-        padding: 14px 16px;
-        font-size: 1rem;
-    }
-
-    .recent-activity-row span:first-child {
-        grid-column: 1 / -1;
-        font-weight: 600;
-    }
-
-    .recent-activity-row span:nth-child(2) {
-        text-align: left;
-    }
-
-    .recent-activity-row span:nth-child(3) {
-        text-align: right;
-    }
 }
 
 /* "Recommended for you": one full-width card per suggestion, dark lacquer with
    a brass edge like the stat cards, each card one link to where it leads */
-.recommended-section {
-    margin-bottom: 2rem;                  /* space before the summary cards below */
-}
-
 .recommended-cards {
     display: flex;
     flex-direction: column;

@@ -82,7 +82,7 @@ const RecommendedCards = () => {
     };
 
     return (
-        <section className="dashboard-section recommended-section">
+        <section className="dashboard-section">
             <h2>{t("dashboard.recommended.title")}</h2>
 
             {isLoading && <p>{t("dashboard.recommended.loading")}</p>}
