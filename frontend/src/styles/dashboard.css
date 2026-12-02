@@ -18,10 +18,10 @@
     background: var(--color-lacquer-dark);
 }
 
-/* Hem tiles: the coloured navigation. Always two columns, as wide as the
-   column (see .dashboard). minmax(0, 1fr) keeps both columns equal however long
-   a label is, and grid-auto-rows: 1fr gives every row the same height.
-   The background colour is set per tile from the section colour list. */
+/* Hem tiles: the coloured navigation, like raised enamel plates on the tin lid.
+   Always two columns, as wide as the column (see .dashboard). minmax(0, 1fr)
+   keeps both columns equal however long a label is, and grid-auto-rows: 1fr
+   gives every row the same height. */
 .home-tiles {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -30,29 +30,62 @@
     margin-bottom: 1.5rem;
 }
 
+/* --tile-color is set per tile from the section colour list (HomeTiles.tsx).
+   The gradient goes from a lighter shade at the top left to a darker one at
+   the bottom right, built from that colour, so no new hex colours. */
 .home-tile {
     display: flex;
     flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    aspect-ratio: 7 / 5;                  /* the mockup's shape, the same on every screen width */
+    padding: 0.875rem;
+    border-radius: 12px;
+    border: 1px solid var(--color-brass-mid);
+    background: linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--tile-color), white 12%),
+        color-mix(in srgb, var(--tile-color), black 35%)
+    );
+    box-shadow:
+        0 4px 10px rgba(0, 0, 0, 0.45),              /* soft shadow: lifted off the lid */
+        inset 0 1px 0 rgba(255, 250, 225, 0.15);     /* faint light on the top edge */
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+/* The icon in a thin brass ring, top left */
+.home-tile-icon {
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
-    aspect-ratio: 7 / 5;                  /* the mockup's shape, the same on every screen width */
-    padding: 0.75rem;
-    border-radius: 12px;
-    border: 1px solid var(--color-border);
-    box-shadow: var(--shadow-card);
-    color: var(--color-text);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--color-brass-mid);
+    color: var(--color-brass-light);
+}
+
+/* The label bottom left, in the heading font with wide letter spacing.
+   A long label wraps onto two lines instead of shrinking. */
+.home-tile-label {
     font-family: var(--font-heading);
-    font-size: 1.1rem;
-    text-align: center;
-    overflow-wrap: anywhere;
-    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    line-height: 1.25;
+    overflow-wrap: break-word;
 }
 
 .home-tile:hover,
 .home-tile:focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
+}
+
+/* Tap feedback: phones have no hover */
+.home-tile:active {
+    filter: brightness(0.85);
 }
 
 .dashboard-section:not(:first-child) {
