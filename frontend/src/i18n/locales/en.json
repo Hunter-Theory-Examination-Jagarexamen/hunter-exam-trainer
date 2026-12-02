@@ -80,6 +80,7 @@
   "dashboard": {
     "title": "Home",
     "subtitle": "What do you want to practice today?",
+    "tilesLabel": "Shortcuts",
     "loadingDetails": "Loading the overview...",
     "detailsError": "Failed to load the overview. Please try again.",
     "noDetails": "The overview is not available.",

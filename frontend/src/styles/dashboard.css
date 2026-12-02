@@ -1,6 +1,9 @@
+/* Hem is one narrow column on every screen, like the phone mockup: on a wide
+   screen two tiles across 480 px keep a tile's size, and the cards line up */
 .dashboard {
     display: flex;
     flex-direction: column;
+    max-width: 480px;
 }
 
 .dashboard-cards {
@@ -15,13 +18,16 @@
     background: var(--color-lacquer-dark);
 }
 
-/* Hem tiles: the coloured navigation. Two per row on a phone, four on a computer.
+/* Hem tiles: the coloured navigation. Always two columns, as wide as the
+   column (see .dashboard). minmax(0, 1fr) keeps both columns equal however long
+   a label is, and grid-auto-rows: 1fr gives every row the same height.
    The background colour is set per tile from the section colour list. */
 .home-tiles {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1rem;
-    margin-bottom: 2rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 1fr;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
 }
 
 .home-tile {
@@ -30,14 +36,16 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    min-height: 110px;
-    padding: 1rem;
+    aspect-ratio: 7 / 5;                  /* the mockup's shape, the same on every screen width */
+    padding: 0.75rem;
     border-radius: 12px;
     border: 1px solid var(--color-border);
     box-shadow: var(--shadow-card);
     color: var(--color-text);
     font-family: var(--font-heading);
     font-size: 1.1rem;
+    text-align: center;
+    overflow-wrap: anywhere;
     text-decoration: none;
 }
 
@@ -45,12 +53,6 @@
 .home-tile:focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
-}
-
-@media (min-width: 769px) {
-    .home-tiles {
-        grid-template-columns: repeat(4, 1fr);
-    }
 }
 
 .dashboard-section:not(:first-child) {
@@ -87,7 +89,6 @@
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
-    max-width: 640px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -148,8 +149,7 @@
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
-    box-sizing: border-box;               /* padding inside the 640 px, like the cards below */
-    max-width: 640px;
+    box-sizing: border-box;               /* padding inside the column's width, like the cards below */
     margin-bottom: 1.5rem;
     padding: 1rem 1.25rem;
     border-radius: 12px;
@@ -224,7 +224,9 @@
     align-self: flex-start;
 }
 
-/* Less space between the tiles and "Recommended for you" */
-.home-tiles + .dashboard-section {
+/* Less space between the tiles and "Recommended for you". statistics.css has a
+   rule of the same strength for .dashboard-section, and whichever file loads
+   last would win, so .dashboard in front makes this one stronger. */
+.dashboard .home-tiles + .dashboard-section {
     margin-top: 0;
 }

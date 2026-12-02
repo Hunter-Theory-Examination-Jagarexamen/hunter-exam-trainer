@@ -80,6 +80,7 @@
   "dashboard": {
     "title": "Hem",
     "subtitle": "Vad vill du öva på i dag?",
+    "tilesLabel": "Genvägar",
     "loadingDetails": "Laddar översikten...",
     "detailsError":"Kunde inte ladda översikten. Försök igen.",
     "noDetails": "Översikten är inte tillgänglig.",
