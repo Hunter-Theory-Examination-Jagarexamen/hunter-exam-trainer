@@ -100,7 +100,9 @@
       "mockExamNeverText": "See what the real exam is like",
       "mockExamAgainText": "It's been over a week since your last one",
       "randomPracticeTitle": "Random practice",
-      "randomPracticeText": "Mixed questions from all subjects"
+      "randomPracticeText": "Mixed questions from all subjects",
+      "nextStepLabel": "Next step",
+      "nextStepButton": "Start"
     }
   },
   "statistics": {

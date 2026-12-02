@@ -100,7 +100,9 @@
       "mockExamNeverText": "Känn på hur det riktiga provet går till",
       "mockExamAgainText": "Det är över en vecka sedan ditt senaste",
       "randomPracticeTitle": "Slumpmässig övning",
-      "randomPracticeText": "Blandade frågor från alla ämnen"
+      "randomPracticeText": "Blandade frågor från alla ämnen",
+      "nextStepLabel": "Nästa steg",
+      "nextStepButton": "Starta"
     }
   },
   "statistics": {

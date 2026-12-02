@@ -141,3 +141,95 @@
     font-size: 0.9rem;
     color: var(--color-label);
 }
+
+/* "Next step": the first recommendation as one big card above the tiles,
+   dark lacquer with a brass edge, a progress bar for a subject and a brass button */
+.next-step-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    box-sizing: border-box;               /* padding inside the 640 px, like the cards below */
+    max-width: 640px;
+    margin-bottom: 1.5rem;
+    padding: 1rem 1.25rem;
+    border-radius: 12px;
+    border: 1px solid var(--color-border);
+    background: var(--color-lacquer-dark);
+    box-shadow: var(--shadow-card);
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.next-step-card:hover,
+.next-step-card:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+.next-step-card:active {
+    background: color-mix(in srgb, var(--color-lacquer-dark), black 25%);
+}
+
+.next-step-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    flex: 1;
+    min-width: 0;
+}
+
+.next-step-header {
+    display: flex;
+    justify-content: space-between;
+}
+
+/* The small label style: brass, spaced capitals */
+.next-step-label {
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--color-label);
+}
+
+.next-step-title {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    color: var(--color-heading);
+}
+
+.next-step-text {
+    font-size: 0.9rem;
+    color: var(--color-label);
+}
+
+.next-step-bar {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--color-field-bg);
+    border: 1px solid color-mix(in srgb, var(--color-border) 50%, transparent);
+    overflow: hidden;
+}
+
+.next-step-fill {
+    display: block;
+    height: 100%;
+    background: var(--color-accent);
+}
+
+/* Sits under the text, not stretched across the card. It is a span (the card
+   is the link), and a span doesn't get a <button>'s border-box sizing or line
+   height, so set both to match the app's buttons (else .btn's 44 px
+   min-height comes on top of the padding). */
+.next-step-button {
+    align-self: flex-start;
+    box-sizing: border-box;
+    line-height: normal;
+}
+
+/* Less space between the tiles and "Recommended for you" */
+.home-tiles + .dashboard-section {
+    margin-top: 0;
+}
