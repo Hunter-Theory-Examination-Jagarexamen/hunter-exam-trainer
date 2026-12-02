@@ -18,7 +18,7 @@ export const toRecommendationView = (card: Recommendation, t: TFunction): Recomm
     switch (card.kind) {
         case "weakestSubject":
             return {
-                to: `/practice/${card.subject.subjectId}`,
+                to: `/practice/subjects/${card.subject.subjectId}`,
                 title: t("dashboard.recommended.weakestSubjectTitle", {subject: card.subject.subjectName}),
                 text: t("dashboard.recommended.weakestSubjectText", {
                     mastered: card.subject.mastered,
@@ -29,7 +29,7 @@ export const toRecommendationView = (card: Recommendation, t: TFunction): Recomm
             };
         case "newSubject":
             return {
-                to: `/practice/${card.subject.subjectId}`,
+                to: `/practice/subjects/${card.subject.subjectId}`,
                 title: t("dashboard.recommended.newSubjectTitle", {subject: card.subject.subjectName}),
                 text: t("dashboard.recommended.newSubjectText"),
                 Icon: subjectIcons[card.subject.subjectName] ?? BookOpen,
