@@ -98,7 +98,8 @@
     "mockExamCount": "Number",
     "mockExamAverage": "Average",
     "mockExamBest": "Best",
-    "cardQuestionsAnswered": "Questions answered"
+    "cardQuestionsAnswered": "Questions answered",
+    "questionsAnsweredCount": "Number"
   },
   "statistics": {
     "title": "Statistics",

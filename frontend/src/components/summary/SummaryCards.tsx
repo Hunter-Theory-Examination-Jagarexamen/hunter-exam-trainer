@@ -60,7 +60,10 @@ const SummaryCards = () => {
                 </div>
             </Card>
             <Card title={t("dashboard.cardQuestionsAnswered")}>
-                {data.questionsAnswered}
+                <div className="card-row">
+                    <span>{t("dashboard.questionsAnsweredCount")}</span>
+                    <span>{data.questionsAnswered}</span>
+                </div>
             </Card>
         </div>
     );

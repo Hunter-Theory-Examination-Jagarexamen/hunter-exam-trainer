@@ -98,7 +98,8 @@
     "mockExamCount": "Antal",
     "mockExamAverage": "Snitt",
     "mockExamBest": "Bäst",
-    "cardQuestionsAnswered": "Besvarade frågor"
+    "cardQuestionsAnswered": "Besvarade frågor",
+    "questionsAnsweredCount": "Antal"
   },
   "statistics": {
     "title": "Statistik",
