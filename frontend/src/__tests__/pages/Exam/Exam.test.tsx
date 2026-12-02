@@ -287,7 +287,7 @@ describe("Exam page", () => {
         expect(persisted.at(-1)).toBe("C");
     });
 
-    it("blocks hand-in while an answer is pending, then submits after synchronization", async () => {
+    it("waits for pending answers, then shows an error if they can't be saved within 2s", async () => {
         mockBackend();
         const normal = vi.mocked(apiClient).getMockImplementation()!;
         let unavailable = true;
@@ -296,15 +296,52 @@ describe("Exam page", () => {
             return normal(url, options);
         });
         renderExam();
+
         await userEvent.click(await screen.findByRole("radio", { name: "B1" }));
+
         await userEvent.click(screen.getByRole("button", { name: "Lämna in provet" }));
         await userEvent.click(screen.getByRole("button", { name: "Lämna in ändå" }));
-        expect(await screen.findByRole("alert")).toHaveTextContent("Provet kan inte lämnas in förrän alla svar har sparats.");
+
+        // 1. It waits 2s for the sync, then shows the error
+        expect(await screen.findByRole("alert", {}, { timeout: 3000 })).toHaveTextContent(
+            "Provet kan inte lämnas in förrän alla svar har sparats."
+        );
         expect(calledEndpoints()).not.toContain("/api/exam/submit");
+
+        // 2. When the network comes back, submitting succeeds
         unavailable = false;
         await userEvent.click(screen.getByRole("button", { name: "Lämna in provet" }));
         await userEvent.click(screen.getByRole("button", { name: "Lämna in ändå" }));
         expect(await screen.findByText("Result page")).toBeInTheDocument();
+    });
+
+    it("does NOT block hand-in if the server refuses the answer (4xx)", async () => {
+        mockBackend();
+        const normal = vi.mocked(apiClient).getMockImplementation()!;
+        vi.mocked(apiClient).mockImplementation(async (url: string, options?: RequestInit) => {
+            // Simulate a permanent server rejection (e.g. exam closed, time limit)
+            if (url.endsWith("/answer")) {
+                throw Object.assign(new Error("Time limit exceeded"), { status: 400 });
+            }
+            return normal(url, options);
+        });
+        renderExam();
+
+        await userEvent.click(await screen.findByRole("radio", { name: "B1" }));
+
+        // 1. Wait for the 400 to be processed and the blocked message to appear
+        await waitFor(async () => {
+            const alerts = await screen.findAllByRole("alert");
+            const hasBlockedMessage = alerts.some(el => /svar kunde inte sparas/i.test(el.textContent || ""));
+            expect(hasBlockedMessage).toBe(true);
+        });
+
+        // 2. Hand-in should still go through (because the answer is blocked, not pending)
+        await userEvent.click(screen.getByRole("button", { name: "Lämna in provet" }));
+        await userEvent.click(screen.getByRole("button", { name: "Lämna in ändå" }));
+
+        expect(await screen.findByText("Result page")).toBeInTheDocument();
+        expect(calledEndpoints()).toContain("/api/exam/submit");
     });
 
     it("shows an error message when the exam cannot be loaded", async () => {

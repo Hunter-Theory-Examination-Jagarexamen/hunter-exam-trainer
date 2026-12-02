@@ -487,6 +487,11 @@
     "startNotEnough": "Det finns inte tillräckligt många frågor för att starta provet.",
     "answerSaveFailed": "Svaret kunde inte sparas.",
     "unsavedAnswer": "Svaret är valt men har ännu inte sparats.",
+    "blockedAnswer": "Det här svaret kunde inte sparas och räknas som obesvarat.",
+    "blockedSummary_one": "{{count}} svar kunde inte sparas.",
+    "blockedSummary_other": "{{count}} svar kunde inte sparas.",
+    "examEndedNoSubmit": "Provet avslutades innan dina svar kunde sparas. Dina sparade svar har räknats.",
+    "abandonFailedAfterGrace": "Det gick inte att avsluta provet. Försök lämna in igen.",
     "unsavedCount": "Du har {{count}} svar som ännu inte har sparats.",
     "unsavedSubmit": "Provet kan inte lämnas in förrän alla svar har sparats. Försök igen när anslutningen har återställts.",
     "unsavedLeave": "Osparade svar kan gå förlorade om du lämnar. Stanna kvar och försök synkronisera igen, eller bekräfta att du vill avsluta provet.",
@@ -506,6 +511,7 @@
       "stateAnswered": "besvarad",
       "stateUnsaved": "osparad",
       "stateUnanswered": "obesvarad",
+      "stateBlocked": "kunde inte sparas",
       "stateBookmarked": "bokmärkt"
     },
     "bookmark": {
