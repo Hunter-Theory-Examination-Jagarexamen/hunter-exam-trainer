@@ -9,7 +9,6 @@ import com.hunterexam.backend.entity.AttemptQuestion;
 import com.hunterexam.backend.entity.AttemptType;
 import com.hunterexam.backend.entity.Question;
 import com.hunterexam.backend.entity.Subject;
-import com.hunterexam.backend.entity.SubjectStats;
 import com.hunterexam.backend.entity.User;
 import com.hunterexam.backend.exception.ConflictException;
 import com.hunterexam.backend.exception.NotFoundException;
@@ -17,7 +16,6 @@ import com.hunterexam.backend.repository.AttemptQuestionRepository;
 import com.hunterexam.backend.repository.AttemptRepository;
 import com.hunterexam.backend.repository.QuestionRepository;
 import com.hunterexam.backend.repository.SubjectRepository;
-import com.hunterexam.backend.repository.SubjectStatsRepository;
 import com.hunterexam.backend.repository.UserRepository;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
@@ -39,8 +37,8 @@ import java.util.stream.Collectors;
  * A round covers one subject ({@link #start}) or, for random practice (#151),
  * up to {@value #RANDOM_ROUND_SIZE} questions picked by the server from the
  * whole bank ({@link #startRandom}). Both kinds share the same lifecycle and
- * the same rules: one open round per student, answers saved as they are given,
- * totals per subject of each answered question.
+ * the same rules: one open round per student, and answers saved as they are
+ * given.
  */
 @Service
 public class PracticeAttemptService {
@@ -60,7 +58,6 @@ public class PracticeAttemptService {
     private final AttemptQuestionRepository attemptQuestionRepository;
     private final QuestionRepository questionRepository;
     private final SubjectRepository subjectRepository;
-    private final SubjectStatsRepository subjectStatsRepository;
     private final UserRepository userRepository;
 
     public PracticeAttemptService(
@@ -68,14 +65,12 @@ public class PracticeAttemptService {
             AttemptQuestionRepository attemptQuestionRepository,
             QuestionRepository questionRepository,
             SubjectRepository subjectRepository,
-            SubjectStatsRepository subjectStatsRepository,
             UserRepository userRepository
     ) {
         this.attemptRepository = attemptRepository;
         this.attemptQuestionRepository = attemptQuestionRepository;
         this.questionRepository = questionRepository;
         this.subjectRepository = subjectRepository;
-        this.subjectStatsRepository = subjectStatsRepository;
         this.userRepository = userRepository;
     }
 
@@ -134,8 +129,7 @@ public class PracticeAttemptService {
     /**
      * Opens a round: closes any earlier practice round the student left
      * running, saves the new round with one {@link AttemptQuestion} row per
-     * question (in the order they are given), makes sure the student has a
-     * totals row for every subject in the round, and returns the questions
+     * question (in the order they are given), and returns the questions
      * without their correct answers.
      * <p>
      * The caller has already checked that there is at least one question, so
@@ -164,10 +158,6 @@ public class PracticeAttemptService {
             rows.add(new AttemptQuestion(attempt, questions.get(position), position));
         }
         attemptQuestionRepository.saveAll(rows);
-
-        ensureSubjectStatsExist(user, questions.stream()
-                .map(Question::getSubject)
-                .collect(Collectors.toSet()));
 
         List<QuestionResponse> questionDtos = questions.stream()
                 .map(this::toQuestionResponse)
@@ -225,11 +215,10 @@ public class PracticeAttemptService {
     }
 
     /**
-     * Checks and saves one answer, and adds it to the student's per-subject totals.
+     * Checks and saves one answer.
      * <p>
      * The round must belong to the user and still be running, the question must
-     * be part of the round and not answered already. The answer row and the
-     * totals are saved in one transaction: both or neither.
+     * be part of the round and not answered already.
      *
      * @param attemptId    the round
      * @param questionId   the question being answered
@@ -259,8 +248,6 @@ public class PracticeAttemptService {
 
         row.recordAnswer(chosenOption, correct, now);
         attemptQuestionRepository.save(row);
-
-        addToSubjectStats(attempt.getUser(), question.getSubject(), correct, now);
 
         return new PracticeAnswerResponse(correct, correctOption, question.getExplanation());
     }
@@ -327,44 +314,6 @@ public class PracticeAttemptService {
      */
     private String correctOptionOf(Question question) {
         return question.getCorrectAnswer();
-    }
-
-
-    /**
-     * Creates the student's totals row (0 answered, 0 correct) for each subject
-     * in the round that doesn't have one yet.
-     * <p>
-     * Done at start so that {@link #answer} only ever updates and never inserts:
-     * an insert there could clash with another answer arriving at the same moment.
-     * Two starts at the same moment (e.g. a double click) can still clash here;
-     * the unique constraint rejects the second, and
-     * {@code PracticeAttemptController.start} retries it once.
-     */
-    private void ensureSubjectStatsExist(User user, Set<Subject> subjects) {
-        for (Subject subject : subjects) {
-            if (!subjectStatsRepository.existsByUserAndSubject(user, subject)) {
-                subjectStatsRepository.save(new SubjectStats(user, subject));
-            }
-        }
-    }
-
-    /**
-     * Adds one answer to the student's totals for the subject.
-     * <p>
-     * The update adds 1 inside the database, so two answers at the same time
-     * can't overwrite each other. The row always exists, because
-     * {@link #start} creates it.
-     */
-    private void addToSubjectStats(User user, Subject subject, boolean correct, LocalDateTime answeredAt) {
-        long correctIncrement = correct ? 1 : 0;
-        int updated = subjectStatsRepository.addAnswer(user, subject, correctIncrement, answeredAt);
-
-        // 0 rows updated means start didn't create the row: a bug. Fail loudly
-        // instead of inserting here, which could clash with a parallel answer.
-        if (updated == 0) {
-            throw new IllegalStateException(
-                    "No totals row for subject " + subject.getId() + "; it should have been created at start.");
-        }
     }
 
     // Leaves out correctAnswer and explanation on purpose.

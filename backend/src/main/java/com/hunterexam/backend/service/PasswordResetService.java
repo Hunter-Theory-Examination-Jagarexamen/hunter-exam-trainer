@@ -66,13 +66,6 @@ public class PasswordResetService {
         if (token == null || !token.matches("[A-Za-z0-9_-]{43}")) {
             throw invalidToken();
         }
-        if (newPassword == null || newPassword.isBlank() || newPassword.length() < 8) {
-            throw new IllegalArgumentException("Password must be at least 8 characters");
-        }
-        // BCrypt supports at most 72 UTF-8 bytes. Reject longer input rather than truncating it.
-        if (newPassword.getBytes(StandardCharsets.UTF_8).length > 72) {
-            throw new IllegalArgumentException("Password must be at most 72 UTF-8 bytes");
-        }
         User user = userRepository.findByPasswordResetTokenHash(hashToken(token))
                 .orElseThrow(this::invalidToken);
         if (!canResetPassword(user) || !hashToken(token).equals(user.getPasswordResetTokenHash())

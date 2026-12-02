@@ -1,14 +1,13 @@
 import {useState} from "react";
-import {useNavigate} from "react-router-dom";
+import {Link} from "react-router-dom";
 import {useTranslation} from "react-i18next";
 import {Mail} from "lucide-react";
-import logo from "../../assets/images/logo.svg";
-import "../../styles/auth.css";
+import TinLidLayout from "../../components/auth/TinLidLayout";
 import {forgotPassword} from "../../services/authService.ts";
+import {isValidEmail} from "../../utils/email";
 
 const ForgotPassword = () => {
     const {t} = useTranslation();
-    const navigate = useNavigate();
 
     const [email, setEmail] = useState("");
     const [message, setMessage] = useState("");
@@ -19,7 +18,11 @@ const ForgotPassword = () => {
         e.preventDefault();
 
         if (!email) {
-            alert(t("forgotPassword.emptyEmailAlert"));
+            setError(t("forgotPassword.emptyEmailAlert"));
+            return;
+        }
+        if (!isValidEmail(email)) {
+            setError(t("errors.INVALID_EMAIL"));
             return;
         }
 
@@ -40,33 +43,17 @@ const ForgotPassword = () => {
     };
 
     return (
-        <div className="auth-page login">
-
-            <div className="auth-brand-panel">
-                <div className="auth-brand-content">
-                    <div className="auth-logo">
-                        <img src={logo} alt={t("brand.logoAlt")} />
-                    </div>
-                    <h1>{t("brand.title")}</h1>
-                    <p>
-                        {t("forgotPassword.brandSubtitle")}
-                    </p>
-                </div>
-            </div>
-
+        <TinLidLayout showEmblem={false}>
             <div className="auth-form-container">
 
                 <div className="auth-form-header">
-                    <div className="auth-mobile-logo">
-                        <img src={logo} alt={t("brand.logoAlt")} />
-                    </div>
                     <h2>{t("forgotPassword.title")}</h2>
                     <p>
                         {t("forgotPassword.subtitle")}
                     </p>
                 </div>
 
-                <form onSubmit={handleSubmit}>
+                <form onSubmit={handleSubmit} noValidate>
                     <div className="form-field">
                         <label htmlFor="email">
                             {t("forgotPassword.emailLabel")}
@@ -86,6 +73,9 @@ const ForgotPassword = () => {
                         </div>
                     </div>
 
+                    {/* Short error after pressing the button: light red text above it (#259 pattern) */}
+                    {error && <p role="alert" className="auth-message auth-message-error">{error}</p>}
+
                     <button
                         type="submit"
                         className="btn btn-primary auth-primary-button"
@@ -95,26 +85,17 @@ const ForgotPassword = () => {
                     </button>
                 </form>
 
-                {error && <p role="alert" className="auth-message-error">{error}</p>}
-
                 {message && (
                     <div className="forgot-message" role="status">
                         <p>{message}</p>
                     </div>
                 )}
 
-                <p className="auth-switch">
-                    {t("forgotPassword.rememberPassword")}{" "}
-                    <button
-                        type="button"
-                        onClick={() => navigate("/login")}
-                    >
-                        {t("forgotPassword.backToLogin")}
-                    </button>
-                </p>
-
+                <nav className="tin-links">
+                    <Link to="/login">{t("forgotPassword.backToLogin")}</Link>
+                </nav>
             </div>
-        </div>
+        </TinLidLayout>
     );
 };
 

@@ -9,7 +9,6 @@ import com.hunterexam.backend.entity.AttemptQuestion;
 import com.hunterexam.backend.entity.AttemptType;
 import com.hunterexam.backend.entity.Question;
 import com.hunterexam.backend.entity.Subject;
-import com.hunterexam.backend.entity.SubjectStats;
 import com.hunterexam.backend.entity.User;
 import com.hunterexam.backend.exception.ConflictException;
 import com.hunterexam.backend.exception.ExamTimeLimitExceededException;
@@ -17,7 +16,6 @@ import com.hunterexam.backend.exception.NotFoundException;
 import com.hunterexam.backend.repository.AttemptQuestionRepository;
 import com.hunterexam.backend.repository.AttemptRepository;
 import com.hunterexam.backend.repository.QuestionRepository;
-import com.hunterexam.backend.repository.SubjectStatsRepository;
 import com.hunterexam.backend.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -66,7 +64,6 @@ class ExamServiceTests {
     @Mock UserRepository userRepository;
     @Mock AttemptRepository attemptRepository;
     @Mock AttemptQuestionRepository attemptQuestionRepository;
-    @Mock SubjectStatsRepository subjectStatsRepository;
 
     private ExamService examService;
     private User user;
@@ -75,7 +72,7 @@ class ExamServiceTests {
     @BeforeEach
     void setUp() {
         examService = new ExamService(questionRepository,
-            userRepository, attemptRepository, attemptQuestionRepository, subjectStatsRepository);
+            userRepository, attemptRepository, attemptQuestionRepository);
         user = new User();
         user.setEmail(EMAIL);
         ReflectionTestUtils.setField(user, "id", 1L);
@@ -86,12 +83,10 @@ class ExamServiceTests {
 
         subject = new Subject();
         subject.setId(7L);
-        // Submit updates the student's totals row; 1 = "one row updated" (the row exists).
-        lenient().when(subjectStatsRepository.addAnswer(any(), any(), anyLong(), any())).thenReturn(1);
 
         // Ending an exam goes through the atomic "close only if still open"
-        // update; 1 = this call was the one that closed it, so it counts the
-        // answers (the mock default 0 would mean "already closed elsewhere").
+        // update; 1 = this call was the one that closed it (the mock default
+        // 0 would mean "already closed elsewhere").
         lenient().when(attemptRepository.finishIfOpen(anyLong(), any())).thenReturn(1);
     }
 
@@ -169,14 +164,6 @@ class ExamServiceTests {
         AttemptQuestion row = new AttemptQuestion(attempt, question(questionId), 0);
         when(attemptQuestionRepository.findByAttemptIdAndQuestionId(ATTEMPT_ID, questionId))
             .thenReturn(Optional.of(row));
-        return row;
-    }
-
-    /** A question row of the exam with an answer already saved at the given time. */
-    private AttemptQuestion answeredRow(Attempt exam, Question question, int position,
-                                        LocalDateTime answeredAt, boolean correct) {
-        AttemptQuestion row = new AttemptQuestion(exam, question, position);
-        row.recordAnswer(correct ? "B" : "A", correct, answeredAt);
         return row;
     }
 
@@ -368,22 +355,6 @@ class ExamServiceTests {
     }
 
     @Test
-    void submitAddsEachAnsweredQuestionToTheSubjectTotals() {
-        // Q1 right, Q2 wrong, Q3 skipped
-        givenOpenExamWith(
-            List.of(question(1), question(2), question(3)),
-            Map.of(1L, "B", 2L, "A")
-        );
-
-        examService.submitExam(submission(), EMAIL);
-
-        // One update per answered question: +1 correct for Q1, +0 for Q2, nothing for Q3.
-        verify(subjectStatsRepository).addAnswer(eq(user), eq(subject), eq(1L), any());
-        verify(subjectStatsRepository).addAnswer(eq(user), eq(subject), eq(0L), any());
-        verify(subjectStatsRepository, times(2)).addAnswer(any(), any(), anyLong(), any());
-    }
-
-    @Test
     void submittedExamCannotBeAnsweredAfterwards() {
         Attempt exam = givenOpenExamWith(List.of(question(1)), Map.of(1L, "B"));
         examService.submitExam(submission(), EMAIL);
@@ -400,7 +371,7 @@ class ExamServiceTests {
         assertThrows(NotFoundException.class,
             () -> examService.submitExam(submission(), EMAIL));
 
-        verifyNoInteractions(subjectStatsRepository);
+        verify(attemptRepository, never()).finishIfOpen(anyLong(), any());
     }
 
     // ----- Security: ownership -----
@@ -417,7 +388,7 @@ class ExamServiceTests {
         assertThrows(AccessDeniedException.class,
             () -> examService.submitExam(submission(), "other@example.test"));
 
-        verifyNoInteractions(attemptQuestionRepository, subjectStatsRepository);
+        verifyNoInteractions(attemptQuestionRepository);
     }
 
     @Test
@@ -445,29 +416,6 @@ class ExamServiceTests {
             // The page shows the questions in the same order as the rows.
             assertEquals(response.getQuestions().get(i).getId(), row.getQuestion().getId());
         }
-    }
-
-    @Test
-    void startExamCreatesMissingSubjectTotalsRows() {
-        when(questionRepository.findAll()).thenReturn(questionBank(100));
-        givenAttemptIsSavedWithId(42L);
-        when(subjectStatsRepository.existsByUserAndSubject(user, subject)).thenReturn(false);
-
-        examService.startExam(EMAIL);
-
-        // All test questions share one subject: one row, created once.
-        verify(subjectStatsRepository, times(1)).save(any(SubjectStats.class));
-    }
-
-    @Test
-    void startExamKeepsExistingSubjectTotalsRows() {
-        when(questionRepository.findAll()).thenReturn(questionBank(100));
-        givenAttemptIsSavedWithId(42L);
-        when(subjectStatsRepository.existsByUserAndSubject(user, subject)).thenReturn(true);
-
-        examService.startExam(EMAIL);
-
-        verify(subjectStatsRepository, never()).save(any());
     }
 
     /** Fakes saving the attempt: the database would give it an id. */
@@ -511,18 +459,13 @@ class ExamServiceTests {
         assertThrows(ConflictException.class,
             () -> examService.submitExam(submission(), EMAIL));
 
-        verifyNoInteractions(attemptQuestionRepository, subjectStatsRepository);
+        verifyNoInteractions(attemptQuestionRepository);
     }
 
     @Test
-    void submitMoreThanGracePeriodLateIsRejectedClosesTheExamAndCountsItsInWindowAnswers() {
-        // 63 minutes elapsed = 60 limit + 2 grace + 1 over. The answers were
-        // given at start, inside the permitted window.
-        Attempt exam = givenOpenExamWith(
-            List.of(question(1), question(2)),
-            Map.of(1L, "B", 2L, "A"),
-            LocalDateTime.now().minusMinutes(63)
-        );
+    void submitMoreThanGracePeriodLateIsRejectedAndClosesTheExamWithoutScore() {
+        // 63 minutes elapsed = 60 limit + 2 grace + 1 over.
+        Attempt exam = givenAttempt(AttemptType.MOCK_EXAM, LocalDateTime.now().minusMinutes(63));
 
         // Still a 400 (it extends IllegalArgumentException).
         assertThrows(ExamTimeLimitExceededException.class,
@@ -531,11 +474,6 @@ class ExamServiceTests {
         assertTrue(exam.isFinished(), "a late exam should be closed");
         assertFalse(exam.isScored(), "a late exam is closed but not scored");
         verify(attemptRepository).finishIfOpen(eq(ATTEMPT_ID), any());
-        // Ends without a result, but the in-window answers count once:
-        // +1 for the correct answer, +0 for the wrong one (#187).
-        verify(subjectStatsRepository).addAnswer(eq(user), eq(subject), eq(1L), any());
-        verify(subjectStatsRepository).addAnswer(eq(user), eq(subject), eq(0L), any());
-        verify(subjectStatsRepository, times(2)).addAnswer(any(), any(), anyLong(), any());
     }
 
     @Test
@@ -592,79 +530,43 @@ class ExamServiceTests {
         assertEquals(70, differentIds, "no question should appear twice");
     }
 
-    // ----- Leaving an exam without scoring it (#186), counting its answers (#187) -----
+    // ----- Leaving an exam without scoring it -----
 
     @Test
-    void abandonClosesTheExamWithoutScoringItAndCountsItsInWindowAnswers() {
-        // Answers are recorded at start, inside the permitted window.
-        Attempt exam = givenOpenExamWith(
-            List.of(question(1), question(2)),
-            Map.of(1L, "B", 2L, "A"),
-            LocalDateTime.now().minusMinutes(10)
-        );
+    void abandonClosesTheExamWithoutScoringIt() {
+        Attempt exam = givenAttempt(AttemptType.MOCK_EXAM, LocalDateTime.now().minusMinutes(10));
 
         examService.abandonExam(ATTEMPT_ID, EMAIL);
 
         assertTrue(exam.isFinished());
         assertFalse(exam.isScored(), "an abandoned exam must not count as a result");
         verify(attemptRepository).finishIfOpen(eq(ATTEMPT_ID), any());
-        // The answers count once each — +1 correct, +0 wrong — but the exam
-        // still produces no score or result (#187).
-        verify(subjectStatsRepository).addAnswer(eq(user), eq(subject), eq(1L), any());
-        verify(subjectStatsRepository).addAnswer(eq(user), eq(subject), eq(0L), any());
-        verify(subjectStatsRepository, times(2)).addAnswer(any(), any(), anyLong(), any());
     }
 
     @Test
-    void abandonCountsOnlyAnswersGivenWithinTheTimeLimit() {
-        // Started 70 minutes ago, so the window ends 62 minutes after start
-        // (= 8 minutes ago). An answer exactly on the deadline still counts;
-        // one later does not (#187 boundary rule: answeredAt <= start + 62 min).
-        LocalDateTime startedAt = LocalDateTime.now().minusMinutes(70);
-        LocalDateTime deadline = startedAt.plusMinutes(62);
-        Attempt exam = givenAttempt(AttemptType.MOCK_EXAM, startedAt);
-
-        AttemptQuestion inWindow = answeredRow(exam, question(1), 0, startedAt.plusMinutes(10), true);
-        AttemptQuestion onDeadline = answeredRow(exam, question(2), 1, deadline, false);
-        AttemptQuestion tooLate = answeredRow(exam, question(3), 2, deadline.plusSeconds(1), true);
-        AttemptQuestion unanswered = new AttemptQuestion(exam, question(4), 3);
-        when(attemptQuestionRepository.findByAttemptIdOrderByPosition(ATTEMPT_ID))
-            .thenReturn(List.of(inWindow, onDeadline, tooLate, unanswered));
-
-        examService.abandonExam(ATTEMPT_ID, EMAIL);
-
-        verify(subjectStatsRepository).addAnswer(
-            eq(user), eq(subject), eq(1L), eq(startedAt.plusMinutes(10)));
-        verify(subjectStatsRepository).addAnswer(eq(user), eq(subject), eq(0L), eq(deadline));
-        // Exactly two: the in-window answers. The too-late and unanswered
-        // rows are not counted, and nothing is counted twice.
-        verify(subjectStatsRepository, times(2)).addAnswer(any(), any(), anyLong(), any());
-    }
-
-    @Test
-    void anEndingThatLosesTheCloseRaceCountsNothing() {
+    void anEndingThatLosesTheCloseRaceChangesNothing() {
         // A concurrent ending closed the exam between the read and the close:
         // the conditional close matches no row, so this request must leave
-        // the statistics alone instead of counting the answers a second time.
+        // the exam as the other request left it.
         when(attemptRepository.finishIfOpen(anyLong(), any())).thenReturn(0);
         Attempt exam = givenAttempt(AttemptType.MOCK_EXAM);
 
         examService.abandonExam(ATTEMPT_ID, EMAIL);
 
         verify(attemptQuestionRepository, never()).findByAttemptIdOrderByPosition(anyLong());
-        verify(subjectStatsRepository, never()).addAnswer(any(), any(), anyLong(), any());
+        assertFalse(exam.isFinished(), "the losing request must not mark the exam itself");
     }
 
     @Test
-    void endingTheSameExamTwiceCountsItsAnswersOnlyOnce() {
-        Attempt exam = givenOpenExamWith(List.of(question(1)), Map.of(1L, "B"));
+    void endingTheSameExamTwiceClosesItOnlyOnce() {
+        givenAttempt(AttemptType.MOCK_EXAM);
 
         examService.abandonExam(ATTEMPT_ID, EMAIL);
         // The retry finds the exam already ended and is rejected (409).
         assertThrows(ConflictException.class,
             () -> examService.abandonExam(ATTEMPT_ID, EMAIL));
 
-        verify(subjectStatsRepository, times(1)).addAnswer(any(), any(), anyLong(), any());
+        verify(attemptRepository, times(1)).finishIfOpen(eq(ATTEMPT_ID), any());
     }
 
     @Test
@@ -678,7 +580,6 @@ class ExamServiceTests {
 
         verify(attemptRepository, never()).save(any());
         verify(attemptRepository, never()).finishIfOpen(anyLong(), any());
-        verify(subjectStatsRepository, never()).addAnswer(any(), any(), anyLong(), any());
     }
 
     @Test

@@ -80,7 +80,7 @@ export default function QuestionForm({question, subjectId, subjects, onSaved, on
                     <label htmlFor={`edit-${key}`}>{t("questionBank.editor.optionLabel", {key: key.slice(-1)})}</label>
                     <input id={`edit-${key}`} required maxLength={255} value={options[key]}
                            onChange={e => setOptions({...options, [key]: e.target.value})} />
-                    <label className="question-correct-option"><input type="radio" name="correct-option"
+                    <label className="choice-row"><input type="radio" name="correct-option"
                                                                       checked={correct === key} onChange={() => setCorrect(key)} />{t("questionBank.editor.correctOptionLabel", {key: key.slice(-1)})}</label>
                 </div>)}
             </fieldset>

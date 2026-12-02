@@ -8,6 +8,7 @@ import com.hunterexam.backend.entity.Role;
 import com.hunterexam.backend.entity.Subject;
 import com.hunterexam.backend.entity.User;
 import com.hunterexam.backend.repository.projection.CountedAnswer;
+import com.hunterexam.backend.repository.projection.LastAnswer;
 import com.hunterexam.backend.repository.projection.MockExamScore;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,7 +17,10 @@ import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.test.context.ActiveProfiles;
 
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -25,8 +29,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Tests the JPQL queries against a real (H2) database:
  * {@code findScoredMockExams} (only scored mock exams count, each exam's score
- * counted from its rows) and {@code findCountedAnswers} (the one eligibility
- * rule the question-mastery statistics share).
+ * counted from its rows), and {@code findCountedAnswers},
+ * {@code countAnsweredQuestions} and {@code findLastCountedAnswers}, which
+ * share the one rule for which answers count.
  */
 @DataJpaTest(showSql = false)
 @ActiveProfiles("test")
@@ -238,5 +243,77 @@ class AttemptQuestionRepositoryTests {
         assertTrue(scores.isEmpty());
         assertEquals(4, answers.size());
         assertEquals(3, answers.stream().filter(CountedAnswer::isCorrect).count());
+    }
+
+    @Test
+    void answeredQuestionsCountEachQuestionOnce() {
+        // Arrange: two practice rounds on the same 4 questions, and an open
+        // mock exam that answers all 4
+        saveRound(student, AttemptType.SUBJECT_PRACTICE, now, false,
+                true, false, null, null);                                  // questions 1, 2
+        saveRound(student, AttemptType.SUBJECT_PRACTICE, now, false,
+                true, true, true, null);                                   // questions 1, 2 again, and 3
+        saveRound(student, AttemptType.MOCK_EXAM, null, false,
+                true, true, true, true);                                   // open exam: doesn't count
+
+        // Act
+        long answered = attemptQuestions.countAnsweredQuestions(student);
+
+        // Assert: 5 counted answers, but only 3 different questions
+        assertEquals(3, answered);
+        assertEquals(0, attemptQuestions.countAnsweredQuestions(saveUser("new@example.test")));
+    }
+
+    @Test
+    void lastCountedAnswerPerStudentLeavesOutAnswersThatDontCount() {
+        // Arrange: whole seconds, so the times compare equal after the
+        // database round trip
+        LocalDateTime t = now.truncatedTo(ChronoUnit.SECONDS);
+        User other = saveUser("other@example.test");
+        User idle = saveUser("idle@example.test");
+        saveRound(student, AttemptType.SUBJECT_PRACTICE,
+                t.minusHours(3), t.minusHours(2), t, false,
+                true, null, null, null);                                   // counts: 2 hours ago
+        saveRound(student, AttemptType.MOCK_EXAM,
+                t.minusHours(2), t.minusMinutes(30), t, false,
+                true, null, null, null);                                   // 90 min after start: doesn't
+        saveRound(student, AttemptType.MOCK_EXAM,
+                t.minusMinutes(20), t.minusMinutes(10), null, false,
+                true, null, null, null);                                   // open exam: doesn't
+        saveRound(other, AttemptType.SUBJECT_PRACTICE,
+                t.minusHours(1), t.minusMinutes(5), t, false,
+                true, null, null, null);                                   // counts: 5 minutes ago
+
+        // Act
+        Map<Long, LocalDateTime> last = attemptQuestions
+                .findLastCountedAnswers(List.of(student, other, idle)).stream()
+                .collect(Collectors.toMap(LastAnswer::userId, LastAnswer::answeredAt));
+
+        // Assert: one row per student with a counted answer; none for idle
+        assertEquals(Map.of(
+                student.getId(), t.minusHours(2),
+                other.getId(), t.minusMinutes(5)), last);
+    }
+
+    @Test
+    void answeredQuestionsAndLastActivityForPracticeAndMockExams() {
+        // Arrange: practice on questions 1 and 2, then a scored mock exam that
+        // answers 1, 2 and 3 again later: question 1 and 2 are answered twice
+        LocalDateTime t = now.truncatedTo(ChronoUnit.SECONDS);
+        saveRound(student, AttemptType.SUBJECT_PRACTICE,
+                t.minusDays(1), t.minusDays(1), t.minusDays(1), false,
+                true, false, null, null);
+        saveRound(student, AttemptType.MOCK_EXAM,
+                t.minusHours(1), t.minusMinutes(30), t.minusMinutes(20), true,
+                true, true, false, null);
+
+        // Act
+        long answered = attemptQuestions.countAnsweredQuestions(student);
+        List<LastAnswer> last = attemptQuestions.findLastCountedAnswers(List.of(student));
+
+        // Assert: 5 answers on 3 different questions; last activity is the
+        // exam's answer time
+        assertEquals(3, answered);
+        assertEquals(List.of(new LastAnswer(student.getId(), t.minusMinutes(30))), last);
     }
 }

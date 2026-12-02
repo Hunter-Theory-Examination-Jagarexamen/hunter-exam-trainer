@@ -8,7 +8,6 @@ import com.hunterexam.backend.exception.WrongPasswordException;
 import com.hunterexam.backend.repository.AttemptQuestionRepository;
 import com.hunterexam.backend.repository.AttemptRepository;
 import com.hunterexam.backend.repository.FeedbackRepository;
-import com.hunterexam.backend.repository.SubjectStatsRepository;
 import com.hunterexam.backend.repository.UserRepository;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -30,20 +29,17 @@ public class AccountDeletionService {
     private final UserRepository userRepository;
     private final AttemptRepository attemptRepository;
     private final AttemptQuestionRepository attemptQuestionRepository;
-    private final SubjectStatsRepository subjectStatsRepository;
     private final FeedbackRepository feedbackRepository;
     private final PasswordEncoder passwordEncoder;
 
     public AccountDeletionService(UserRepository userRepository,
                                   AttemptRepository attemptRepository,
                                   AttemptQuestionRepository attemptQuestionRepository,
-                                  SubjectStatsRepository subjectStatsRepository,
                                   FeedbackRepository feedbackRepository,
                                   PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.attemptRepository = attemptRepository;
         this.attemptQuestionRepository = attemptQuestionRepository;
-        this.subjectStatsRepository = subjectStatsRepository;
         this.feedbackRepository = feedbackRepository;
         this.passwordEncoder = passwordEncoder;
     }
@@ -127,11 +123,9 @@ public class AccountDeletionService {
         }
         // 2) The attempts themselves (practice rounds + mock exams).
         attemptRepository.deleteByUser(userId);
-        // 3) Per-subject running totals.
-        subjectStatsRepository.deleteByUser(userId);
-        // 4) Feedback is kept; drop only the link to the sender.
+        // 3) Feedback is kept; drop only the link to the sender.
         feedbackRepository.detachFromSender(user);
-        // 5) The user.
+        // 4) The user.
         userRepository.delete(user);
     }
 }

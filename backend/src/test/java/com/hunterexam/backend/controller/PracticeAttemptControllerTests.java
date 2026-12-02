@@ -8,7 +8,6 @@ import com.hunterexam.backend.exception.ConflictException;
 import com.hunterexam.backend.exception.NotFoundException;
 import com.hunterexam.backend.service.PracticeAttemptService;
 import org.junit.jupiter.api.Test;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.AccessDeniedException;
@@ -19,7 +18,6 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -57,22 +55,6 @@ class PracticeAttemptControllerTests extends ControllerTestBase {
                 .andExpect(status().isUnauthorized());
 
         verifyNoInteractions(practiceAttemptService);
-    }
-
-    @Test
-    void start_retriesOnce_whenTwoStartsClashOnTheTotalsRow() throws Exception {
-        // First call loses the race for the SubjectStats row, the retry succeeds.
-        when(practiceAttemptService.start(5L, EMAIL))
-                .thenThrow(new DataIntegrityViolationException("duplicate subject_stats row"))
-                .thenReturn(new PracticeStartResponse(10L, "Viltvård", List.of()));
-
-        mvc.perform(post("/api/practice/attempts").with(student())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"subjectId\": 5}"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.attemptId").value(10));
-
-        verify(practiceAttemptService, times(2)).start(5L, EMAIL);
     }
 
     @Test
@@ -145,20 +127,6 @@ class PracticeAttemptControllerTests extends ControllerTestBase {
 
         // The email comes from the token; there is no body to trust.
         verify(practiceAttemptService).startRandom(EMAIL);
-    }
-
-    @Test
-    void startRandom_retriesOnce_whenTwoStartsClashOnTheTotalsRow() throws Exception {
-        when(practiceAttemptService.startRandom(EMAIL))
-                .thenThrow(new DataIntegrityViolationException("duplicate subject_stats row"))
-                .thenReturn(new PracticeStartResponse(11L, null, List.of()));
-
-        mvc.perform(post("/api/practice/attempts/random").with(student())
-                        .contentType(MediaType.APPLICATION_JSON))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.attemptId").value(11));
-
-        verify(practiceAttemptService, times(2)).startRandom(EMAIL);
     }
 
     // ---------- answer ----------

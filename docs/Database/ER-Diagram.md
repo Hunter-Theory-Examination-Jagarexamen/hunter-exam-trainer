@@ -7,8 +7,6 @@ erDiagram
     USERS ||--o{ ATTEMPTS : starts
     ATTEMPTS ||--o{ ATTEMPT_QUESTIONS : contains
     QUESTION ||--o{ ATTEMPT_QUESTIONS : asked_in
-    USERS ||--o{ SUBJECT_STATS : has
-    SUBJECT ||--o{ SUBJECT_STATS : counted_for
     USERS |o--o{ FEEDBACK : sends
     QUESTION |o--o{ FEEDBACK : reported_in
 
@@ -58,15 +56,6 @@ erDiagram
         varchar chosen_option "A-D, null until answered"
         boolean correct "null until answered"
         datetime answered_at "null until answered"
-    }
-
-    SUBJECT_STATS {
-        bigint id PK
-        bigint user_id FK
-        bigint subject_id FK
-        bigint answered
-        bigint correct
-        datetime last_answered_at
     }
 
     FEEDBACK {

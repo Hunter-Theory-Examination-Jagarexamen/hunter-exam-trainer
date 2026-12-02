@@ -18,13 +18,13 @@ We need to prove that a token past the refresh age correctly triggers a new one,
 
 ### Backend tests
 
-1. Updated `ActiveSessionRefreshIntegrationTest` to use a real "old" token. It manually builds a token issued 40 minutes ago and asserts that hitting an endpoint returns a fresh `X-Refreshed-Token` in the response headers.
+1. Updated `ActiveSessionRefreshIntegrationTest` to use a real "old" token. It manually builds a token issued 56 minutes ago and asserts that hitting an endpoint returns a fresh `X-Refreshed-Token` in the response headers.
 2. Updated `JwtService` to refresh 5 minutes before the token expires (at 55 minutes), ensuring that an inactive user is logged out at exactly 60 minutes, not 30–60 minutes.
 3. Added `FilterRegistrationBean` in `SecurityConfig` to disable the global registration of `TokenRefreshFilter` (it now only runs in the security chain).
 
 ### Frontend tests
 
-4. Added 2 tests to `apiClient.test.ts` (from #210) to verify it correctly reads the header and updates `localStorage`.
+4. No frontend tests were added for #268. The 2 tests in `apiClient.test.ts` that check that the header is read and `localStorage` is updated came from #210.
 
 ### Manual test
 
@@ -38,3 +38,23 @@ We need to prove that a token past the refresh age correctly triggers a new one,
 ```bash
 ./mvnw test -Dtest="ActiveSessionRefreshIntegrationTest,JwtServiceRefreshTests"
 npx vitest run src/__tests__/api/apiClient.test.ts
+```
+
+## Result
+
+- **Automated run:** no results were recorded when this log was written.
+- **Manual test:** the steps above were recorded as done, but they could not
+  show how the refresh rule works in production:
+  - The refresh age was "lifetime − 5 minutes". With a 60-second lifetime
+    that is negative, so every request refreshed the token.
+  - The token check accepts a token up to 60 seconds after its expiry
+    (Spring's default clock skew), so with a 60-second lifetime a student is
+    logged out about 2 minutes after the last request, not after 70 seconds.
+    The 401 in step 7 can't come from this setup.
+- **Found later:** with a refresh age of 55 minutes, an active student was
+  logged out if no request came in the last 5 minutes of the token's life:
+  anywhere from 5 to 60 minutes without a request, not "exactly 1 hour".
+  Fixed in #275.
+
+The tested behaviour of the sliding session is in
+`2026-12-01-active-session-refresh-275.md`.

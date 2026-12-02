@@ -6,15 +6,14 @@ import com.hunterexam.backend.dto.LearnerSummaryResponse;
 import com.hunterexam.backend.dto.MockExamSummary;
 import com.hunterexam.backend.dto.SubjectPerformanceResponse;
 import com.hunterexam.backend.entity.Role;
-import com.hunterexam.backend.entity.SubjectStats;
 import com.hunterexam.backend.entity.User;
 import com.hunterexam.backend.exception.NotFoundException;
 import com.hunterexam.backend.repository.AttemptQuestionRepository;
 import com.hunterexam.backend.repository.FeedbackRepository;
 import com.hunterexam.backend.repository.QuestionRepository;
 import com.hunterexam.backend.repository.SubjectRepository;
-import com.hunterexam.backend.repository.SubjectStatsRepository;
 import com.hunterexam.backend.repository.UserRepository;
+import com.hunterexam.backend.repository.projection.LastAnswer;
 import com.hunterexam.backend.repository.projection.MockExamScore;
 import org.springframework.stereotype.Service;
 import com.hunterexam.backend.domain.ExamScoring;
@@ -31,7 +30,6 @@ public class AdminService {
     private final AttemptQuestionRepository attemptQuestionRepository;
     private final QuestionRepository questionRepository;
     private final SubjectRepository subjectRepository;
-    private final SubjectStatsRepository subjectStatsRepository;
     private final FeedbackRepository feedbackRepository;
     private final StatisticsService statisticsService;
 
@@ -40,7 +38,6 @@ public class AdminService {
             AttemptQuestionRepository attemptQuestionRepository,
             QuestionRepository questionRepository,
             SubjectRepository subjectRepository,
-            SubjectStatsRepository subjectStatsRepository,
             FeedbackRepository feedbackRepository,
             StatisticsService statisticsService
     ) {
@@ -48,7 +45,6 @@ public class AdminService {
         this.attemptQuestionRepository = attemptQuestionRepository;
         this.questionRepository = questionRepository;
         this.subjectRepository = subjectRepository;
-        this.subjectStatsRepository = subjectStatsRepository;
         this.feedbackRepository = feedbackRepository;
         this.statisticsService = statisticsService;
     }
@@ -101,8 +97,8 @@ public class AdminService {
         // Hidden categories are not queried at all: the mastery calculation
         // and the answer totals are both behind the sharing flag.
         List<User> oneUser = List.of(user);
-        List<SubjectStats> answerTotals = shareSubjectStatistics
-                ? subjectStatsRepository.findAnsweredByUserIn(oneUser)
+        List<LastAnswer> lastAnswers = shareSubjectStatistics
+                ? attemptQuestionRepository.findLastCountedAnswers(oneUser)
                 : List.of();
         List<SubjectPerformanceResponse> subjectMastery = shareSubjectStatistics
                 ? statisticsService.subjectMasteryFor(user)
@@ -114,7 +110,7 @@ public class AdminService {
         return buildLearnerProgress(
                 user,
                 subjectMastery,
-                answerTotals,
+                lastAnswers,
                 examScores,
                 shareMockExamResults);
     }
@@ -122,7 +118,7 @@ public class AdminService {
     private LearnerProgressResponse buildLearnerProgress(
             User learner,
             List<SubjectPerformanceResponse> subjectMastery,
-            List<SubjectStats> answerTotals,
+            List<LastAnswer> lastAnswers,
             List<MockExamScore> examScores,
             boolean shareMockExamResults
     ) {
@@ -148,7 +144,7 @@ public class AdminService {
         // Last activity is derived from the same answers, so it is only
         // computed from categories the student actually shares; with nothing
         // shared there is no activity to report.
-        LocalDateTime lastActivity = computeLastActivity(answerTotals, examScores);
+        LocalDateTime lastActivity = computeLastActivity(lastAnswers, examScores);
 
         return new LearnerProgressResponse(
                 learner.getId(),
@@ -192,20 +188,20 @@ public class AdminService {
     }
 
     /**
-     * The student's latest answer (practice or mock exam, from the subject
-     * totals) or latest mock exam submit, whichever is newest. An exam's
-     * answers are given before it is submitted, so its {@code finishedAt}
-     * is usually the later one. Callers pass only the categories the student
-     * shares (#125), so hidden activity never shows up here.
+     * The student's latest counted answer (practice or mock exam) or latest
+     * mock exam submit, whichever is newest. An exam's answers are given
+     * before it is submitted, so its {@code finishedAt} is usually the later
+     * one. Callers pass only the categories the student shares, so hidden
+     * activity never shows up here.
      *
      * @return null when the given categories have no answers and no exams
      */
     private LocalDateTime computeLastActivity(
-            List<SubjectStats> subjectStats,
+            List<LastAnswer> lastAnswers,
             List<MockExamScore> examScores
     ) {
-        Stream<LocalDateTime> answerTimes = subjectStats.stream()
-                .map(SubjectStats::getLastAnsweredAt);
+        Stream<LocalDateTime> answerTimes = lastAnswers.stream()
+                .map(LastAnswer::answeredAt);
         Stream<LocalDateTime> examTimes = examScores.stream()
                 .map(MockExamScore::finishedAt);
 

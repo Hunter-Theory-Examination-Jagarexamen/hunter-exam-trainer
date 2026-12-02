@@ -1,124 +1,330 @@
-.auth-page {
-    min-height: 100vh;
-    min-height: 100dvh;
-    display: grid;
-    /* no background: the lacquer gradient on <body> shows through */
-}
-
-.login {
-    grid-template-columns: 1fr 1fr;
-}
-
-.register {
-    grid-template-columns: 1fr 2fr;
-}
-
 /* =========================
-   Branding
+   Tin lid (#263): shared frame from TinLidLayout.tsx
    ========================= */
 
-.auth-brand-panel {
-    background-color: var(--color-lacquer-dark);
-    border-right: 1px solid var(--color-border);
-    color: var(--color-text);
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    padding: 3rem;
+.tin-page {
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 0;                         /* phones and tablets: the rim goes to the screen edge */
+    background-color: var(--color-tin-outside);
+    box-sizing: border-box;
 }
 
-.auth-brand-content {
-    max-width: 400px;
+.tin-lid {
+    position: relative;                 /* the corners are placed against this box */
+    min-height: 100dvh;                 /* fills the screen; grows and scrolls if the form is taller */
+    margin: 0 auto;
+    box-sizing: border-box;
+
+    /* Brass rim: the brass gradient fills the border, the lacquer fills the inside */
+    border: 8px solid transparent;
+    border-radius: 30px;
+    background:
+        var(--gradient-lacquer) padding-box,
+        var(--gradient-brass) border-box;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 72px 44px 55px;            /* title 80 px below the lid edge; links cradled
+                                           in the bottom corner scrolls, as in the mockup */
+    color: var(--color-text);
+}
+
+/* Inner brass line, and a dotted line just inside it */
+.tin-lid::before,
+.tin-lid::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;               /* decoration: clicks go through to the form */
+}
+
+.tin-lid::before {
+    inset: 16px;
+    border: 1.6px solid var(--color-brass-mid);
+    border-radius: 20px;
+}
+
+.tin-lid::after {
+    inset: 22px;
+    border: 1px dotted var(--color-brass-mid);
+    border-radius: 16px;
+    opacity: 0.45;
+}
+
+.tin-corner {
+    position: absolute;
+    pointer-events: none;
+}
+
+.tin-corner-top-left     { top: 26px; left: 26px; }
+.tin-corner-top-right    { top: 26px; right: 26px; transform: scaleX(-1); }
+.tin-corner-bottom-left  { bottom: 26px; left: 26px; transform: scaleY(-1); }
+.tin-corner-bottom-right { bottom: 26px; right: 26px; transform: scale(-1, -1); }
+
+.tin-header {
     text-align: center;
 }
 
-.auth-brand-content h1 {
-    margin: 0 0 1rem;
-    font-size: 2rem;
+.tin-title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size-adjust: none;
+    font-size: 1.8125rem;               /* 29 px */
     font-weight: 700;
+    letter-spacing: 0.07em;
+    color: var(--color-heading);
+    text-shadow: var(--text-shadow-engraved);
 }
 
-.auth-brand-content p {
+/* Ring with laurel, stag centred inside it */
+/* Pages without the emblem: space between the app name and the page heading */
+.tin-title:last-child {
+    margin-bottom: 32px;
+}
+
+/* Every emblem size is a multiple of --emblem-scale, so one value
+   resizes the ring, the stag and the stag's place in the ring together. */
+.tin-emblem {
+    --emblem-scale: 1;
+    position: relative;
+    width: calc(270px * var(--emblem-scale));
+    height: calc(240px * var(--emblem-scale));
+    margin: 16px auto 0;
+}
+
+.tin-emblem img {
+    position: absolute;
+    display: block;
+}
+
+.tin-emblem-ring {
+    top: 0;
+    left: 0;
+    width: calc(270px * var(--emblem-scale));
+    height: auto;
+}
+
+.tin-emblem-stag {
+    top: calc(19px * var(--emblem-scale));
+    left: calc(28px * var(--emblem-scale));
+    width: calc(214px * var(--emblem-scale));
+    height: auto;
+}
+
+.tin-slogan {
+    margin: 8px 0 22px;
+    font-family: var(--font-heading);
+    font-size-adjust: none;
+    font-size: 0.8125rem;               /* 13 px */
+    font-weight: 600;
+    letter-spacing: 0.23em;
+    text-transform: uppercase;
+    color: var(--color-label);
+}
+
+.tin-content {
+    position: relative;                 /* above the inner lines */
+    width: 100%;
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Spare height on tall screens: half above the page content, half above the
+   links (their margin-top: auto). The title stays at the top by the corners. */
+.tin-content .auth-form-container > :first-child {
+    margin-top: auto;
+}
+
+/* The page's form fills the lid; the old two-column sizes don't apply here */
+.tin-content .auth-form-container {
+    width: 100%;
     margin: 0;
-    font-size: 1.1rem;
-    line-height: 1.6;
+    padding: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
 }
 
-/* =========================
-   Form Container
-   ========================= */
-
-.auth-form-container {
-    width: min(100%, 500px);
-    margin: auto;
-
-    padding: 3rem;
+.tin-content .form-field {
+    margin-bottom: 14px;
 }
 
-.register-form-container {
-    width: min(100%, 760px);
+.tin-content .form-field label {
+    font-family: var(--font-heading);
+    font-size-adjust: none;
+    font-size: 0.8125rem;               /* 13 px */
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
 }
 
-/* =========================
-   Header
-   ========================= */
-
-.auth-form-header {
-    margin-bottom: 2rem;
+/* Register: one field per row inside the lid (the old layout had two columns) */
+.tin-content .register-fields {
+    display: block;
 }
 
-.auth-form-header h2 {
-    margin: 0 0 0.5rem;
-    font-size: 2rem;
+.tin-content .input-wrapper {
+    min-height: 46px;
 }
 
-.auth-form-header p {
+.tin-content .input-wrapper input {
+    font-size: 1.0625rem;               /* 17 px */
+}
+
+.tin-content .auth-primary-button {
+    min-height: 50px;
+    margin-top: 6px;
+    letter-spacing: 0.19em;
+}
+
+/* "Glömt lösenord?" and "Skapa konto", pushed to the bottom of the lid */
+.tin-links {
+    display: flex;
+    flex-wrap: wrap;                    /* long link texts go on two rows instead of squeezing */
+    justify-content: space-between;
+    gap: 0 16px;
+    margin-top: auto;
+    padding: 24px 16px 0;               /* 16 px in from the sides: text sits inside the scrolls' curve */
+}
+
+/* Real links (they go to another page); inline-flex so the 48 px height
+   also applies to the tappable area, not just the text */
+.tin-links a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;                 /* a long link that wraps stays centred */
+    min-height: 48px;                   /* tap target */
+    padding: 0 4px;
+    text-decoration: none;
+    font-family: var(--font-body);
+    font-size: 1.125rem;                /* 18 px */
+    font-style: italic;
+    color: var(--color-link);
+    cursor: pointer;
+}
+
+.tin-links a:hover {
+    color: var(--color-link-hover);
+}
+
+/* When the two links wrap onto two rows, the second one goes to the right,
+   so they still sit towards the two bottom corners */
+.tin-links > a:last-child {
+    margin-left: auto;
+}
+
+/* A page with only one link (forgot password): centre it */
+.tin-links > a:only-child {
+    margin-inline: auto;
+}
+
+/* Page heading on the password pages, e.g. "Glömt lösenord" and a short help line */
+.tin-content .auth-form-header {
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.tin-content .auth-form-header h2 {
+    margin: 0 0 6px;
+    font-family: var(--font-heading);
+    font-size-adjust: none;
+    font-size: 1.25rem;                 /* 20 px */
+    letter-spacing: 0.08em;
+    color: var(--color-heading);
+}
+
+.tin-content .auth-form-header p {
     margin: 0;
+    font-size: 1.0625rem;               /* 17 px */
     color: var(--color-text-muted);
 }
 
-.auth-form-header button {
-    border: none;
-    background: transparent;
-
-    color: var(--color-link);
-
-    cursor: pointer;
-    font-weight: 600;
-    padding: 0;
-}
-
-.auth-mobile-logo {
-    display: none;
-}
-
-.auth-logo {
-    display: flex;
-
-    width: 60px;
-    height: 60px;
-
-    margin: 0 auto 1.25rem;
-
-    align-items: center;
-    justify-content: center;
-
-    border-radius: 50%;
-    overflow: hidden;
-}
-
-.auth-logo img {
+/* The form stays phone-width so the fields don't stretch on wide screens,
+   while the two links spread out towards the bottom corners of the lid.
+   On phones the lid is already narrower than 360 px, so this changes nothing there. */
+.tin-content .auth-form-container > :not(.tin-links) {
     width: 100%;
-    height: 100%;
-    object-fit: contain;
+    max-width: 360px;
+    margin-inline: auto;
 }
 
-.auth-mobile-logo img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
+/* Narrow phones (under 380 px): slightly smaller link text and side padding,
+   so both links still fit on one row inside the scrolls */
+@media (max-width: 380px) {
+    .tin-lid {
+        padding-inline: 36px;
+    }
+
+    .tin-links a {
+        font-size: 1rem;                /* 16 px */
+    }
+}
+
+/* Tall tablets and computers: a larger emblem fills the extra height */
+@media (min-width: 768px) and (min-height: 1000px) {
+    .tin-emblem {
+        --emblem-scale: 1.3;
+    }
+}
+
+/* Short screens (iPhone SE, small laptop windows): the decoration shrinks
+   first, so the login form fits without scrolling. Fields and the button
+   keep their full size. */
+@media (max-height: 760px) {
+    .tin-lid {
+        padding-top: 64px;
+    }
+
+    /* The stag shrinks to 55% and the slogan is hidden, so the links stay
+       cradled in the bottom scrolls and everything fits without scrolling */
+    .tin-emblem {
+        --emblem-scale: 0.55;
+        margin-top: 0;
+        margin-bottom: 8px;
+    }
+
+    .tin-slogan {
+        display: none;
+    }
+}
+
+/* Very short screens, e.g. a phone in landscape: no emblem or slogan, just
+   the app name and the form. Anything still taller than the screen scrolls. */
+@media (max-height: 560px) {
+    .tin-lid {
+        padding-top: 32px;
+        padding-bottom: 24px;
+    }
+
+    .tin-emblem,
+    .tin-slogan {
+        display: none;
+    }
+
+    .tin-title {
+        margin-bottom: 20px;
+    }
+}
+
+/* Computer only (mouse or trackpad): a 600 px lid centred on a dark lacquer
+   page, like an inlaid panel. Phones and tablets (touch) keep the full-screen lid. */
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+    .tin-page {
+        display: flex;
+        align-items: center;            /* centres the lid vertically */
+        padding: 6px;                   /* same thin gap as on phones */
+        background: var(--gradient-lacquer);    /* the same lacquer as the lid */
+    }
+
+    .tin-lid {
+        width: 100%;
+        max-width: 600px;
+        min-height: calc(100dvh - 12px);    /* fills the screen height */
+        box-shadow: var(--shadow-dialog);   /* lifts the lid off the green page */
+    }
 }
 
 /* =========================
@@ -198,33 +404,14 @@
     color: var(--color-text-muted);
 
     cursor: pointer;
-    padding: 0.25rem;
+    padding: 0;
+    min-width: 44px;                    /* tap target */
+    min-height: 44px;
+    margin-right: -0.5rem;              /* keeps the icon where it was at the field's edge */
 }
 
 .password-toggle:hover {
     color: var(--color-text);
-}
-
-/* =========================
-   Forgot Password
-   ========================= */
-
-.forgot-password {
-    display: flex;
-    justify-content: flex-end;
-
-    margin-bottom: 1.25rem;
-}
-
-.forgot-password button,
-.auth-switch button {
-    border: none;
-    background: transparent;
-
-    color: var(--color-link);
-
-    cursor: pointer;
-    font-weight: 600;
 }
 
 /* =========================
@@ -279,19 +466,6 @@
     width: 100%;
 }
 
-/* =========================
-   Switch Login/Register
-   ========================= */
-
-.auth-switch {
-    margin-top: 1.5rem;
-
-    text-align: center;
-
-    color: var(--color-text-muted);
-    font-size: 0.9rem;
-}
-
 /* "Session expired" / Google login error, at the top of the login form */
 .auth-notice {
     margin: 0 0 1.25rem;
@@ -326,33 +500,6 @@
 
 .forgot-message p {
     margin: 0 0 0.5rem;
-}
-
-.forgot-new-password span {
-    display: block;
-
-    margin-top: 0.75rem;
-
-    color: var(--color-text-muted);
-    font-size: 0.85rem;
-}
-
-.forgot-new-password strong {
-    display: block;
-
-    margin: 0.5rem 0;
-
-    font-size: 1.25rem;
-    letter-spacing: 0.05em;
-
-    color: var(--color-accent);
-}
-
-.forgot-new-password p {
-    margin: 0.5rem 0 0;
-
-    color: var(--color-text-muted);
-    font-size: 0.85rem;
 }
 
 /* Success / error lines in the auth forms (were inline styles) */
@@ -390,17 +537,8 @@
 }
 
 .terms-field label {
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
     font-size: 0.85rem;
     color: var(--color-text);
-    cursor: pointer;
-}
-
-.terms-field input {
-    margin-top: 2px;
-    cursor: pointer;
 }
 
 /* The Terms/Privacy links are buttons that open a pop-up, styled as links. */
@@ -418,110 +556,8 @@
     text-decoration: underline;
 }
 
-
-@media (max-width: 768px) {
-
-    .auth-page {
-        display: block;
-        min-height: 100vh;
-        min-height: 100dvh;
-    }
-
-    .auth-brand-panel {
-        display: none;
-    }
-
-    .auth-form-container {
-        width: 100%;
-        max-width: 500px;
-        margin: 0 auto;
-        padding: 2rem 1.5rem;
-    }
-
-    .auth-mobile-logo {
-        display: flex;
-
-        width: 60px;
-        height: 60px;
-
-        margin: 0 auto 1.25rem;
-
-        align-items: center;
-        justify-content: center;
-
-        border-radius: 50%;
-        overflow: hidden;
-    }
-
-    .auth-mobile-logo img {
-        width: 100%;
-        height: 100%;
-        object-fit: contain;
-    }
-
-    .auth-form-header {
-        text-align: center;
-    }
-
-    .auth-form-header h2 {
-        font-size: 1.8rem;
-    }
-
-    .auth-form-header p {
-        font-size: 1rem;
-    }
-
-    .register-fields {
-        grid-template-columns: 1fr;
-    }
-}
-
-/* =========================
-   Extra Small Screens
-   ========================= */
-
-@media (max-width: 400px) {
-
-    .auth-page {
-        overflow-x: hidden;
-    }
-
-    .auth-form-container {
-        padding: 1.5rem 1rem;
-    }
-
-    .auth-form-header h2 {
-        font-size: 1.5rem;
-    }
-
-    .auth-form-header p {
-        font-size: 0.9rem;
-    }
-
-    .auth-logo,
-    .auth-mobile-logo {
-        width: 52px;
-        height: 52px;
-        margin-bottom: 1rem;
-    }
-
-    .input-wrapper input {
-        padding: 0.65rem;
-        font-size: 0.95rem;
-    }
-
-    .forgot-password,
-    .auth-switch {
-        font-size: 0.85rem;
-    }
-
-    .auth-divider {
-        margin: 1rem 0;
-    }
-}
-
-/* Defensive global for auth pages */
-.auth-page,
-.auth-page * {
+/* Padding and borders count inside an element's width on the auth pages */
+.tin-page,
+.tin-page * {
     box-sizing: border-box;
 }

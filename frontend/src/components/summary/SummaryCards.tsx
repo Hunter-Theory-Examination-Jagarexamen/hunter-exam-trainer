@@ -5,7 +5,7 @@ import {useTranslation} from "react-i18next";
 import apiClient from "../../api/apiClient.ts";
 import type {DashboardInfo} from "../../types/dashboardInfo.ts";
 
-const StatisticsCards = () => {
+const SummaryCards = () => {
     const {t} = useTranslation();
     const [data, setData] = useState<DashboardInfo | null>(null);
     const [isLoading, setIsLoading] = useState(true);
@@ -46,19 +46,24 @@ const StatisticsCards = () => {
     return (
         <div className="dashboard-cards">
             <Card title={t("dashboard.cardMockExams")}>
-                {data.mockExams}
+                <div className="card-row">
+                    <span>{t("dashboard.mockExamCount")}</span>
+                    <span>{data.mockExams}</span>
+                </div>
+                <div className="card-row">
+                    <span>{t("dashboard.mockExamAverage")}</span>
+                    <span>{data.averageScore}%</span>
+                </div>
+                <div className="card-row">
+                    <span>{t("dashboard.mockExamBest")}</span>
+                    <span>{data.bestScore}%</span>
+                </div>
             </Card>
             <Card title={t("dashboard.cardQuestionsAnswered")}>
                 {data.questionsAnswered}
-            </Card>
-            <Card title={t("dashboard.cardAverageScore")}>
-                {data.averageScore}%
-            </Card>
-            <Card title={t("dashboard.cardBestScore")}>
-                {data.bestScore}%
             </Card>
         </div>
     );
 };
 
-export default StatisticsCards;
+export default SummaryCards;

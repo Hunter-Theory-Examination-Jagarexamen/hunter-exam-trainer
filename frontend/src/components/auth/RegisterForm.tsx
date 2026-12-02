@@ -1,14 +1,15 @@
 import apiClient from "../../api/apiClient";
 import "../../styles/auth.css";
 import {useState} from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Eye, EyeOff } from "lucide-react";
-import logo from "../../assets/images/logo.svg";
 import LegalDialog from "../legal/LegalDialog";
 import TermsContent from "../legal/TermsContent";
 import PrivacyContent from "../legal/PrivacyContent";
 import { errorStatus, isServerUnreachable } from "../../services/apiErrors";
+import { isValidEmail } from "../../utils/email";
+import { PASSWORD_ERROR_KEYS, passwordProblem } from "../../utils/password";
 
 const RegisterForm = () => {
 
@@ -38,14 +39,20 @@ const RegisterForm = () => {
             setError(t("errors.MISSING_FIELDS"));
             return;
         }
+    // Validates the email format (the form has noValidate, so the browser doesn't)
+        if (!isValidEmail(email)) {
+            setError(t("errors.INVALID_EMAIL"));
+            return;
+        }
     // Validates that password matches confirm password
         if (password !== confirmPassword) {
             setError(t("errors.PASSWORD_MISMATCH"));
             return;
         }
-    // Validates minimum password length requirement of 8 characters
-        if(password.length < 8) {
-            setError(t("errors.PASSWORD_TOO_SHORT"));
+    // Validates the password rule (same rule as the backend)
+        const problem = passwordProblem(password);
+        if (problem) {
+            setError(t(PASSWORD_ERROR_KEYS[problem]));
             return;
         }
     // Validates that the user accepted terms and conditions
@@ -81,27 +88,13 @@ const RegisterForm = () => {
     };
 
     return (
-        <div className="auth-form-container register-form-container">
+        <div className="auth-form-container">
 
             <div className="auth-form-header">
-                <div className="auth-mobile-logo">
-                    <img src={logo} alt={t("brand.logoAlt")} />
-                </div>
-
                 <h2>{t("auth.registerTitle")}</h2>
-
-                <p className="">
-                    {t("auth.hasAccount")}{" "}
-                    <button
-                        type="button"
-                        onClick={() => navigate("/login")}
-                    >
-                        {t("auth.loginLink")}
-                    </button>
-                </p>
             </div>
 
-            <form onSubmit={handleRegister}>
+            <form onSubmit={handleRegister} noValidate>
                 <div className="register-fields">
                     {/* Full Name */}
                     <div className="form-field">
@@ -186,7 +179,7 @@ const RegisterForm = () => {
 
                 {/* Terms */}
                 <div className="terms-field">
-                    <label>
+                    <label className="choice-row">
                         <input
                             type="checkbox"
                             name="terms"
@@ -232,6 +225,11 @@ const RegisterForm = () => {
                     {isLoading ? t("auth.creatingAccount") : t("auth.registerButton")}
                 </button>
             </form>
+
+            {/* At the bottom of the lid, like the links on the login page */}
+            <nav className="tin-links">
+                <Link to="/login">{t("auth.backToLogin")}</Link>
+            </nav>
         </div>
     );
 };

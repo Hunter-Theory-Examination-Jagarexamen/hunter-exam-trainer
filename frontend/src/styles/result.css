@@ -113,3 +113,8 @@
     font-size: 0.95rem;
     color: var(--color-text);
 }
+
+/* The way on from the result page, below everything else */
+.result-back-button {
+    margin-top: 1.5rem;
+}
