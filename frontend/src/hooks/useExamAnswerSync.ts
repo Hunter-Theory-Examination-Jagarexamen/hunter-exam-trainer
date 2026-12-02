@@ -40,9 +40,15 @@ export function useExamAnswerSync(attemptId: string | null) {
     // empties the queue. Pending answers only show as "unsaved" while stalled,
     // so a normal save shows nothing.
     const stalledRef = useRef(false);
+    // Callers of waitForAllSaved, told when the queue becomes empty.
+    const waitersRef = useRef<Set<() => void>>(new Set());
 
     // Mirrors the refs into React state so the UI can render them.
     const flushStatuses = useCallback(() => {
+        if (Object.keys(pendingRef.current).length === 0) {
+            for (const done of waitersRef.current) done();
+            waitersRef.current.clear();
+        }
         if (!mountedRef.current) return;
         const next: Record<string, AnswerSyncStatus> = {};
         for (const id of Object.keys(pendingRef.current)) {
@@ -164,22 +170,15 @@ export function useExamAnswerSync(attemptId: string | null) {
         requestSync();
         if (Object.keys(pendingRef.current).length === 0) return "saved";
         return new Promise<WaitForAllSavedResult>((resolve) => {
+            const done = () => {
+                clearTimeout(deadline);
+                resolve("saved");
+            };
             const deadline = setTimeout(() => {
-                cleanup();
+                waitersRef.current.delete(done);
                 resolve("timeout");
             }, timeoutMs);
-            const cleanup = () => {
-                clearTimeout(deadline);
-            };
-            const poll = () => {
-                if (Object.keys(pendingRef.current).length === 0) {
-                    cleanup();
-                    resolve("saved");
-                    return;
-                }
-                setTimeout(poll, 200);
-            };
-            poll();
+            waitersRef.current.add(done);
         });
     }, [requestSync]);
 
