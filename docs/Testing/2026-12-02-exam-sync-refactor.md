@@ -1,22 +1,63 @@
-# Test: Mock exam answer sync refactor #269
+# Test: Mock exam hand-in with unsaved answers
 
 - **Date:** 2026-12-02
-- **Branch / commit:** `feature/269-mock-exam-answer-refactor`
+- **Branch / commit:** `feature/269-exam-sync-refactor`
+- **Related issues:** #224, #269
+
+## What we tested and why
+
+A mock exam keeps answers the server hasn't saved yet and sends them when it
+can be reached again. Three things went wrong around that: an answer the
+server refused (4xx) blocked every hand-in, the automatic hand-in at 0:00 gave
+up if answers were still unsaved, and "not saved" flashed on every normal
+save. The answer saving now lives in its own hook, `useExamAnswerSync`.
 
 ## Decisions
-- **Unsaved answers at 0:00 (grace timeout):** We decided to send `/abandon` if the 2-minute grace period expires and answers are still pending. This matches the #187 rule: the exam ends without a result, but any answers saved before the deadline are counted in the student's statistics. The student is redirected to `/result` with a message saying the exam ended.
-- **UI "flashing":** The UI now only shows "unsaved" (or "blocked") if a save actually fails or is waiting to retry. During a normal (fast) save, the optimistic answer is shown silently without the "unsaved" warning flashing.
-- **Refused answers (4xx):** If the server permanently rejects an answer (e.g., the exam is already closed), it is moved out of the pending queue and marked as "blocked". It no longer prevents hand-in. The student sees a warning in the bottom bar and an exclamation mark in the overview grid.
 
-## Architecture
-The complex sync logic (8 refs, retry timer, online listener, versioning) has been extracted from `pages/Exam/Exam.tsx` into a new custom hook `hooks/useExamAnswerSync.ts`. The page component now only consumes `answers`, `statuses`, `recordAnswer`, and `waitForAllSaved`.
+- **Refused answers:** a refused answer leaves the queue and is marked as
+  "could not be saved" (text under the question, red outline in the
+  overview, a count in the bottom bar). The other answers keep saving, and
+  hand-in is no longer blocked. The server scores only saved answers, so a
+  refused answer counts as unanswered.
+- **Time runs out with unsaved answers:** the page waits up to 90 seconds,
+  showing "Tiden är slut. Provet lämnas in så snart dina svar har sparats.",
+  and hands in as soon as the answers are saved. After 90 seconds it hands in
+  anyway; answers still unsaved count as unanswered. 90 seconds is shorter
+  than the server's 2-minute grace after the time limit, so the hand-in still
+  arrives in time. If the server can't be reached at all, the hand-in fails
+  with a message saying answers are unsaved, and the student can try again.
+- **"Not saved" is shown only after a failed save,** not while a save is on
+  its way.
 
-## Frontend Tests
-- `Exam.test.tsx` 32/32 pass.
-    - New: `does NOT block hand-in if the server refuses the answer (4xx)`
-    - New: `goes through with hand-in at 0:00 once pending answers are saved`
+## Automated tests
 
-## Manual Verification
-- [ ] Answer offline, hand in → errors shown, but exam submits once network returns.
-- [ ] Answer offline, let time run out → retries for 2 mins, then abandons.
-- [ ] Normal answering → no "unsaved" flashing in the UI.
+`frontend/src/__tests__/pages/Exam/Exam.test.tsx`: 36 pass. New:
+
+- shows nothing about saving while a normal save is on its way
+- does NOT block hand-in if the server refuses the answer (4xx)
+- keeps saving the other answers after one is refused
+- hands in at 0:00 as soon as the unsaved answers are saved
+- hands in anyway when the answers still can't be saved after the wait at 0:00
+
+Whole frontend suite after merging `develop`: 368 pass. `npm run lint`
+reports no error in the exam files.
+
+## Manual tests
+
+Running app on localhost, the backend stopped and started from IntelliJ.
+For the time-out cases the page's exam time was set to 1 minute (not
+committed).
+
+- [x] Normal answering: nothing about saving flashes or moves.
+- [x] Backend stopped, answer picked: "Svaret är valt men har ännu inte
+  sparats." and a dashed overview cell. Lämna in: "Provet kan inte lämnas in
+  förrän alla svar har sparats." Backend started: the answers saved, and the
+  hand-in went through.
+- [x] Backend stopped, time ran out with unsaved answers, backend started
+  within 90 seconds: the exam handed itself in, with the unsaved answers
+  counted.
+- [x] Backend kept stopped through the 90 seconds: the hand-in failed with an
+  error and the exam stayed open; after the backend started, the answer
+  saved and Lämna in went through.
+- [ ] Refused answer (4xx): not tested by hand, the server rarely refuses an
+  answer; covered by the automated tests.
