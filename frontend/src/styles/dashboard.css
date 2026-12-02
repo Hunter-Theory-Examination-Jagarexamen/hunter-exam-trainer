@@ -3,18 +3,6 @@
     flex-direction: column;
 }
 
-.dashboard-cards {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 260px));
-    gap: 1.5rem;
-}
-
-/* Hem's stat cards: dark lacquer, so they read as information and not as
-   the coloured navigation tiles planned for Hem */
-.dashboard-cards .card {
-    background: var(--color-lacquer-dark);
-}
-
 /* Hem tiles: the coloured navigation. Two per row on a phone, four on a computer.
    The background colour is set per tile from the section colour list. */
 .home-tiles {
@@ -122,12 +110,6 @@
 
     .dashboard-section {
         margin-top: 24px;
-    }
-
-    /* Dashboard cards */
-    .dashboard-cards {
-        grid-template-columns: 1fr;
-        gap: 1rem;
     }
 
     /* Quick Actions */

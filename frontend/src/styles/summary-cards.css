@@ -1,0 +1,31 @@
+.summary-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 260px));
+    gap: 1.5rem;
+}
+
+/* Dark lacquer, so the cards read as information and not as navigation tiles */
+.summary-cards .card {
+    background: var(--color-lacquer-dark);
+    justify-content: flex-start;
+}
+
+/* Labels: small brass capitals. Numbers: moderate size. */
+.summary-cards .card-row span:first-child {
+    color: var(--color-label);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.summary-cards .card-row span:last-child {
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+@media (max-width: 768px) {
+    .summary-cards {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+}
