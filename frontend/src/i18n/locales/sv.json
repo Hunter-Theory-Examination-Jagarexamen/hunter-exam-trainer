@@ -98,7 +98,21 @@
     "mockExamCount": "Antal",
     "mockExamAverage": "Snitt",
     "mockExamBest": "Bäst",
-    "cardQuestionsAnswered": "Besvarade frågor"
+    "cardQuestionsAnswered": "Besvarade frågor",
+    "recommended": {
+      "title": "Rekommenderat för dig",
+      "loading": "Laddar förslag...",
+      "error": "Kunde inte ladda förslag. Försök igen.",
+      "weakestSubjectTitle": "Öva på {{subject}}",
+      "weakestSubjectText": "Ditt svagaste ämne: {{mastered}} av {{total}} frågor behärskade",
+      "newSubjectTitle": "Börja med {{subject}}",
+      "newSubjectText": "Ett ämne du inte har övat på än",
+      "mockExamTitle": "Gör ett övningsprov",
+      "mockExamNeverText": "Känn på hur det riktiga provet går till",
+      "mockExamAgainText": "Det är över en vecka sedan ditt senaste",
+      "randomPracticeTitle": "Slumpmässig övning",
+      "randomPracticeText": "Blandade frågor från alla ämnen"
+    }
   },
   "statistics": {
     "title": "Statistik",

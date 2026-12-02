@@ -98,7 +98,21 @@
     "mockExamCount": "Number",
     "mockExamAverage": "Average",
     "mockExamBest": "Best",
-    "cardQuestionsAnswered": "Questions answered"
+    "cardQuestionsAnswered": "Questions answered",
+    "recommended": {
+      "title": "Recommended for you",
+      "loading": "Loading suggestions...",
+      "error": "Failed to load suggestions. Please try again.",
+      "weakestSubjectTitle": "Practice {{subject}}",
+      "weakestSubjectText": "Your weakest subject: {{mastered}} of {{total}} questions mastered",
+      "newSubjectTitle": "Start on {{subject}}",
+      "newSubjectText": "A subject you haven't practiced yet",
+      "mockExamTitle": "Take a mock exam",
+      "mockExamNeverText": "See what the real exam is like",
+      "mockExamAgainText": "It's been over a week since your last one",
+      "randomPracticeTitle": "Random practice",
+      "randomPracticeText": "Mixed questions from all subjects"
+    }
   },
   "statistics": {
     "title": "Statistics",
