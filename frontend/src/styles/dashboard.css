@@ -219,14 +219,9 @@
     background: var(--color-accent);
 }
 
-/* Sits under the text, not stretched across the card. It is a span (the card
-   is the link), and a span doesn't get a <button>'s border-box sizing or line
-   height, so set both to match the app's buttons (else .btn's 44 px
-   min-height comes on top of the padding). */
+/* Sits under the text, not stretched across the card */
 .next-step-button {
     align-self: flex-start;
-    box-sizing: border-box;
-    line-height: normal;
 }
 
 /* Less space between the tiles and "Recommended for you" */
