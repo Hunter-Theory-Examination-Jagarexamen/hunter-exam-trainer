@@ -360,6 +360,32 @@ describe("Exam page", () => {
         expect(calledEndpoints()).toContain("/api/exam/submit");
     });
 
+    it("keeps saving the other answers after one is refused", async () => {
+        mockBackend();
+        const normal = vi.mocked(apiClient).getMockImplementation()!;
+        let unavailable = true;
+        const serverAnswers = new Map<number, string>();
+        vi.mocked(apiClient).mockImplementation(async (url: string, options?: RequestInit) => {
+            if (url.endsWith("/answer")) {
+                if (unavailable) throw Object.assign(new Error("offline"), { name: "ServerUnreachableError" });
+                const body = JSON.parse(options!.body as string);
+                if (body.questionId === 1) throw Object.assign(new Error("Refused"), { status: 400 });
+                serverAnswers.set(body.questionId, body.answer);
+            }
+            return normal(url, options);
+        });
+        renderExam();
+        // Both answers wait in the queue while the server is down.
+        await userEvent.click(await screen.findByRole("radio", { name: "B1" }));
+        await userEvent.click(screen.getByRole("button", { name: "Nästa" }));
+        await userEvent.click(screen.getByRole("radio", { name: "C2" }));
+        unavailable = false;
+        await act(async () => { window.dispatchEvent(new Event("online")); });
+        // The first is refused; the second is still saved.
+        await waitFor(() => expect(serverAnswers.get(2)).toBe("C"));
+        expect(await screen.findByText("1 svar kunde inte sparas.")).toBeInTheDocument();
+    });
+
     it("shows an error message when the exam cannot be loaded", async () => {
         vi.mocked(apiClient).mockRejectedValue(new Error("Server down"));
         renderExam();

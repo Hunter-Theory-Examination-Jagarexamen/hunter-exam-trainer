@@ -11,11 +11,6 @@ interface PendingEntry {
     version: number;
 }
 
-interface UseExamAnswerSyncOptions {
-    /** Called once when an answer is permanently refused by the server (any 4xx). */
-    onRefused?: (questionId: number, reason: "refused") => void;
-}
-
 /**
  * Owns the pending-answer queue for a mock exam (#269).
  *
@@ -28,16 +23,14 @@ interface UseExamAnswerSyncOptions {
  * Network failures are retried (3 s), 4xx are treated as terminal and moved
  * to `blocked`. Only the latest answer per question is ever sent.
  */
-export function useExamAnswerSync(
-    attemptId: string | null,
-    { onRefused }: UseExamAnswerSyncOptions = {},
-) {
+export function useExamAnswerSync(attemptId: string | null) {
     const [answers, setAnswers] = useState<Record<string, string>>({});
     const [statuses, setStatuses] = useState<Record<string, AnswerSyncStatus>>({});
 
     const pendingRef = useRef<Record<string, PendingEntry>>({});
     const confirmedRef = useRef<Record<string, string>>({});
-    const blockedRef = useRef<Record<string, "refused">>({});
+    // Questions whose latest answer the server refused for good.
+    const blockedRef = useRef<Set<string>>(new Set());
     const versionRef = useRef(0);
     const syncPromiseRef = useRef<Promise<void> | null>(null);
     const retryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -52,10 +45,10 @@ export function useExamAnswerSync(
     const flushStatuses = useCallback(() => {
         if (!mountedRef.current) return;
         const next: Record<string, AnswerSyncStatus> = {};
-        for (const [id, entry] of Object.entries(pendingRef.current)) {
+        for (const id of Object.keys(pendingRef.current)) {
             next[id] = stalledRef.current ? "unsaved" : "saving";
         }
-        for (const id of Object.keys(blockedRef.current)) {
+        for (const id of blockedRef.current) {
             next[id] = "blocked";
         }
         setStatuses(next);
@@ -68,8 +61,9 @@ export function useExamAnswerSync(
         }
     }, []);
 
-    // Sends every pending answer once. Resolves when the queue is empty OR
-    // when a permanent refusal or a network failure stops the loop.
+    // Sends every pending answer once. Resolves when the queue is empty or
+    // when a network failure stops the loop. A refused answer is moved to
+    // the blocked set and the loop goes on with the next one.
     const syncOnce = useCallback(async (): Promise<void> => {
         if (syncPromiseRef.current) return syncPromiseRef.current;
         retryableRef.current = true;
@@ -97,11 +91,9 @@ export function useExamAnswerSync(
                     const status = errorStatus(err);
                     if (status !== undefined && status >= 400 && status < 500 && status !== 408 && status !== 429) {
                         delete pendingRef.current[id];
-                        blockedRef.current[id] = "refused";
-                        retryableRef.current = false;
-                        onRefused?.(Number(id), "refused");
+                        blockedRef.current.add(id);
                         flushStatuses();
-                        return;
+                        continue;
                     }
                     // Retryable: leave in pending, flip to "unsaved".
                     stalledRef.current = true;
@@ -115,7 +107,7 @@ export function useExamAnswerSync(
         };
         syncPromiseRef.current = run().finally(() => { syncPromiseRef.current = null; });
         return syncPromiseRef.current;
-    }, [attemptId, flushStatuses, onRefused]);
+    }, [attemptId, flushStatuses]);
 
     // Wrapper that schedules a retry when `syncOnce` bailed on a retryable error.
 
@@ -161,16 +153,11 @@ export function useExamAnswerSync(
         versionRef.current += 1;
         const id = String(questionId);
         pendingRef.current[id] = { answer, version: versionRef.current };
-        delete blockedRef.current[id];
+        blockedRef.current.delete(id);
         setAnswers(prev => ({ ...prev, [id]: answer }));
         flushStatuses();
         requestSync();
     }, [flushStatuses, requestSync]);
-
-    const dismissBlocked = useCallback((questionId: number) => {
-        delete blockedRef.current[String(questionId)];
-        flushStatuses();
-    }, [flushStatuses]);
 
     const waitForAllSaved = useCallback(async (timeoutMs: number): Promise<WaitForAllSavedResult> => {
         // Kick a sync in case nothing is scheduled.
@@ -200,7 +187,6 @@ export function useExamAnswerSync(
         answers,
         statuses,
         recordAnswer,
-        dismissBlocked,
         waitForAllSaved,
         pendingCount: Object.values(statuses).filter(s => s === "unsaved" || s === "saving").length,
         blockedCount: Object.values(statuses).filter(s => s === "blocked").length,
