@@ -69,7 +69,6 @@ describe("Admin navigation and routing", () => {
         expect(screen.getByRole("link", {name: /Frågor|Questions/i})).toHaveAttribute("href", "/admin/questions");
         expect(screen.getByRole("link", {name: /Ämnen|Subjects/i})).toHaveAttribute("href", "/admin/subjects");
         expect(screen.getByRole("link", {name: /Deltagare|Participants/i})).toHaveAttribute("href", "/admin/learners");
-        expect(screen.getByText("Välkommen, Test User")).toBeInTheDocument();
         expect(vi.mocked(apiClient).mock.calls.filter(([endpoint]) => endpoint === "/api/users/me")).toHaveLength(1);
     });
 

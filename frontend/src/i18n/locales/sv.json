@@ -79,8 +79,12 @@
   },
   "dashboard": {
     "title": "Hem",
-    "subtitle": "Vad vill du öva på i dag?",
     "tilesLabel": "Genvägar",
+    "greeting": {
+      "morning": "God morgon, {{name}}",
+      "afternoon": "God eftermiddag, {{name}}",
+      "evening": "God kväll, {{name}}"
+    },
     "loadingDetails": "Laddar översikten...",
     "detailsError":"Kunde inte ladda översikten. Försök igen.",
     "noDetails": "Översikten är inte tillgänglig.",
@@ -233,8 +237,6 @@
   "layout": {
     "menuAria": "Växla navigeringsmeny",
     "appTitle": "JägarQuizzen",
-    "welcome": "Välkommen, {{name}}",
-    "defaultUser": "Användare",
     "userLoadError": "Kunde inte ladda användardetaljer. Försök igen.",
     "navDashboard": "Hem",
     "navPractice": "Quiz",

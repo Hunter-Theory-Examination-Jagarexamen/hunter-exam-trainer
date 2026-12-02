@@ -79,8 +79,12 @@
   },
   "dashboard": {
     "title": "Home",
-    "subtitle": "What do you want to practice today?",
     "tilesLabel": "Shortcuts",
+    "greeting": {
+      "morning": "Good morning, {{name}}",
+      "afternoon": "Good afternoon, {{name}}",
+      "evening": "Good evening, {{name}}"
+    },
     "loadingDetails": "Loading the overview...",
     "detailsError": "Failed to load the overview. Please try again.",
     "noDetails": "The overview is not available.",
@@ -233,8 +237,6 @@
   "layout": {
     "menuAria": "Toggle navigation menu",
     "appTitle": "JägarQuizzen",
-    "welcome": "Welcome, {{name}}",
-    "defaultUser": "User",
     "userLoadError": "Failed to load user details. Please try again.",
     "navDashboard": "Home",
     "navPractice": "Quiz",

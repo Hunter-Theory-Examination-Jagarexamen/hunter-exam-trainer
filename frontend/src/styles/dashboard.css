@@ -18,6 +18,18 @@
     background: var(--color-lacquer-dark);
 }
 
+/* The greeting is Hem's heading, as in the mockup: large, in the body font,
+   cream instead of brass, so it reads as a friendly line and not a page name */
+.dashboard-greeting {
+    margin: 0 0 1.25rem;
+    font-family: var(--font-body);
+    font-size: 2rem;
+    font-weight: 500;
+    letter-spacing: normal;
+    line-height: 1.2;
+    color: var(--color-text);
+}
+
 /* Hem tiles: the coloured navigation, like raised enamel plates on the tin lid.
    Always two columns, as wide as the column (see .dashboard). minmax(0, 1fr)
    keeps both columns equal however long a label is, and grid-auto-rows: 1fr

@@ -9,7 +9,7 @@ afterEach(() => {
 });
 
 describe("Dashboard (Hem)", () => {
-    it("asks what the learner wants to practise today (#264)", async () => {
+    it("shows the page name as heading until the user has loaded", async () => {
         // A new response per request: Hem makes several, and a body can only be read once.
         vi.stubGlobal("fetch", vi.fn().mockImplementation(() => Promise.resolve(
             new Response(JSON.stringify([]), {
@@ -24,8 +24,8 @@ describe("Dashboard (Hem)", () => {
             </MemoryRouter>,
         );
 
-        expect(await screen.findByText("Vad vill du öva på i dag?")).toBeInTheDocument();
-        expect(screen.queryByText("Följ dina inlärningsframsteg.")).not.toBeInTheDocument();
+        expect(await screen.findByRole("heading", {level: 1, name: "Hem"})).toBeInTheDocument();
+        expect(screen.queryByText("Vad vill du öva på i dag?")).not.toBeInTheDocument();
     });
 
     it("looks forward only: no quick actions, summary cards or recent activity", async () => {
