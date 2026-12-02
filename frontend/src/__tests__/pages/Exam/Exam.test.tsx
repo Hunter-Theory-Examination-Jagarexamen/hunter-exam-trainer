@@ -448,6 +448,47 @@ describe("Exam page", () => {
         expect(body).toEqual({ attemptId: "attempt-1" });
     });
 
+    it("hands in at 0:00 as soon as the unsaved answers are saved", async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        mockBackend();
+        const normal = vi.mocked(apiClient).getMockImplementation()!;
+        let unavailable = true;
+        vi.mocked(apiClient).mockImplementation(async (url: string, options?: RequestInit) => {
+            if (url.endsWith("/answer") && unavailable) throw Object.assign(new Error("offline"), { name: "ServerUnreachableError" });
+            return normal(url, options);
+        });
+        renderExam();
+        await userEvent.click(await screen.findByRole("radio", { name: "B1" }));
+
+        await act(async () => { await vi.advanceTimersByTimeAsync(60 * 60 * 1000); });
+        // Time is up, but the answer isn't saved: no hand-in yet.
+        expect(calledEndpoints()).not.toContain("/api/exam/submit");
+
+        unavailable = false;
+        await act(async () => { window.dispatchEvent(new Event("online")); });
+        expect(await screen.findByText("Result page")).toBeInTheDocument();
+        expect(calledEndpoints()).toContain("/api/exam/submit");
+    });
+
+    it("hands in anyway when the answers still can't be saved after the wait at 0:00", async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        mockBackend();
+        const normal = vi.mocked(apiClient).getMockImplementation()!;
+        vi.mocked(apiClient).mockImplementation(async (url: string, options?: RequestInit) => {
+            if (url.endsWith("/answer")) throw Object.assign(new Error("offline"), { name: "ServerUnreachableError" });
+            return normal(url, options);
+        });
+        renderExam();
+        await userEvent.click(await screen.findByRole("radio", { name: "B1" }));
+
+        // Two steps: the 90 s wait only starts once the page has reached 0:00.
+        await act(async () => { await vi.advanceTimersByTimeAsync(60 * 60 * 1000); });
+        expect(calledEndpoints()).not.toContain("/api/exam/submit");
+        await act(async () => { await vi.advanceTimersByTimeAsync(90 * 1000); });
+        expect(await screen.findByText("Result page")).toBeInTheDocument();
+        expect(calledEndpoints()).toContain("/api/exam/submit");
+    });
+
     it("shows a clear message when there are too few questions (409 conflict)", async () => {
         vi.mocked(apiClient).mockRejectedValue({
             status: 409,

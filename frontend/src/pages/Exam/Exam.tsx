@@ -18,8 +18,13 @@ interface ExamStartResponse {
     questions: ExamQuestion[];
 }
 
-// How long to wait for pending answers to save before forcing the exam to end.
-const GRACE_MS = 120_000;
+// How long a hand-in waits for unsaved answers to be saved.
+// Clicking Submit: a short wait, then the student is told and can try again.
+const SUBMIT_WAIT_MS = 2_000;
+// Time running out: the exam is handed in anyway after this wait, and any
+// answer still unsaved counts as unanswered. Shorter than the server's
+// 2-minute grace after the time limit, so the hand-in still arrives in time.
+const AUTO_SUBMIT_WAIT_MS = 90_000;
 
 const Exam = () => {
 
@@ -125,7 +130,7 @@ const Exam = () => {
         blocker.reset?.();
     };
 
-    const submitExam = useCallback(async () => {
+    const submitExam = useCallback(async (timeRanOut = false) => {
         if (submitRequest.current) {
             return;
         }
@@ -135,9 +140,8 @@ const Exam = () => {
         setAnswerSaveError(null);
 
         try {
-            // Wait for the hook to flush the pending queue (2s timeout)
-            const outcome = await waitForAllSaved(2000);
-            if (outcome === "timeout") {
+            const outcome = await waitForAllSaved(timeRanOut ? AUTO_SUBMIT_WAIT_MS : SUBMIT_WAIT_MS);
+            if (outcome === "timeout" && !timeRanOut) {
                 setAnswerSaveError(t("exam.unsavedSubmit"));
                 return;
             }
@@ -234,33 +238,14 @@ const Exam = () => {
         return () => clearInterval(timer);
     }, [timeLeft]);
 
-    // Auto-submit when time runs out (or abandon if we can't save in time)
+    // Hand in once when time runs out. A ref, not the effect's own run, keeps
+    // it to one hand-in: the effect runs again whenever submitExam changes.
+    const autoSubmitStarted = useRef(false);
     useEffect(() => {
-        if (timeLeft > 0 || questions.length === 0) return;
-
-        let cancelled = false;
-        const run = async () => {
-            // Wait for pending answers to save within the grace period
-            const outcome = await waitForAllSaved(GRACE_MS);
-            if (cancelled) return;
-
-            if (outcome === "saved") {
-                void submitExam();
-                return;
-            }
-
-            // Grace exceeded: abandon so backend counts whatever was saved (#187)
-            try {
-                await apiClient(`/api/exam/${attemptId}/abandon`, { method: "POST" });
-                examActiveRef.current = false;
-                navigate("/result", { state: { examEnded: true } });
-            } catch {
-                setSubmitError(t("exam.abandonFailedAfterGrace"));
-            }
-        };
-        void run();
-        return () => { cancelled = true; };
-    }, [timeLeft, questions.length, attemptId, navigate, submitExam, waitForAllSaved, t]);
+        if (timeLeft > 0 || questions.length === 0 || autoSubmitStarted.current) return;
+        autoSubmitStarted.current = true;
+        void submitExam(true);
+    }, [timeLeft, questions.length, submitExam]);
 
     const handleSubmit = () => {
         setShowConfirmModal(true);

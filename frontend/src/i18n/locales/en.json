@@ -490,8 +490,6 @@
     "blockedAnswer": "This answer could not be saved and will be counted as unanswered.",
     "blockedSummary_one": "{{count}} answer could not be saved.",
     "blockedSummary_other": "{{count}} answers could not be saved.",
-    "abandonFailedAfterGrace": "The exam could not be ended. Please try to submit again.",
-    "examEndedNoSubmit": "The exam ended before your answers could be saved. Your saved answers have been counted.",
     "unsavedCount": "You have {{count}} unsaved answers.",
     "unsavedSubmit": "The exam cannot be submitted until all answers have been saved. Please try again when the connection is restored.",
     "unsavedLeave": "Unsaved answers may be lost if you leave. Stay here and retry synchronization, or confirm leaving to end the exam.",
