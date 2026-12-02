@@ -59,7 +59,8 @@ const ExamOverview = ({
                                     : isAnswered
                                         ? t("exam.overview.stateAnswered")
                                         : t("exam.overview.stateUnanswered"))
-                        + (isCurrent && (isUnsaved || isBlocked) ? ", " + t("exam.overview.stateUnsaved") : "");
+                        + (isCurrent && isBlocked ? ", " + t("exam.overview.stateBlocked")
+                            : isCurrent && isUnsaved ? ", " + t("exam.overview.stateUnsaved") : "");
 
                     return (
                         <li key={question.id}>

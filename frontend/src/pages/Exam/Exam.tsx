@@ -40,18 +40,20 @@ const Exam = () => {
 
     const [showConfirmModal, setShowConfirmModal] = useState(false);
     // Shown on the page when submitting fails, so the student can read it
-    // and try again (#188).
+    // and try again. Was a browser alert() before.
     const [submitError, setSubmitError] = useState<string | null>(null);
     // Shown when a submit is blocked because answers could not be saved in time.
     const [answerSaveError, setAnswerSaveError] = useState<string | null>(null);
 
-    // True while a hand-in is on its way.
+    // True while a hand-in is on its way: the Submit buttons say "Submitting…"
+    // and are disabled, so a retry is visible and can't be sent twice.
     const [isSubmitting, setIsSubmitting] = useState(false);
     const submitRequest = useRef(false);
     const [overviewOpen, setOverviewOpen] = useState(false);
     const { bookmarks, toggleBookmark, isBookmarked } = useExamBookmarks(attemptId);
 
-    // The sync logic is now fully encapsulated in this hook.
+    // Saving answers to the server, including keeping them while it can't
+    // be reached and retrying.
     const {
         answers,
         statuses,
@@ -61,26 +63,36 @@ const Exam = () => {
         blockedCount,
     } = useExamAnswerSync(attemptId);
 
-    // The start request, shared by both runs of the load effect.
+    // The start request, shared by every run of the load effect. React's
+    // StrictMode (development only) runs effects twice; without this, the page
+    // would start two exams, and both would try to create the same per-subject
+    // totals rows on the server. A ref keeps its value between the runs
+    // and, unlike state, changing it doesn't redraw the page.
     const startRequest = useRef<Promise<ExamStartResponse> | null>(null);
 
     // True while the exam runs: from a successful start until it is submitted
-    // or abandoned.
+    // or abandoned. A ref, not state, so blockers below see a change in the
+    // same tick — submitting navigates right away, before React re-renders
+    // with new state.
     const examActiveRef = useRef(false);
 
     // Leaving the page while an exam runs (sidebar menu, browser Back, any
-    // link) asks first, with "Stay" and "Leave exam" (#186).
+    // link) asks first, with "Stay" and "Leave exam".
     const blocker = useBlocker(({ currentLocation, nextLocation }) =>
         examActiveRef.current && currentLocation.pathname !== nextLocation.pathname
     );
 
     const [isLeaving, setIsLeaving] = useState(false);
     const [leaveError, setLeaveError] = useState<string | null>(null);
+    // Set after ending the exam failed once: the dialog then offers "Leave
+    // anyway", which leaves even if the server still can't end it.
+    // The exam stays open on the server and is closed by the next start.
     const [leaveFailed, setLeaveFailed] = useState(false);
+    // One abandon request at a time: a double click must not send two.
     const leaveRequest = useRef(false);
 
     // Ends the exam on the server without scoring it, then lets the blocked
-    // navigation continue. If that fails, stay on the exam and say why (#186).
+    // navigation continue. If that fails, stay on the exam and say why.
     const handleLeaveConfirmed = async () => {
         if (leaveRequest.current || !attemptId) {
             return;
@@ -99,17 +111,22 @@ const Exam = () => {
             const status = errorStatus(err);
 
             if (status === 409) {
+                // Already ended elsewhere (e.g. submitted in another tab):
+                // the exam is over, so the navigation is safe.
                 examActiveRef.current = false;
                 blocker.proceed?.();
                 return;
             }
 
             if (status === 401) {
+                // Session expired: apiClient is already redirecting to the
+                // login page; no leave prompt during that redirect.
                 examActiveRef.current = false;
                 return;
             }
 
             if (leaveFailed) {
+                // "Leave anyway": the student has seen the error and chose to go.
                 examActiveRef.current = false;
                 blocker.proceed?.();
                 return;
@@ -148,14 +165,18 @@ const Exam = () => {
 
             const result = await apiClient("/api/exam/submit", {
                 method: "POST",
+                // Only which exam: the answers are already saved on the server.
                 body: JSON.stringify({ attemptId })
             });
 
             console.log("Exam result: ", result);
+            // The exam is over: no leave prompts for the navigation to the
+            // result page (the ref is read before React re-renders).
             examActiveRef.current = false;
             navigate("/result", {
                 state: {
                     ...result,
+                    // The bookmarked questions, so the result page can list them.
                     bookmarkedQuestions: questions.filter(q => bookmarks.has(q.id))
                 }
             });
@@ -164,6 +185,9 @@ const Exam = () => {
             console.error("Failed to submit exam: ", err);
 
             if (err instanceof ApiError && err.status === 401) {
+                // Session expired: apiClient is already redirecting to login.
+                // The exam stays open on the server and is closed by the next
+                // start, so only suppress the leave prompt here.
                 examActiveRef.current = false;
                 return;
             }
@@ -192,6 +216,7 @@ const Exam = () => {
                 const data = await startRequest.current;
                 setAttemptId(data.attemptId);
                 setQuestions(data.questions);
+                // The exam is running: leaving the page now asks first.
                 examActiveRef.current = true;
             }
             catch (err: unknown) {
@@ -211,13 +236,20 @@ const Exam = () => {
         void fetchExamQuestions();
     }, [t]);
 
-    // The browser's own prompt (reload, tab close) while an exam is running.
+    // The browser's own prompt (reload, tab close, address bar) while an exam
+    // is running. The listener attaches with the page itself, and the
+    // handler gates on examActiveRef: only a running exam prompts — not while
+    // the exam is still starting, and never after submit or abandon. Attaching
+    // here instead of in an effect keyed on attemptId matters: that effect
+    // could run only after the exam is already visible, and the browser would
+    // then close the tab without asking.
     useEffect(() => {
         const handleBeforeUnload = (event: BeforeUnloadEvent) => {
             if (!examActiveRef.current) {
-                return;
+                return; // No exam running: nothing to lose.
             }
             event.preventDefault();
+            // Some browsers only show the prompt when returnValue is set.
             event.returnValue = "";
         };
 
@@ -260,7 +292,8 @@ const Exam = () => {
         setShowConfirmModal(false);
     }
 
-    // The "Submit Exam?" pop-up: move focus into it when it opens.
+    // The "Submit Exam?" pop-up: move focus into it when it opens, so keyboard
+    // and screen reader users land in it, and let Escape close it.
     const confirmDialogRef = useRef<HTMLDivElement>(null);
     useEffect(() => {
         if (!showConfirmModal) return;
@@ -274,7 +307,9 @@ const Exam = () => {
 
     const currentQuestion = questions[currentQuestionIndex];
 
-    // On a new question, scroll back up to it if the student had scrolled past.
+    // On a new question, scroll back up to it if the student had scrolled
+    // past its start (long question on a phone); otherwise leave the page
+    // where it is.
     const questionTopRef = useRef<HTMLDivElement>(null);
     useEffect(() => {
         const questionTop = questionTopRef.current;
@@ -284,6 +319,7 @@ const Exam = () => {
     }, [currentQuestionIndex]);
 
     const handleAnswerChange = (answerId: string) => {
+        // Skip if the student re-clicked the same option.
         if (answers[String(currentQuestion.id)] === answerId) return;
         recordAnswer(currentQuestion.id, answerId);
         setAnswerSaveError(null);

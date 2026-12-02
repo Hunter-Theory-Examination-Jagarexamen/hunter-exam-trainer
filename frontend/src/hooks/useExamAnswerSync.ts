@@ -12,7 +12,7 @@ interface PendingEntry {
 }
 
 /**
- * Owns the pending-answer queue for a mock exam (#269).
+ * Owns the pending-answer queue for a mock exam.
  *
  * - `answers` is the optimistic UI state: what the student sees is what they chose.
  * - `answerStatus` is derived per question; only "unsaved" and "blocked" are
@@ -114,8 +114,6 @@ export function useExamAnswerSync(attemptId: string | null) {
         syncPromiseRef.current = run().finally(() => { syncPromiseRef.current = null; });
         return syncPromiseRef.current;
     }, [attemptId, flushStatuses]);
-
-    // Wrapper that schedules a retry when `syncOnce` bailed on a retryable error.
 
     // Wrapper that schedules a retry when `syncOnce` bailed on a retryable error.
     const requestSync = useCallback(() => {
