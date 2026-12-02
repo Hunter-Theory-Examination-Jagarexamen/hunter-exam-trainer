@@ -1,9 +1,9 @@
-// Tests for the feedback part of src/pages/Results/Result.tsx (the mock exam result page).
+// Tests for src/pages/Results/Result.tsx (the mock exam result page).
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 import apiClient from "../../../api/apiClient";
 import Result from "../../../pages/Results/Result";
 
@@ -52,5 +52,22 @@ describe("Result page feedback", () => {
 
         expect(JSON.parse(vi.mocked(apiClient).mock.lastCall![1]!.body as string))
             .toEqual({ type: "QUESTION", text: "Fel svar", questionId: 22 });
+    });
+});
+
+describe("Result page way on", () => {
+    it("has a button that goes back to Hem", async () => {
+        render(
+            <MemoryRouter initialEntries={[{ pathname: "/result", state: result }]}>
+                <Routes>
+                    <Route path="/result" element={<Result />} />
+                    <Route path="/dashboard" element={<p>Hem page</p>} />
+                </Routes>
+            </MemoryRouter>
+        );
+
+        await userEvent.click(screen.getByRole("button", { name: "Tillbaka till Hem" }));
+
+        expect(screen.getByText("Hem page")).toBeInTheDocument();
     });
 });

@@ -100,18 +100,7 @@ Result sharing
 }
 
 .result-sharing-option {
-    display: flex;
-    align-items: center;
-    gap: 10px;
     font-weight: 500;
-    cursor: pointer;
-}
-
-.result-sharing-option input {
-    width: 18px;
-    height: 18px;
-    accent-color: var(--color-accent);   /* the browser's own checkbox colour */
-    cursor: pointer;
 }
 
 /* Delete account: wine background with a light red edge, like other errors */

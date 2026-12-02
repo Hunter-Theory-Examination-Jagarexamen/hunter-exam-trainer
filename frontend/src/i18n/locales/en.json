@@ -75,7 +75,6 @@
     "requestNewLink": "Request a new reset link",
     "backToLogin": "Back to login",
     "passwordMismatch": "Passwords do not match.",
-    "passwordLengthError": "Password must be at least 8 characters and at most 72 UTF-8 bytes.",
     "defaultError": "Could not reset password. Please try again."
   },
   "dashboard": {
@@ -149,6 +148,7 @@
     "passwordMismatch": "The new password and confirmation do not match.",
     "passwordSuccess": "Password has been changed",
     "defaultPasswordError": "Could not change password. Please try again.",
+    "currentPasswordIncorrect": "Current password is incorrect.",
     "userInformationTitle": "User information",
     "loadingUser": "Loading user details...",
     "userNotAvailable": "User details are not available.",
@@ -254,12 +254,15 @@
     "incorrectAnswers": "Incorrect Answers",
     "unanswered": "Unanswered",
     "passed": "Passed",
-    "failed": "Not passed"
+    "failed": "Not passed",
+    "backToHome": "Back to Home"
   },
   "errors": {
     "EMAIL_TAKEN": "Email already registered.",
     "INVALID_CREDENTIALS": "Invalid email or password.",
-    "PASSWORD_TOO_SHORT": "Password is too short.",
+    "INVALID_EMAIL": "Enter a valid email address.",
+    "PASSWORD_TOO_SHORT": "Password must be at least 8 characters long.",
+    "PASSWORD_TOO_LONG": "Password is too long.",
     "UNKNOWN_ERROR": "An unexpected error occurred.",
     "MISSING_FIELDS": "Please fill in all fields.",
     "PASSWORD_MISMATCH": "Passwords do not match.",
@@ -479,11 +482,16 @@
     "startError": "Failed to load exam questions. Please try again.",
     "startNotEnough": "Not enough questions available to start the exam.",
     "answerSaveFailed": "Your answer could not be saved.",
-    "unsavedAnswer": "Your answer is selected but has not been saved yet.",
+    "unsavedAnswer": "The answer is selected but has not been saved yet.",
+    "timeUpSaving": "Time is up. The exam will be handed in as soon as your answers are saved.",
+    "blockedAnswer": "This answer could not be saved and will be counted as unanswered.",
+    "blockedSummary_one": "{{count}} answer could not be saved.",
+    "blockedSummary_other": "{{count}} answers could not be saved.",
     "unsavedCount": "You have {{count}} unsaved answers.",
     "unsavedSubmit": "The exam cannot be submitted until all answers have been saved. Please try again when the connection is restored.",
     "unsavedLeave": "Unsaved answers may be lost if you leave. Stay here and retry synchronization, or confirm leaving to end the exam.",
     "submitFailed": "Failed to submit exam. Your answers are saved on the server — please try again.",
+    "submitFailedUnsaved": "Failed to submit exam, and not all answers have been saved yet. Please try again when the connection works.",
     "questionOf": "Question {{current}} of {{total}}",
     "toggleOverview": "Overview",
     "navigation": {
@@ -498,6 +506,7 @@
       "stateCurrent": "current",
       "stateAnswered": "answered",
       "stateUnsaved": "unsaved",
+      "stateBlocked": "could not be saved",
       "stateUnanswered": "unanswered",
       "stateBookmarked": "bookmarked"
     },

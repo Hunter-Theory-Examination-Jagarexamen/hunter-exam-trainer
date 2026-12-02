@@ -4,6 +4,7 @@ import {useTranslation} from "react-i18next";
 import {Lock} from "lucide-react";
 import TinLidLayout from "../../components/auth/TinLidLayout";
 import {resetPassword} from "../../services/authService";
+import {PASSWORD_ERROR_KEYS, passwordProblem} from "../../utils/password";
 
 const ResetPassword = () => {
     const {t} = useTranslation();
@@ -27,8 +28,9 @@ const ResetPassword = () => {
             setError(t("resetPassword.passwordMismatch"));
             return;
         }
-        if (password.length < 8 || new TextEncoder().encode(password).length > 72) {
-            setError(t("resetPassword.passwordLengthError"));
+        const problem = passwordProblem(password);
+        if (problem) {
+            setError(t(PASSWORD_ERROR_KEYS[problem]));
             return;
         }
         setIsLoading(true);
@@ -54,7 +56,7 @@ const ResetPassword = () => {
                 {/* A notice that stands on its own: wine box (#259 pattern) */}
                 {!validToken && <p role="alert" className="auth-notice">{t("resetPassword.invalidToken")}</p>}
                 {validToken && !message && (
-                    <form onSubmit={handleSubmit}>
+                    <form onSubmit={handleSubmit} noValidate>
                         <div className="form-field">
                             <label htmlFor="password">{t("resetPassword.passwordLabel")}</label>
                             <div className="input-wrapper">

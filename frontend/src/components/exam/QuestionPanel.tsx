@@ -2,6 +2,7 @@ import "../../styles/exam.css";
 import { Bookmark } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { ExamQuestion } from "../../types/examQuestion.ts";
+import type { AnswerSyncStatus } from "../../hooks/useExamAnswerSync";
 import QuestionImage from "../common/QuestionImage";
 
 interface QuestionPanelProps {
@@ -11,7 +12,7 @@ interface QuestionPanelProps {
     isBookmarked: boolean;
     onToggleBookmark: () => void;
     disabled?: boolean;
-    isUnsaved?: boolean;
+    answerStatus?: AnswerSyncStatus;
 }
 
 const QuestionPanel = ({
@@ -21,7 +22,7 @@ const QuestionPanel = ({
                            isBookmarked,
                            onToggleBookmark,
                            disabled = false,
-                           isUnsaved = false,
+                           answerStatus = "saved",
                        }: QuestionPanelProps) => {
 
     const { t } = useTranslation();
@@ -61,7 +62,17 @@ const QuestionPanel = ({
             </div>
 
             <div className="answer-options">
-                {isUnsaved && <p role="status" className="exam-unsaved-status">{t("exam.unsavedAnswer")}</p>}
+                {/* Show the alert ONLY if the save actually failed or was rejected */}
+                {answerStatus === "unsaved" && (
+                    <p role="status" className="exam-unsaved-status">
+                        {t("exam.unsavedAnswer")}
+                    </p>
+                )}
+                {answerStatus === "blocked" && (
+                    <p role="alert" className="exam-blocked-status">
+                        {t("exam.blockedAnswer")}
+                    </p>
+                )}
 
                 {options.map((option) => (
 

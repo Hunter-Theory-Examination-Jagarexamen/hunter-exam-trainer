@@ -86,6 +86,17 @@ describe("LoginForm", () => {
         expect(loginUser).not.toHaveBeenCalled();
     });
 
+    it("shows the app's error and does not log in when the email is invalid", async () => {
+        renderLoginForm();
+
+        await userEvent.type(screen.getByLabelText("E-postadress"), "hhh");
+        await userEvent.type(screen.getByLabelText("Lösenord"), "secret123");
+        await userEvent.click(screen.getByRole("button", { name: "Logga in" }));
+
+        expect(screen.getByRole("alert")).toHaveTextContent("Ange en giltig e-postadress.");
+        expect(loginUser).not.toHaveBeenCalled();
+    });
+
     it("saves the token and goes to the dashboard after a successful login", async () => {
         // Arrange: the fake backend accepts the login and returns a token
         vi.mocked(loginUser).mockResolvedValue({ token: "test-token", tokenType: "Bearer" });

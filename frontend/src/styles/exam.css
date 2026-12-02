@@ -135,10 +135,6 @@
     background-color: color-mix(in srgb, var(--color-accent) 10%, var(--color-surface));
 }
 
-.answer-option input {
-    cursor: pointer;
-}
-
 .answer-option.selected {
     border: 2px solid var(--color-accent);
     background-color: color-mix(in srgb, var(--color-accent) 14%, var(--color-surface));
@@ -419,7 +415,8 @@
 }
 
 /* Failed submit, shown above the navigation buttons */
-.exam-submit-error {
+.exam-submit-error,
+.exam-blocked-status {
     color: var(--color-danger);
     font-weight: 600;
     margin: 0 0 0.5rem;
@@ -433,6 +430,11 @@
 
 .exam-overview-cell.is-unsaved {
     outline: 2px dashed var(--color-warning);
+}
+
+/* An answer the server refused: solid, in the error colour. */
+.exam-overview-cell.is-blocked {
+    outline: 2px solid var(--color-danger);
 }
 
 .exam-leave-actions {
