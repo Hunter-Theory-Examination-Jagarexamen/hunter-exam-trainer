@@ -49,7 +49,8 @@ const PracticeQuestions = ({ mode = "subject" }: PracticeQuestionsProps) => {
     const [error, setError] = useState("");
 
     const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
-    // The option picked on the current question, before it is checked.
+    // The option picked on the current question, while it is being checked (and
+    // kept if the check fails, so "Försök igen" can send it again).
     const [selectedAnswer, setSelectedAnswer] = useState<OptionLetter | null>(null);
     // The server's replies, by question index, so Previous can show them again.
     const [answers, setAnswers] = useState<Record<number, { chosen: OptionLetter; check: PracticeAnswerResponse }>>({});
@@ -185,26 +186,32 @@ const PracticeQuestions = ({ mode = "subject" }: PracticeQuestionsProps) => {
         }
     };
 
+    // Picking an option checks it right away. The first pick is final: the server
+    // keeps the first answer, and the options stay locked after it.
     const handleAnswerSelect = (answerId: string) => {
-        // An answered question is read-only: the server keeps the first answer.
-        if (currentAnswer) {
+        if (currentAnswer || selectedAnswer || isChecking) {
             return;
         }
-        setSelectedAnswer(answerId as OptionLetter);
-    }
+        const answer = answerId as OptionLetter;
+        setSelectedAnswer(answer);
+        // Pass the letter on: selectedAnswer still holds the old value until the
+        // next render.
+        checkAnswer(answer);
+    };
 
-    const handleCheckAnswer = async () => {
-        if (!selectedAnswer || attemptId === null || isChecking) {
+    // Sends the answer to the server and keeps its reply.
+    const checkAnswer = async (answer: OptionLetter) => {
+        if (attemptId === null || isChecking) {
             return;
         }
 
         setIsChecking(true);
         setActionError(null);
         try {
-            const check = await answerPracticeQuestion(attemptId, Number(currentQuestion.id), selectedAnswer);
+            const check = await answerPracticeQuestion(attemptId, Number(currentQuestion.id), answer);
             setAnswers((previous) => ({
                 ...previous,
-                [currentQuestionIndex]: { chosen: selectedAnswer, check }
+                [currentQuestionIndex]: { chosen: answer, check }
             }));
         } catch (error) {
             console.error("Failed to save answer:", error);
@@ -224,8 +231,8 @@ const PracticeQuestions = ({ mode = "subject" }: PracticeQuestionsProps) => {
 
     // "Försök igen" repeats what failed.
     const retryFailedAction = () => {
-        if (actionError?.action === "answer") {
-            handleCheckAnswer();
+        if (actionError?.action === "answer" && selectedAnswer) {
+            checkAnswer(selectedAnswer);
         } else if (actionError?.action === "finish") {
             finishRound("finish");
         } else if (actionError?.action === "quit") {
