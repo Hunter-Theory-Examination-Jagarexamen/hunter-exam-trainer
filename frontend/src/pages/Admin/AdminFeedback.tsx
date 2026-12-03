@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import ReportedQuestion from "../../components/feedback/ReportedQuestion";
 import PageTitle from "../../components/common/PageTitle";
+import { useAdminFeedbackCount } from "../../components/admin/AdminFeedbackCount";
 import { listFeedback, setFeedbackHandled } from "../../services/feedbackService";
 import type { FeedbackItem, FeedbackType } from "../../types/feedback";
 import "../../styles/feedback.css";
@@ -52,10 +53,13 @@ const AdminFeedback = () => {
         return () => { cancelled = true; };
     }, [typeFilter, showHandled]);
 
+    const { refresh: refreshFeedbackCount } = useAdminFeedbackCount();
+
     const toggleHandled = async (item: FeedbackItem) => {
         setFailedId(null);
         try {
             const updated = await setFeedbackHandled(item.id, !item.handled);
+            refreshFeedbackCount();   // the number on the Feedback tab
             setItems(current => showHandled
                 ? current.map(other => other.id === updated.id ? updated : other)
                 // When only unhandled items are shown, a handled item leaves the list.

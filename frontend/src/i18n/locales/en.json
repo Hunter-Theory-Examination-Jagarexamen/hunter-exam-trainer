@@ -283,12 +283,6 @@
     "stillDown": "Still no contact.",
     "tryAgain": "Try again"
   },
-  "admin": {
-    "errors": {
-      "noPermission": "You do not have permission to view the admin overview. Please sign in with an admin account.",
-      "loadFailed": "Failed to load the admin overview. Please try again."
-    }
-  },
   "learnerProgress": {
     "title": "Participant Progress",
     "subtitle": "Follow the participants' progress.",
@@ -587,6 +581,8 @@
     "admin": {
       "title": "Feedback",
       "subtitle": "Messages and problem reports from participants.",
+      "unhandledCount_one": "{{count}} unhandled message",
+      "unhandledCount_other": "{{count}} unhandled messages",
       "typeFilter": "Type",
       "allTypes": "All types",
       "showHandled": "Show handled",

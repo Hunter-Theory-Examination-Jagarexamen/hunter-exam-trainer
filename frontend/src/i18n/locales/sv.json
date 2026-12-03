@@ -283,12 +283,6 @@
     "stillDown": "Fortfarande ingen kontakt.",
     "tryAgain": "Försök igen"
   },
-  "admin": {
-    "errors": {
-      "noPermission": "Du har inte behörighet att se adminöversikten. Logga in med ett administratörskonto.",
-      "loadFailed": "Det gick inte att ladda adminöversikten. Försök igen."
-    }
-  },
   "learnerProgress": {
     "title": "Deltagarnas framsteg",
     "subtitle": "Följ deltagarnas utveckling.",
@@ -587,6 +581,8 @@
     "admin": {
       "title": "Feedback",
       "subtitle": "Meddelanden och felrapporter från deltagarna.",
+      "unhandledCount_one": "{{count}} ohanterat meddelande",
+      "unhandledCount_other": "{{count}} ohanterade meddelanden",
       "typeFilter": "Typ",
       "allTypes": "Alla typer",
       "showHandled": "Visa hanterade",
