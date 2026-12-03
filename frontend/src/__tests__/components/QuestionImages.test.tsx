@@ -27,9 +27,8 @@ describe("Question images", () => {
             <QuestionImage imageUrl={question.imageUrl} questionText={question.questionText} /></>);
         const image = screen.getByRole("img", {name: "Bild för fråga: Which animal?"});
         expect(image).toHaveClass("question-image");
-        expect(getComputedStyle(image).maxWidth).toBe("100%");
-        expect(getComputedStyle(image).height).toBe("auto");
-        expect(getComputedStyle(image).objectFit).toBe("contain");
+        expect(image.parentElement).toHaveClass("question-image-frame");
+        expect(image).not.toHaveAttribute("style");
         fireEvent.error(image);
         expect(screen.queryByRole("img")).not.toBeInTheDocument();
         expect(screen.getByRole("status")).toHaveTextContent("Frågebilden är inte tillgänglig.");
