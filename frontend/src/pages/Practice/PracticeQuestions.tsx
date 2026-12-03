@@ -301,6 +301,8 @@ const PracticeQuestions = ({ mode = "subject" }: PracticeQuestionsProps) => {
         blocker.proceed?.();
     };
 
+    const isLeaveBlocked = blocker.state === "blocked";
+
     const handlePrevious = () => {
 
         if (currentQuestionIndex > 0) {
@@ -365,18 +367,15 @@ const PracticeQuestions = ({ mode = "subject" }: PracticeQuestionsProps) => {
                 </button>
             </div>
 
-            {isConfirmingQuit && (
+            {/* One box for both ways out: the quit button and leaving through
+                the menu or the back button. */}
+            {(isConfirmingQuit || isLeaveBlocked) && (
                 <QuitRoundDialog
-                    onConfirm={handleQuitConfirmed}
-                    onCancel={() => setIsConfirmingQuit(false)}
-                    isQuitting={isQuitting}
-                />
-            )}
-
-            {blocker.state === "blocked" && (
-                <QuitRoundDialog
-                    onConfirm={handleLeaveConfirmed}
-                    onCancel={() => blocker.reset?.()}
+                    onConfirm={isLeaveBlocked ? handleLeaveConfirmed : handleQuitConfirmed}
+                    onCancel={() => {
+                        setIsConfirmingQuit(false);
+                        if (isLeaveBlocked) blocker.reset?.();
+                    }}
                     isQuitting={isQuitting}
                 />
             )}

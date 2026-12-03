@@ -461,10 +461,10 @@ const Exam = () => {
             )}
 
             {showConfirmModal && (
-                <div className="exam-leave-backdrop">
+                <div className="confirm-backdrop">
                     <div
                         ref={confirmDialogRef}
-                        className="exam-leave-dialog"
+                        className="confirm-dialog"
                         role="dialog"
                         aria-modal="true"
                         aria-labelledby="submit-exam-title"
@@ -476,7 +476,7 @@ const Exam = () => {
                                 ? t("exam.confirm.unanswered", { count: unansweredCount })
                                 : t("exam.confirm.allAnswered")}
                         </p>
-                        <div className="exam-leave-actions">
+                        <div className="confirm-actions">
                             <button type="button" className="btn btn-secondary" onClick={handleCancelSubmit}>
                                 {t("exam.confirm.goBack")}
                             </button>
