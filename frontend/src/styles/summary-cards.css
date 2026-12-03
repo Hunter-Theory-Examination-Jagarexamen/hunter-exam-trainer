@@ -1,7 +1,8 @@
 .summary-cards {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 260px));
+    grid-template-columns: repeat(2, 1fr);
     gap: 1.5rem;
+    max-width: calc(64rem + 2rem + 2px); /* same width as the chart card */
 }
 
 .summary-cards .card {

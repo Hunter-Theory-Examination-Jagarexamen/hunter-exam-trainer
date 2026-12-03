@@ -3,7 +3,6 @@ import PageTitle from "../../components/common/PageTitle";
 import SummaryCards from "../../components/summary/SummaryCards";
 import ProgressBar from "../../components/statistics/ProgressBar";
 import RecentResults from "../../components/statistics/RecentResults";
-import PerformanceSummary from "../../components/statistics/PerformanceSummary";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -12,7 +11,6 @@ import apiClient from "../../api/apiClient.ts";
 import type { SubjectPerformance } from "../../types/subjectPerformance.ts";
 import ProgressOverTimeChart from "../../components/statistics/ProgressOverTimeChart";
 import type { ProgressPoint } from "../../types/progressOverTime.ts";
-import { summarizeSubjects } from "../../utils/subjectSummary.ts";
 
 const Statistics = () => {
     const { t } = useTranslation();
@@ -98,15 +96,44 @@ const Statistics = () => {
         void fetchProgressOverTime();
     }, [weeksRange, t]);
 
-    const summary = summarizeSubjects(subjectPerformance);
-
     return (
         <div className="statistics">
             <PageTitle
                 title={t("statistics.title")}
                 subtitle={t("statistics.subtitle")}
             />
-            <SummaryCards />
+            <SummaryCards
+                subjects={isLoadingProgress || progressError ? null : subjectPerformance}
+            />
+
+            <section className="dashboard-section">
+                <h2>{t("statistics.recentResultsTitle")}</h2>
+
+                <div className="statistics-card statistics-card--narrow">
+                    {isLoadingRecent && (
+                        <p>{t("statistics.loadingRecentResults")}</p>
+                    )}
+
+                    {recentError && (
+                        <p role="alert">{recentError}</p>
+                    )}
+
+                    {!isLoadingRecent &&
+                        !recentError &&
+                        recentActivities.length === 0 && (
+                            <p>{t("statistics.noRecentResults")}</p>
+                        )}
+
+                    {!isLoadingRecent &&
+                        !recentError &&
+                        recentActivities.map((activity) => (
+                            <RecentResults
+                                key={activity.id}
+                                activity={activity}
+                            />
+                        ))}
+                </div>
+            </section>
 
             <section className="dashboard-section">
                 <div className="section-header">
@@ -171,50 +198,6 @@ const Statistics = () => {
                             ))}
                         </div>
                     )}
-            </section>
-
-            <section className="dashboard-section">
-                <h2>{t("statistics.recentResultsTitle")}</h2>
-
-                <div className="statistics-card">
-                    {isLoadingRecent && (
-                        <p>{t("statistics.loadingRecentResults")}</p>
-                    )}
-
-                    {recentError && (
-                        <p role="alert">{recentError}</p>
-                    )}
-
-                    {!isLoadingRecent &&
-                        !recentError &&
-                        recentActivities.length === 0 && (
-                            <p>{t("statistics.noRecentResults")}</p>
-                        )}
-
-                    {!isLoadingRecent &&
-                        !recentError &&
-                        recentActivities.map((activity) => (
-                            <RecentResults
-                                key={activity.id}
-                                activity={activity}
-                            />
-                        ))}
-                </div>
-            </section>
-
-            <section className="dashboard-section">
-                <h2>{t("statistics.performanceSummaryTitle")}</h2>
-
-                <div className="statistics-card">
-                    {summary === null ? (
-                        <p>{t("statistics.noSubjectPerformance")}</p>
-                    ) : (
-                        <PerformanceSummary
-                            strongestSubject={summary.strongest.subjectName}
-                            needsImprovement={summary.weakest?.subjectName}
-                        />
-                    )}
-                </div>
             </section>
         </div>
     );

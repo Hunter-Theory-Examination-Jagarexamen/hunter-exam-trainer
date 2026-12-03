@@ -11,6 +11,7 @@
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 1rem 2rem;
+    max-width: calc(64rem + 2rem + 2px); /* chart card: content + padding + border */
 }
 .subject-performance-header {
     display: flex;
@@ -189,4 +190,9 @@
     }
 
 
+}
+
+/* Short lists (summary, latest results): about as wide as the two summary cards. */
+.statistics-card--narrow {
+    max-width: 34rem;
 }
