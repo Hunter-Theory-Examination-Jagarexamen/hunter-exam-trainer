@@ -4,9 +4,7 @@
     gap: 1.5rem;
 }
 
-/* Dark lacquer, so the cards read as information and not as navigation tiles */
 .summary-cards .card {
-    background: var(--color-lacquer-dark);
     justify-content: flex-start;
 }
 

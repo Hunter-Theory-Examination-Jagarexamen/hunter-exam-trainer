@@ -1,6 +1,6 @@
 import "../../styles/statistics.css";
 import PageTitle from "../../components/common/PageTitle";
-import SummaryCards from "../../components/statistics/SummaryCards";
+import SummaryCards from "../../components/summary/SummaryCards";
 import ProgressBar from "../../components/statistics/ProgressBar";
 import RecentResults from "../../components/statistics/RecentResults";
 import PerformanceSummary from "../../components/statistics/PerformanceSummary";
