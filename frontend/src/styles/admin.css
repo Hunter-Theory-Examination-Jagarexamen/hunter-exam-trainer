@@ -49,8 +49,8 @@
     margin: 0.5rem 0 0;
 }
 
-/* A subject's name and question count on a dark name plate, so they
-   stand out from the card colour */
+/* A subject's name and question count on a black name plate, so they
+   stand out from the green card */
 .admin-card-header {
     display: flex;
     flex-wrap: wrap;
@@ -233,7 +233,7 @@
    Admin pages: readable cards
    ========================= */
 
-/* Card headings on a dark name plate, so they stand out from the slate */
+/* Card headings on a black name plate, so they stand out from the green card */
 .main-content[data-section="admin"] :is(.card-title, .learner-group h2, .role-change h2),
 .admin-feedback-meta {
     margin: 0 0 0.5rem;

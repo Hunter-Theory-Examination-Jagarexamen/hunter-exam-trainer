@@ -26,6 +26,20 @@
     --color-surface: color-mix(in srgb, var(--color-page-accent) 85%, var(--color-lacquer-light));
 }
 
+/* Admin: the cards are the admin colour itself (not mixed with green like
+   the other sections), with black name plates, rows and fields inside them
+   (--color-field-bg); the page stays the app's green. */
+.main-content[data-section="admin"] {
+    --color-surface: var(--color-section-admin);
+    --color-field-bg: var(--color-section-admin);   /* inner layer too */
+}
+
+/* Except where black reads better: the type and date plate on feedback
+   items, and the question bank's subject list and search field */
+.main-content[data-section="admin"] :is(.admin-feedback-meta, #question-subject, #question-search) {
+    background: var(--color-lacquer-dark);
+}
+
 .main-content {
     flex: 1;
     padding: 2rem;
