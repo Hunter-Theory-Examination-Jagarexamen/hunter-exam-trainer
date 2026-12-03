@@ -63,6 +63,13 @@
         padding: 0 1rem;
     }
 
+    /* While the server banner shows, the banner stays pinned at the top
+       instead, and the header scrolls with the page (both pinned would
+       overlap). :has() = "a body that contains a banner". */
+    body:has(.server-status-banner) .header {
+        position: static;
+    }
+
     .header-left {
         gap: 8px;
         min-width: 0;  /* allow h1 to shrink and ellipsis */

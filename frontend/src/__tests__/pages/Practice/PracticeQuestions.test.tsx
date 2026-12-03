@@ -66,10 +66,9 @@ function renderPage() {
     return router;
 }
 
-// Pick an option and check it, as the user would.
+// Pick an option, as the user would; picking also checks it.
 async function answer(optionText: string) {
-    await userEvent.click(await screen.findByRole("radio", { name: optionText }));
-    await userEvent.click(screen.getByRole("button", { name: "Kontrollera svar" }));
+    await userEvent.click(await screen.findByRole("button", { name: optionText }));
 }
 
 // Makes the next call to an endpoint fail with an HTTP status, like apiClient's
@@ -127,8 +126,8 @@ describe("PracticeQuestions", () => {
         await userEvent.click(screen.getByRole("button", { name: "Föregående" }));
 
         expect(await screen.findByText("Rätt!")).toBeInTheDocument();
-        expect(screen.getByRole("radio", { name: "B1" })).toBeChecked();
-        expect(screen.getByRole("radio", { name: "A1" })).toBeDisabled();
+        expect(screen.getByRole("button", { name: "B1" })).toHaveAttribute("aria-pressed", "true");
+        expect(screen.getByRole("button", { name: "A1" })).toBeDisabled();
         // Still only one answer sent: going back doesn't send it again.
         expect(calledEndpoints().filter((e) => e.endsWith("/answers"))).toHaveLength(1);
     });
@@ -241,7 +240,19 @@ describe("PracticeQuestions", () => {
         expect(await screen.findByText("Statistics page")).toBeInTheDocument();
     });
 
-    it("shows a message when saving an answer fails, and Försök igen sends it again", async () => {
+    it("sends the first pick once and locks the other options", async () => {
+        renderPage();
+
+        await answer("B1");
+        // A second tap on another option does nothing: the first pick is final.
+        await userEvent.click(screen.getByRole("button", { name: "A1" }));
+
+        expect(await screen.findByText("Rätt!")).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "A1" })).toBeDisabled();
+        expect(calledEndpoints().filter((e) => e.endsWith("/answers"))).toHaveLength(1);
+    });
+
+    it("shows a message when saving an answer fails, and Försök igen sends the same answer again", async () => {
         failOnce("/api/practice/attempts/10/answers", 500);
         renderPage();
 
@@ -252,6 +263,11 @@ describe("PracticeQuestions", () => {
 
         expect(await screen.findByText("Rätt!")).toBeInTheDocument();
         expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+        // Both tries sent the same letter.
+        const sentBodies = apiClientMock.mock.calls
+            .filter(([endpoint]) => endpoint.endsWith("/answers"))
+            .map(([, options]) => JSON.parse(options!.body as string).chosenOption);
+        expect(sentBodies).toEqual(["B", "B"]);
     });
 
     it("shows a message when finishing fails, and Försök igen finishes", async () => {
