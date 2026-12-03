@@ -7,12 +7,6 @@
     margin-top: 2rem;
 }
 
-.statistics-cards {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 260px));
-    gap: 1.5rem;
-}
-
 .subject-performance-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);

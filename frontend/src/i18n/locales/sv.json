@@ -93,6 +93,7 @@
     "mockExamAverage": "Snitt",
     "mockExamBest": "Bäst",
     "cardQuestionsAnswered": "Besvarade frågor",
+    "questionsAnsweredCount": "Antal",
     "installHint": {
       "title": "Installera appen",
       "android": "Öppna Chrome-menyn (⋮) och välj ”Installera app”. Då får JägarQuizzen en egen ikon på hemskärmen.",
@@ -139,17 +140,9 @@
     "performanceSummaryTitle": "Prestationssammanfattning",
     "strongestSubject": "Starkaste ämne",
     "needsImprovement": "Behöver förbättras",
-    "loadingSummary": "Laddar statistik...",
-    "summaryNotAvailable": "Statistik är inte tillgänglig.",
-    "cardMockExams": "Övningsprov",
-    "mockExamCount": "Antal",
-    "mockExamAverage": "Snitt",
-    "mockExamBest": "Bäst",
-    "cardQuestionsAnswered": "Besvarade frågor",
     "errorRecent": "Kunde inte ladda senaste resultat. Försök igen.",
     "errorSubject": "Kunde inte ladda ämnesprestationer. Försök igen.",
-    "errorProgress": "Kunde inte ladda framsteg över tid. Försök igen.",
-    "errorSummary": "Kunde inte ladda statistik. Försök igen."
+    "errorProgress": "Kunde inte ladda framsteg över tid. Försök igen."
   },
   "profile": {
     "title": "Profil",
