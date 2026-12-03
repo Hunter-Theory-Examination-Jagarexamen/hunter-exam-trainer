@@ -23,4 +23,14 @@ describe("HomeTiles (Hem)", () => {
 
         expect(link).toHaveAttribute("href", href);
     });
+
+    it("names its navigation, so screen readers can tell it from the sidebar menu", () => {
+        render(
+            <MemoryRouter>
+                <HomeTiles />
+            </MemoryRouter>,
+        );
+
+        expect(screen.getByRole("navigation", {name: "Genvägar"})).toBeInTheDocument();
+    });
 });

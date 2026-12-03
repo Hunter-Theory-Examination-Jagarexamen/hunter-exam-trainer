@@ -79,18 +79,12 @@
   },
   "dashboard": {
     "title": "Hem",
-    "subtitle": "Vad vill du öva på i dag?",
-    "quickActionsTitle": "Snabbåtgärder",
-    "startPractice": "Starta Quiz",
-    "startMockExam": "Starta övningsprov",
-    "recentActivityTitle": "Senaste aktivitet",
-    "activityHeader": "Typ",
-    "scoreHeader": "Poäng",
-    "dateHeader": "Datum",
-    "practiceActivityLabel": "Övningsprov",
-    "loadingActivities": "Laddar senaste aktiviteter...",
-    "noActivities": "Ingen aktivitet än.",
-    "loadActivityError": "Kunde inte ladda senaste aktiviteter. Försök igen.",
+    "tilesLabel": "Genvägar",
+    "greeting": {
+      "morning": "God morgon, {{name}}",
+      "afternoon": "God eftermiddag, {{name}}",
+      "evening": "God kväll, {{name}}"
+    },
     "loadingDetails": "Laddar översikten...",
     "detailsError":"Kunde inte ladda översikten. Försök igen.",
     "noDetails": "Översikten är inte tillgänglig.",
@@ -99,7 +93,23 @@
     "mockExamAverage": "Snitt",
     "mockExamBest": "Bäst",
     "cardQuestionsAnswered": "Besvarade frågor",
-    "questionsAnsweredCount": "Antal"
+    "questionsAnsweredCount": "Antal",
+    "recommended": {
+      "title": "Rekommenderat för dig",
+      "loading": "Laddar förslag...",
+      "error": "Kunde inte ladda förslag. Försök igen.",
+      "weakestSubjectTitle": "Öva på {{subject}}",
+      "weakestSubjectText": "Ditt svagaste ämne: {{mastered}} av {{total}} frågor behärskade",
+      "newSubjectTitle": "Börja med {{subject}}",
+      "newSubjectText": "Ett ämne du inte har övat på än",
+      "mockExamTitle": "Gör ett övningsprov",
+      "mockExamNeverText": "Känn på hur det riktiga provet går till",
+      "mockExamAgainText": "Det är över en vecka sedan ditt senaste",
+      "randomPracticeTitle": "Slumpmässig övning",
+      "randomPracticeText": "Blandade frågor från alla ämnen",
+      "nextStepLabel": "Nästa steg",
+      "nextStepButton": "Starta"
+    }
   },
   "statistics": {
     "title": "Statistik",
@@ -220,8 +230,6 @@
   "layout": {
     "menuAria": "Växla navigeringsmeny",
     "appTitle": "JägarQuizzen",
-    "welcome": "Välkommen, {{name}}",
-    "defaultUser": "Användare",
     "userLoadError": "Kunde inte ladda användardetaljer. Försök igen.",
     "navDashboard": "Hem",
     "navPractice": "Quiz",
@@ -476,10 +484,15 @@
     "startNotEnough": "Det finns inte tillräckligt många frågor för att starta provet.",
     "answerSaveFailed": "Svaret kunde inte sparas.",
     "unsavedAnswer": "Svaret är valt men har ännu inte sparats.",
+    "timeUpSaving": "Tiden är slut. Provet lämnas in så snart dina svar har sparats.",
+    "blockedAnswer": "Det här svaret kunde inte sparas och räknas som obesvarat.",
+    "blockedSummary_one": "{{count}} svar kunde inte sparas.",
+    "blockedSummary_other": "{{count}} svar kunde inte sparas.",
     "unsavedCount": "Du har {{count}} svar som ännu inte har sparats.",
     "unsavedSubmit": "Provet kan inte lämnas in förrän alla svar har sparats. Försök igen när anslutningen har återställts.",
     "unsavedLeave": "Osparade svar kan gå förlorade om du lämnar. Stanna kvar och försök synkronisera igen, eller bekräfta att du vill avsluta provet.",
     "submitFailed": "Kunde inte lämna in provet. Dina svar är sparade på servern — försök igen.",
+    "submitFailedUnsaved": "Kunde inte lämna in provet, och alla svar har inte sparats ännu. Försök igen när anslutningen fungerar.",
     "questionOf": "Fråga {{current}} av {{total}}",
     "toggleOverview": "Översikt",
     "navigation": {
@@ -495,6 +508,7 @@
       "stateAnswered": "besvarad",
       "stateUnsaved": "osparad",
       "stateUnanswered": "obesvarad",
+      "stateBlocked": "kunde inte sparas",
       "stateBookmarked": "bokmärkt"
     },
     "bookmark": {
