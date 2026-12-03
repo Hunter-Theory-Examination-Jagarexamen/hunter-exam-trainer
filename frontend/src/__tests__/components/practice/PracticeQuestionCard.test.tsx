@@ -41,7 +41,6 @@ function renderQuestion(props: Partial<React.ComponentProps<typeof PracticeQuest
             selectedAnswer={null}
             feedback={null}
             onAnswerSelect={vi.fn()}
-            onCheckAnswer={vi.fn()}
             {...props}
         />
     );
@@ -53,24 +52,28 @@ describe("PracticeQuestionCard", () => {
         renderQuestion();
 
         expect(screen.getByText("Which animal is a deer?")).toBeInTheDocument();
-        expect(screen.getByRole("radio", { name: "Wild boar" })).toBeInTheDocument();
-        expect(screen.getByRole("radio", { name: "Roe deer" })).toBeInTheDocument();
-        expect(screen.getByRole("radio", { name: "Fox" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Wild boar" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Roe deer" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Fox" })).toBeInTheDocument();
     });
 
     it("calls onAnswerSelect with the id of the clicked choice", async () => {
         const onAnswerSelect = vi.fn();
         renderQuestion({ onAnswerSelect });
 
-        await userEvent.click(screen.getByRole("radio", { name: "Roe deer" }));
+        await userEvent.click(screen.getByRole("button", { name: "Roe deer" }));
 
         expect(onAnswerSelect).toHaveBeenCalledWith("B");
     });
 
-    it("disables Check Answer while no answer is selected", () => {
-        renderQuestion({ selectedAnswer: null });
+    it("locks all choices once one is picked, before the check comes back", () => {
+        renderQuestion({ selectedAnswer: "B", isChecking: true });
 
-        expect(screen.getByRole("button", { name: "Kontrollera svar" })).toBeDisabled();
+        // aria-pressed is what a screen reader announces as "pressed".
+        expect(screen.getByRole("button", { name: "Roe deer" })).toHaveAttribute("aria-pressed", "true");
+        for (const name of ["Wild boar", "Roe deer", "Fox"]) {
+            expect(screen.getByRole("button", { name })).toBeDisabled();
+        }
     });
 
     it("shows Rätt! (correct) when the selected answer is right", () => {
