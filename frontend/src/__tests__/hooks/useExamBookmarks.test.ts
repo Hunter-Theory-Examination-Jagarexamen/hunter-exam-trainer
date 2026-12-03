@@ -58,4 +58,19 @@ describe("useExamBookmarks", () => {
         // Bookmark exists in state but isn't persisted
         expect(localStorage.getItem("exam-bookmarks-null")).toBeNull();
     });
+
+    it("loads the saved bookmarks when the exam id arrives after the first render", () => {
+        // A reload during an exam: the bookmarks are saved, the page starts without the id
+        localStorage.setItem("exam-bookmarks-attempt-1", JSON.stringify([5, 10]));
+        const { result, rerender } = renderHook(
+            ({ attemptId }) => useExamBookmarks(attemptId),
+            { initialProps: { attemptId: null as string | null } },
+        );
+
+        rerender({ attemptId: "attempt-1" });
+
+        expect(result.current.isBookmarked(5)).toBe(true);
+        expect(result.current.isBookmarked(10)).toBe(true);
+        expect(JSON.parse(localStorage.getItem("exam-bookmarks-attempt-1")!)).toEqual([5, 10]);
+    });
 });
