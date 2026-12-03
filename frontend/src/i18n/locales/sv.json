@@ -384,7 +384,7 @@
       "correctOptionLabel": "Rätt alternativ {{key}}",
       "subjectLabel": "Frågans ämne (obligatoriskt)",
       "imageUrlLabel": "Bild-URL (valfritt)",
-      "imageUrlHelp": "Använd en komplett HTTP- eller HTTPS-URL. Lämna tomt för att spara utan bild.",
+      "imageUrlHelp": "Använd en komplett HTTP- eller HTTPS-URL. Lämna tomt för att spara utan bild. Bilden visas i en bred ram (16:9), så liggande bilder fyller den bäst.",
       "removeImage": "Ta bort bild",
       "explanationLabel": "Förklaring (valfritt)",
       "newQuestion": "Ny fråga",

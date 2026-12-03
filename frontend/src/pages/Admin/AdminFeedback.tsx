@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import ReportedQuestion from "../../components/feedback/ReportedQuestion";
 import PageTitle from "../../components/common/PageTitle";
-import { useAdminFeedbackCount } from "../../components/admin/AdminFeedbackCount";
+import { useAdminFeedbackCount } from "../../hooks/useAdminFeedbackCount";
 import { listFeedback, setFeedbackHandled } from "../../services/feedbackService";
 import type { FeedbackItem, FeedbackType } from "../../types/feedback";
 import "../../styles/feedback.css";

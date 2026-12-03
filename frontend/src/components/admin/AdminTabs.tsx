@@ -2,7 +2,7 @@ import "../../styles/admin.css";
 import { NavLink } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ADMIN_PAGES } from "./adminPages";
-import { useAdminFeedbackCount } from "./AdminFeedbackCount";
+import { useAdminFeedbackCount } from "../../hooks/useAdminFeedbackCount";
 
 // The row of tabs on every admin page. Pinned under the header while the page
 // scrolls (admin.css); the current page is marked by NavLink ("active" class

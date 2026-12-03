@@ -384,7 +384,7 @@
       "correctOptionLabel": "Correct option {{key}}",
       "subjectLabel": "Question subject (required)",
       "imageUrlLabel": "Image URL (optional)",
-      "imageUrlHelp": "Use a full HTTP or HTTPS URL. Leave empty to save without an image.",
+      "imageUrlHelp": "Use a full HTTP or HTTPS URL. Leave empty to save without an image. The image is shown in a wide (16:9) frame, so landscape images fill it best.",
       "removeImage": "Remove image",
       "explanationLabel": "Explanation (optional)",
       "newQuestion": "New question",
