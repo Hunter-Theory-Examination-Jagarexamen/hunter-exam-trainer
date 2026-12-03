@@ -30,7 +30,7 @@ const cardOf = async (name: string) =>
 describe("SummaryCards (Statistik)", () => {
     it("shows the share of the whole bank mastered and the strongest and weakest subject", async () => {
         stubDashboard(3);
-        render(<SummaryCards subjects={subjects} />);
+        render(<SummaryCards subjects={subjects} latestExam={null} />);
 
         const card = await cardOf("Kunskap");
         const row = within(card).getByText("Behärskade frågor").closest(".card-row") as HTMLElement;
@@ -42,7 +42,7 @@ describe("SummaryCards (Statistik)", () => {
 
     it("groups the mock exam numbers in the Övningsprov card", async () => {
         stubDashboard(3);
-        render(<SummaryCards subjects={subjects} />);
+        render(<SummaryCards subjects={subjects} latestExam={null} />);
 
         const card = await cardOf("Övningsprov");
 
@@ -53,11 +53,24 @@ describe("SummaryCards (Statistik)", () => {
 
     it("shows no 0% when the learner has no mock exam", async () => {
         stubDashboard(0);
-        render(<SummaryCards subjects={subjects} />);
+        render(<SummaryCards subjects={subjects} latestExam={null} />);
 
         const card = await cardOf("Övningsprov");
 
         expect(within(card).getByText("Inga övningsprov ännu.")).toBeInTheDocument();
         expect(within(card).queryByText("0%")).not.toBeInTheDocument();
+    });
+
+    it("shows the latest mock exam's score and date in the Övningsprov card", async () => {
+        stubDashboard(3);
+        const latestExam = {id: 7, correctAnswers: 7, totalQuestions: 25, score: 28, completedAt: "2026-12-03T10:00:00"};
+        render(<SummaryCards subjects={subjects} latestExam={latestExam} />);
+
+        const card = await cardOf("Övningsprov");
+        const row = within(card).getByText("Senaste resultat").closest(".card-row") as HTMLElement;
+
+        expect(within(row).getByText("28%")).toBeInTheDocument();
+        const detail = within(card).getByText("3 dec").closest("p") as HTMLElement;
+        expect(detail).toHaveTextContent("7 av 25 rätt");
     });
 });

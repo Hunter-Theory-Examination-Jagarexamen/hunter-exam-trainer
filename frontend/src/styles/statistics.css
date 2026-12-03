@@ -1,6 +1,9 @@
 .statistics {
     display: flex;
     flex-direction: column;
+    /* Outer width of the chart card (content + padding + border); the
+       cards, the chart header and the subject grid line up with it. */
+    --chart-card-width: calc(64rem + 2rem + 2px);
 }
 
 .dashboard-section:not(:first-child) {
@@ -11,7 +14,7 @@
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 1rem 2rem;
-    max-width: calc(64rem + 2rem + 2px); /* chart card: content + padding + border */
+    max-width: var(--chart-card-width);
 }
 .subject-performance-header {
     display: flex;
@@ -114,12 +117,10 @@
     border-bottom: none;
 }
 
-.recent-result-icon,
 .performance-icon {
     color: var(--color-accent);
 }
 
-.recent-result-name,
 .subject-title {
     flex: 1;
     font-weight: 500;
@@ -134,10 +135,10 @@
 }
 
 .recent-result-date {
-    font-size: 0.85rem;
-    color: var(--color-text-muted);
+    flex: 1;
 }
 .section-header {
+    max-width: var(--chart-card-width); /* week picker above the chart's right edge */
     display: flex;
     justify-content: space-between;
     align-items: center;

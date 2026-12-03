@@ -104,36 +104,8 @@ const Statistics = () => {
             />
             <SummaryCards
                 subjects={isLoadingProgress || progressError ? null : subjectPerformance}
+                latestExam={recentActivities[0] ?? null}
             />
-
-            <section className="dashboard-section">
-                <h2>{t("statistics.recentResultsTitle")}</h2>
-
-                <div className="statistics-card statistics-card--narrow">
-                    {isLoadingRecent && (
-                        <p>{t("statistics.loadingRecentResults")}</p>
-                    )}
-
-                    {recentError && (
-                        <p role="alert">{recentError}</p>
-                    )}
-
-                    {!isLoadingRecent &&
-                        !recentError &&
-                        recentActivities.length === 0 && (
-                            <p>{t("statistics.noRecentResults")}</p>
-                        )}
-
-                    {!isLoadingRecent &&
-                        !recentError &&
-                        recentActivities.map((activity) => (
-                            <RecentResults
-                                key={activity.id}
-                                activity={activity}
-                            />
-                        ))}
-                </div>
-            </section>
 
             <section className="dashboard-section">
                 <div className="section-header">
@@ -161,6 +133,35 @@ const Statistics = () => {
                     {!isLoadingProgressOverTime && !progressOverTimeError && (
                         <ProgressOverTimeChart data={progressOverTime} />
                     )}
+                </div>
+            </section>
+
+            <section className="dashboard-section">
+                <h2>{t("statistics.recentResultsTitle")}</h2>
+
+                <div className="statistics-card statistics-card--narrow">
+                    {isLoadingRecent && (
+                        <p>{t("statistics.loadingRecentResults")}</p>
+                    )}
+
+                    {recentError && (
+                        <p role="alert">{recentError}</p>
+                    )}
+
+                    {!isLoadingRecent &&
+                        !recentError &&
+                        recentActivities.length === 0 && (
+                            <p>{t("statistics.noRecentResults")}</p>
+                        )}
+
+                    {!isLoadingRecent &&
+                        !recentError &&
+                        recentActivities.map((activity) => (
+                            <RecentResults
+                                key={activity.id}
+                                activity={activity}
+                            />
+                        ))}
                 </div>
             </section>
 

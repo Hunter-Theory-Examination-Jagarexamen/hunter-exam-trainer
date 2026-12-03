@@ -3,13 +3,16 @@ import "../../styles/summary-cards.css";
 import {useEffect, useState} from "react";
 import {useTranslation} from "react-i18next";
 import apiClient from "../../api/apiClient.ts";
-import type {DashboardInfo} from "../../types/dashboardInfo.ts";
+import type {DashboardInfo, RecentActivity} from "../../types/dashboardInfo.ts";
+import {dateLocale, shortDate} from "../../utils/chartDates.ts";
 import type {SubjectPerformance} from "../../types/subjectPerformance.ts";
 import {summarizeSubjects} from "../../utils/subjectSummary.ts";
 
 interface SummaryCardsProps {
     /** The page's subject list; null while it loads or when it failed. */
     subjects: SubjectPerformance[] | null;
+    /** The newest scored mock exam, if any. */
+    latestExam: RecentActivity | null;
 }
 
 /** Share of the whole question bank mastered, rounded; null when the bank is empty. */
@@ -19,8 +22,8 @@ const masteredPercentage = (subjects: SubjectPerformance[]): number | null => {
     return total === 0 ? null : Math.round((mastered / total) * 100);
 };
 
-const SummaryCards = ({subjects}: SummaryCardsProps) => {
-    const {t} = useTranslation();
+const SummaryCards = ({subjects, latestExam}: SummaryCardsProps) => {
+    const {t, i18n} = useTranslation();
     const [data, setData] = useState<DashboardInfo | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState("");
@@ -101,6 +104,23 @@ const SummaryCards = ({subjects}: SummaryCardsProps) => {
                             <span>{t("dashboard.mockExamBest")}</span>
                             <span>{data.bestScore}%</span>
                         </div>
+                        {latestExam && (
+                            <>
+                                <div className="card-row">
+                                    <span>{t("dashboard.mockExamLatest")}</span>
+                                    <span>{latestExam.score}%</span>
+                                </div>
+                                <p className="card-row-detail detail-text">
+                                    <span className="card-row-date">
+                                        {shortDate(latestExam.completedAt, dateLocale(i18n.language), false)}
+                                    </span>
+                                    {t("statistics.correctOfTotal", {
+                                        correct: latestExam.correctAnswers,
+                                        total: latestExam.totalQuestions,
+                                    })}
+                                </p>
+                            </>
+                        )}
                     </>
                 )}
             </Card>
