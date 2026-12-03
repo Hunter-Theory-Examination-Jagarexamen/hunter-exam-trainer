@@ -91,7 +91,7 @@ const AccountSettings = () => {
         <section className="profile-section">
             <h2>{t("profile.accountSettingsTitle")}</h2>
 
-            <div className="account-settings">
+            <div className="profile-card account-settings">
 
                 {!showChangePassword && message && (
                     <p className="password-success" role="status">
