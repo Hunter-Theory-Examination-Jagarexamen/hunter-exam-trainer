@@ -264,6 +264,31 @@ public class ExamService {
     }
 
     /**
+     * Ends every mock exam that is still open after its answer window
+     * ({@link MockExamTiming#ANSWER_WINDOW_MINUTES} minutes from its start),
+     * without a result, through {@link #endWithoutScore} like any other
+     * ending: its answers within the window count once, and it gets no
+     * score. These are exams the student never ended (tab closed,
+     * connection lost) and that no new exam has closed. Practice rounds and
+     * exams still within their time are not touched.
+     *
+     * @return how many exams this call ended (an exam the student ended at
+     *         the same moment is not counted here)
+     */
+    @Transactional
+    public int endExpiredExams() {
+        LocalDateTime cutoff = LocalDateTime.now().minusMinutes(MockExamTiming.ANSWER_WINDOW_MINUTES);
+        int ended = 0;
+        for (Attempt exam : attemptRepository.findByFinishedAtIsNullAndTypeAndStartedAtBefore(
+                AttemptType.MOCK_EXAM, cutoff)) {
+            if (endWithoutScore(exam)) {
+                ended++;
+            }
+        }
+        return ended;
+    }
+
+    /**
      * Closes an exam without scoring it: sets {@code finishedAt}, leaves
      * {@code scored} false (it is only ever set true by an in-time submit).
      * Used by {@link #abandonExam}, by
@@ -273,17 +298,20 @@ public class ExamService {
      * The close is an atomic "only if still open" update
      * ({@link AttemptRepository#finishIfOpen}). A repeated or concurrent
      * ending of the same exam loses that update and changes nothing.
+     *
+     * @return true if this call ended the exam, false if it was already ended
      */
-    private void endWithoutScore(Attempt exam) {
+    private boolean endWithoutScore(Attempt exam) {
         LocalDateTime now = LocalDateTime.now();
 
         if (attemptRepository.finishIfOpen(exam.getId(), now) == 0) {
             // Another request already ended this exam: nothing to do.
-            return;
+            return false;
         }
 
         exam.setFinishedAt(now);
         exam.setScored(false);
+        return true;
     }
 
     /**

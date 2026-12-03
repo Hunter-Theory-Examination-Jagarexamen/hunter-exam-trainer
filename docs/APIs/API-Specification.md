@@ -272,10 +272,13 @@ The statistics are calculated from the stored answers (`attempts`,
   student gave **within a mock exam's time limit** (start + 60 minutes +
   2 minutes grace) — no matter whether the exam ends as a scored result
   (submitted in time) or without one (abandon #186, late submit `400`,
-  closed by starting the next exam). Such an answer counts exactly once, no
-  matter how often or through which path the exam is ended afterwards;
-  answers given after the limit don't count, and an exam that is still open
-  counts nothing yet. Unanswered questions are not counted as answers (in a
+  closed by starting the next exam, or ended by the backend after its
+  deadline). Such an answer counts exactly once, no matter how often or
+  through which path the exam is ended afterwards; answers given after the
+  limit don't count, and an exam that is still open counts nothing yet.
+  A mock exam nobody ends (tab closed, connection lost) is ended without a
+  result by the backend once its deadline has passed: when the backend
+  starts, and then every 5 minutes while it runs. Unanswered questions are not counted as answers (in a
   scored mock exam's score they count as not correct).
 - **Per subject** (`/api/statistics/subjects`, `subjectPerformances` in
   `/api/admin/learners/{userId}`): `mastered` counts each question whose
