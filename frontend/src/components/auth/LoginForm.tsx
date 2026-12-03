@@ -40,6 +40,14 @@ const LoginForm = ({ notice }: LoginFormProps) => {
         checkGoogleLoginEnabled().then(setGoogleEnabled);
     }, []);
 
+    // Show the message once: clear the router state so a refresh or the
+    // back button no longer has it
+    useEffect(() => {
+        if ((location.state as { accountCreated?: boolean } | null)?.accountCreated) {
+            navigate(location.pathname, { replace: true, state: null });
+        }
+    }, [location.pathname, location.state, navigate]);
+
     const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();
         setError(""); // clear the message from the previous attempt
