@@ -8,6 +8,7 @@ import PracticeErrorMessage from "../../components/practice/PracticeErrorMessage
 import { errorStatus } from "../../services/apiErrors";
 import type { PracticeQuestion } from "../../types/practiceQuestions";
 import {useEffect, useRef, useState} from "react";
+import { useQuestionScroll } from "../../hooks/useQuestionScroll";
 import { useTranslation } from "react-i18next";
 import type {
     OptionLetter,
@@ -171,16 +172,11 @@ const PracticeQuestions = ({ mode = "subject" }: PracticeQuestionsProps) => {
     const currentQuestion = questions[currentQuestionIndex];
     const currentAnswer = answers[currentQuestionIndex];
 
-    // On a new question, scroll back up to it if the student
-    // had scrolled past its start (long question on a phone);
-    // otherwise, leave the page where it is (#207)
+    // Keeps the question in view above the bottom bar on a phone.
     const questionTopRef = useRef<HTMLDivElement>(null);
-    useEffect(() => {
-        const questionTop = questionTopRef.current;
-        if (questionTop && questionTop.getBoundingClientRect().top < 0) {
-            questionTop.scrollIntoView({ block: "start" });
-        }
-    }, [currentQuestionIndex]);
+    const answersRef = useRef<HTMLDivElement>(null);
+    const bottomBarRef = useRef<HTMLDivElement>(null);
+    useQuestionScroll(currentQuestion?.id, questionTopRef, answersRef, bottomBarRef);
 
     // A 409 means the server already closed the round, so leaving shouldn't ask.
     const markRoundClosedIfConflict = (error: unknown) => {
@@ -301,6 +297,8 @@ const PracticeQuestions = ({ mode = "subject" }: PracticeQuestionsProps) => {
         blocker.proceed?.();
     };
 
+    const isLeaveBlocked = blocker.state === "blocked";
+
     const handlePrevious = () => {
 
         if (currentQuestionIndex > 0) {
@@ -365,18 +363,15 @@ const PracticeQuestions = ({ mode = "subject" }: PracticeQuestionsProps) => {
                 </button>
             </div>
 
-            {isConfirmingQuit && (
+            {/* One box for both ways out: the quit button and leaving through
+                the menu or the back button. */}
+            {(isConfirmingQuit || isLeaveBlocked) && (
                 <QuitRoundDialog
-                    onConfirm={handleQuitConfirmed}
-                    onCancel={() => setIsConfirmingQuit(false)}
-                    isQuitting={isQuitting}
-                />
-            )}
-
-            {blocker.state === "blocked" && (
-                <QuitRoundDialog
-                    onConfirm={handleLeaveConfirmed}
-                    onCancel={() => blocker.reset?.()}
+                    onConfirm={isLeaveBlocked ? handleLeaveConfirmed : handleQuitConfirmed}
+                    onCancel={() => {
+                        setIsConfirmingQuit(false);
+                        if (isLeaveBlocked) blocker.reset?.();
+                    }}
                     isQuitting={isQuitting}
                 />
             )}
@@ -393,10 +388,11 @@ const PracticeQuestions = ({ mode = "subject" }: PracticeQuestionsProps) => {
                     isChecking={isChecking}
                     onAnswerSelect={handleAnswerSelect}
                     onCheckAnswer={handleCheckAnswer}
+                    answersRef={answersRef}
                 />
             </div>
 
-            <div className="practice-bottom-bar">
+            <div className="practice-bottom-bar" ref={bottomBarRef}>
                 {actionError && (
                     <PracticeErrorMessage
                         message={t(errorMessageKey)}

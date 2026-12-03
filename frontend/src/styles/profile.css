@@ -2,6 +2,10 @@
     display: flex;
     flex-direction: column;
     gap: 2rem;
+    /* As wide as the widest card needs, no wider than a readable line; every
+       card stretches to that same width, so they line up */
+    width: fit-content;
+    max-width: var(--content-max-width);
 }
 
 .profile-section h2 {
@@ -14,6 +18,11 @@
     border-radius: 12px;
     padding: 1.5rem;
     box-shadow: var(--shadow-card);
+}
+
+/* The card's padding is the space above its content */
+.profile-card > :first-child {
+    margin-top: 0;
 }
 
 .profile-row {
@@ -35,6 +44,10 @@
 
 .profile-row strong {
     color: var(--color-text);
+    /* A long value (e.g. an email address) breaks onto the next line
+       instead of running past the card; min-width lets the flex item shrink */
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 /*
@@ -83,6 +96,11 @@ Change Password
     margin: 0;
 }
 
+/* The confirmation after a password change, above the button */
+.account-settings > .password-success {
+    margin-bottom: 0.75rem;
+}
+
 /*
 Result sharing
  */
@@ -105,7 +123,7 @@ Result sharing
 
 /* Delete account: wine background with a light red edge, like other errors */
 .danger-zone {
-    max-width: 48rem;      /* same readable width as the other cards */
+    max-width: var(--content-max-width);
     margin-top: 3rem;
     padding: 1.5rem;
     border: 1px solid var(--color-danger);

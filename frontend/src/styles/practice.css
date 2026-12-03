@@ -88,6 +88,7 @@ Subject Cards
     grid-template-columns: repeat(2, 1fr);
     gap: 1.5rem;
     margin-top: 2rem;
+    max-width: var(--content-max-width);
 }
 
 .subject-card {
@@ -156,6 +157,7 @@ Practice Subject-Wise Questions
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
+    max-width: var(--content-max-width);
 }
 /* The question view only: at least one screen tall, so the bottom bar sits
  at the bottom of the screen even for short questions. The result view has

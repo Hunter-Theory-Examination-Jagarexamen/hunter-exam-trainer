@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { type Ref, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import "../../styles/practice.css";
 import type { PracticeQuestion } from "../../types/practiceQuestions";
@@ -15,6 +15,8 @@ interface PracticeQuestionProps {
     isChecking?: boolean;
     onAnswerSelect: (answerId: string) => void;
     onCheckAnswer: () => void;
+    // The answer options, for the page's scrolling (see useQuestionScroll).
+    answersRef?: Ref<HTMLDivElement>;
 }
 
 const PracticeQuestionCard = ({
@@ -23,7 +25,8 @@ const PracticeQuestionCard = ({
                                   feedback,
                                   isChecking = false,
                                   onAnswerSelect,
-                                  onCheckAnswer
+                                  onCheckAnswer,
+                                  answersRef
                               }: PracticeQuestionProps) => {
 
     const { t } = useTranslation();
@@ -53,7 +56,7 @@ const PracticeQuestionCard = ({
                 <h2>{question.question}</h2>
                 <QuestionImage imageUrl={question.imageUrl} questionText={question.question} />
 
-                <div className="practice-answer-options">
+                <div className="practice-answer-options" ref={answersRef}>
                     {question.options.map((option) => (
 
                         <label

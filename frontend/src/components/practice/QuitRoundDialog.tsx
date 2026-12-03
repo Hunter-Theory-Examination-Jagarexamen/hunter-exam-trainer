@@ -7,23 +7,25 @@ interface QuitRoundDialogProps {
     isQuitting?: boolean;
 }
 
-// Asks before leaving a practice round. Used by the page's quit button and,
-// in the next step, when the user leaves through the menu or the back button.
+// Asks before leaving a practice round, over a dimmed page. Used by the page's
+// quit button and when the user leaves through the menu or the back button.
 const QuitRoundDialog = ({ onConfirm, onCancel, isQuitting = false }: QuitRoundDialogProps) => {
     const { t } = useTranslation();
 
     return (
-        <div className="practice-question-card practice-quit-dialog" role="dialog"
-             aria-modal="true" aria-labelledby="quit-round-title">
-            <h2 id="quit-round-title">{t("practice.quitTitle")}</h2>
-            <p>{t("practice.quitText")}</p>
-            <div className="practice-dialog-actions">
-                <button className="btn btn-primary" onClick={onConfirm} disabled={isQuitting}>
-                    {t("practice.quitConfirm")}
-                </button>
-                <button className="btn btn-secondary" onClick={onCancel} disabled={isQuitting}>
-                    {t("practice.quitCancel")}
-                </button>
+        <div className="confirm-backdrop">
+            <div className="confirm-dialog" role="dialog"
+                 aria-modal="true" aria-labelledby="quit-round-title">
+                <h2 id="quit-round-title">{t("practice.quitTitle")}</h2>
+                <p>{t("practice.quitText")}</p>
+                <div className="confirm-actions">
+                    <button className="btn btn-primary" onClick={onConfirm} disabled={isQuitting}>
+                        {t("practice.quitConfirm")}
+                    </button>
+                    <button className="btn btn-secondary" onClick={onCancel} disabled={isQuitting}>
+                        {t("practice.quitCancel")}
+                    </button>
+                </div>
             </div>
         </div>
     );
