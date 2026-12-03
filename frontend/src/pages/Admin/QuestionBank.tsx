@@ -33,6 +33,11 @@ const SubjectQuestions = ({subjectId, subjects, onCountChange, onBusyChange, onS
     const [success, setSuccess] = useState("");
     const pending = useRef(false);
     const addButton = useRef<HTMLButtonElement>(null);
+    // The linked question and its callback as they were when this list mounted
+    // (it mounts again for every subject): used once, after the first load, so
+    // they must not make the load below run again.
+    const openOnLoadRef = useRef(openOnLoad);
+    const onOpenedOnLoadRef = useRef(onOpenedOnLoad);
     // The question a link pointed to: scrolled to and highlighted (not opened for editing).
     const [linkedId, setLinkedId] = useState<number | null>(null);
 
@@ -103,11 +108,12 @@ const SubjectQuestions = ({subjectId, subjects, onCountChange, onBusyChange, onS
             if (active) {
                 setQuestions(data);
                 setIsLoading(false);
-                const index = openOnLoad ? data.findIndex(question => question.id === openOnLoad) : -1;
+                const linked = openOnLoadRef.current;
+                const index = linked ? data.findIndex(question => question.id === linked) : -1;
                 if (index >= 0) {
                     setPage(Math.floor(index / PAGE_SIZE) + 1);   // the page the question is on
                     setLinkedId(data[index].id);
-                    onOpenedOnLoad?.();
+                    onOpenedOnLoadRef.current?.();
                 }
             }
         }).catch(() => {
@@ -117,7 +123,7 @@ const SubjectQuestions = ({subjectId, subjects, onCountChange, onBusyChange, onS
             }
         });
         return () => { active = false; };
-    }, [subjectId]);
+    }, [subjectId, t]);
 
     if (isLoading) return <p role="status">{t("questionBank.loadingQuestions")}</p>;
     if (error) return <p role="alert">{error}</p>;
@@ -205,6 +211,9 @@ const QuestionBank = () => {
     // ?question=12 (e.g. from a feedback report) shows question 12: its subject, its page, highlighted.
     const [searchParams, setSearchParams] = useSearchParams();
     const [openOnLoad, setOpenOnLoad] = useState<number | null>(() => Number(searchParams.get("question")) || null);
+    // The link's question as the page opened: the subjects load below uses it
+    // once; openOnLoad itself is cleared afterwards, which must not reload.
+    const linkedOnStartRef = useRef(openOnLoad);
     const [linkError, setLinkError] = useState("");
 
     useEffect(() => {
@@ -212,15 +221,16 @@ const QuestionBank = () => {
         apiClient<Subject[]>("/api/subjects").then(async (data) => {
             // For a linked question, start in its subject; otherwise in the first one.
             let startSubject = data[0]?.id ?? null;
-            if (openOnLoad) {
+            const linkedId = linkedOnStartRef.current;
+            if (linkedId) {
                 try {
-                    const linked: Question = await apiClient(`/api/admin/questions/${openOnLoad}`);
+                    const linked: Question = await apiClient(`/api/admin/questions/${linkedId}`);
                     startSubject = linked.subject.id;
                 } catch (failure: unknown) {
                     if (active) {
                         setLinkError(t(errorStatus(failure) === 404
                             ? "questionBank.linkedQuestionNotFound"
-                            : "questionBank.linkedQuestionFailed", {id: openOnLoad}));
+                            : "questionBank.linkedQuestionFailed", {id: linkedId}));
                         setOpenOnLoad(null);
                     }
                 }
@@ -237,7 +247,7 @@ const QuestionBank = () => {
             }
         });
         return () => { active = false; };
-    }, []);
+    }, [t]);
 
     return <div className="question-bank">
         <PageTitle title={t("questionBank.title")} subtitle={t("questionBank.subtitle")} />
