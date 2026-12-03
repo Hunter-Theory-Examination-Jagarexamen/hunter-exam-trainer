@@ -1,5 +1,5 @@
 import Card from "../common/Card.tsx";
-import "../../styles/dashboard.css";
+import "../../styles/summary-cards.css";
 import {useEffect, useState} from "react";
 import {useTranslation} from "react-i18next";
 import apiClient from "../../api/apiClient.ts";
@@ -44,7 +44,7 @@ const SummaryCards = () => {
     }
 
     return (
-        <div className="dashboard-cards">
+        <div className="summary-cards">
             <Card title={t("dashboard.cardMockExams")}>
                 <div className="card-row">
                     <span>{t("dashboard.mockExamCount")}</span>
@@ -60,7 +60,10 @@ const SummaryCards = () => {
                 </div>
             </Card>
             <Card title={t("dashboard.cardQuestionsAnswered")}>
-                {data.questionsAnswered}
+                <div className="card-row">
+                    <span>{t("dashboard.questionsAnsweredCount")}</span>
+                    <span>{data.questionsAnswered}</span>
+                </div>
             </Card>
         </div>
     );

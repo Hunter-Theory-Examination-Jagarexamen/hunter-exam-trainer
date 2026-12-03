@@ -8,6 +8,10 @@
  */
 
 .btn {
+    /* Like a <button> also on a link or span: min-height includes the padding,
+       and the line height doesn't come from the page text */
+    box-sizing: border-box;
+    line-height: normal;
     display: inline-flex;
     align-items: center;
     justify-content: center;

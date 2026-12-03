@@ -1,44 +1,83 @@
+/* Hem is one narrow column on every screen, like the phone mockup: on a wide
+   screen two tiles across 480 px keep a tile's size, and the cards line up */
 .dashboard {
     display: flex;
     flex-direction: column;
+    max-width: 480px;
 }
 
-.dashboard-cards {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 260px));
-    gap: 1.5rem;
+
+/* The greeting is Hem's heading, as in the mockup: large, in the body font,
+   cream instead of brass, so it reads as a friendly line and not a page name */
+.dashboard-greeting {
+    margin: 0 0 1.25rem;
+    font-family: var(--font-body);
+    font-size: 2rem;
+    font-weight: 500;
+    letter-spacing: normal;
+    line-height: 1.2;
+    color: var(--color-text);
 }
 
-/* Hem's stat cards: dark lacquer, so they read as information and not as
-   the coloured navigation tiles planned for Hem */
-.dashboard-cards .card {
-    background: var(--color-lacquer-dark);
-}
-
-/* Hem tiles: the coloured navigation. Two per row on a phone, four on a computer.
-   The background colour is set per tile from the section colour list. */
+/* Hem tiles: the coloured navigation, like raised enamel plates on the tin lid.
+   Always two columns, as wide as the column (see .dashboard). minmax(0, 1fr)
+   keeps both columns equal however long a label is, and grid-auto-rows: 1fr
+   gives every row the same height. */
 .home-tiles {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1rem;
-    margin-bottom: 2rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 1fr;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
 }
 
+/* --tile-color is set per tile from the section colour list (HomeTiles.tsx);
+   the gradient is built from it, so no new hex colours. */
 .home-tile {
     display: flex;
     flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    aspect-ratio: 8 / 5;                  /* the mockup's shape: about 108 px tall on a 390 px phone */
+    padding: 0.875rem;
+    border-radius: 12px;
+    border: 1px solid var(--color-brass-mid);
+    /* As in the mockup: the section colour at the top, the same hue darker at
+       the bottom (30 % towards black in OKLCH matches the mockup's navy).
+       Mixing in OKLCH keeps the hue clean; in sRGB the dark end turns greyish. */
+    background: linear-gradient(
+        160deg,
+        var(--tile-color),
+        color-mix(in oklch, var(--tile-color), black 30%)
+    );
+    box-shadow:
+        0 3px 8px rgba(0, 0, 0, 0.5),                /* soft shadow: lifted off the lid */
+        inset 0 1px 0 color-mix(in srgb, var(--color-brass-light) 20%, transparent);   /* brass light on the top edge */
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+/* The icon in a thin brass ring, top left */
+.home-tile-icon {
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
-    min-height: 110px;
-    padding: 1rem;
-    border-radius: 12px;
-    border: 1px solid var(--color-border);
-    box-shadow: var(--shadow-card);
-    color: var(--color-text);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1.5px solid var(--color-brass-light);
+    color: var(--color-brass-light);
+}
+
+/* The label bottom left, in the heading font with wide letter spacing.
+   A long label wraps onto two lines instead of shrinking. */
+.home-tile-label {
     font-family: var(--font-heading);
-    font-size: 1.1rem;
-    text-decoration: none;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1.25;
+    overflow-wrap: break-word;
 }
 
 .home-tile:hover,
@@ -47,20 +86,13 @@
     outline-offset: 2px;
 }
 
-@media (min-width: 769px) {
-    .home-tiles {
-        grid-template-columns: repeat(4, 1fr);
-    }
+/* Tap feedback: phones have no hover */
+.home-tile:active {
+    filter: brightness(0.85);
 }
 
 .dashboard-section:not(:first-child) {
     margin-top: 2rem;
-}
-
-.quick-actions {
-    padding: 1rem;
-    display: flex;
-    gap: 10px;
 }
 
 /* Dashboard sections */
@@ -74,102 +106,210 @@
     font-weight: 600;
 }
 
-/* Recent activity container */
-.recent-activity {
-    /* As wide as the four stat cards above (4 × 260px + 3 gaps), so the
-       columns stay close enough to read across */
-    max-width: calc(4 * 260px + 3 * 1.5rem);
-    background: var(--color-lacquer-dark);   /* dark like the stat cards above */
-    border-radius: 12px;
-    padding: 0;
-    overflow: hidden;
-    border: 1px solid var(--color-border);
-    box-shadow: var(--shadow-card);
-}
-
-
-/* Header row */
-.recent-activity-header {
-    display: grid;
-    grid-template-columns: 2fr 1fr 1fr;
-    align-items: center;
-    padding: 16px 20px;
-    border-bottom: 1px solid var(--color-border);  /* brass line under the header */
-    font-size: 0.95rem;
-    font-weight: 600;
-    color: var(--color-label);
-}
-
-
-/* Activity rows */
-.recent-activity-row {
-    display: grid;
-    grid-template-columns: 2fr 1fr 1fr;
-    align-items: center;
-    padding: 16px 20px;
-    border-bottom: 1px solid var(--color-border);
-    font-size: 1rem;
-}
-
-/* Remove border from the last row */
-.recent-activity-row:last-child {
-    border-bottom: none;
-}
-
-
-
 @media (max-width: 768px) {
 
     .dashboard-section {
         margin-top: 24px;
     }
 
-    /* Dashboard cards */
-    .dashboard-cards {
-        grid-template-columns: 1fr;
-        gap: 1rem;
-    }
+}
 
-    /* Quick Actions */
-    .quick-actions {
-        padding: 1rem 0;
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-    }
+/* "Recommended for you": one full-width card per suggestion, dark lacquer with
+   a brass edge like the stat cards, each card one link to where it leads */
+.recommended-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
 
-    .quick-actions .btn {
-        width: 100%;
-    }
+.recommended-card {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    min-height: 56px;                     /* well above the 44 px tap target */
+    padding: 0.75rem 1rem;
+    border-radius: 12px;
+    border: 1px solid var(--color-border);
+    background: var(--color-lacquer-dark);
+    box-shadow: var(--shadow-card);
+    color: var(--color-text);
+    text-decoration: none;
+}
 
-    /* Recent Activity */
-    .recent-activity {
-        width: 100%;
-        overflow: hidden;
-    }
+.recommended-card:hover,
+.recommended-card:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
 
-    .recent-activity-header {
-        display: none;
-    }
+/* Tap feedback: phones have no hover */
+.recommended-card:active {
+    background: color-mix(in srgb, var(--color-lacquer-dark), black 25%);
+}
 
-    .recent-activity-row {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 8px;
-        padding: 14px 16px;
-        font-size: 1rem;
-    }
+.recommended-card-icon {
+    flex-shrink: 0;
+    color: var(--color-accent);
+}
 
-    .recent-activity-row span:first-child {
-        grid-column: 1 / -1;
-        font-weight: 600;
-    }
+.recommended-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    flex: 1;
+    min-width: 0;
+}
 
-    .recent-activity-row span:nth-child(2) {
-        text-align: left;
-    }
+.recommended-card-title {
+    font-family: var(--font-heading);
+    font-size: 1.05rem;
+    color: var(--color-heading);
+}
 
-    .recent-activity-row span:nth-child(3) {
-        text-align: right;
-    }
+.recommended-card-text {
+    font-size: 0.9rem;
+    color: var(--color-label);
+}
+
+/* "Next step": the first recommendation as one big card above the tiles,
+   dark lacquer with a brass edge, a progress bar for a subject and a brass button */
+.next-step-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    box-sizing: border-box;               /* padding inside the column's width, like the cards below */
+    margin-bottom: 1.5rem;
+    padding: 1rem 1.25rem;
+    border-radius: 12px;
+    border: 1px solid var(--color-border);
+    background: var(--color-lacquer-dark);
+    box-shadow: var(--shadow-card);
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.next-step-card:hover,
+.next-step-card:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+.next-step-card:active {
+    background: color-mix(in srgb, var(--color-lacquer-dark), black 25%);
+}
+
+.next-step-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    flex: 1;
+    min-width: 0;
+}
+
+.next-step-header {
+    display: flex;
+    justify-content: space-between;
+}
+
+/* The small label style: brass, spaced capitals */
+.next-step-label {
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--color-label);
+}
+
+.next-step-title {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    color: var(--color-heading);
+}
+
+.next-step-text {
+    font-size: 0.9rem;
+    color: var(--color-label);
+}
+
+.next-step-bar {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--color-field-bg);
+    border: 1px solid color-mix(in srgb, var(--color-border) 50%, transparent);
+    overflow: hidden;
+}
+
+.next-step-fill {
+    display: block;
+    height: 100%;
+    background: var(--color-accent);
+}
+
+/* Sits under the text, not stretched across the card */
+.next-step-button {
+    align-self: flex-start;
+}
+
+/* Less space between the tiles and "Recommended for you". statistics.css has a
+   rule of the same strength for .dashboard-section, and whichever file loads
+   last would win, so .dashboard in front makes this one stronger. */
+.dashboard .home-tiles + .dashboard-section {
+    margin-top: 0;
+}
+
+/* =========================
+   Install hint (phones only, until closed)
+   ========================= */
+.install-hint {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+    padding: 1rem 1.25rem;
+    border-radius: 12px;
+    border: 1px solid var(--color-brass-mid);
+    background: var(--color-lacquer-dark);
+    box-shadow: var(--shadow-card);
+}
+
+.install-hint-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.install-hint-title {
+    margin: 0 0 0.35rem;
+    font-family: var(--font-heading);
+    font-size: 1.1rem;
+    color: var(--color-heading);
+}
+
+.install-hint-text {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--color-label);
+}
+
+.install-hint-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 44px;                          /* big enough to hit with a thumb */
+    height: 44px;
+    margin: -0.5rem -0.75rem 0 0;
+    border: none;
+    background: transparent;
+    color: var(--color-label);
+    cursor: pointer;
+}
+
+.install-hint-close:focus-visible {
+    outline: 2px solid var(--color-accent);
+    border-radius: 8px;
 }

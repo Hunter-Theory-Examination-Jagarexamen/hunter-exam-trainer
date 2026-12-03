@@ -24,15 +24,10 @@
     margin: 0;
 }
 
-.header-right {
-    font-size: 0.95rem;
-}
-
+/* The brass stag from the login page, straight on the lacquer (transparent background) */
 .header-logo {
-    height: 30px;
+    height: 40px;
     width: auto;
-    border: 1px solid var(--color-border);
-    border-radius: 20px;
 }
 
 /* =========================
@@ -77,13 +72,8 @@
         text-overflow: ellipsis;
     }
 
-    .header-right {
-        font-size: 0.8rem;
-        white-space: nowrap;
-    }
-
     .header-logo {
-        height: 24px;
+        height: 32px;
     }
 
     .menu-toggle {
@@ -91,10 +81,5 @@
         align-items: center;
         justify-content: center;
         flex-shrink: 0;
-    }
-}
-@media (max-width: 400px) {
-    .header-right {
-        display: none;
     }
 }

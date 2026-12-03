@@ -40,7 +40,6 @@ const Layout = () => {
     return (
         <div className="layout">
             <Header
-                user={currentUser.user}
                 onMenuToggle={() => setIsMobileNavOpen((open) => !open)}
             />
 

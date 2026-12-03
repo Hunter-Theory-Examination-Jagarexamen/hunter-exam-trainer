@@ -1,3 +1,4 @@
+import type {CSSProperties} from "react";
 import {Link} from "react-router-dom";
 import {useTranslation} from "react-i18next";
 import {BookOpen, ClipboardCheck, ChartColumnIncreasing, User} from "lucide-react";
@@ -14,16 +15,19 @@ const HomeTiles = () => {
     const {t} = useTranslation();
 
     return (
-        <nav className="home-tiles">
+        <nav className="home-tiles" aria-label={t("dashboard.tilesLabel")}>
             {tiles.map(({to, textKey, Icon, color}) => (
                 <Link
                     key={to}
                     to={to}
                     className="home-tile"
-                    style={{backgroundColor: color}}
+                    // A CSS variable, so the stylesheet builds the tile's gradient from it
+                    style={{"--tile-color": color} as CSSProperties}
                 >
-                    <Icon size={32} />
-                    {t(textKey)}
+                    <span className="home-tile-icon">
+                        <Icon size={22} aria-hidden="true" />
+                    </span>
+                    <span className="home-tile-label">{t(textKey)}</span>
                 </Link>
             ))}
         </nav>

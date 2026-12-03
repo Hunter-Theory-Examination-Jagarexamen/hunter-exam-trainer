@@ -44,4 +44,15 @@ describe("SummaryCards (Hem)", () => {
         expect(screen.queryByText("Genomsnittspoäng")).not.toBeInTheDocument();
         expect(screen.queryByText("Bästa poäng")).not.toBeInTheDocument();
     });
+
+    it("shows Besvarade frågor as row: label left, number right", async () => {
+        stubDashboard();
+        render(<SummaryCards />);
+
+        const heading = await screen.findByRole("heading", {name: "Besvarade frågor"});
+        const card = heading.closest(".card") as HTMLElement;
+        const row = within(card).getByText("Antal").closest(".card-row") as HTMLElement;
+
+        expect(within(row).getByText("120")).toBeInTheDocument();
+    });
 });

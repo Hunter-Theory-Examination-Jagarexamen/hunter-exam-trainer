@@ -79,18 +79,12 @@
   },
   "dashboard": {
     "title": "Hem",
-    "subtitle": "Vad vill du öva på i dag?",
-    "quickActionsTitle": "Snabbåtgärder",
-    "startPractice": "Starta Quiz",
-    "startMockExam": "Starta övningsprov",
-    "recentActivityTitle": "Senaste aktivitet",
-    "activityHeader": "Typ",
-    "scoreHeader": "Poäng",
-    "dateHeader": "Datum",
-    "practiceActivityLabel": "Övningsprov",
-    "loadingActivities": "Laddar senaste aktiviteter...",
-    "noActivities": "Ingen aktivitet än.",
-    "loadActivityError": "Kunde inte ladda senaste aktiviteter. Försök igen.",
+    "tilesLabel": "Genvägar",
+    "greeting": {
+      "morning": "God morgon, {{name}}",
+      "afternoon": "God eftermiddag, {{name}}",
+      "evening": "God kväll, {{name}}"
+    },
     "loadingDetails": "Laddar översikten...",
     "detailsError":"Kunde inte ladda översikten. Försök igen.",
     "noDetails": "Översikten är inte tillgänglig.",
@@ -98,7 +92,30 @@
     "mockExamCount": "Antal",
     "mockExamAverage": "Snitt",
     "mockExamBest": "Bäst",
-    "cardQuestionsAnswered": "Besvarade frågor"
+    "cardQuestionsAnswered": "Besvarade frågor",
+    "questionsAnsweredCount": "Antal",
+    "installHint": {
+      "title": "Installera appen",
+      "android": "Öppna Chrome-menyn (⋮) och välj ”Installera app”. Då får JägarQuizzen en egen ikon på hemskärmen.",
+      "ios": "Tryck på Dela i Safari och välj ”Lägg till på hemskärmen”. Då får JägarQuizzen en egen ikon på hemskärmen.",
+      "close": "Stäng tipset"
+    },
+    "recommended": {
+      "title": "Rekommenderat för dig",
+      "loading": "Laddar förslag...",
+      "error": "Kunde inte ladda förslag. Försök igen.",
+      "weakestSubjectTitle": "Öva på {{subject}}",
+      "weakestSubjectText": "Ditt svagaste ämne: {{mastered}} av {{total}} frågor behärskade",
+      "newSubjectTitle": "Börja med {{subject}}",
+      "newSubjectText": "Ett ämne du inte har övat på än",
+      "mockExamTitle": "Gör ett övningsprov",
+      "mockExamNeverText": "Känn på hur det riktiga provet går till",
+      "mockExamAgainText": "Det är över en vecka sedan ditt senaste",
+      "randomPracticeTitle": "Slumpmässig övning",
+      "randomPracticeText": "Blandade frågor från alla ämnen",
+      "nextStepLabel": "Nästa steg",
+      "nextStepButton": "Starta"
+    }
   },
   "statistics": {
     "title": "Statistik",
@@ -123,17 +140,9 @@
     "performanceSummaryTitle": "Prestationssammanfattning",
     "strongestSubject": "Starkaste ämne",
     "needsImprovement": "Behöver förbättras",
-    "loadingSummary": "Laddar statistik...",
-    "summaryNotAvailable": "Statistik är inte tillgänglig.",
-    "cardMockExams": "Övningsprov",
-    "mockExamCount": "Antal",
-    "mockExamAverage": "Snitt",
-    "mockExamBest": "Bäst",
-    "cardQuestionsAnswered": "Besvarade frågor",
     "errorRecent": "Kunde inte ladda senaste resultat. Försök igen.",
     "errorSubject": "Kunde inte ladda ämnesprestationer. Försök igen.",
-    "errorProgress": "Kunde inte ladda framsteg över tid. Försök igen.",
-    "errorSummary": "Kunde inte ladda statistik. Försök igen."
+    "errorProgress": "Kunde inte ladda framsteg över tid. Försök igen."
   },
   "profile": {
     "title": "Profil",
@@ -227,8 +236,6 @@
   "layout": {
     "menuAria": "Växla navigeringsmeny",
     "appTitle": "JägarQuizzen",
-    "welcome": "Välkommen, {{name}}",
-    "defaultUser": "Användare",
     "userLoadError": "Kunde inte ladda användardetaljer. Försök igen.",
     "navDashboard": "Hem",
     "navPractice": "Quiz",
