@@ -16,18 +16,17 @@ import java.util.Optional;
 @Service
 public class JwtService {
 
-    /** How long a token is valid: 1 hour. */
-    public static final long TOKEN_LIFETIME_MILLIS = 1000L * 60 * 60;
+    /** How long a token is valid: 14 days. */
+    public static final long TOKEN_LIFETIME_MILLIS = 1000L * 60 * 60 * 24 * 14;
 
     /**
      * How old a token must be before a request triggers a refresh:
-     * 1/60 of the lifetime (1 minute for a 1-hour token).
+     * 1/60 of the lifetime (about 5.6 hours for a 14-day token).
      * <p>
      * A refreshed token is valid for a full lifetime from that request, so a
      * student is logged out between "lifetime - refresh age" and "lifetime"
-     * after their last request: 59 to 60 minutes, plus up to 60 seconds of
-     * clock skew allowed by the token check (Spring's default), so about
-     * 1 hour. Written as a share of the lifetime so a shortened lifetime
+     * after their last request: about 13 days 18 hours to 14 days, so about
+     * 14 days. Written as a share of the lifetime so a shortened lifetime
      * (e.g. for a manual test) keeps the same behaviour.
      */
     private static final long REFRESH_AFTER_MILLIS = TOKEN_LIFETIME_MILLIS / 60;
