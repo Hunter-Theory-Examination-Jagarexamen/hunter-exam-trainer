@@ -44,6 +44,10 @@
 
 .profile-row strong {
     color: var(--color-text);
+    /* A long value (e.g. an email address) breaks onto the next line
+       instead of running past the card; min-width lets the flex item shrink */
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 /*
@@ -90,6 +94,11 @@ Change Password
 .password-success {
     color: var(--color-success);
     margin: 0;
+}
+
+/* The confirmation after a password change, above the button */
+.account-settings > .password-success {
+    margin-bottom: 0.75rem;
 }
 
 /*
