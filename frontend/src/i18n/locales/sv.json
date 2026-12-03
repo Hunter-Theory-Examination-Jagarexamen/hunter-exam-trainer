@@ -318,6 +318,7 @@
       "deleteConfirmCancel": "Avbryt",
       "deleteConfirmButton": "Ta bort konto",
       "deleteConfirmDeleting": "Tar bort…",
+     "deleteSuccess": "{{name}} konto har tagits bort.",
       "deletePasswordLabel": "Bekräfta med ditt lösenord",
       "deletePasswordHelp": "Ange ditt eget lösenord för att ta bort deltagarens konto.",
       "deletePasswordRequired": "Lösenord krävs.",
@@ -341,7 +342,9 @@
       "selfDemotionBlocked": "Du kan inte ändra din egen behörighet här."
     },
     "list": {
-      "deleteSuccess": "{{name}}s konto har tagits bort."
+      "deleteConfirmTitle": "Ta bort {{name}} konto?",
+      "deleteConfirmText": "{{name}} konto, alla deras svar och all deras statistik raderas permanent. Detta kan inte ångras.",
+      "deleteSuccess": "{{name}} konto har tagits bort."
     }
   },
   "questionBank": {

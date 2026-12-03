@@ -224,16 +224,20 @@ describe("LearnerDetailPage", () => {
         expect(screen.queryByText("learnerProgress.detail.deleteButton")).not.toBeInTheDocument();
     });
 
-    it("opens the confirmation dialog with the student's name", async () => {
+    it("opens the confirmation dialog with the student's name (genitive)", async () => {
         vi.mocked(apiClient).mockResolvedValue({
             ...baseLearner, lastActivityAt: null, subjectPerformances: [], mockExams: emptyMockExams,
         });
         renderPage();
 
-        fireEvent.click(await screen.findByText("learnerProgress.detail.deleteButton"));
-        expect(screen.getByText("learnerProgress.detail.deleteConfirmTitle")).toBeInTheDocument();
-        expect(screen.getByLabelText("learnerProgress.detail.deletePasswordLabel")).toHaveAttribute("type", "password");
-        expect(screen.getByLabelText("learnerProgress.detail.deletePasswordLabel")).toBeRequired();
+        fireEvent.click(await screen.findByText("Ta bort deltagarkonto"));
+
+        // Verify the dialog shows the correct Swedish genitive for "Test Learner" -> "Test Learners"
+
+        expect(screen.getByRole("dialog")).toHaveTextContent("Ta bort Test Learners konto?");
+
+        expect(screen.getByLabelText("Bekräfta med ditt lösenord")).toHaveAttribute("type", "password");
+        expect(screen.getByLabelText("Bekräfta med ditt lösenord")).toBeRequired();
     });
 
     it("cancel closes the dialog without calling the API", async () => {

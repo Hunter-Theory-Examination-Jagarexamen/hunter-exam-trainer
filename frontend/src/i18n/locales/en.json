@@ -317,6 +317,7 @@
       "deleteConfirmText": "{{name}}'s account, all their answers, and all their statistics will be deleted permanently. This cannot be undone.",
       "deleteConfirmCancel": "Cancel",
       "deleteConfirmButton": "Delete account",
+     "deleteSuccess": "{{name}} account has been deleted.",
       "deleteConfirmDeleting": "Deleting…",
       "deletePasswordLabel": "Confirm with your password",
       "deletePasswordHelp": "Enter your own password to delete the participant's account.",
@@ -341,7 +342,9 @@
       "selfDemotionBlocked": "You cannot change your own role here."
     },
     "list": {
-      "deleteSuccess": "{{name}}'s account has been deleted."
+      "deleteConfirmTitle": "Delete {{name}} account?",
+      "deleteConfirmText": "{{name}} account, all their answers, and all their statistics will be deleted permanently. This cannot be undone.",
+      "deleteSuccess": "{{name}} account has been deleted."
     }
   },
   "questionBank": {
