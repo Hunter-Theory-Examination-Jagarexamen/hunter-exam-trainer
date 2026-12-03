@@ -1,6 +1,6 @@
 # Tin-box images
 
-Images for the login, registration and password pages (#263).
+Images for the login, registration and password pages, and the stag in the header.
 
 | File | What |
 |---|---|

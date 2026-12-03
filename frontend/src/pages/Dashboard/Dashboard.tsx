@@ -2,6 +2,7 @@ import {useTranslation} from "react-i18next";
 import {useOutletContext} from "react-router-dom";
 import "../../styles/dashboard.css"
 import HomeTiles from "../../components/dashboard/HomeTiles.tsx";
+import InstallHint from "../../components/dashboard/InstallHint.tsx";
 import NextStepCard from "../../components/dashboard/NextStepCard.tsx";
 import RecommendedCards from "../../components/dashboard/RecommendedCards.tsx";
 import {useRecommendations} from "../../hooks/useRecommendations.ts";
@@ -25,6 +26,7 @@ const Dashboard = () => {
     return (
         <div className="dashboard">
             <h1 className="dashboard-greeting">{heading}</h1>
+            <InstallHint />
 
             {isLoading && <p>{t("dashboard.recommended.loading")}</p>}
             {failed && <p role="alert">{t("dashboard.recommended.error")}</p>}

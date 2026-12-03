@@ -1,5 +1,5 @@
 import "../../styles/header.css";
-import logo from "../../assets/images/logo.svg";
+import logo from "../../assets/images/tin-box/stag-brass.png";
 import { Menu } from "lucide-react";
 import { useTranslation } from "react-i18next";
 

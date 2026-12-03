@@ -5,7 +5,7 @@ import {MemoryRouter, Route, Routes, useLocation} from "react-router-dom";
 import ProtectedRoute from "../../../components/auth/ProtectedRoute";
 import {fakeToken} from "../../fakeToken";
 
-// Shows the login address with its query string, e.g. "Login page ?expired=1".
+// Shows the login address with its query string, e.g. "Login page ?deleted=1".
 function LoginProbe() {
     const {search} = useLocation();
     return <p>Login page {search}</p>;
@@ -36,10 +36,10 @@ describe("ProtectedRoute", () => {
         expect(screen.getByText("Dashboard page")).toBeInTheDocument();
     });
 
-    it("sends an expired login to the login page with the expired message", () => {
+    it("sends an expired login to the plain login page, without the expired message", () => {
         localStorage.setItem("token", fakeToken(-60));
         renderDashboard();
-        expect(screen.getByText("Login page ?expired=1")).toBeInTheDocument();
+        expect(screen.getByText("Login page")).toBeInTheDocument();
     });
 
     it("sends a user without a token to the login page", () => {
