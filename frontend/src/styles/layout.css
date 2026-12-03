@@ -34,9 +34,10 @@
     --color-field-bg: var(--color-section-admin);   /* inner layer too */
 }
 
-/* Except where black reads better: the type and date plate on feedback
-   items, and the question bank's subject list and search field */
-.main-content[data-section="admin"] :is(.admin-feedback-meta, #question-subject, #question-search) {
+/* Except where black reads better: the type filter and the type and date
+   plate on feedback items, the group headings on Deltagare, and the question
+   bank's subject list and search field */
+.main-content[data-section="admin"] :is(.admin-feedback-meta, #feedback-type-filter, .learner-group h2, #question-subject, #question-search) {
     background: var(--color-lacquer-dark);
 }
 

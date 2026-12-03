@@ -3,11 +3,14 @@ import type {FormEvent} from "react";
 import PageTitle from "../../components/common/PageTitle";
 import type {Subject} from "../../types/subject";
 import {createSubject, deleteSubject, listSubjects, subjectError, updateSubject} from "../../services/adminSubjectService";
+import {errorStatus} from "../../services/apiErrors";
 import "../../styles/admin.css";
 import {useTranslation} from "react-i18next";
 
-function SubjectForm({subject, onSaved, onCancel}: {
+function SubjectForm({subject, onSaved, onCancel, onGone}: {
     subject?: Subject; onSaved: (saved: Subject) => void; onCancel: () => void;
+    // The subject was deleted elsewhere (404): the page reloads its list.
+    onGone: () => void;
 }) {
     const {t} = useTranslation();
     const [name, setName] = useState(subject?.name ?? "");
@@ -33,6 +36,7 @@ function SubjectForm({subject, onSaved, onCancel}: {
             onSaved(subject ? await updateSubject(subject.id, request) : await createSubject(request));
         } catch (error: unknown) {
             setError(subjectError(error, "save"));
+            if (errorStatus(error) === 404) onGone();
         } finally {
             pending.current = false;
             setSubmitting(false);
@@ -74,6 +78,9 @@ export default function Subjects() {
     const returnFocus = useRef<HTMLButtonElement | null>(null);
     const createButton = useRef<HTMLButtonElement>(null);
     const busy = editor !== null || deleting !== null;
+    // Loads the list again in the background (the page stays as it is), e.g.
+    // when a subject turns out to be deleted elsewhere.
+    const reloadList = () => setRevision(value => value + 1);
 
     useEffect(() => {
         let active = true;
@@ -103,6 +110,7 @@ export default function Subjects() {
             setDeleting(null);
         } catch (error: unknown) {
             setDeleteError(subjectError(error, "delete"));
+            if (errorStatus(error) === 404) reloadList();
         } finally {
             pending.current = false;
             setSubmitting(false);
@@ -122,11 +130,9 @@ export default function Subjects() {
                 <button ref={createButton} type="button" className="btn btn-primary" disabled={busy} onClick={event => {
                     returnFocus.current = event.currentTarget; setSuccess(""); setEditor("create");
                 }}>{t("subjects.createSubject")}</button>
-                <button type="button" className="btn btn-secondary" disabled={busy} onClick={() => {
-                    setSuccess(""); setLoading(true); setRevision(value => value + 1);
-                }}>{t("subjects.refreshList")}</button>
             </div>
             {editor !== null && <SubjectForm subject={editor === "create" ? undefined : editor} onCancel={() => setEditor(null)}
+                                             onGone={reloadList}
                                              onSaved={saved => {
                                                  setSubjects(previous => editor === "create" ? [...previous, saved] : previous.map(subject => subject.id === saved.id ? saved : subject));
                                                  setSuccess(t(editor === "create" ? "subjects.successCreated" : "subjects.successUpdated", {name: saved.name}));

@@ -417,7 +417,6 @@
     "loading": "Loading subjects...",
     "retry": "Retry loading subjects",
     "createSubject": "Create subject",
-    "refreshList": "Refresh subject list",
     "noSubjects": "No subjects available. Create a subject to get started.",
     "questionsCount": "{{count}} questions",
     "edit": "Edit",
@@ -450,7 +449,7 @@
       "requestFailed": "The request failed. Please try again. If it persists, contact an administrator.",
       "loadFailed": "Failed to load subjects. Please try again.",
       "noPermission": "You do not have permission to manage subjects. Please sign in with an admin account.",
-      "notFound": "This subject no longer exists. Refresh the subject list before trying again.",
+      "notFound": "This subject no longer exists. The subject list has been refreshed.",
       "inUse": "This subject cannot currently be deleted because it is in use by questions or practice results. No subject was deleted.",
       "nameTaken": "A subject with this name already exists. Choose a different name."
     }

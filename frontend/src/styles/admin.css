@@ -2,7 +2,6 @@
 
 .question-bank {
     width: 100%;
-    max-width: 1000px;
     overflow-wrap: anywhere;
 }
 
@@ -160,7 +159,6 @@
     border-radius: 12px;
     padding: 1rem 1.5rem;
     margin-bottom: 1rem;
-    max-width: 40rem;
 }
 
 .learner-group h2 {
@@ -200,7 +198,6 @@
 /* Learner detail: promote / demote a participant's role */
 .role-change {
     margin-top: 2rem;
-    max-width: 40rem;
     padding: 1.5rem;
     border: 1px solid var(--color-border);
     border-radius: 12px;
@@ -251,13 +248,10 @@
     border: none;
 }
 
-/* Learner detail: one column of cards with the same, readable width */
-.main-content[data-section="admin"] .statistics {
-    max-width: 48rem;
-}
-
-.main-content[data-section="admin"] .statistics .role-change {
-    max-width: none;
+/* Every admin page (the element after the tabs) stops at the readable width,
+   so all its cards and status messages line up on every admin page */
+.main-content[data-section="admin"] > :not(.admin-tabs) {
+    max-width: var(--content-max-width);
 }
 
 /* The learner's e-mail under the name: brass, so it doesn't fade into the page */
