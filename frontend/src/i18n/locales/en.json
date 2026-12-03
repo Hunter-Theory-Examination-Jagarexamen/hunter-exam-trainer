@@ -93,6 +93,7 @@
     "mockExamAverage": "Average",
     "mockExamBest": "Best",
     "cardQuestionsAnswered": "Questions answered",
+    "questionsAnsweredCount": "Number",
     "recommended": {
       "title": "Recommended for you",
       "loading": "Loading suggestions...",
@@ -133,17 +134,9 @@
     "performanceSummaryTitle": "Performance summary",
     "strongestSubject": "Strongest subject",
     "needsImprovement": "Needs improvement",
-    "loadingSummary": "Loading statistics...",
-    "summaryNotAvailable": "Statistics are not available.",
-    "cardMockExams": "Mock exams",
-    "mockExamCount": "Number",
-    "mockExamAverage": "Average",
-    "mockExamBest": "Best",
-    "cardQuestionsAnswered": "Questions answered",
     "errorRecent": "Failed to load recent results. Please try again.",
     "errorSubject": "Failed to load subject performance. Please try again.",
-    "errorProgress": "Failed to load progress over time. Please try again.",
-    "errorSummary": "Failed to load statistics. Please try again."
+    "errorProgress": "Failed to load progress over time. Please try again."
   },
   "profile": {
     "title": "Profile",
