@@ -32,13 +32,14 @@ describe("Sidebar feedback entries", () => {
         expect(onClose).toHaveBeenCalled();   // the mobile menu closes
     });
 
-    it("shows the admin feedback link only to admins", () => {
+    it("shows the Admin link only to admins", () => {
         renderSidebar(student);
-        expect(screen.queryByRole("link", { name: "Feedback" })).not.toBeInTheDocument();
+        expect(screen.queryByRole("link", { name: "Admin" })).not.toBeInTheDocument();
     });
 
-    it("links admins to the feedback page", () => {
+    it("leads admins to Deltagare through one Admin link", () => {
         renderSidebar(admin);
-        expect(screen.getByRole("link", { name: "Feedback" })).toHaveAttribute("href", "/admin/feedback");
+        expect(screen.getByRole("link", { name: "Admin" })).toHaveAttribute("href", "/admin/learners");
+        expect(screen.queryByRole("link", { name: "Feedback" })).not.toBeInTheDocument();
     });
 });

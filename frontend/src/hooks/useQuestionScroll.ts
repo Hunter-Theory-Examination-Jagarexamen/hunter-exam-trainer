@@ -26,6 +26,9 @@ export function useQuestionScroll(
     useEffect(() => {
         const questionTop = questionTopRef.current;
         if (questionId === undefined || !questionTop) return;
+        // The pinned header's height on a phone (the question's scroll-margin-top,
+        // see .question-top in global.css): the question must start below it.
+        const covered = parseFloat(getComputedStyle(questionTop).scrollMarginTop) || 0;
 
         if (!firstQuestionShown.current) {
             firstQuestionShown.current = true;
@@ -36,15 +39,15 @@ export function useQuestionScroll(
             const hidden = answers.getBoundingClientRect().bottom
                 - bottomBar.getBoundingClientRect().top + GAP_ABOVE_BAR;
             // Never past the question's own top: a question taller than the
-            // screen starts at its beginning.
-            const distance = Math.min(hidden, questionTop.getBoundingClientRect().top);
+            // screen starts at its beginning, just below the header.
+            const distance = Math.min(hidden, questionTop.getBoundingClientRect().top - covered);
             if (distance > 0) {
                 window.scrollBy({ top: distance });
             }
             return;
         }
 
-        if (questionTop.getBoundingClientRect().top < 0) {
+        if (questionTop.getBoundingClientRect().top < covered) {
             questionTop.scrollIntoView({ block: "start" });
         }
     }, [questionId, questionTopRef, answersRef, bottomBarRef]);

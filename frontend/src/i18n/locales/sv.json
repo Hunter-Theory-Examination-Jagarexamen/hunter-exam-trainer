@@ -283,33 +283,6 @@
     "stillDown": "Fortfarande ingen kontakt.",
     "tryAgain": "Försök igen"
   },
-  "admin": {
-    "title": "Admin",
-    "subtitle": "Välj ett adminverktyg.",
-    "loadingOverview": "Laddar admin-översikt...",
-    "cards": {
-      "questions": {
-        "title": "Frågor",
-        "caption": "Öppna frågebanken"
-      },
-      "subjects": {
-        "title": "Ämnen",
-        "caption": "Öppna ämneshanteringen"
-      },
-      "learners": {
-        "title": "Deltagare",
-        "caption": "Öppna deltagarnas framsteg"
-      },
-      "feedback": {
-        "title": "Feedback",
-        "caption": "Ohanterade meddelanden"
-      }
-    },
-    "errors": {
-      "noPermission": "Du har inte behörighet att se adminöversikten. Logga in med ett administratörskonto.",
-      "loadFailed": "Det gick inte att ladda adminöversikten. Försök igen."
-    }
-  },
   "learnerProgress": {
     "title": "Deltagarnas framsteg",
     "subtitle": "Följ deltagarnas utveckling.",
@@ -411,7 +384,7 @@
       "correctOptionLabel": "Rätt alternativ {{key}}",
       "subjectLabel": "Frågans ämne (obligatoriskt)",
       "imageUrlLabel": "Bild-URL (valfritt)",
-      "imageUrlHelp": "Använd en komplett HTTP- eller HTTPS-URL. Lämna tomt för att spara utan bild.",
+      "imageUrlHelp": "Använd en komplett HTTP- eller HTTPS-URL. Lämna tomt för att spara utan bild. Bilden visas i en bred ram (16:9), så liggande bilder fyller den bäst.",
       "removeImage": "Ta bort bild",
       "explanationLabel": "Förklaring (valfritt)",
       "newQuestion": "Ny fråga",
@@ -444,7 +417,6 @@
     "loading": "Laddar ämnen...",
     "retry": "Försök ladda ämnen igen",
     "createSubject": "Skapa ämne",
-    "refreshList": "Uppdatera ämneslista",
     "noSubjects": "Inga ämnen tillgängliga. Skapa ett ämne för att komma igång.",
     "questionsCount": "{{count}} frågor",
     "edit": "Redigera",
@@ -477,7 +449,7 @@
       "requestFailed": "Något gick fel. Försök igen. Om det fortsätter, kontakta en administratör.",
       "loadFailed": "Det gick inte att ladda ämnena. Försök igen.",
       "noPermission": "Du har inte behörighet att hantera ämnen. Logga in med ett administratörskonto.",
-      "notFound": "Ämnet finns inte längre. Uppdatera ämneslistan innan du försöker igen.",
+      "notFound": "Ämnet finns inte längre. Ämneslistan har uppdaterats.",
       "inUse": "Ämnet kan inte tas bort just nu eftersom det används av frågor eller övningsresultat. Inget ämne togs bort.",
       "nameTaken": "Det finns redan ett ämne med det namnet. Välj ett annat namn."
     }
@@ -608,6 +580,8 @@
     "admin": {
       "title": "Feedback",
       "subtitle": "Meddelanden och felrapporter från deltagarna.",
+      "unhandledCount_one": "{{count}} ohanterat meddelande",
+      "unhandledCount_other": "{{count}} ohanterade meddelanden",
       "typeFilter": "Typ",
       "allTypes": "Alla typer",
       "showHandled": "Visa hanterade",

@@ -7,10 +7,7 @@ import {
     LogOut,
     User,
     ShieldCheck,
-    Users,
-    ListChecks,
     MessageSquare,
-    Inbox,
 } from "lucide-react";
 import { useState } from "react";
 import { createPortal } from "react-dom";
@@ -18,6 +15,7 @@ import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { UserRole, type User as CurrentUser } from "../../types/user";
 import FeedbackDialog from "../feedback/FeedbackDialog";
+import { ADMIN_START_PATH, isAdminPath } from "../admin/adminPages";
 
 interface SidebarProps {
     user: CurrentUser | null;
@@ -40,6 +38,7 @@ const Sidebar = ({ user, isOpen, onClose }: SidebarProps) => {
     };
 
     const sidebarClass = `sidebar${isOpen ? " open" : ""}`;
+    const isAdminPage = isAdminPath(location.pathname);
 
     // Section headers ("Dashboard", "Admin") get their own class, plus "active" on their own page.
     const headerClass = ({ isActive }: { isActive: boolean }) =>
@@ -90,30 +89,12 @@ const Sidebar = ({ user, isOpen, onClose }: SidebarProps) => {
 
                 {user?.role === UserRole.ADMIN && (
                     <>
-                        {/* "end": only active on /admin itself, not on /admin/questions etc. */}
-                        <NavLink to="/admin" end onClick={onClose} className={headerClass}>
+                        {/* One link into Admin; the tabs on the admin pages do the rest.
+                            Marked on every admin page, also the participant detail page. */}
+                        <NavLink to={ADMIN_START_PATH} onClick={onClose}
+                                 className={() => headerClass({ isActive: isAdminPage })}>
                             <ShieldCheck size={20} />
                             {t("layout.navAdmin")}
-                        </NavLink>
-
-                        <NavLink to="/admin/questions" onClick={onClose}>
-                            <ListChecks size={20} />
-                            {t("layout.navQuestions")}
-                        </NavLink>
-
-                        <NavLink to="/admin/subjects" onClick={onClose}>
-                            <BookOpen size={20} />
-                            {t("layout.navSubjects")}
-                        </NavLink>
-
-                        <NavLink to="/admin/learners" onClick={onClose}>
-                            <Users size={20} />
-                            {t("layout.navLearners")}
-                        </NavLink>
-
-                        <NavLink to="/admin/feedback" onClick={onClose}>
-                            <Inbox size={20} />
-                            {t("layout.navFeedback")}
                         </NavLink>
                     </>
                 )}
