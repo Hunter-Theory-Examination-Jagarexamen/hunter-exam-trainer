@@ -43,10 +43,14 @@ const isAuthEndpoint = (endpoint: string): boolean =>
     endpoint.startsWith("/api/auth/") || endpoint.startsWith("/auth/");
 
 
-const apiClient = async (
+/**
+ * The caller names the type it expects (apiClient<User>(...), or the type of
+ * the variable it assigns to); the response isn't checked against it.
+ */
+const apiClient = async <T = unknown>(
     endpoint: string,
     options: RequestInit = {}
-): Promise<any> => {
+): Promise<T> => {
 
     const token = localStorage.getItem("token");
 
@@ -128,7 +132,7 @@ const apiClient = async (
     }
 
     if (response.status === 204) {
-        return null;
+        return null as T;
     }
 
     const contentType = response.headers.get("content-type");
@@ -137,7 +141,7 @@ const apiClient = async (
         return response.json();
     }
 
-    return response.text();
+    return (await response.text()) as T;
 };
 
 export default apiClient;

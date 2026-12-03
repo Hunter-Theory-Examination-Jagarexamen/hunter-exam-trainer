@@ -254,7 +254,7 @@ describe("LearnerDetailPage", () => {
             ...baseLearner, lastActivityAt: null, subjectPerformances: [], mockExams: emptyMockExams,
         });
 
-        let resolveDelete: (value: any) => void;
+        let resolveDelete: (value: unknown) => void;
         vi.mocked(apiClient).mockImplementationOnce(
             () => new Promise(resolve => { resolveDelete = resolve; })
         );

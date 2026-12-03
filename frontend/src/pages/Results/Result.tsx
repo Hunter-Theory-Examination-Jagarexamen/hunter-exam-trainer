@@ -5,17 +5,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import FeedbackDialog from "../../components/feedback/FeedbackDialog";
-import type { ExamQuestion } from "../../types/examQuestion.ts";
-
-interface ResultData {
-    score: number;
-    correctAnswers: number;
-    incorrectAnswers: number;
-    unanswered: number;
-    totalQuestions: number;
-    passed: boolean;
-    bookmarkedQuestions?: ExamQuestion[];
-}
+import type { ResultData } from "../../types/examResult.ts";
 
 const Result = () => {
     const { t } = useTranslation();
