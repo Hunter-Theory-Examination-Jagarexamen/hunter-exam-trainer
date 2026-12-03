@@ -284,27 +284,6 @@
     "tryAgain": "Try again"
   },
   "admin": {
-    "title": "Admin",
-    "subtitle": "Choose an admin tool.",
-    "loadingOverview": "Loading admin overview...",
-    "cards": {
-      "questions": {
-        "title": "Questions",
-        "caption": "Open the question bank"
-      },
-      "subjects": {
-        "title": "Subjects",
-        "caption": "Open subject management"
-      },
-      "learners": {
-        "title": "Participants",
-        "caption": "Open participant progress"
-      },
-      "feedback": {
-        "title": "Feedback",
-        "caption": "Unhandled messages"
-      }
-    },
     "errors": {
       "noPermission": "You do not have permission to view the admin overview. Please sign in with an admin account.",
       "loadFailed": "Failed to load the admin overview. Please try again."

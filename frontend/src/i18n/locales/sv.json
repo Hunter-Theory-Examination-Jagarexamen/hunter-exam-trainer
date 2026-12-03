@@ -284,27 +284,6 @@
     "tryAgain": "Försök igen"
   },
   "admin": {
-    "title": "Admin",
-    "subtitle": "Välj ett adminverktyg.",
-    "loadingOverview": "Laddar admin-översikt...",
-    "cards": {
-      "questions": {
-        "title": "Frågor",
-        "caption": "Öppna frågebanken"
-      },
-      "subjects": {
-        "title": "Ämnen",
-        "caption": "Öppna ämneshanteringen"
-      },
-      "learners": {
-        "title": "Deltagare",
-        "caption": "Öppna deltagarnas framsteg"
-      },
-      "feedback": {
-        "title": "Feedback",
-        "caption": "Ohanterade meddelanden"
-      }
-    },
     "errors": {
       "noPermission": "Du har inte behörighet att se adminöversikten. Logga in med ett administratörskonto.",
       "loadFailed": "Det gick inte att ladda adminöversikten. Försök igen."
