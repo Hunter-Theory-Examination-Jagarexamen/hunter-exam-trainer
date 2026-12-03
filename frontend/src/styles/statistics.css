@@ -103,8 +103,7 @@
 }
 
 /* Recent Results */
-.recent-results,
-.performance-result {
+.recent-results {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -112,23 +111,11 @@
     border-bottom: 1px solid var(--color-border);
 }
 
-.recent-results:last-child,
-.performance-result:last-child {
+.recent-results:last-child {
     border-bottom: none;
 }
 
-.performance-icon {
-    color: var(--color-accent);
-}
-
-.subject-title {
-    flex: 1;
-    font-weight: 500;
-    font-size: 0.95rem;
-}
-
-.recent-result-score,
-.subject-name {
+.recent-result-score {
     font-weight: 700;
     font-size: 1rem;
     color: var(--color-accent);
