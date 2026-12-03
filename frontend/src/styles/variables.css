@@ -83,6 +83,10 @@
     /* ---- Layout ---- */
     /* Widest a text page's cards get on a computer: a readable line length */
     --content-max-width: 48rem;
+    /* What stays pinned at the top of the screen while a page scrolls:
+       nothing on a computer, the header on a phone (header.css). Sticky
+       things below it start here. */
+    --sticky-top: 0px;
 
     /* ---- Fonts ---- */
     --font-heading: "Cinzel", Georgia, serif;
@@ -91,4 +95,11 @@
        body font so lowercase letters are 0.45 of the font size, making every
        text size read larger without changing spacing (see global.css). */
     --font-body-adjust: 0.45;
+}
+
+/* Phone: the header (64 px) stays at the top */
+@media (max-width: 768px) {
+    :root {
+        --sticky-top: 64px;
+    }
 }

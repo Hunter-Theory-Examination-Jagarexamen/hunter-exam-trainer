@@ -388,7 +388,7 @@ const Exam = () => {
             />
 
             <div className="exam-with-overview">
-                <div className="exam-main" ref={questionTopRef}>
+                <div className="exam-main question-top" ref={questionTopRef}>
                     <QuestionPanel
                         question={currentQuestion}
                         selectedAnswer={answers[currentQuestion.id]}

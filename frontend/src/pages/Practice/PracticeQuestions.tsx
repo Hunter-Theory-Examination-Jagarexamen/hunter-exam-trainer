@@ -376,7 +376,7 @@ const PracticeQuestions = ({ mode = "subject" }: PracticeQuestionsProps) => {
                 />
             )}
 
-            <div ref={questionTopRef}>
+            <div className="question-top" ref={questionTopRef}>
                 <div className="practice-progress">
                     {t("practice.progress", { current: currentQuestionIndex + 1, total: questions.length })}
                 </div>

@@ -94,3 +94,9 @@ p[role="alert"]:not([class]) {
     border-radius: 8px;
     color: var(--color-text);
 }
+
+/* A question's top edge (Quiz, Övningsprov): scrolling back to it stops
+   below the pinned header (see useQuestionScroll) */
+.question-top {
+    scroll-margin-top: calc(var(--sticky-top) + 0.5rem);
+}

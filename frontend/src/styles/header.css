@@ -54,8 +54,12 @@
 
 @media (max-width: 768px) {
 
+    /* Pinned at the top, so the menu button is always in reach */
     .header {
-        height: 64px;
+        position: sticky;
+        top: 0;
+        z-index: 50;           /* above the page, below the open menu (sidebar.css) */
+        height: var(--sticky-top);
         padding: 0 1rem;
     }
 
