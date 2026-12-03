@@ -118,3 +118,14 @@
         font-weight: 600;
     }
 }
+
+/* Computer: the links stay in view while the page scrolls; the sidebar's
+   dark column itself still runs the full height */
+@media (min-width: 769px) {
+    .sidebar-nav {
+        position: sticky;
+        top: 0;
+        max-height: 100vh;
+        overflow-y: auto;
+    }
+}

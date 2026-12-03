@@ -42,13 +42,16 @@ class ActiveSessionRefreshIntegrationTest {
         user.setCreatedAt(LocalDateTime.now());
         userRepository.save(user);
 
-        // 2. Create a token that was issued 56 minutes ago (past the 55-minute threshold)
+        // 2. Create a token that expires in 4 minutes: issued a full lifetime
+        //    minus 4 minutes ago, far past the refresh age (1/60 of the lifetime)
+        long now = System.currentTimeMillis();
+        long fourMinutes = 4 * 60 * 1000;
         SecretKey key = Keys.hmacShaKeyFor(Decoders.BASE64.decode(jwtSecret));
         String staleToken = Jwts.builder()
             .subject(user.getEmail())
             .claim("role", "STUDENT")
-            .issuedAt(new Date(System.currentTimeMillis() - (56 * 60 * 1000)))
-            .expiration(new Date(System.currentTimeMillis() + (4 * 60 * 1000)))
+            .issuedAt(new Date(now - JwtService.TOKEN_LIFETIME_MILLIS + fourMinutes))
+            .expiration(new Date(now + fourMinutes))
             .signWith(key, Jwts.SIG.HS256)
             .compact();
 

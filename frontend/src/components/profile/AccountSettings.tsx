@@ -54,11 +54,12 @@ const AccountSettings = () => {
                     newPassword
                 })
             });
-            setMessage(t("profile.passwordSuccess"));
-
+            // Done: close the form and show the confirmation in its place.
             setCurrentPassword("");
             setNewPassword("");
             setConfirmPassword("");
+            setShowChangePassword(false);
+            setMessage(t("profile.passwordSuccess"));
         }
         catch (error) {
             console.error("Failed to change password:", error);
@@ -90,13 +91,22 @@ const AccountSettings = () => {
         <section className="profile-section">
             <h2>{t("profile.accountSettingsTitle")}</h2>
 
-            <div className="account-settings">
+            <div className="profile-card account-settings">
+
+                {!showChangePassword && message && (
+                    <p className="password-success" role="status">
+                        {message}
+                    </p>
+                )}
 
                 {!showChangePassword && (
                     <button
                         type="button"
                         className="btn btn-primary"
-                        onClick={() => setShowChangePassword(true)}
+                        onClick={() => {
+                            setMessage("");
+                            setShowChangePassword(true);
+                        }}
                     >
                         <Lock size={16}/>
                         {t("profile.changePasswordButton")}
@@ -157,12 +167,6 @@ const AccountSettings = () => {
                         {error && (
                             <p className="password-error">
                                 {error}
-                            </p>
-                        )}
-
-                        {message && (
-                            <p className="password-success">
-                                {message}
                             </p>
                         )}
 

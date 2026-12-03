@@ -29,9 +29,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Tests the JPQL queries against a real (H2) database:
  * {@code findScoredMockExams} (only scored mock exams count, each exam's score
- * counted from its rows), and {@code findCountedAnswers},
- * {@code countAnsweredQuestions} and {@code findLastCountedAnswers}, which
- * share the one rule for which answers count.
+ * counted from its rows), and {@code findCountedAnswers} and
+ * {@code findLastCountedAnswers}, which share the one rule for which answers
+ * count.
  */
 @DataJpaTest(showSql = false)
 @ActiveProfiles("test")
@@ -246,25 +246,6 @@ class AttemptQuestionRepositoryTests {
     }
 
     @Test
-    void answeredQuestionsCountEachQuestionOnce() {
-        // Arrange: two practice rounds on the same 4 questions, and an open
-        // mock exam that answers all 4
-        saveRound(student, AttemptType.SUBJECT_PRACTICE, now, false,
-                true, false, null, null);                                  // questions 1, 2
-        saveRound(student, AttemptType.SUBJECT_PRACTICE, now, false,
-                true, true, true, null);                                   // questions 1, 2 again, and 3
-        saveRound(student, AttemptType.MOCK_EXAM, null, false,
-                true, true, true, true);                                   // open exam: doesn't count
-
-        // Act
-        long answered = attemptQuestions.countAnsweredQuestions(student);
-
-        // Assert: 5 counted answers, but only 3 different questions
-        assertEquals(3, answered);
-        assertEquals(0, attemptQuestions.countAnsweredQuestions(saveUser("new@example.test")));
-    }
-
-    @Test
     void lastCountedAnswerPerStudentLeavesOutAnswersThatDontCount() {
         // Arrange: whole seconds, so the times compare equal after the
         // database round trip
@@ -296,7 +277,7 @@ class AttemptQuestionRepositoryTests {
     }
 
     @Test
-    void answeredQuestionsAndLastActivityForPracticeAndMockExams() {
+    void lastActivityForPracticeAndMockExams() {
         // Arrange: practice on questions 1 and 2, then a scored mock exam that
         // answers 1, 2 and 3 again later: question 1 and 2 are answered twice
         LocalDateTime t = now.truncatedTo(ChronoUnit.SECONDS);
@@ -308,12 +289,9 @@ class AttemptQuestionRepositoryTests {
                 true, true, false, null);
 
         // Act
-        long answered = attemptQuestions.countAnsweredQuestions(student);
         List<LastAnswer> last = attemptQuestions.findLastCountedAnswers(List.of(student));
 
-        // Assert: 5 answers on 3 different questions; last activity is the
-        // exam's answer time
-        assertEquals(3, answered);
+        // Assert: last activity is the exam's answer time
         assertEquals(List.of(new LastAnswer(student.getId(), t.minusMinutes(30))), last);
     }
 }

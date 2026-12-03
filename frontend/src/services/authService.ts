@@ -25,7 +25,7 @@ export const loginUser = async (
 
 export const checkGoogleLoginEnabled = async (): Promise<boolean> => {
     try {
-        const data = await apiClient("/api/auth/google/status");
+        const data = await apiClient<{ enabled?: boolean } | null>("/api/auth/google/status");
         return data?.enabled === true;
     } catch {
         return false;

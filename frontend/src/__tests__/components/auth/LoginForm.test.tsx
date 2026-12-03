@@ -3,7 +3,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter, Routes, Route } from "react-router-dom";
+import { MemoryRouter, Routes, Route, useLocation } from "react-router-dom";
 import LoginForm from "../../../components/auth/LoginForm";
 import { checkGoogleLoginEnabled, loginUser } from "../../../services/authService.ts";
 import { ApiError, ServerUnreachableError } from "../../../api/apiClient";
@@ -26,6 +26,12 @@ function renderLoginForm() {
             </Routes>
         </MemoryRouter>
     );
+}
+
+// Shows the router state as text, so a test can see when it has been cleared (#296).
+function LocationStateProbe() {
+    const location = useLocation();
+    return <p data-testid="location-state">{JSON.stringify(location.state)}</p>;
 }
 
 describe("LoginForm", () => {
@@ -164,6 +170,19 @@ describe("LoginForm", () => {
 
         // Assert: no status role message should be present
         expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    });
+
+    it("clears the account-created state after showing the message, so a refresh does not show it again (#296)", async () => {
+        render(
+            <MemoryRouter initialEntries={[{ pathname: "/login", state: { accountCreated: true } }]}>
+                <Routes>
+                    <Route path="/login" element={<><LoginForm /><LocationStateProbe /></>} />
+                </Routes>
+            </MemoryRouter>
+        );
+
+        expect(await screen.findByRole("status")).toHaveTextContent("Konto skapat! Du kan nu logga in.");
+        await waitFor(() => expect(screen.getByTestId("location-state")).toHaveTextContent("null"));
     });
 
 });

@@ -17,6 +17,11 @@ public interface AttemptRepository extends JpaRepository<Attempt, Long> {
     // The user's running rounds of the given types: WHERE user = ? AND finishedAt IS NULL AND type IN (...)
     List<Attempt> findByUserAndFinishedAtIsNullAndTypeIn(User user, Collection<AttemptType> types);
 
+    // Every user's running rounds of one type started before the cutoff:
+    // WHERE finishedAt IS NULL AND type = ? AND startedAt < ?
+    // Used to find mock exams that are past their deadline but were never ended.
+    List<Attempt> findByFinishedAtIsNullAndTypeAndStartedAtBefore(AttemptType type, LocalDateTime cutoff);
+
     /**
      * Closes the attempt if it is still open: sets {@code finishedAt} only
      * when it is still {@code null}, and reports whether this call was the

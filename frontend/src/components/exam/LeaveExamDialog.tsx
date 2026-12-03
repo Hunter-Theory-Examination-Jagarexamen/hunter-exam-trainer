@@ -18,14 +18,14 @@ const LeaveExamDialog = ({ onConfirm, onCancel, isLeaving = false, error, leaveA
     const { t } = useTranslation();
 
     return (
-        <div className="exam-leave-backdrop">
-            <div className="exam-leave-dialog" role="dialog"
+        <div className="confirm-backdrop">
+            <div className="confirm-dialog" role="dialog"
                  aria-modal="true" aria-labelledby="leave-exam-title">
                 <h2 id="leave-exam-title">{t("exam.leave.title")}</h2>
                 <p>{t("exam.leave.text")}</p>
                 {hasUnsaved && <p role="alert">{t("exam.unsavedLeave")}</p>}
-                {error && <p role="alert" className="exam-leave-error">{error}</p>}
-                <div className="exam-leave-actions">
+                {error && <p role="alert" className="confirm-error">{error}</p>}
+                <div className="confirm-actions">
                     <button
                         type="button"
                         className="btn btn-primary"

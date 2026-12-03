@@ -67,10 +67,9 @@ function renderPage() {
     return router;
 }
 
-// Pick an option and check it, as the user would.
+// Pick an option, as the user would; picking also checks it.
 async function answer(optionText: string) {
-    await userEvent.click(await screen.findByRole("radio", { name: optionText }));
-    await userEvent.click(screen.getByRole("button", { name: "Kontrollera svar" }));
+    await userEvent.click(await screen.findByRole("button", { name: optionText }));
 }
 
 // Makes the next call to an endpoint fail with an HTTP status, like apiClient's
@@ -143,7 +142,7 @@ describe("RandomPractice", () => {
 
         expect(await screen.findByRole("alert")).toHaveTextContent("Det gick inte att spara svaret. Försök igen.");
         // The answer is not lost and the question does not advance on its own.
-        expect(screen.getByRole("radio", { name: "B1" })).toBeChecked();
+        expect(screen.getByRole("button", { name: "B1" })).toHaveAttribute("aria-pressed", "true");
         expect(screen.getByText("Wildlife question?")).toBeInTheDocument();
 
         await userEvent.click(screen.getByRole("button", { name: "Försök igen" }));

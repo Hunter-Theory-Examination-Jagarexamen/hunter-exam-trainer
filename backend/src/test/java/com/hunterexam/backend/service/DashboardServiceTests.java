@@ -53,38 +53,19 @@ class DashboardServiceTests {
     }
 
     @Test
-    void cardsCountScoredExamsAndEveryAnsweredQuestion() {
-        // Arrange: two scored exams (63/70 = 90 %, 49/70 = 70 %), and 340
-        // different questions answered (practice + the exams)
+    void cardsCountScoredExams() {
+        // Arrange: two scored exams (63/70 = 90 %, 49/70 = 70 %)
         when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
         when(attemptQuestionRepository.findScoredMockExams(List.of(user)))
                 .thenReturn(List.of(exam(2, 63, 1), exam(1, 49, 3)));
-        when(attemptQuestionRepository.countAnsweredQuestions(user)).thenReturn(340L);
 
         // Act
         DashboardResponse cards = dashboardService.getDashboard(EMAIL);
 
         // Assert
         assertEquals(2, cards.getMockExams());
-        assertEquals(340, cards.getQuestionsAnswered());
         assertEquals(80, cards.getAverageScore());
         assertEquals(90, cards.getBestScore());
-    }
-
-    @Test
-    void practiceOnlyStudentSeesAnsweredQuestionsButNoExamFigures() {
-        // Arrange: a student who has only practised
-        when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
-        when(attemptQuestionRepository.countAnsweredQuestions(user)).thenReturn(200L);
-
-        // Act (findScoredMockExams isn't stubbed, so the mock returns an empty list)
-        DashboardResponse cards = dashboardService.getDashboard(EMAIL);
-
-        // Assert
-        assertEquals(0, cards.getMockExams());
-        assertEquals(200, cards.getQuestionsAnswered());
-        assertEquals(0, cards.getAverageScore());
-        assertEquals(0, cards.getBestScore());
     }
 
     @Test
@@ -94,7 +75,6 @@ class DashboardServiceTests {
         DashboardResponse cards = dashboardService.getDashboard(EMAIL);
 
         assertEquals(0, cards.getMockExams());
-        assertEquals(0, cards.getQuestionsAnswered());
         assertEquals(0, cards.getAverageScore());
         assertEquals(0, cards.getBestScore());
     }

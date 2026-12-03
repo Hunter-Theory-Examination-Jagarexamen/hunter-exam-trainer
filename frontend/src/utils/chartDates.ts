@@ -6,9 +6,9 @@ export const dateLocale = (language: string): string =>
 const toDate = (isoDate: string): Date => new Date(`${isoDate}T00:00:00`);
 
 /** Day number and short month without a trailing dot: "2 nov", "2 Nov". */
-const dayAndMonth = (isoDate: string, locale: string): { day: string; month: string } => {
+const dayAndMonth = (date: Date, locale: string): { day: string; month: string } => {
     const parts = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" })
-        .formatToParts(toDate(isoDate));
+        .formatToParts(date);
     return {
         day: parts.find((part) => part.type === "day")?.value ?? "",
         month: (parts.find((part) => part.type === "month")?.value ?? "").replace(".", ""),
@@ -46,7 +46,7 @@ export const xAxisLabels = (dates: string[], locale: string): Map<string, string
     let previousMonth = "";
 
     for (const date of tickDates(dates)) {
-        const { day, month } = dayAndMonth(date, locale);
+        const { day, month } = dayAndMonth(toDate(date), locale);
         labels.set(date, month === previousMonth ? day : `${day} ${month}`);
         previousMonth = month;
     }
@@ -56,3 +56,13 @@ export const xAxisLabels = (dates: string[], locale: string): Map<string, string
 /** The full date for the tooltip: "2 november". */
 export const fullDate = (isoDate: string, locale: string): string =>
     toDate(isoDate).toLocaleDateString(locale, { day: "numeric", month: "long" });
+
+/**
+ * A mock exam's date and time ("2026-12-03T10:15:00") in the chart's style:
+ * "3 dec 2026", or "3 dec" without the year.
+ */
+export const shortDate = (isoDateTime: string, locale: string, withYear = true): string => {
+    const date = new Date(isoDateTime);
+    const { day, month } = dayAndMonth(date, locale);
+    return withYear ? `${day} ${month} ${date.getFullYear()}` : `${day} ${month}`;
+};

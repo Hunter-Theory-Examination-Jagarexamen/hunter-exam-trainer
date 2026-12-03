@@ -272,10 +272,13 @@ The statistics are calculated from the stored answers (`attempts`,
   student gave **within a mock exam's time limit** (start + 60 minutes +
   2 minutes grace) — no matter whether the exam ends as a scored result
   (submitted in time) or without one (abandon #186, late submit `400`,
-  closed by starting the next exam). Such an answer counts exactly once, no
-  matter how often or through which path the exam is ended afterwards;
-  answers given after the limit don't count, and an exam that is still open
-  counts nothing yet. Unanswered questions are not counted as answers (in a
+  closed by starting the next exam, or ended by the backend after its
+  deadline). Such an answer counts exactly once, no matter how often or
+  through which path the exam is ended afterwards; answers given after the
+  limit don't count, and an exam that is still open counts nothing yet.
+  A mock exam nobody ends (tab closed, connection lost) is ended without a
+  result by the backend once its deadline has passed: when the backend
+  starts, and then every 5 minutes while it runs. Unanswered questions are not counted as answers (in a
   scored mock exam's score they count as not correct).
 - **Per subject** (`/api/statistics/subjects`, `subjectPerformances` in
   `/api/admin/learners/{userId}`): `mastered` counts each question whose
@@ -305,9 +308,7 @@ The statistics are calculated from the stored answers (`attempts`,
   { "date": "2026-11-23", "percentage": 28, "mastered": 28, "total": 100, "practised": true }
   ```
 - **Dashboard** (`/api/dashboard`): `mockExams`, `averageScore` and
-  `bestScore` from scored mock exams; `questionsAnswered` = the number of
-  different questions with a counted answer (practice or mock exam); a
-  question answered three times counts once.
+  `bestScore` from scored mock exams.
 - **Recent activity** (`/api/dashboard/recent`): the 5 most recent scored mock
   exams, newest first. `id` is the exam's attempt id; `score` is correct ÷
   total questions, rounded.
@@ -430,15 +431,14 @@ value gives `400`.
 - `401 Unauthorized` — the JWT is missing, expired, or invalid. The frontend clears the token and redirects to `/login?expired=1`.
 - `403 Forbidden` — the user is logged in but not authorized for this endpoint. The frontend does **not** log them out.
 - `401` from `/api/auth/login` means wrong credentials, not session expiry — the frontend does not redirect.
-- **Sliding session:** any authenticated response may include an
-  `X-Refreshed-Token` header containing a fresh JWT, valid for 60 minutes
-  from that request. It is sent when the current token is more than
-  1 minute old (1/60 of the token lifetime). Clients should replace their
-  stored token with it. Users are therefore logged out **about 1 hour**
-  after their last request: 60 to 61 minutes, because the token check
-  accepts a token up to 60 seconds after its expiry (Spring's default
-  clock skew). The backend exposes this header via CORS
-  (`Access-Control-Expose-Headers`) so the browser can read it.
+- **Sliding session:** a JWT is valid for 14 days. Any authenticated
+  response may include an `X-Refreshed-Token` header containing a fresh JWT,
+  valid for 14 days from that request. It is sent when the current token is
+  more than about 5.6 hours old (1/60 of the token lifetime). Clients should
+  replace their stored token with it. Users are therefore logged out
+  **about 14 days** after their last request. The backend exposes this
+  header via CORS (`Access-Control-Expose-Headers`) so the browser can read
+  it.
 
 
 ## Account Deletion (GDPR): request and response

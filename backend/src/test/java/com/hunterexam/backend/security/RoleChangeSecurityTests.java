@@ -24,7 +24,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /**
  * Proves that a role change is effective from the next request on: the
  * authorities of a request are built from the role in the database, not from
- * the {@code role} claim of the (one hour long living) JWT. Without that a
+ * the {@code role} claim of the (14 days long living) JWT. Without that a
  * demoted administrator would keep using admin endpoints until their token
  * expires.
  */

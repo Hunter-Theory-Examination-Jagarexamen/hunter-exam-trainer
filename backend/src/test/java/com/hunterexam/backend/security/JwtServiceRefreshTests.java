@@ -32,6 +32,13 @@ class JwtServiceRefreshTests {
     /** The moment the request arrives, as seen by the service. */
     private static final Instant NOW = Instant.parse("2026-12-01T12:00:00Z");
 
+    /**
+     * Token ages below are shares of the lifetime, like the refresh rule
+     * itself (refresh after 1/60 of it), so the tests keep working if the
+     * lifetime changes.
+     */
+    private static final long LIFETIME_SECONDS = JwtService.TOKEN_LIFETIME_MILLIS / 1000;
+
     private JwtService jwtService;
 
     @BeforeEach
@@ -77,19 +84,22 @@ class JwtServiceRefreshTests {
 
     @Test
     void freshTokenIsNotRefreshed() {
-        Optional<String> refreshed = jwtService.refreshIfStale(tokenIssuedSecondsAgo(30));
+        // Half the refresh age: too young to be refreshed
+        Optional<String> refreshed = jwtService.refreshIfStale(tokenIssuedSecondsAgo(LIFETIME_SECONDS / 120));
         assertThat(refreshed).isEmpty();
     }
 
     @Test
-    void tokenNearEndOfLifeGetsAnotherHour() {
-        Optional<String> refreshed = jwtService.refreshIfStale(tokenIssuedSecondsAgo(59 * 60));
+    void tokenNearEndOfLifeGetsAFullLifetime() {
+        // One minute before it expires
+        Optional<String> refreshed = jwtService.refreshIfStale(tokenIssuedSecondsAgo(LIFETIME_SECONDS - 60));
         assertValidForAnotherLifetimeFromNow(refreshed);
     }
 
     @Test
-    void tokenWellBeforeEndOfLifeGetsAnotherHour() {
-        Optional<String> refreshed = jwtService.refreshIfStale(tokenIssuedSecondsAgo(10 * 60));
+    void tokenWellBeforeEndOfLifeGetsAFullLifetime() {
+        // A sixth of its lifetime: well past the refresh age, far from expiry
+        Optional<String> refreshed = jwtService.refreshIfStale(tokenIssuedSecondsAgo(LIFETIME_SECONDS / 6));
         assertValidForAnotherLifetimeFromNow(refreshed);
     }
 
