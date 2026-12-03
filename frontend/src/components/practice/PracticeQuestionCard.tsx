@@ -17,6 +17,9 @@ interface PracticeQuestionProps {
     onAnswerSelect: (answerId: string) => void;
     // The answer options, for the page's scrolling (see useQuestionScroll).
     answersRef?: Ref<HTMLDivElement>;
+    // The whole card (options, feedback, report link), for the scrolling after
+    // an answer is checked (see useFeedbackScroll).
+    cardRef?: Ref<HTMLDivElement>;
 }
 
 const PracticeQuestionCard = ({
@@ -25,7 +28,8 @@ const PracticeQuestionCard = ({
                                   feedback,
                                   isChecking = false,
                                   onAnswerSelect,
-                                  answersRef
+                                  answersRef,
+                                  cardRef
                               }: PracticeQuestionProps) => {
 
     const { t } = useTranslation();
@@ -44,7 +48,9 @@ const PracticeQuestionCard = ({
     // readers announce the page title instead of the feedback.
     useEffect(() => {
         if (showFeedback) {
-            feedbackRef.current?.focus();
+            // preventScroll: the page scrolls itself (useFeedbackScroll), so the
+            // feedback ends above the bottom bar instead of under it.
+            feedbackRef.current?.focus({ preventScroll: true });
         }
     }, [showFeedback]);
 
@@ -54,7 +60,7 @@ const PracticeQuestionCard = ({
     return (
         <section className="practice-question">
 
-            <div className="practice-question-card">
+            <div className="practice-question-card" ref={cardRef}>
                 <h2>{question.question}</h2>
                 <QuestionImage imageUrl={question.imageUrl} questionText={question.question} />
 

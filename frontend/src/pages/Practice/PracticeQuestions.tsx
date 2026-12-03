@@ -8,7 +8,7 @@ import PracticeErrorMessage from "../../components/practice/PracticeErrorMessage
 import { errorStatus } from "../../services/apiErrors";
 import type { PracticeQuestion } from "../../types/practiceQuestions";
 import {useEffect, useRef, useState} from "react";
-import { useQuestionScroll } from "../../hooks/useQuestionScroll";
+import { useFeedbackScroll, useQuestionScroll } from "../../hooks/useQuestionScroll";
 import { useTranslation } from "react-i18next";
 import type {
     OptionLetter,
@@ -178,6 +178,9 @@ const PracticeQuestions = ({ mode = "subject" }: PracticeQuestionsProps) => {
     const answersRef = useRef<HTMLDivElement>(null);
     const bottomBarRef = useRef<HTMLDivElement>(null);
     useQuestionScroll(currentQuestion?.id, questionTopRef, answersRef, bottomBarRef);
+    // After an answer is checked: the feedback and the report link above the bar.
+    const cardRef = useRef<HTMLDivElement>(null);
+    useFeedbackScroll(currentQuestion?.id, Boolean(currentAnswer?.check), questionTopRef, cardRef, bottomBarRef);
 
     // A 409 means the server already closed the round, so leaving shouldn't ask.
     const markRoundClosedIfConflict = (error: unknown) => {
@@ -395,6 +398,7 @@ const PracticeQuestions = ({ mode = "subject" }: PracticeQuestionsProps) => {
                     isChecking={isChecking}
                     onAnswerSelect={handleAnswerSelect}
                     answersRef={answersRef}
+                    cardRef={cardRef}
                 />
             </div>
 
