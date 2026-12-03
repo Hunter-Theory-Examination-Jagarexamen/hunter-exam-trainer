@@ -77,6 +77,30 @@ class AttemptRepositoryTests {
         assertEquals(List.of(open), openExams);
     }
 
+    private Attempt saveStarted(User user, AttemptType type, LocalDateTime startedAt, LocalDateTime finishedAt) {
+        Attempt attempt = new Attempt(user, type, startedAt);
+        attempt.setFinishedAt(finishedAt);
+        return attempts.saveAndFlush(attempt);
+    }
+
+    @Test
+    void onlyOpenExamsStartedBeforeTheCutoffComeBackForEveryUser() {
+        // Arrange: the cutoff is 62 minutes ago; only the first two should come back
+        LocalDateTime cutoff = now.minusMinutes(62);
+        Attempt expired = saveStarted(student, AttemptType.MOCK_EXAM, now.minusMinutes(63), null);
+        Attempt otherStudents = saveStarted(saveUser("other@example.test"), AttemptType.MOCK_EXAM, now.minusHours(5), null);
+        saveStarted(student, AttemptType.MOCK_EXAM, now.minusMinutes(30), null);         // still within its time
+        saveStarted(student, AttemptType.MOCK_EXAM, now.minusHours(2), now);             // already ended
+        saveStarted(student, AttemptType.RANDOM_PRACTICE, now.minusHours(2), null);      // open, but practice
+
+        // Act
+        List<Attempt> found = attempts.findByFinishedAtIsNullAndTypeAndStartedAtBefore(
+                AttemptType.MOCK_EXAM, cutoff);
+
+        // Assert
+        assertEquals(Set.of(expired, otherStudents), Set.copyOf(found));
+    }
+
     @Test
     void finishIfOpenClosesAnOpenExamExactlyOnce() {
         Attempt open = save(student, AttemptType.MOCK_EXAM, null, false);
