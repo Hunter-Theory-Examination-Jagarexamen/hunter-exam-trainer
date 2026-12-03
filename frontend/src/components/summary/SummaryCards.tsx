@@ -71,7 +71,7 @@ const SummaryCards = ({subjects, latestExam}: SummaryCardsProps) => {
                     <span>{percentage === null ? "–" : `${percentage}%`}</span>
                 </div>
                 {summary === null ? (
-                    <p>{t("statistics.noSubjectPerformance")}</p>
+                    <p className="card-empty">{t("statistics.noSubjectPerformance")}</p>
                 ) : (
                     <>
                         <div className="card-row">
@@ -89,7 +89,7 @@ const SummaryCards = ({subjects, latestExam}: SummaryCardsProps) => {
             </Card>
             <Card title={t("dashboard.cardMockExams")}>
                 {data.mockExams === 0 ? (
-                    <p>{t("dashboard.noMockExams")}</p>
+                    <p className="card-empty">{t("dashboard.noMockExams")}</p>
                 ) : (
                     <>
                         <div className="card-row">

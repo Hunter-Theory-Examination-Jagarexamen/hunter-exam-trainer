@@ -4,7 +4,6 @@ import SummaryCards from "../../components/summary/SummaryCards";
 import ProgressBar from "../../components/statistics/ProgressBar";
 import RecentResults from "../../components/statistics/RecentResults";
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { RecentActivity } from "../../types/dashboardInfo.ts";
 import apiClient from "../../api/apiClient.ts";
@@ -14,7 +13,6 @@ import type { ProgressPoint } from "../../types/progressOverTime.ts";
 
 const Statistics = () => {
     const { t } = useTranslation();
-    const navigate = useNavigate();
 
     const [recentActivities, setRecentActivities] = useState<RecentActivity[]>([]);
     const [isLoadingRecent, setIsLoadingRecent] = useState(true);
@@ -192,9 +190,6 @@ const Statistics = () => {
                                     mastered={subject.mastered}
                                     total={subject.total}
                                     percentage={subject.percentage}
-                                    onClick={() =>
-                                        navigate(`/practice/subjects/${subject.subjectId}`)
-                                    }
                                 />
                             ))}
                         </div>

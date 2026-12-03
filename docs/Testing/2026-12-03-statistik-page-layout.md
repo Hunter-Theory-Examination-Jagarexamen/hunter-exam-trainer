@@ -13,6 +13,7 @@ That the Statistik page reads from overview to details on a phone and on a compu
 - Automated:
   - `Statistics.test.tsx`: the Kunskap card comes before the chart; the summary says "no results yet" with no subject started, and names only a strongest subject with one subject started.
   - `SummaryCards.test.tsx`: the Kunskap card shows the share of the whole bank mastered (2 of 9 questions: 22%) and the strongest and weakest subject; the Övningsprov card shows number, average and best; without a mock exam it says "Inga övningsprov ännu." and shows no "0%"; the latest result shows score, date and correct answers.
+  - `ProgressBar.test.tsx`: a subject card is not a button.
   - `chartDates.test.ts`: a mock exam's date is written like the chart's dates ("3 dec 2026", "3 dec").
   - `DashboardServiceTests`, `AttemptQuestionRepositoryTests`: pass without `questionsAnswered` and its query.
   - Full suites: frontend 392 tests (60 files), backend 312 tests.
@@ -20,7 +21,7 @@ That the Statistik page reads from overview to details on a phone and on a compu
   - [x] Learner with results: the two cards side by side on a computer, stacked on a phone; the numbers match the subject list and the latest results list.
   - [x] New learner: 0% mastered questions (a true value: none of the bank mastered yet), "Inga övningsresultat ännu." in Kunskap, "Inga övningsprov ännu." in Övningsprov, no "0%" for average or best.
   - [x] Chart, week picker (above the chart's right edge), latest results and subject grid line up at the same width on a computer.
-  - [x] Only the subject cards (open the subject's practice) and the week picker react to a tap.
+  - [x] Only the week picker reacts to a tap; the subject cards are plain result cards (they no longer start a practice round).
 
 ## Result
 
@@ -28,7 +29,7 @@ That the Statistik page reads from overview to details on a phone and on a compu
 - Learner with results (390 px and computer): Kunskap 28% (same as the chart's last point), strongest and weakest subject; Övningsprov 23 exams, average, best, and the latest result (0%, 3 dec, 0 of 70 correct), which matches the top row of "Senaste provresultat".
 - New learner: as described above; the chart says "Inga svar än." and the latest results "Inga senaste resultat ännu.".
 - On a computer the cards, the week picker, the chart and the subject grid end at the same right edge; the latest results list is narrower, like the other short lists.
-- Hovering over every card and row: only the subject cards and the week picker react.
+- Hovering over every card and row: only the week picker reacts.
 
 ## Conclusion
 

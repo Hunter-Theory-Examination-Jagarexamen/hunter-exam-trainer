@@ -29,6 +29,16 @@
     text-align: right;
 }
 
+/* "No results yet" inside a card: ordinary text, like the empty lists
+   further down, not the card's large centred number style. */
+.summary-cards .card-empty {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: normal;
+    text-align: left;
+    color: var(--color-text);
+}
+
 .summary-cards .card-row-date {
     margin-right: 0.75rem;
 }
