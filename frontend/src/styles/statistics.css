@@ -1,6 +1,9 @@
 .statistics {
     display: flex;
     flex-direction: column;
+    /* Outer width of the chart card (content + padding + border); the
+       cards, the chart header and the subject grid line up with it. */
+    --chart-card-width: calc(64rem + 2rem + 2px);
 }
 
 .dashboard-section:not(:first-child) {
@@ -11,6 +14,7 @@
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 1rem 2rem;
+    max-width: var(--chart-card-width);
 }
 .subject-performance-header {
     display: flex;
@@ -23,8 +27,6 @@
 .subject-progress {
     margin-top: 0;
 
-    width: 100%;
-
     /* Each subject is a small card of its own */
     border: 1px solid var(--color-border);
     background: var(--color-surface);
@@ -32,25 +34,7 @@
 
     padding: 0.75rem 1rem;
 
-    text-align: left;
-
-    cursor: pointer;
-
     border-radius: 12px;
-
-    font: inherit;
-    color: inherit;
-
-    transition: background-color 0.2s ease;
-}
-
-.subject-progress:hover {
-    background-color: color-mix(in srgb, var(--color-accent) 10%, var(--color-surface));
-}
-
-.subject-progress:focus-visible {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 2px;
 }
 
 .subject-header {
@@ -99,8 +83,7 @@
 }
 
 /* Recent Results */
-.recent-results,
-.performance-result {
+.recent-results {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -108,35 +91,21 @@
     border-bottom: 1px solid var(--color-border);
 }
 
-.recent-results:last-child,
-.performance-result:last-child {
+.recent-results:last-child {
     border-bottom: none;
 }
 
-.recent-result-icon,
-.performance-icon {
-    color: var(--color-accent);
-}
-
-.recent-result-name,
-.subject-title {
-    flex: 1;
-    font-weight: 500;
-    font-size: 0.95rem;
-}
-
-.recent-result-score,
-.subject-name {
+.recent-result-score {
     font-weight: 700;
     font-size: 1rem;
     color: var(--color-accent);
 }
 
 .recent-result-date {
-    font-size: 0.85rem;
-    color: var(--color-text-muted);
+    flex: 1;
 }
 .section-header {
+    max-width: var(--chart-card-width); /* week picker above the chart's right edge */
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -189,4 +158,9 @@
     }
 
 
+}
+
+/* Short lists (summary, latest results): about as wide as the two summary cards. */
+.statistics-card--narrow {
+    max-width: 34rem;
 }

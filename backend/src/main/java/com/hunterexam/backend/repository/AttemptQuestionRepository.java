@@ -89,17 +89,6 @@ public interface AttemptQuestionRepository extends JpaRepository<AttemptQuestion
     List<CountedAnswer> findCountedAnswers(@Param("user") User user);
 
     /**
-     * How many different questions the student has a counted answer for:
-     * a question answered three times counts once.
-     */
-    @Query("""
-            SELECT COUNT(DISTINCT q.question.id)
-            FROM AttemptQuestion q JOIN q.attempt a
-            WHERE a.user = :user
-              AND """ + COUNTED_ANSWER)
-    long countAnsweredQuestions(@Param("user") User user);
-
-    /**
      * When each of the given students last gave a counted answer: one row
      * per student who has any, so a page needs one query for all students.
      */

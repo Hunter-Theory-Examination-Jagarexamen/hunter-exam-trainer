@@ -15,12 +15,9 @@ import java.util.List;
 /**
  * Fetch dashboard details.
  * <p>
- * The cards (mock exams, questions answered, average and best score) and the
- * recent mock exams. The score cards and the recent list come from scored
- * mock exams only (open and late exams never produce a score); "questions
- * answered" is the number of different questions with a counted answer
- * (practice or mock exam, see {@code AttemptQuestionRepository.COUNTED_ANSWER}):
- * a question answered three times counts once.
+ * The mock exam cards (number of exams, average and best score) and the
+ * recent mock exams. Both come from scored mock exams only (open and late
+ * exams never produce a score).
  */
 @Service
 public class DashboardService {
@@ -62,7 +59,6 @@ public class DashboardService {
 
         return new DashboardResponse(
                 exams.size(),
-                attemptQuestionRepository.countAnsweredQuestions(user),
                 averageScore,
                 bestScore
         );

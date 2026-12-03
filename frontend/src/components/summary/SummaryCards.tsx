@@ -3,10 +3,27 @@ import "../../styles/summary-cards.css";
 import {useEffect, useState} from "react";
 import {useTranslation} from "react-i18next";
 import apiClient from "../../api/apiClient.ts";
-import type {DashboardInfo} from "../../types/dashboardInfo.ts";
+import type {DashboardInfo, RecentActivity} from "../../types/dashboardInfo.ts";
+import {dateLocale, shortDate} from "../../utils/chartDates.ts";
+import type {SubjectPerformance} from "../../types/subjectPerformance.ts";
+import {summarizeSubjects} from "../../utils/subjectSummary.ts";
 
-const SummaryCards = () => {
-    const {t} = useTranslation();
+interface SummaryCardsProps {
+    /** The page's subject list; null while it loads or when it failed. */
+    subjects: SubjectPerformance[] | null;
+    /** The newest scored mock exam, if any. */
+    latestExam: RecentActivity | null;
+}
+
+/** Share of the whole question bank mastered, rounded; null when the bank is empty. */
+const masteredPercentage = (subjects: SubjectPerformance[]): number | null => {
+    const mastered = subjects.reduce((sum, subject) => sum + subject.mastered, 0);
+    const total = subjects.reduce((sum, subject) => sum + subject.total, 0);
+    return total === 0 ? null : Math.round((mastered / total) * 100);
+};
+
+const SummaryCards = ({subjects, latestExam}: SummaryCardsProps) => {
+    const {t, i18n} = useTranslation();
     const [data, setData] = useState<DashboardInfo | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState("");
@@ -43,27 +60,69 @@ const SummaryCards = () => {
         return <p>{t("dashboard.noDetails")}</p>;
     }
 
+    const percentage = subjects === null ? null : masteredPercentage(subjects);
+    const summary = subjects === null ? null : summarizeSubjects(subjects);
+
     return (
         <div className="summary-cards">
-            <Card title={t("dashboard.cardMockExams")}>
+            <Card title={t("dashboard.cardKnowledge")}>
                 <div className="card-row">
-                    <span>{t("dashboard.mockExamCount")}</span>
-                    <span>{data.mockExams}</span>
+                    <span>{t("dashboard.masteredQuestions")}</span>
+                    <span>{percentage === null ? "–" : `${percentage}%`}</span>
                 </div>
-                <div className="card-row">
-                    <span>{t("dashboard.mockExamAverage")}</span>
-                    <span>{data.averageScore}%</span>
-                </div>
-                <div className="card-row">
-                    <span>{t("dashboard.mockExamBest")}</span>
-                    <span>{data.bestScore}%</span>
-                </div>
+                {summary === null ? (
+                    <p className="card-empty">{t("statistics.noSubjectPerformance")}</p>
+                ) : (
+                    <>
+                        <div className="card-row">
+                            <span>{t("statistics.strongestSubject")}</span>
+                            <span>{summary.strongest.subjectName}</span>
+                        </div>
+                        {summary.weakest && (
+                            <div className="card-row">
+                                <span>{t("statistics.needsImprovement")}</span>
+                                <span>{summary.weakest.subjectName}</span>
+                            </div>
+                        )}
+                    </>
+                )}
             </Card>
-            <Card title={t("dashboard.cardQuestionsAnswered")}>
-                <div className="card-row">
-                    <span>{t("dashboard.questionsAnsweredCount")}</span>
-                    <span>{data.questionsAnswered}</span>
-                </div>
+            <Card title={t("dashboard.cardMockExams")}>
+                {data.mockExams === 0 ? (
+                    <p className="card-empty">{t("dashboard.noMockExams")}</p>
+                ) : (
+                    <>
+                        <div className="card-row">
+                            <span>{t("dashboard.mockExamCount")}</span>
+                            <span>{data.mockExams}</span>
+                        </div>
+                        <div className="card-row">
+                            <span>{t("dashboard.mockExamAverage")}</span>
+                            <span>{data.averageScore}%</span>
+                        </div>
+                        <div className="card-row">
+                            <span>{t("dashboard.mockExamBest")}</span>
+                            <span>{data.bestScore}%</span>
+                        </div>
+                        {latestExam && (
+                            <>
+                                <div className="card-row">
+                                    <span>{t("dashboard.mockExamLatest")}</span>
+                                    <span>{latestExam.score}%</span>
+                                </div>
+                                <p className="card-row-detail detail-text">
+                                    <span className="card-row-date">
+                                        {shortDate(latestExam.completedAt, dateLocale(i18n.language), false)}
+                                    </span>
+                                    {t("statistics.correctOfTotal", {
+                                        correct: latestExam.correctAnswers,
+                                        total: latestExam.totalQuestions,
+                                    })}
+                                </p>
+                            </>
+                        )}
+                    </>
+                )}
             </Card>
         </div>
     );

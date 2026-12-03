@@ -68,6 +68,7 @@ const ProgressOverTimeChart = ({ data }: Props) => {
                     <YAxis domain={[0, 100]} unit="%" />
                     <Tooltip
                         active={tooltipClosed ? false : undefined}
+                        separator=": "
                         labelFormatter={(date) => fullDate(String(date), locale)}
                         formatter={(value, _name, item) => [
                             `${value}%`,
