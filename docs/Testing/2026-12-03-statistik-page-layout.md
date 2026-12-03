@@ -21,7 +21,7 @@ That the Statistik page reads from overview to details on a phone and on a compu
   - [x] Learner with results: the two cards side by side on a computer, stacked on a phone; the numbers match the subject list and the latest results list.
   - [x] New learner: 0% mastered questions (a true value: none of the bank mastered yet), "Inga övningsresultat ännu." in Kunskap, "Inga övningsprov ännu." in Övningsprov, no "0%" for average or best.
   - [x] Chart, week picker (above the chart's right edge), latest results and subject grid line up at the same width on a computer.
-  - [x] Only the week picker reacts to a tap; the subject cards are plain result cards (they no longer start a practice round).
+  - [x] Only the week picker and the chart (a tap shows the day's details, as its description says) react to a tap; the subject cards are plain result cards (they no longer start a practice round).
 
 ## Result
 
@@ -29,7 +29,7 @@ That the Statistik page reads from overview to details on a phone and on a compu
 - Learner with results (390 px and computer): Kunskap 28% (same as the chart's last point), strongest and weakest subject; Övningsprov 23 exams, average, best, and the latest result (0%, 3 dec, 0 of 70 correct), which matches the top row of "Senaste provresultat".
 - New learner: as described above; the chart says "Inga svar än." and the latest results "Inga senaste resultat ännu.".
 - On a computer the cards, the week picker, the chart and the subject grid end at the same right edge; the latest results list is narrower, like the other short lists.
-- Hovering over every card and row: only the week picker reacts.
+- Hovering over every card and row: only the week picker and the chart react.
 
 ## Conclusion
 
