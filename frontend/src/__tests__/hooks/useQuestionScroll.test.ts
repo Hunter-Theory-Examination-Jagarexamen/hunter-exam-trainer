@@ -3,7 +3,7 @@
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { renderHook } from "@testing-library/react";
-import { useQuestionScroll } from "../../hooks/useQuestionScroll";
+import { useFeedbackScroll, useQuestionScroll } from "../../hooks/useQuestionScroll";
 
 // An element whose top and bottom on the screen are given.
 const elementAt = (top: number, bottom: number) => {
@@ -35,5 +35,41 @@ describe("useQuestionScroll", () => {
         rerender({ id: 2 });
 
         expect(questionTop.scrollIntoView).toHaveBeenCalledWith({ block: "start" });
+    });
+});
+
+describe("useFeedbackScroll", () => {
+    beforeEach(() => {
+        window.scrollBy = vi.fn() as typeof window.scrollBy;
+    });
+
+    // The question starts at 300, the bar at 780; the card ends at `cardBottom`.
+    const renderChecked = (cardBottom: number) => {
+        const refs = [{ current: elementAt(300, 1000) }, { current: elementAt(320, cardBottom) }, { current: elementAt(780, 840) }] as const;
+        const { rerender } = renderHook(
+            ({ checked }) => useFeedbackScroll(1, checked, ...refs),
+            { initialProps: { checked: false } },
+        );
+        rerender({ checked: true });
+    };
+
+    it("scrolls the feedback above the bar when it would end under it", () => {
+        // The card ends at 850: 70 px under the bar, plus the 8 px gap.
+        renderChecked(850);
+
+        expect(window.scrollBy).toHaveBeenCalledWith({ top: 78 });
+    });
+
+    it("doesn't scroll when the feedback already fits", () => {
+        renderChecked(700);
+
+        expect(window.scrollBy).not.toHaveBeenCalled();
+    });
+
+    it("never scrolls the question's top out of view", () => {
+        // 400 px hidden, but the question starts only 300 px down: it stops there.
+        renderChecked(1172);
+
+        expect(window.scrollBy).toHaveBeenCalledWith({ top: 300 });
     });
 });
