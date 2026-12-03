@@ -25,7 +25,7 @@ const Layout = () => {
 
     useEffect(() => {
         let active = true;
-        apiClient("/api/users/me").then((user: User) => {
+        apiClient<User>("/api/users/me").then((user) => {
             if (active) setCurrentUser({ user, isLoading: false, error: "" });
         }).catch(() => {
             if (active) setCurrentUser({

@@ -8,6 +8,7 @@ import { useExamBookmarks } from "../../hooks/useExamBookmarks";
 import { useQuestionScroll } from "../../hooks/useQuestionScroll";
 import { useExamAnswerSync, type WaitForAllSavedResult } from "../../hooks/useExamAnswerSync";
 import type { ExamQuestion } from "../../types/examQuestion.ts";
+import type { ExamResult } from "../../types/examResult.ts";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useBlocker, useNavigate } from "react-router-dom";
 import apiClient, { ApiError } from "../../api/apiClient.ts";
@@ -166,7 +167,7 @@ const Exam = () => {
                 return;
             }
 
-            const result = await apiClient("/api/exam/submit", {
+            const result = await apiClient<ExamResult>("/api/exam/submit", {
                 method: "POST",
                 // Only which exam: the answers are already saved on the server.
                 body: JSON.stringify({ attemptId })

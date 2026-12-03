@@ -17,9 +17,9 @@ export const useRecommendations = () => {
         const fetchRecommendations = async () => {
             try {
                 // Both requests at once: the rule needs the subjects and the latest mock exam.
-                const [subjects, recentExams]: [SubjectPerformance[], RecentActivity[]] = await Promise.all([
-                    apiClient("/api/statistics/subjects"),
-                    apiClient("/api/dashboard/recent"),
+                const [subjects, recentExams] = await Promise.all([
+                    apiClient<SubjectPerformance[]>("/api/statistics/subjects"),
+                    apiClient<RecentActivity[]>("/api/dashboard/recent"),
                 ]);
                 // The list is newest first, so the first exam is the latest.
                 setCards(pickRecommendations(subjects, recentExams[0]?.completedAt));

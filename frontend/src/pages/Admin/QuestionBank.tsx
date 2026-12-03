@@ -99,7 +99,7 @@ const SubjectQuestions = ({subjectId, subjects, onCountChange, onBusyChange, onS
 
     useEffect(() => {
         let active = true;
-        apiClient(`/api/admin/questions?subjectId=${subjectId}`).then((data: Question[]) => {
+        apiClient<Question[]>(`/api/admin/questions?subjectId=${subjectId}`).then((data) => {
             if (active) {
                 setQuestions(data);
                 setIsLoading(false);
@@ -209,7 +209,7 @@ const QuestionBank = () => {
 
     useEffect(() => {
         let active = true;
-        apiClient("/api/subjects").then(async (data: Subject[]) => {
+        apiClient<Subject[]>("/api/subjects").then(async (data) => {
             // For a linked question, start in its subject; otherwise in the first one.
             let startSubject = data[0]?.id ?? null;
             if (openOnLoad) {

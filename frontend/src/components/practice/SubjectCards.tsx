@@ -23,7 +23,7 @@ const SubjectCards = () => {
                 setIsLoading(true);
                 setError("");
 
-                const data = await apiClient("/api/subjects");
+                const data = await apiClient<Subject[]>("/api/subjects");
                 setSubjects(data);
             }
             catch (error) {
