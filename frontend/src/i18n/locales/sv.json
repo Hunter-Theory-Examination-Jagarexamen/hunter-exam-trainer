@@ -93,6 +93,12 @@
     "mockExamAverage": "Snitt",
     "mockExamBest": "Bäst",
     "cardQuestionsAnswered": "Besvarade frågor",
+    "installHint": {
+      "title": "Installera appen",
+      "android": "Öppna Chrome-menyn (⋮) och välj ”Installera app”. Då får JägarQuizzen en egen ikon på hemskärmen.",
+      "ios": "Tryck på Dela i Safari och välj ”Lägg till på hemskärmen”. Då får JägarQuizzen en egen ikon på hemskärmen.",
+      "close": "Stäng tipset"
+    },
     "recommended": {
       "title": "Rekommenderat för dig",
       "loading": "Laddar förslag...",

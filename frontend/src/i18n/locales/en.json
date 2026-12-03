@@ -93,6 +93,12 @@
     "mockExamAverage": "Average",
     "mockExamBest": "Best",
     "cardQuestionsAnswered": "Questions answered",
+    "installHint": {
+      "title": "Install the app",
+      "android": "Open the Chrome menu (⋮) and choose “Install app”. JägarQuizzen then gets its own icon on your home screen.",
+      "ios": "Tap Share in Safari and choose “Add to Home Screen”. JägarQuizzen then gets its own icon on your home screen.",
+      "close": "Close the tip"
+    },
     "recommended": {
       "title": "Recommended for you",
       "loading": "Loading suggestions...",
