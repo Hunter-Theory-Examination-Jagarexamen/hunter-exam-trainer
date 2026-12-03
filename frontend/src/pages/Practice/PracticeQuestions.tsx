@@ -387,7 +387,6 @@ const PracticeQuestions = ({ mode = "subject" }: PracticeQuestionsProps) => {
                     feedback={currentAnswer?.check ?? null}
                     isChecking={isChecking}
                     onAnswerSelect={handleAnswerSelect}
-                    onCheckAnswer={handleCheckAnswer}
                     answersRef={answersRef}
                 />
             </div>
