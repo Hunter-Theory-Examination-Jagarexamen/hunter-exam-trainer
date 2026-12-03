@@ -9,7 +9,7 @@ afterEach(() => {
 });
 
 const stubDashboard = (mockExams: number) => {
-    const body = {mockExams, questionsAnswered: 0, averageScore: mockExams ? 72 : 0, bestScore: mockExams ? 90 : 0};
+    const body = {mockExams, averageScore: mockExams ? 72 : 0, bestScore: mockExams ? 90 : 0};
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(
         new Response(JSON.stringify(body), {
             status: 200,

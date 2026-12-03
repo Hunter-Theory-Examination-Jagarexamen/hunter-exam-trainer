@@ -308,9 +308,7 @@ The statistics are calculated from the stored answers (`attempts`,
   { "date": "2026-11-23", "percentage": 28, "mastered": 28, "total": 100, "practised": true }
   ```
 - **Dashboard** (`/api/dashboard`): `mockExams`, `averageScore` and
-  `bestScore` from scored mock exams; `questionsAnswered` = the number of
-  different questions with a counted answer (practice or mock exam); a
-  question answered three times counts once.
+  `bestScore` from scored mock exams.
 - **Recent activity** (`/api/dashboard/recent`): the 5 most recent scored mock
   exams, newest first. `id` is the exam's attempt id; `score` is correct ÷
   total questions, rounded.
