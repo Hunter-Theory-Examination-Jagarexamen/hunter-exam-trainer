@@ -461,22 +461,17 @@ Tests live in `frontend/src/__tests__/`, mirroring the folders under `src/`, and
 are named `*.test.tsx`. See `docs/Testing/00-Test-Plan.md` for how testing is
 organised.
 
-## Before You Start Working
-
-Before making changes:
-
-1. Pull the latest changes from GitHub.
-2. Make sure the backend starts successfully.
-3. Make sure the frontend starts successfully.
-4. Verify that PostgreSQL is running.
-5. Check that the required environment variables are configured.
-6. Test login before testing protected functionality.
-7. If using a new database, allow `DataInitializer` to load the initial subjects and questions.
-8. Keep the JSON question data and subject names consistent.
-
-For how to work with branches, pull requests and code style, see [CONTRIBUTING.md](CONTRIBUTING.md).
-
 ## Troubleshooting
+
+### Quick checks
+
+- Make sure the backend starts successfully.
+- Make sure the frontend starts successfully.
+- Verify that PostgreSQL is running.
+- Check that the required environment variables are configured.
+- Test login before testing protected functionality.
+- If using a new database, allow `DataInitializer` to load the initial subjects and questions.
+- Keep the JSON question data and subject names consistent.
 
 ### Backend does not start
 
