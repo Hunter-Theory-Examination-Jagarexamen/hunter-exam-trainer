@@ -21,7 +21,7 @@ export function setServerStatus(next: ServerStatus): void {
     listeners.forEach(listener => listener());
 }
 
-// Like setServerStatus("starting"), but never takes red back to orange (#254).
+// Like setServerStatus("starting"), but never takes red back to orange.
 export function markServerStarting(): void {
     if (status === "unreachable") return;
     setServerStatus("starting");

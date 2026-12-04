@@ -17,7 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 /**
- * Deletes a user and everything that identifies them (GDPR right to erasure, #194).
+ * Deletes a user and everything that identifies them (GDPR right to erasure).
  * <p>
  * The deletion is one transaction: either everything goes, or nothing does.
  * Feedback is kept but de-linked, because it is useful to the course leaders
@@ -49,8 +49,7 @@ public class AccountDeletionService {
      * as re-authentication and must match the stored hash.
      * <p>
      * Before deleting an admin, locks every admin row so that two concurrent
-     * admin deletions can't both pass the "there is another admin" check
-     * (#243).
+     * admin deletions can't both pass the "there is another admin" check.
      *
      * @throws WrongPasswordException if the password is missing or wrong
      * @throws LastAdminException     if the caller is the only admin
@@ -68,7 +67,7 @@ public class AccountDeletionService {
 
         if (user.getRole() == Role.ADMIN) {
             // Lock every admin row so a concurrent admin deletion waits here
-            // until we've counted and committed (#243).
+            // until we've counted and committed.
             List<User> admins = userRepository.findByRoleForUpdate(Role.ADMIN);
             if (admins.size() <= 1) {
                 throw new LastAdminException();

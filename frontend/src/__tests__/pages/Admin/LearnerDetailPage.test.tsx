@@ -159,7 +159,7 @@ describe("LearnerDetailPage", () => {
         expect(await screen.findByRole("alert")).toHaveTextContent("Användaren finns inte.");
     });
 
-    // ─── NEW TESTS FOR #125 (student-controlled sharing) ───
+    // ─── Student-controlled sharing ───
 
     it("says nothing is shared when the student shares neither category", async () => {
         vi.mocked(apiClient).mockResolvedValue({
@@ -194,7 +194,7 @@ describe("LearnerDetailPage", () => {
         expect(screen.queryByText("Aldrig")).not.toBeInTheDocument();
     });
 
-    // ─── NEW TESTS FOR #194 (Admin Delete Student) ───
+    // ─── Admin deletes a student ───
 
     it("shows the delete button for a student", async () => {
         vi.mocked(apiClient).mockResolvedValue({
@@ -337,7 +337,7 @@ describe("LearnerDetailPage", () => {
         expect(deletionAttempts).toBe(2);
     });
 
-    // ─── NEW TESTS FOR #204 (promote / demote) ───
+    // ─── Promote / demote ───
 
     it("offers to make a student an administrator", async () => {
         vi.mocked(apiClient).mockResolvedValue(studentProgress());

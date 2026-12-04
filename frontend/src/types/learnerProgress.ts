@@ -7,7 +7,7 @@ export interface MockExamSummary {
 }
 
 // One row from GET /api/admin/learners/{userId}.
-// Sharing (#125): subjectPerformances and mockExams are null when the student
+// Sharing: subjectPerformances and mockExams are null when the student
 // has not shared that category (never an empty stand-in), and lastActivityAt
 // only covers shared categories.
 export interface LearnerProgress {

@@ -62,7 +62,7 @@ public class JwtService {
     /**
      * Returns a freshly issued token when the given token is older than
      * {@link #REFRESH_AFTER_MILLIS}, or empty when the token is still fresh
-     * enough that a refresh would only add churn (#210).
+     * enough that a refresh would only add churn.
      * <p>
      * The role claim is copied over unchanged from the old token. Note that
      * access is always checked against the database on every request (see

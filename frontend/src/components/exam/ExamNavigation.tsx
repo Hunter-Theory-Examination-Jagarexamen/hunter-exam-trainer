@@ -7,7 +7,7 @@ interface ExamNavigationProps {
     onSubmit: () => void;
     isFirstQuestion: boolean;
     isLastQuestion: boolean;
-    // A hand-in is on its way (#188).
+    // A hand-in is on its way.
     isSubmitting?: boolean;
 }
 

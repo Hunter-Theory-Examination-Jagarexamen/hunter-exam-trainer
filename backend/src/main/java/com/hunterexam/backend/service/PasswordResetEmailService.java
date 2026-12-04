@@ -24,7 +24,7 @@ public class PasswordResetEmailService {
         SimpleMailMessage message = new SimpleMailMessage();
         message.setFrom(from);
         message.setTo(email);
-        // Swedish, like the app (#209). No app name in the text: the sender name
+        // Swedish, like the app. No app name in the text: the sender name
         // (MAIL_FROM) shows it, so a rename only changes that setting.
         message.setSubject("Återställ ditt lösenord");
         // A fragment keeps the token out of HTTP access logs and referrer headers.

@@ -195,7 +195,7 @@ describe("PracticeQuestions", () => {
     });
 
     it("starts only one round under StrictMode, which runs effects twice", async () => {
-        // Two starts would each close the other's round on the server (#170).
+        // Two starts would each close the other's round on the server.
         render(<StrictMode><RouterProvider router={createRouter()} /></StrictMode>);
 
         expect(await screen.findByText("First question?")).toBeInTheDocument();

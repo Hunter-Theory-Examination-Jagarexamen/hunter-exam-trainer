@@ -12,7 +12,7 @@ export const getLearnerProgress = (userId: number): Promise<LearnerProgress> =>
     apiClient(`${endpoint}/${userId}`);
 
 /**
- * Permanently deletes a student account (GDPR right to erasure, #194).
+ * Permanently deletes a student account (GDPR right to erasure).
  * Admin-only. Rejects with 403 if the target is an admin; the frontend
  * should also hide the button in that case.
  */

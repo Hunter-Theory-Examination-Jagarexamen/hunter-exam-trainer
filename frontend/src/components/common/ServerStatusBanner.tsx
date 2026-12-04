@@ -62,9 +62,9 @@ const ServerStatusBanner = () => {
         };
     }, [status]);
 
-    // "Try again" first checks that the backend answers, then reloads (#188).
+    // "Try again" first checks that the backend answers, then reloads.
     // Same rule as the background check: the request must succeed and the
-    // status must not be 502/503/504 (the host's error page, #254).
+    // status must not be 502/503/504 (the host's error page).
     const handleTryAgain = async () => {
         setIsChecking(true);
         setStillDown(false);

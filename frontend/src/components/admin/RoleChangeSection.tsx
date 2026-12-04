@@ -17,7 +17,7 @@ interface RoleChangeSectionProps {
 }
 
 /**
- * "Make admin" / "Make student" on the participant detail page (#204).
+ * "Make admin" / "Make student" on the participant detail page.
  * <p>
  * The action always asks for confirmation first (the dialog explains that
  * administrators can see participants' information and results), and the

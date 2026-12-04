@@ -33,7 +33,7 @@ const ForgotPassword = () => {
 
             await forgotPassword(email);
 
-            setMessage(t("forgotPassword.sent"));  // Swedish text from sv.json, not the backend's English message (#209)
+            setMessage(t("forgotPassword.sent"));  // Swedish text from sv.json, not the backend's English message
 
         } catch (error) {
             setError(error instanceof Error ? error.message : t("forgotPassword.defaultError"));
@@ -73,7 +73,7 @@ const ForgotPassword = () => {
                         </div>
                     </div>
 
-                    {/* Short error after pressing the button: light red text above it (#259 pattern) */}
+                    {/* Short error after pressing the button: light red text above it */}
                     {error && <p role="alert" className="auth-message auth-message-error">{error}</p>}
 
                     <button

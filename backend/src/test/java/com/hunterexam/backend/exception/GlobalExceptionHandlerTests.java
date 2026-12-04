@@ -80,7 +80,7 @@ class GlobalExceptionHandlerTests {
 
     @Test
     void aMessageContainingPasswordNoLongerBecomes401() {
-        // Before #98 the handler searched the text for "password" and answered 401.
+        // The handler must not guess from the message text (e.g. "password") and answer 401.
         ResponseEntity<Map<String, String>> response =
                 handler.handleUnexpected(new RuntimeException("Cannot invoke getPassword() because user is null"));
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());

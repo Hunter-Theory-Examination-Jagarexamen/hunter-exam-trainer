@@ -182,7 +182,7 @@ class PracticeAttemptServiceTests {
 
     @Test
     void start_closesOnlyPracticeRounds_neverAMockExam() {
-        // Starting practice must not touch a running mock exam (#186): only
+        // Starting practice must not touch a running mock exam: only
         // the practice types are asked for, so an open exam stays open.
         when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
         when(subjectRepository.findById(5L)).thenReturn(Optional.of(subject));
