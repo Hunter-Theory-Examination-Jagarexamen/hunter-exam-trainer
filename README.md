@@ -25,7 +25,7 @@ The project is built as a Progressive Web App (PWA), allowing it to run on deskt
 ## Project Objectives
 
 - Build a responsive Progressive Web App
-- Provide practice questions for all 15 subjects
+- Provide practice questions for every subject in the question bank
 - Allow users to practice questions by subject
 - Provide a 70-question mock exam simulation
 - Track practice and mock exam results
@@ -609,52 +609,32 @@ values in that header cannot be trusted.
 
 ## Current Features
 
-The current application supports:
+**Students**
 
-- User registration
-- User login
-- JWT authentication
-- Protected routes
-- Logout
-- User profile information
-- Change password
-- 15 hunter-exam subjects
-- Subject question counts
-- Practice questions by subject
-- Immediate answer feedback
-- Practice result storage
-- 70-question mock exam
-- 60-minute exam timer
-- Automatic exam submission when the timer expires
-- Mock exam result calculation
-- Mock exam result storage
-- Dashboard statistics
-- Recent activity
-- Practice performance by subject
-- Performance summary
-- Responsive desktop and mobile layouts
-- PWA support
+- Registration, login (optionally remembered for 14 days), logout, password change and password reset by email
+- Staying logged in while active; clear notice when the session has expired or the server cannot be reached
+- Profile with account deletion
+- Home page with recommendations on what to practise next
+- Practice by subject or mixed practice, with the answer checked as soon as an option is picked
+- Bookmarking questions and reporting a problem with a question
+- 70-question mock exam with a 60-minute timer, overview of all questions, automatic submission when time runs out, and pass/fail result
+- Mock exam answers kept safe if the connection drops
+- Statistics per subject, progress over time and mastery of each question
+- Choosing whether to share results with course leaders
+- Question images
+- Swedish texts throughout, terms of use and privacy policy
 
-## Hunter Exam Subjects
+**Course leaders and admins**
 
-The application currently contains 15 subjects:
+- Admin area with tabs for students, feedback (students' reports about questions), questions (with images) and subjects
+- Adding, editing and categorising questions and subjects
+- Following students who share their results, including mock exams
+- Managing admin roles and deleting student accounts (with password confirmation)
 
-1. Introduktion
-2. Jaktetik
-3. Ekologi
-4. Klövvilt
-5. Övriga däggdjur
-6. Fåglar: gäss & änder
-7. Fåglar: övriga
-8. Vapen: hagel
-9. Vapen: kula
-10. Träffområden
-11. Jakthundar
-12. Eftersök
-13. Viltet efter skottet
-14. Lagen
-15. Repetition
+**General**
 
+- Responsive layout for computer and phone, installable as a PWA with an install hint and update handling
+- The app's own design ("tin box" theme) and its own error messages
 
 ## Test Data
 
