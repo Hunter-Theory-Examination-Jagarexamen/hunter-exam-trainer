@@ -76,10 +76,12 @@ The project is built as a Progressive Web App (PWA), allowing it to run on deskt
 Before running the project, make sure the following are installed:
 
 - JDK 25 (required for the backend)
-- Maven
-- Node.js
-- npm
-- PostgreSQL (locally installed or via Docker)
+- Maven: no install needed, the repo includes the Maven wrapper (`backend/mvnw`),
+  which downloads the right Maven version itself
+- Node.js 22.12 or newer (the current LTS is recommended); the frontend's tools
+  (Vite, Vitest, ESLint) do not run on older versions
+- npm (comes with Node.js)
+- Docker (recommended, to run PostgreSQL), or a locally installed PostgreSQL
 - Git
 - IntelliJ IDEA (recommended)
 - Postman (optional, for API testing)
@@ -88,17 +90,32 @@ You can verify the installations using:
 
 ```bash
 java -version
-mvn -version
+cd backend && ./mvnw -version && cd ..
 node -v
 npm -v
-psql --version
+docker --version     # with the Docker option
+psql --version       # only with a locally installed PostgreSQL
 git --version
 ```
 
-Both `java -version` and `mvn -version` must report Java 25. Set `JAVA_HOME`
+Both `java -version` and `./mvnw -version` must report Java 25 (on Windows
+PowerShell/cmd, use `mvnw.cmd -version`). Set `JAVA_HOME`
 to your JDK 25 installation and put its `bin` directory on `PATH`, then reopen
 your terminal. The Maven build requires JDK 25 or newer, and the Spring Boot parent derives
 the compiler release from `java.version` in `backend/pom.xml`.
+
+**On Linux** (tested on Linux Mint 22.3 / Ubuntu 24.04, see
+`docs/Testing/2026-11-15-local-setup-on-linux.md`):
+
+- **JDK 25:** install with [SDKMAN](https://sdkman.io/)
+  (`sdk install java 25.x.x-tem`, Temurin). SDKMAN also sets `JAVA_HOME` and
+  `PATH`; open a new terminal afterwards.
+- **Node.js:** install with [nvm](https://github.com/nvm-sh/nvm)
+  (`nvm install --lts`), which also installs npm.
+- **Docker:** install Docker Engine from Docker's own apt repository (see
+  Docker's "Install Docker Engine on Ubuntu" guide; on Linux Mint the Ubuntu
+  packages work). Then run `sudo usermod -aG docker $USER` and restart the
+  computer, so `docker` works without `sudo`.
 
 In IntelliJ, import `backend/pom.xml` as a Maven project and set:
 
@@ -106,8 +123,14 @@ In IntelliJ, import `backend/pom.xml` as a Maven project and set:
 - Maven importer JDK and Maven runner JRE: JDK 25 (or Project SDK).
 - Spring Boot and test run configurations: JDK 25 (or Project SDK).
 
+The **Spring Boot** run configuration type is only in IntelliJ's paid
+subscription. In the free IntelliJ (2025.3 and later), create an
+**Application** run configuration instead: module `backend`, main class
+`com.hunterexam.backend.BackendApplication`. It has the same
+**Environment variables** field.
+
 Reload the Maven project after changing these settings. When switching JDKs,
-run `mvn clean test` from `backend` to remove stale compiled classes. If IntelliJ
+run `./mvnw clean test` from `backend` to remove stale compiled classes. If IntelliJ
 has built classes into its own output directory, use **Build → Rebuild Project**
 as well. The Docker build and runtime also use Java 25. Personal IDE settings
 should not be committed.
@@ -145,8 +168,15 @@ cd hunter-exam-trainer
 **Option A: Docker (recommended).** This starts PostgreSQL in a container and creates the `hunter_exam` database automatically:
 
 ```bash
-docker run -d --name hunter-exam-postgres -e POSTGRES_USER=<user> -e POSTGRES_PASSWORD=<password> -e POSTGRES_DB=hunter_exam -p 5432:5432 postgres:16
+docker run -d --name hunter-exam-postgres --restart unless-stopped -e POSTGRES_USER=<user> -e POSTGRES_PASSWORD=<password> -e POSTGRES_DB=hunter_exam -p 5432:5432 postgres:16
 ```
+
+Replace `<user>` and `<password>` including the `< >` (in bash, `<` means
+"read from a file", so the command fails if they are left in). Put the
+password in single quotes if it contains special characters, e.g.
+`POSTGRES_PASSWORD='my$ecret'`. `--restart unless-stopped` starts the
+container again after a reboot; without it, run `docker start hunter-exam-postgres`
+after each restart.
 
 If port 5432 is already in use on your computer, map another host port (e.g. `-p 5433:5432`) and set `DB_URL=jdbc:postgresql://localhost:5433/hunter_exam` (see Environment Variables below).
 
@@ -844,12 +874,23 @@ When working with other team members, pull the latest changes before starting ne
 Check:
 
 - Java version
-- Maven installation
-- PostgreSQL is running
+- `./mvnw -version` reports Java 25
+- PostgreSQL is running (`docker ps` shows the container as `Up`)
 - PostgreSQL database `hunter_exam` exists
 - `DB_USERNAME` is configured
 - `DB_PASSWORD` is configured
 - `JWT_SECRET` is configured
+
+**`Illegal base64 character: '\'`** (bean `jwtSecretKey` in `SecurityConfig`):
+the `JWT_SECRET` value contains a backslash. This can happen when environment
+variables are copied from one IntelliJ run configuration to another (IntelliJ
+may add `\` before `=`). Remove the backslash, or generate a new secret with
+`openssl rand -base64 32`.
+
+**Normal startup messages:** `No JTA platform available` is an INFO message
+from Hibernate, not an error. Look for `Started BackendApplication` near the
+end of the log; if it is missing, the real cause is in the last `Caused by:`
+line.
 
 ### Database connection error
 
@@ -862,6 +903,11 @@ spring.datasource.password=${DB_PASSWORD}
 ```
 
 Make sure the PostgreSQL server is running, the port matches (`DB_URL` if not 5432) and the credentials are correct.
+
+**`Connection to localhost:<port> refused`:** often a `DB_URL` copied from
+another computer that used a different port. If your container uses the
+README's `-p 5432:5432`, remove `DB_URL` from the run configuration; the
+default already points to port 5432.
 
 ### Questions or subjects are not loaded
 
