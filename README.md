@@ -806,26 +806,7 @@ Planned and possible work is tracked as GitHub issues in this repository.
 
 ## Git Workflow
 
-Before starting work:
-
-```
-git pull
-```
-
-Create or switch to your development branch before making changes.
-
-After completing a task:
-
-```
-git status
-git add .
-git commit -m "describe your change"
-git push
-```
-
-Keep commits focused on a specific change where possible.
-
-When working with other team members, pull the latest changes before starting new work to reduce merge conflicts.
+The workflow (branches and pull requests), code style, Definition of Done and where things are documented are described in [CONTRIBUTING.md](CONTRIBUTING.md). Read it before starting work.
 
 ## Troubleshooting
 
