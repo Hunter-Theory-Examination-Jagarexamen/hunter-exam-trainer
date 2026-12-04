@@ -313,11 +313,10 @@
       "dangerZoneTitle": "Danger zone",
       "dangerZoneText": "Deleting this account is permanent. All of the participant's answers and statistics will be removed. This cannot be undone.",
       "deleteButton": "Delete participant account",
-      "deleteConfirmTitle": "Delete {{name}}'s account?",
-      "deleteConfirmText": "{{name}}'s account, all their answers, and all their statistics will be deleted permanently. This cannot be undone.",
+      "deleteConfirmTitle": "Delete {{name}} account?",
+      "deleteConfirmText": "{{name}} account, all their answers, and all their statistics will be deleted permanently. This cannot be undone.",
       "deleteConfirmCancel": "Cancel",
       "deleteConfirmButton": "Delete account",
-     "deleteSuccess": "{{name}} account has been deleted.",
       "deleteConfirmDeleting": "Deleting…",
       "deletePasswordLabel": "Confirm with your password",
       "deletePasswordHelp": "Enter your own password to delete the participant's account.",
@@ -342,8 +341,6 @@
       "selfDemotionBlocked": "You cannot change your own role here."
     },
     "list": {
-      "deleteConfirmTitle": "Delete {{name}} account?",
-      "deleteConfirmText": "{{name}} account, all their answers, and all their statistics will be deleted permanently. This cannot be undone.",
       "deleteSuccess": "{{name}} account has been deleted."
     }
   },

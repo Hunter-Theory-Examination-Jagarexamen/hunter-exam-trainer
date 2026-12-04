@@ -225,12 +225,24 @@ describe("LearnerDetailPage", () => {
 
         fireEvent.click(await screen.findByText("Ta bort deltagarkonto"));
 
-        // Verify the dialog shows the correct Swedish genitive for "Test Learner" -> "Test Learners"
-
+        // The genitive comes from getGenitive, not from the translation
         expect(screen.getByRole("dialog")).toHaveTextContent("Ta bort Test Learners konto?");
 
         expect(screen.getByLabelText("Bekräfta med ditt lösenord")).toHaveAttribute("type", "password");
         expect(screen.getByLabelText("Bekräfta med ditt lösenord")).toBeRequired();
+    });
+
+    it.each([
+        ["Anna", "Ta bort Annas konto?", "Annas konto, alla deras svar"],
+        ["Hans", "Ta bort Hans konto?", "Hans konto, alla deras svar"],
+    ])("writes the genitive of %s once in the dialog", async (fullName, title, text) => {
+        vi.mocked(apiClient).mockResolvedValue({ ...studentProgress(), fullName });
+        renderPage();
+
+        fireEvent.click(await screen.findByText("Ta bort deltagarkonto"));
+
+        expect(screen.getByRole("heading", { name: title })).toBeInTheDocument();
+        expect(screen.getByRole("dialog")).toHaveTextContent(text);
     });
 
     it("cancel closes the dialog without calling the API", async () => {
@@ -247,13 +259,12 @@ describe("LearnerDetailPage", () => {
     });
 
     it("confirm calls deleteStudent and navigates to the list", async () => {
-        vi.mocked(apiClient).mockResolvedValueOnce({
-            ...baseLearner, lastActivityAt: null, subjectPerformances: [], mockExams: emptyMockExams,
-        });
-
+        // By address, not by call order: the page may load more than once.
         let resolveDelete: (value: unknown) => void;
-        vi.mocked(apiClient).mockImplementationOnce(
-            () => new Promise(resolve => { resolveDelete = resolve; })
+        vi.mocked(apiClient).mockImplementation((url) =>
+            url === "/api/admin/users/1"
+                ? new Promise(resolve => { resolveDelete = resolve; })
+                : Promise.resolve(studentProgress())
         );
 
         renderPage();
@@ -417,8 +428,9 @@ describe("LearnerDetailPage", () => {
         fireEvent.click(within(screen.getByRole("dialog")).getByText("Gör till deltagare"));
 
         expect(await screen.findByText("The last administrator cannot be demoted.")).toBeInTheDocument();
-        // Still an admin on the page.
-        expect(screen.getByText("Gör till deltagare")).toBeInTheDocument();
+        // Still an admin on the page: no "make administrator" button. (The page's
+        // "Gör till deltagare" has the same text as the dialog's, which stays open.)
+        expect(screen.queryByText("Gör till administratör")).not.toBeInTheDocument();
     });
 
     it("refuses to demote the signed-in administrator's own account", async () => {
