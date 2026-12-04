@@ -461,6 +461,87 @@ Tests live in `frontend/src/__tests__/`, mirroring the folders under `src/`, and
 are named `*.test.tsx`. See `docs/Testing/00-Test-Plan.md` for how testing is
 organised.
 
+## Before You Start Working
+
+Before making changes:
+
+1. Pull the latest changes from GitHub.
+2. Make sure the backend starts successfully.
+3. Make sure the frontend starts successfully.
+4. Verify that PostgreSQL is running.
+5. Check that the required environment variables are configured.
+6. Test login before testing protected functionality.
+7. If using a new database, allow `DataInitializer` to load the initial subjects and questions.
+8. Keep the JSON question data and subject names consistent.
+
+For how to work with branches, pull requests and code style, see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Troubleshooting
+
+### Backend does not start
+
+Check:
+
+- Java version
+- `./mvnw -version` reports Java 25
+- PostgreSQL is running (`docker ps` shows the container as `Up`)
+- PostgreSQL database `hunter_exam` exists
+- `DB_USERNAME` is configured
+- `DB_PASSWORD` is configured
+- `JWT_SECRET` is configured
+
+**`Illegal base64 character: '\'`** (bean `jwtSecretKey` in `SecurityConfig`):
+the `JWT_SECRET` value contains a backslash. This can happen when environment
+variables are copied from one IntelliJ run configuration to another (IntelliJ
+may add `\` before `=`). Remove the backslash, or generate a new secret with
+`openssl rand -base64 32`.
+
+**Normal startup messages:** `No JTA platform available` is an INFO message
+from Hibernate, not an error. Look for `Started BackendApplication` near the
+end of the log; if it is missing, the real cause is in the last `Caused by:`
+line.
+
+### Database connection error
+
+Check the configuration:
+
+```
+spring.datasource.url=${DB_URL:jdbc:postgresql://localhost:5432/hunter_exam}
+spring.datasource.username=${DB_USERNAME}
+spring.datasource.password=${DB_PASSWORD}
+```
+
+Make sure the PostgreSQL server is running, the port matches (`DB_URL` if not 5432) and the credentials are correct.
+
+**`Connection to localhost:<port> refused`:** often a `DB_URL` copied from
+another computer that used a different port. If your container uses the
+README's `-p 5432:5432`, remove `DB_URL` from the run configuration; the
+default already points to port 5432.
+
+### Questions or subjects are not loaded
+
+Check that these files exist:
+
+```
+backend/src/main/resources/data/subjects.json
+backend/src/main/resources/data/questions.json
+```
+
+Remember that `DataInitializer` only loads data when the corresponding table is empty.
+
+Also make sure that every subject referenced by `questions.json` exists in `subjects.json`.
+
+### Frontend cannot connect to backend
+
+Make sure both applications are running:
+
+```
+Frontend: http://localhost:5173
+Backend:  http://localhost:8080
+```
+
+Also check the browser console and backend logs for errors.
+
 ## Project Structure
 
 The project is divided into frontend and backend modules.
@@ -799,86 +880,3 @@ Planned and possible work is tracked as GitHub issues in this repository.
 ## Git Workflow
 
 The workflow (branches and pull requests), code style, Definition of Done and where things are documented are described in [CONTRIBUTING.md](CONTRIBUTING.md). Read it before starting work.
-
-## Troubleshooting
-
-### Backend does not start
-
-Check:
-
-- Java version
-- `./mvnw -version` reports Java 25
-- PostgreSQL is running (`docker ps` shows the container as `Up`)
-- PostgreSQL database `hunter_exam` exists
-- `DB_USERNAME` is configured
-- `DB_PASSWORD` is configured
-- `JWT_SECRET` is configured
-
-**`Illegal base64 character: '\'`** (bean `jwtSecretKey` in `SecurityConfig`):
-the `JWT_SECRET` value contains a backslash. This can happen when environment
-variables are copied from one IntelliJ run configuration to another (IntelliJ
-may add `\` before `=`). Remove the backslash, or generate a new secret with
-`openssl rand -base64 32`.
-
-**Normal startup messages:** `No JTA platform available` is an INFO message
-from Hibernate, not an error. Look for `Started BackendApplication` near the
-end of the log; if it is missing, the real cause is in the last `Caused by:`
-line.
-
-### Database connection error
-
-Check the configuration:
-
-```
-spring.datasource.url=${DB_URL:jdbc:postgresql://localhost:5432/hunter_exam}
-spring.datasource.username=${DB_USERNAME}
-spring.datasource.password=${DB_PASSWORD}
-```
-
-Make sure the PostgreSQL server is running, the port matches (`DB_URL` if not 5432) and the credentials are correct.
-
-**`Connection to localhost:<port> refused`:** often a `DB_URL` copied from
-another computer that used a different port. If your container uses the
-README's `-p 5432:5432`, remove `DB_URL` from the run configuration; the
-default already points to port 5432.
-
-### Questions or subjects are not loaded
-
-Check that these files exist:
-
-```
-backend/src/main/resources/data/subjects.json
-backend/src/main/resources/data/questions.json
-```
-
-Remember that `DataInitializer` only loads data when the corresponding table is empty.
-
-Also make sure that every subject referenced by `questions.json` exists in `subjects.json`.
-
-### Frontend cannot connect to backend
-
-Make sure both applications are running:
-
-```
-Frontend: http://localhost:5173
-Backend:  http://localhost:8080
-```
-
-Also check the browser console and backend logs for errors.
-
-## Handover Notes
-
-Before making changes to the project:
-
-1. Pull the latest changes from GitHub.
-2. Make sure the backend starts successfully.
-3. Make sure the frontend starts successfully.
-4. Verify that PostgreSQL is running.
-5. Check that the required environment variables are configured.
-6. Test login before testing protected functionality.
-7. If using a new database, allow `DataInitializer` to load the initial subjects and questions.
-8. Keep the JSON question data and subject names consistent.
-9. Test the affected feature before committing changes.
-10. Commit and push changes to your development branch.
-
-For questions or changes to the database structure, review the entity, repository, service, controller, and DTO classes together because changes in one layer may require corresponding changes in the other layers.
