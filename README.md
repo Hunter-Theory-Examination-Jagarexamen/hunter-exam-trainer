@@ -7,16 +7,7 @@ A Progressive Web App (PWA) for practicing the Swedish Hunter Exam theory test (
 
 JägarQuizzen is a web and mobile-friendly application designed to help users prepare for the Swedish Hunter Theory Examination (Jägarexamen).
 
-The application provides:
-
-- Practice questions by subject
-- Mock exam simulation
-- Progress and performance statistics
-- Recent exam results
-- User registration and login
-- Password management
-- Responsive design for desktop, tablet, and mobile devices
-- PWA support
+See [Current Features](#current-features) for what the app can do.
 
 The project is built as a Progressive Web App (PWA), allowing it to run on desktop, tablet, and mobile devices.
 
@@ -24,14 +15,7 @@ The project is built as a Progressive Web App (PWA), allowing it to run on deskt
 
 ## Project Objectives
 
-- Build a responsive Progressive Web App
-- Provide practice questions for every subject in the question bank
-- Allow users to practice questions by subject
-- Provide a 70-question mock exam simulation
-- Track practice and mock exam results
-- Display user statistics and progress
-- Provide user authentication and authorization
-- Prepare the application for future admin functionality
+The project's objectives, scope and deliverables are described in the project plan, `docs/Project/PROJECT PLAN 2.md`.
 
 ---
 
@@ -44,8 +28,10 @@ The project is built as a Progressive Web App (PWA), allowing it to run on deskt
 - Vite
 - React Router
 - CSS
-- Lucide React
-- Progressive Web App (PWA)
+- Lucide React (icons)
+- i18next / react-i18next (all texts in translation files)
+- Progressive Web App (PWA) with vite-plugin-pwa
+- Vitest and React Testing Library (tests)
 
 ### Backend
 
@@ -57,6 +43,8 @@ The project is built as a Progressive Web App (PWA), allowing it to run on deskt
 - JWT Authentication
 - Bean Validation
 - Maven
+- JUnit (tests)
+- Docker (backend image for deployment)
 
 ### Database
 
@@ -503,11 +491,15 @@ hunter-exam-trainer/
 │   └── src/
 │       ├── api/
 │       ├── components/
+│       ├── hooks/
+│       ├── i18n/
 │       ├── pages/
+│       ├── routes/
+│       ├── services/
 │       ├── styles/
-│       └── types/
+│       ├── types/
+│       └── utils/
 │
-├── assets/
 ├── docs/
 ├── question-bank/
 ├── README.md
@@ -550,15 +542,15 @@ Logging out removes the JWT token from local storage and redirects the user to t
 
 ### Session expiry
 
-JWTs expire after 1 hour (see `JwtService.generateToken`). When a token expires:
+A login token is valid for 14 days (see `JwtService`). While the student is active, the backend sends a new token in the `X-Refreshed-Token` response header once the current one is a few hours old, and the frontend stores it. A student is therefore logged out only after about 14 days without using the app.
+
+When a token has expired:
 
 - The next authenticated API call returns `401`
 - The frontend clears the token from `localStorage`
-- The user is redirected to `/login?expired=1` and shown "Your session has expired. Please log in again."
+- The user is redirected to `/login?expired=1` and shown a message that the session has expired (or to `/login?deleted=1` if the account has been deleted)
 
-There are no refresh tokens: users must log in again after expiry.
-
-**Note:** a `401` from `/api/auth/login` is **not** treated as session expiry it just means wrong credentials. A `403` (forbidden) also does not log the user out.
+**Note:** a `401` from `/api/auth/login` is **not** treated as session expiry; it just means wrong credentials. A `403` (forbidden) also does not log the user out.
 
 ## Main API Endpoints
 
@@ -611,7 +603,7 @@ values in that header cannot be trusted.
 
 **Students**
 
-- Registration, login (optionally remembered for 14 days), logout, password change and password reset by email
+- Registration, login (stays valid for 14 days after the last visit), logout, password change and password reset by email
 - Staying logged in while active; clear notice when the session has expired or the server cannot be reached
 - Profile with account deletion
 - Home page with recommendations on what to practise next
@@ -668,7 +660,7 @@ This allows the Hibernate/JPA to update the database schema based on the entity 
 
 This configuration is intended for the current development setup and should be reviewed before production deployment.
 
-Results are stored per answer: each practice round or mock exam is a row in `attempts`, with one row per question in `attempt_questions` (the chosen answer and whether it was correct). Running totals per student and subject are kept in `subject_stats`; see the [ER diagram](docs/Database/ER-Diagram.md).
+Results are stored per answer: each practice round or mock exam is a row in `attempts`, with one row per question in `attempt_questions` (the chosen answer and whether it was correct). See the [ER diagram](docs/Database/ER-Diagram.md).
 
 SQL logging is currently enabled:
 
