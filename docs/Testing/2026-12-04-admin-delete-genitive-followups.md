@@ -1,7 +1,7 @@
 # Admin "delete participant": genitive and test fixes after PR #313
 
 - **Date:** 2026-12-04
-- **Branch/commit:** fix/313-admin-delete-followups
+- **Branch/commit:** fix/313-followups-and-phone-layout
 - **Related issues:** #247 (PR #313)
 
 ## What we tested and why

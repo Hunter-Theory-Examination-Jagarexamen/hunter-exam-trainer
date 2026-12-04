@@ -1,7 +1,7 @@
 # Phone layout fixes: Statistik cards, Provöversikt, section spacing
 
 - **Date:** 2026-12-04
-- **Branch/commit:** fix/313-admin-delete-followups
+- **Branch/commit:** fix/313-followups-and-phone-layout
 - **Related issues:** none (found on a real phone)
 
 ## What we tested and why
