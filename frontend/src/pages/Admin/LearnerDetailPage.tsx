@@ -3,7 +3,7 @@ import { Link, useParams, useOutletContext } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import PageTitle from "../../components/common/PageTitle";
 import LearnerProgressCard from "../../components/admin/LearnerProgressCard";
-    import RoleChangeSection from "../../components/admin/RoleChangeSection";
+import RoleChangeSection from "../../components/admin/RoleChangeSection";
 import { getLearnerProgress } from "../../services/adminLearnerService";
 import { errorStatus } from "../../services/apiErrors";
 import type { CurrentUserState } from "../../types/user";

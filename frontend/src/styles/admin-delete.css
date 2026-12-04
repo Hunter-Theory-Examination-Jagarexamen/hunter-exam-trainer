@@ -12,11 +12,6 @@
     margin-top: 0;
 }
 
-.admin-delete-warning {
-    color: var(--color-danger);
-    font-weight: 500;
-}
-
 /* The modal backdrop */
 .admin-delete-backdrop {
     position: fixed;
@@ -47,6 +42,12 @@
     display: block;
     margin-top: 1rem;
     font-weight: 500;
+}
+
+/* The short help text under the password label */
+.admin-delete-help {
+    font-size: 0.9em;
+    margin: 0.25rem 0;
 }
 
 .admin-delete-dialog input {

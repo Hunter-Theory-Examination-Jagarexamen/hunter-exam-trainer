@@ -12,8 +12,10 @@ interface DeleteStudentSectionProps {
 }
 
 /**
- * "Delete participant account" section on the detail page (#214).
- * Reuses the backend endpoint from #194. Renamed from DangerZone (#247).
+ * The "delete participant account" section on a participant's detail page.
+ * A dialog asks for the admin's own password, then the account and all its
+ * results are deleted and the page goes back to the list, which shows whose
+ * account was deleted (the name in the genitive, see getGenitive).
  */
 const DeleteStudentSection = ({ userId, userName }: DeleteStudentSectionProps) => {
     const { t, i18n } = useTranslation();
@@ -95,7 +97,7 @@ const DeleteStudentSection = ({ userId, userName }: DeleteStudentSectionProps) =
                             <label htmlFor="admin-delete-password">
                                 {t("learnerProgress.detail.deletePasswordLabel")}
                             </label>
-                            <p style={{ fontSize: "0.9em", margin: "0.25rem 0" }}>{t("learnerProgress.detail.deletePasswordHelp")}</p>
+                            <p className="admin-delete-help">{t("learnerProgress.detail.deletePasswordHelp")}</p>
                             <input
                                 id="admin-delete-password"
                                 type="password"
