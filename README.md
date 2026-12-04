@@ -104,8 +104,7 @@ to your JDK 25 installation and put its `bin` directory on `PATH`, then reopen
 your terminal. The Maven build requires JDK 25 or newer, and the Spring Boot parent derives
 the compiler release from `java.version` in `backend/pom.xml`.
 
-**On Linux** (tested on Linux Mint 22.3 / Ubuntu 24.04, see
-`docs/Testing/2026-11-15-local-setup-on-linux.md`):
+**On Linux** (tested on Linux Mint 22.3 / Ubuntu 24.04):
 
 - **JDK 25:** install with [SDKMAN](https://sdkman.io/)
   (`sdk install java 25.x.x-tem`, Temurin). SDKMAN also sets `JAVA_HOME` and
@@ -277,7 +276,7 @@ GOOGLE_CLIENT_ID=<client-id-from-google-cloud-console>
 GOOGLE_CLIENT_SECRET=<client-secret-from-google-cloud-console>
 ```
 
-The client ID and secret come from registering the app in Google Cloud Console (#61). When Google login is off, the "Continue with Google" button shows a "not configured yet" message.
+The client ID and secret come from registering the app in Google Cloud Console. When Google login is off, the "Continue with Google" button shows a "not configured yet" message.
 
 **Do not commit the Google client secret to GitHub.**
 
@@ -308,8 +307,8 @@ Start the backend with the local defaults, request a link using Forgot Password,
 and open the email at `http://localhost:8025`. Follow the link, enter and confirm
 a new password, then log in. Restart the backend after changing its environment.
 Production needs an SMTP provider, authorized sender and any required domain
-verification, authentication, STARTTLS, and an HTTPS `FRONTEND_URL`. The temporary
-deployment uses Brevo: see [Password Reset Email (Brevo)](#password-reset-email-brevo). Configure
+verification, authentication, STARTTLS, and an HTTPS `FRONTEND_URL`. The test
+deployment setup uses Brevo: see [Password Reset Email (Brevo)](#password-reset-email-brevo). Configure
 `APP_CORS_ALLOWED_ORIGINS` and `VITE_API_BASE_URL` as usual. The frontend host must
 serve its SPA at `/reset-password`; the existing Vercel rewrite supports this.
 
@@ -703,7 +702,7 @@ This is useful during development and debugging.
 
 During development the app was tested live on free hosting, which also makes it possible to install the PWA on real phones (mobile browsers require HTTPS, which `localhost` cannot provide). This section describes that setup so a test version can be deployed again.
 
-This is **not the real deployment.** The project owner decides where and how the app is hosted (see Q-013 in `docs/ProjectManagement/Clarifications.md`). Moving to other hosting changes only settings, not the code.
+This is **not the real deployment.** The project owner decides where and how the app is hosted. Moving to other hosting changes only settings, not the code.
 
 ### Services Used
 
