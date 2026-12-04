@@ -47,8 +47,8 @@ endpoints are added to this table, not duplicated elsewhere.
 | DELETE | /api/admin/users/{id}         | Delete a student account                        | Required (ADMIN) |
 | PUT    | /api/admin/users/{id}/role    | Promote a participant to ADMIN or demote an ADMIN to STUDENT | Required (ADMIN) |
 
-Subject writes were moved from `/api/subjects` to `/api/admin/subjects`. The old
-paths have no write handlers anymore: an ADMIN call to them answers
+Subject writes are under `/api/admin/subjects`. `/api/subjects` has no write
+handlers: an ADMIN write call to it answers
 `405 Method Not Allowed`, and STUDENT or anonymous calls are rejected with
 `403`/`401` by the security rules before dispatch. Reads stay on
 `GET /api/subjects` and `GET /api/subjects/{id}` for any authenticated user.
@@ -88,8 +88,10 @@ JSON body:
 ```
 
 All fields except `explanation` and `imageUrl` are required. Text fields have a
-maximum length of 255 characters. `imageUrl` is optional and supports an image
-illustration URL. `subjectId` must be positive and refer to an existing subject.
+maximum length of 255 characters. `imageUrl` is optional: a complete HTTP(S) URL
+to an image hosted elsewhere (at most 1000 characters), or `null`. `PUT` replaces
+every field, so an omitted `imageUrl` becomes `null`. `subjectId` must be positive
+and refer to an existing subject.
 `correctAnswer` must be a single letter `A`-`D` matching the correct option's
 position (see the question note below). Invalid input returns 400; a missing
 question or subject returns 404. PUT replaces all editable fields, including
@@ -128,8 +130,8 @@ in statistics as usual (see "Counted answers" below). Practice rounds are never
 touched by this.
 
 Questions from the "Introduktion" subject are excluded: they introduce the
-course and are not part of the real theory exam (#221). Practice rounds 
-(subject and random) are unchanged and still offer "Introduktion" questions.
+course and are not part of the real theory exam. Practice rounds
+(subject and random) offer "Introduktion" questions.
 
 ```json
 {
@@ -207,9 +209,9 @@ the menu or the browser's back button.
 - `mockExams` — mock exam summary (count, latest/best score, latest pass/fail), scored mock exams only; `null` when the student has not shared this category
 - `lastActivityAt` — the latest counted answer (practice or mock exam) or mock exam submit **among the shared categories**; `null` if there is none (including when nothing is shared)
 
-**Question note:** `correctAnswer` in `POST/PUT /api/admin/questions` must be a single letter A–D, matching the correct option's position. (Previously it was the option's text; see #155.)
+**Question note:** `correctAnswer` in `POST/PUT /api/admin/questions` must be a single letter A–D, matching the correct option's position.
 
-## Result sharing: what course leaders see (#125)
+## Result sharing: what course leaders see
 
 Students choose per result category whether course leaders (admins) may see
 their results. **Default: private** — both flags are `false` for new students
@@ -271,7 +273,7 @@ The statistics are calculated from the stored answers (`attempts`,
 - **Counted answers:** every answered practice question, and every answer a
   student gave **within a mock exam's time limit** (start + 60 minutes +
   2 minutes grace) — no matter whether the exam ends as a scored result
-  (submitted in time) or without one (abandon #186, late submit `400`,
+  (submitted in time) or without one (abandon, late submit `400`,
   closed by starting the next exam, or ended by the backend after its
   deadline). Such an answer counts exactly once, no matter how often or
   through which path the exam is ended afterwards; answers given after the
