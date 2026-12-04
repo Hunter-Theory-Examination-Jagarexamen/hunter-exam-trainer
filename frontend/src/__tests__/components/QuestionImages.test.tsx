@@ -5,6 +5,7 @@ import QuestionImage from "../../components/common/QuestionImage";
 import QuestionPanel from "../../components/exam/QuestionPanel";
 import PracticeQuestions from "../../pages/Practice/PracticeQuestions";
 import QuestionBank from "../../pages/Admin/QuestionBank";
+import QuestionForm from "../../pages/Admin/QuestionForm";
 import apiClient from "../../api/apiClient";
 import type {Question} from "../../types/question";
 import imageStyles from "../../styles/question-image.css?inline";
@@ -108,6 +109,14 @@ describe("Question images", () => {
         const heading = await screen.findByRole("heading", {name: /Which animal\?/});
         const image = screen.getByRole("img");
         expect(image.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
+
+    it("shows the preview in the shared frame in the admin form", () => {
+        render(<QuestionForm question={question} subjectId={1}
+            subjects={[{id: 1, name: "Wildlife", description: "", questionCount: 1}]}
+            onSaved={() => {}} onCancel={() => {}} />);
+        expect(screen.getByRole("img").parentElement).toHaveClass("question-image-frame");
     });
 
 });
