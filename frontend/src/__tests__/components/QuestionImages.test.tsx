@@ -4,6 +4,7 @@ import {createMemoryRouter, RouterProvider} from "react-router-dom";
 import QuestionImage from "../../components/common/QuestionImage";
 import QuestionPanel from "../../components/exam/QuestionPanel";
 import PracticeQuestions from "../../pages/Practice/PracticeQuestions";
+import QuestionBank from "../../pages/Admin/QuestionBank";
 import apiClient from "../../api/apiClient";
 import type {Question} from "../../types/question";
 import imageStyles from "../../styles/question-image.css?inline";
@@ -94,6 +95,18 @@ describe("Question images", () => {
         );
         const image = screen.getByRole("img");
         const heading = screen.getByRole("heading", {name: question.questionText});
+        expect(image.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
+
+    it("shows the image above the question heading in the admin question bank", async () => {
+        vi.mocked(apiClient)
+            .mockResolvedValueOnce([{id: 1, name: "Wildlife", description: "", questionCount: 1}])
+            .mockResolvedValueOnce([question]);
+        render(<RouterProvider router={createMemoryRouter(
+            [{path: "/admin/questions", element: <QuestionBank />}], {initialEntries: ["/admin/questions"]})} />);
+        const heading = await screen.findByRole("heading", {name: /Which animal\?/});
+        const image = screen.getByRole("img");
         expect(image.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
 
