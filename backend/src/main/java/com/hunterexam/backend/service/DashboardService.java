@@ -5,7 +5,6 @@ import com.hunterexam.backend.dto.RecentActivityResponse;
 import com.hunterexam.backend.entity.User;
 import com.hunterexam.backend.exception.NotFoundException;
 import com.hunterexam.backend.repository.AttemptQuestionRepository;
-import com.hunterexam.backend.repository.SubjectStatsRepository;
 import com.hunterexam.backend.repository.UserRepository;
 import com.hunterexam.backend.repository.projection.MockExamScore;
 import org.springframework.stereotype.Service;
@@ -16,28 +15,22 @@ import java.util.List;
 /**
  * Fetch dashboard details.
  * <p>
- * The cards (mock exams, questions answered, average and best score) and the
- * recent mock exams. The score cards and the recent list come from scored
- * mock exams only (open and late exams never produce a score); "questions
- * answered" counts every counted answer, practice and mock exam answers
- * alike, from {@code SubjectStats} — including the in-window answers of mock
- * exams that ended without a result (#187).
+ * The mock exam cards (number of exams, average and best score) and the
+ * recent mock exams. Both come from scored mock exams only (open and late
+ * exams never produce a score).
  */
 @Service
 public class DashboardService {
 
     private final UserRepository userRepository;
     private final AttemptQuestionRepository attemptQuestionRepository;
-    private final SubjectStatsRepository subjectStatsRepository;
 
     public DashboardService(
             UserRepository userRepository,
-            AttemptQuestionRepository attemptQuestionRepository,
-            SubjectStatsRepository subjectStatsRepository
+            AttemptQuestionRepository attemptQuestionRepository
     ) {
         this.userRepository = userRepository;
         this.attemptQuestionRepository = attemptQuestionRepository;
-        this.subjectStatsRepository = subjectStatsRepository;
     }
 
     /**
@@ -66,7 +59,6 @@ public class DashboardService {
 
         return new DashboardResponse(
                 exams.size(),
-                subjectStatsRepository.countAnsweredByUser(user),
                 averageScore,
                 bestScore
         );

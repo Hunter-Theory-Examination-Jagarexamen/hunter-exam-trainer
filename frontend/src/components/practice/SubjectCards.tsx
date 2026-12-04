@@ -23,7 +23,7 @@ const SubjectCards = () => {
                 setIsLoading(true);
                 setError("");
 
-                const data = await apiClient("/api/subjects");
+                const data = await apiClient<Subject[]>("/api/subjects");
                 setSubjects(data);
             }
             catch (error) {
@@ -44,7 +44,7 @@ const SubjectCards = () => {
     }
 
     if (error) {
-        return <p>{error}</p>;
+        return <p role="alert">{error}</p>;
     }
 
     return (
@@ -73,6 +73,7 @@ const SubjectCards = () => {
                                 {t("practice.subjectQuestionCount", { count: subject.questionCount })}
                             </span>
                             <button
+                                className="btn btn-primary"
                                 onClick={() => navigate(`/practice/subjects/${subject.id}`)}
                             >
                                 {t("practice.startPracticeButton")}

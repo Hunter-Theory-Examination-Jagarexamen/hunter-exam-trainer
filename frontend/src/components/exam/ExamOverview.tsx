@@ -1,10 +1,12 @@
 import "../../styles/exam.css";
 import { useTranslation } from "react-i18next";
 import type { ExamQuestion } from "../../types/examQuestion";
+import type { AnswerSyncStatus } from "../../hooks/useExamAnswerSync";
 
 interface ExamOverviewProps {
     questions: ExamQuestion[];
     answers: Record<string, string>;
+    answerStatusByQuestion?: Record<string, AnswerSyncStatus>;
     bookmarks: Set<number>;
     currentIndex: number;
     onJumpToQuestion: (index: number) => void;
@@ -13,6 +15,7 @@ interface ExamOverviewProps {
 const ExamOverview = ({
                           questions,
                           answers,
+                          answerStatusByQuestion = {},
                           bookmarks,
                           currentIndex,
                           onJumpToQuestion,
@@ -35,18 +38,29 @@ const ExamOverview = ({
                 {questions.map((question, index) => {
                     const isCurrent = index === currentIndex;
                     const isAnswered = answers[String(question.id)] !== undefined;
+                    const status = answerStatusByQuestion[String(question.id)];
+                    const isUnsaved = status === "unsaved";
+                    const isBlocked = status === "blocked";
                     const isBookmarked = bookmarks.has(question.id);
 
                     const classNames = ["exam-overview-cell"];
                     if (isCurrent) classNames.push("is-current");
                     if (isAnswered) classNames.push("is-answered");
+                    if (isUnsaved || isBlocked) classNames.push("is-unsaved");
+                    if (isBlocked) classNames.push("is-blocked");
                     if (isBookmarked) classNames.push("is-bookmarked");
 
-                    const stateLabel = isCurrent
-                        ? t("exam.overview.stateCurrent")
-                        : isAnswered
-                            ? t("exam.overview.stateAnswered")
-                            : t("exam.overview.stateUnanswered");
+                    const stateLabel = (isCurrent
+                            ? t("exam.overview.stateCurrent")
+                            : isBlocked
+                                ? t("exam.overview.stateBlocked")
+                                : isUnsaved
+                                    ? t("exam.overview.stateUnsaved")
+                                    : isAnswered
+                                        ? t("exam.overview.stateAnswered")
+                                        : t("exam.overview.stateUnanswered"))
+                        + (isCurrent && isBlocked ? ", " + t("exam.overview.stateBlocked")
+                            : isCurrent && isUnsaved ? ", " + t("exam.overview.stateUnsaved") : "");
 
                     return (
                         <li key={question.id}>
@@ -62,7 +76,8 @@ const ExamOverview = ({
                                 }
                             >
                                 <span className="exam-overview-number">{index + 1}</span>
-                                {isAnswered && <span className="exam-overview-check" aria-hidden="true">✓</span>}
+                                {isAnswered && !isBlocked && <span className="exam-overview-check" aria-hidden="true">✓</span>}
+                                {isBlocked && <span className="exam-overview-check" aria-hidden="true">!</span>}
                                 {isBookmarked && <span className="exam-overview-bookmark" aria-hidden="true">🔖</span>}
                             </button>
                         </li>

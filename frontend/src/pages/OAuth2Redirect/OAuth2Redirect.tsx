@@ -1,6 +1,7 @@
 import {useEffect} from "react";
 import {useNavigate, useSearchParams} from "react-router-dom";
 import {useTranslation} from "react-i18next";
+import TinLidLayout from "../../components/auth/TinLidLayout";
 
 const OAuth2Redirect = () => {
     const { t } = useTranslation();
@@ -22,11 +23,13 @@ const OAuth2Redirect = () => {
     }, [token, navigate]);
 
     return (
-        <div className="auth-page login">
+        <TinLidLayout showEmblem={false}>
             <div className="auth-form-container">
-                <p className="auth-switch">{t("auth.signingIn")}</p>
+                <div className="auth-form-header">
+                    <p role="status">{t("auth.signingIn")}</p>
+                </div>
             </div>
-        </div>
+        </TinLidLayout>
     );
 };
 

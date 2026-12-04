@@ -13,6 +13,8 @@ endpoints are added to this table, not duplicated elsewhere.
 | GET    | /api/auth/google/status       | Whether Google login is enabled                 | Public           |
 | GET    | /api/users/me                 | Get logged-in user's profile                    | Required         |
 | PUT    | /api/users/me/password        | Change the logged-in user's password            | Required         |
+| GET    | /api/users/me/result-sharing  | Get the logged-in student's result sharing choices | Required      |
+| PUT    | /api/users/me/result-sharing  | Replace the logged-in student's result sharing choices | Required   |
 | GET    | /api/subjects                 | Get all subjects and question counts            | Required         |
 | GET    | /api/subjects/{id}            | Get one subject                                 | Required         |
 | POST   | /api/admin/subjects           | Create a new subject                            | Required (ADMIN) |
@@ -28,8 +30,8 @@ endpoints are added to this table, not duplicated elsewhere.
 | POST   | /api/exam/{attemptId}/abandon | End the running mock exam without scoring it | Required         |
 | GET    | /api/dashboard                | Get dashboard statistics for the logged-in user | Required         |
 | GET    | /api/dashboard/recent         | Get the user's 5 most recent scored mock exams  | Required         |
-| GET    | /api/statistics/subjects      | Get the user's performance by subject (practice and mock exams) | Required |
-| GET    | /api/statistics/progress      | Get the user's weekly accuracy over time        | Required         |
+| GET    | /api/statistics/subjects      | Get the user's question mastery by subject (practice and eligible mock exam answers) | Required |
+| GET    | /api/statistics/progress      | Get question mastery over time (`weeks` 1–12, default 4) | Required |
 | GET    | /api/admin/learners           | List all users (admins first, then students) | Required (ADMIN) |
 | GET    | /api/admin/learners/{userId}  | Get one user's progress (`404` if the id doesn't exist) | Required (ADMIN) |
 | GET    | /api/admin/stats              | Get question, subject and learner counts, and unhandled feedback | Required (ADMIN) |
@@ -43,12 +45,28 @@ endpoints are added to this table, not duplicated elsewhere.
 | PATCH  | /api/admin/feedback/{id}/handled | Mark feedback as handled or unhandled         | Required (ADMIN) |
 | DELETE | /api/users/me                 | Delete own account and all personal data        | Required         |
 | DELETE | /api/admin/users/{id}         | Delete a student account                        | Required (ADMIN) |
+| PUT    | /api/admin/users/{id}/role    | Promote a participant to ADMIN or demote an ADMIN to STUDENT | Required (ADMIN) |
 
 Subject writes were moved from `/api/subjects` to `/api/admin/subjects`. The old
 paths have no write handlers anymore: an ADMIN call to them answers
 `405 Method Not Allowed`, and STUDENT or anonymous calls are rejected with
 `403`/`401` by the security rules before dispatch. Reads stay on
 `GET /api/subjects` and `GET /api/subjects/{id}` for any authenticated user.
+
+## Passwords: the rule on every endpoint that sets one
+
+`POST /api/auth/register` (`password`), `POST /api/auth/reset-password`
+(`newPassword`) and `PUT /api/users/me/password` (`newPassword`) all use the
+same rule:
+
+- required and not only spaces;
+- at least 8 characters;
+- at most 72 bytes in UTF-8 (BCrypt ignores anything after 72 bytes, so
+  longer passwords are rejected, not cut). Letters like å, ä, ö count as 2 bytes.
+
+A password that breaks the rule answers `400`. `PUT /api/users/me/password`
+also requires `currentPassword`; a wrong current password answers `400`.
+There is no rule about digits or symbols.
 
 ## Question management: request and response
 
@@ -109,6 +127,10 @@ mock exam can be open at a time; its answers given within the time limit count
 in statistics as usual (see "Counted answers" below). Practice rounds are never
 touched by this.
 
+Questions from the "Introduktion" subject are excluded: they introduce the
+course and are not part of the real theory exam (#221). Practice rounds 
+(subject and random) are unchanged and still offer "Introduktion" questions.
+
 ```json
 {
   "attemptId": 12,
@@ -143,17 +165,20 @@ touched by this.
 - `attemptId` is required and must come from `/api/exam/start`.
 - The server scores the answers saved with `/answer`; unanswered questions count
   as not correct. The client sends only the exam's id, no answers or question list.
-- Submitting closes the exam (no more answers or submits) and adds each
-  answered question to the student's per-subject totals.
+- Submitting closes the exam (no more answers or submits). Its answers count
+  in statistics (see "Counted answers" below).
 - `400` if more than 60 minutes (+ 2 minutes grace) have passed since start: the
   exam is closed, but not scored. Its answers given within the time limit still
   count in statistics as usual (see "Counted answers" below). `409` if already
   submitted, `403` if it belongs to another user, `404` if it doesn't exist.
+- `passed` is `true` only when the exam has exactly 70 questions and at least
+  60 are correct (see `ExamScoring` in the backend). The frontend shows
+  "Godkänt" / "Ej godkänt" based on this flag; it never repeats the numbers.
 
 Response:
 
 ```json
-{ "totalQuestions": 70, "correctAnswers": 52, "incorrectAnswers": 10, "unanswered": 8, "score": 74 }
+{ "totalQuestions": 70, "correctAnswers": 52, "incorrectAnswers": 10, "unanswered": 8, "score": 74, "passed": false }
 ```
 
 ### `POST /api/exam/{attemptId}/abandon`
@@ -178,38 +203,112 @@ the menu or the browser's back button.
   sorted by name.
 - `GET /api/admin/learners/{userId}` returns one user's progress (student or
   admin) with `userId`, `fullName`, `email`, `createdAt` and:
-- `subjectPerformances` — performance per subject, weakest first (same numbers as `/api/statistics/subjects`)
-- `mockExams` — mock exam summary (count, latest/best score, latest pass/fail), scored mock exams only
-- `lastActivityAt` — the latest answer (practice or mock exam) or mock exam submit; `null` if none
+- `subjectPerformances` — performance per subject, weakest first (same numbers as `/api/statistics/subjects`); `null` when the student has not shared this category
+- `mockExams` — mock exam summary (count, latest/best score, latest pass/fail), scored mock exams only; `null` when the student has not shared this category
+- `lastActivityAt` — the latest counted answer (practice or mock exam) or mock exam submit **among the shared categories**; `null` if there is none (including when nothing is shared)
 
 **Question note:** `correctAnswer` in `POST/PUT /api/admin/questions` must be a single letter A–D, matching the correct option's position. (Previously it was the option's text; see #155.)
 
-The `mockExams` field is a separate object so it can be filtered out per student in a future sharing feature (#125).
+## Result sharing: what course leaders see (#125)
+
+Students choose per result category whether course leaders (admins) may see
+their results. **Default: private** — both flags are `false` for new students
+and for students who existed before this feature, so nobody is shared without
+opting in.
+
+Two categories, matching what the admin endpoint actually returns:
+
+- `shareSubjectStatistics` — the per-subject performance in Learner Progress.
+  The per-subject statistics count practice answers and mock exam answers
+  together, so one flag covers both.
+- `shareMockExamResults` — the scored mock exam summary (count, latest/best
+  score, pass/fail).
+
+### `GET /api/users/me/result-sharing`
+
+Returns the caller's own choices. The owner comes from the JWT; there is no id
+in the URL or body.
+
+```json
+{ "shareSubjectStatistics": false, "shareMockExamResults": false }
+```
+
+### `PUT /api/users/me/result-sharing`
+
+```json
+{ "shareSubjectStatistics": true, "shareMockExamResults": false }
+```
+
+- Both fields are required booleans; a missing field answers `400`. The
+  response is the persisted state, which is also what the next read returns.
+- The owner is always the authenticated user, so no student can read or change
+  another student's preferences, whatever the body contains.
+- Students always see **all** of their own results (`/api/statistics/subjects`,
+  `/api/statistics/progress`, `/api/dashboard`, ...) regardless of these
+  choices; only admin reads are filtered.
+
+### How the admin response is filtered
+
+`GET /api/admin/learners/{userId}` is filtered in the backend before the
+response DTO is built:
+
+- a category the student has not shared is `null` — never an empty list or a
+  zero-filled summary that could be misread as "no performance";
+- `lastActivityAt` is derived only from shared categories, so hidden answers
+  cannot leak through a timestamp;
+- hidden categories are not read from the database at all.
+
+No other admin endpoint returns individual student results (`GET
+/api/admin/learners` is names and roles only, `GET /api/admin/stats` is
+counts). These are technical controls only; they do not by themselves
+guarantee GDPR compliance.
 
 ## Statistics: what the numbers count
 
 The statistics are calculated from the stored answers (`attempts`,
-`attempt_questions`) and the per-subject totals (`subject_stats`).
+`attempt_questions`), with one shared rule for which answers count.
 
 - **Counted answers:** every answered practice question, and every answer a
   student gave **within a mock exam's time limit** (start + 60 minutes +
   2 minutes grace) — no matter whether the exam ends as a scored result
   (submitted in time) or without one (abandon #186, late submit `400`,
-  closed by starting the next exam). Such an answer counts exactly once, no
-  matter how often or through which path the exam is ended afterwards;
-  answers given after the limit don't count, and an exam that is still open
-  counts nothing yet. Unanswered questions are not counted as answers (in a
+  closed by starting the next exam, or ended by the backend after its
+  deadline). Such an answer counts exactly once, no matter how often or
+  through which path the exam is ended afterwards; answers given after the
+  limit don't count, and an exam that is still open counts nothing yet.
+  A mock exam nobody ends (tab closed, connection lost) is ended without a
+  result by the backend once its deadline has passed: when the backend
+  starts, and then every 5 minutes while it runs. Unanswered questions are not counted as answers (in a
   scored mock exam's score they count as not correct).
 - **Per subject** (`/api/statistics/subjects`, `subjectPerformances` in
-  `/api/admin/learners/{userId}`): `percentage` = correct ÷ answered over all counted
-  answers in the subject, rounded. Only subjects with at least one answer are
-  listed. Student and admin see the same numbers.
-- **Progress over time** (`/api/statistics/progress?weeks=N`): one point per
-  week (Monday) with counted answers, oldest first; `accuracy` = correct ÷
-  answered that week, `questionsAnswered` = answers that week.
+  `/api/admin/learners/{userId}`): `mastered` counts each question whose
+  latest counted answer is correct; `total` is every question currently in
+  that subject, including unanswered questions; `answered` is the number of
+  questions in the subject answered at least once (a question answered three
+  times counts once); `percentage` is mastered ÷ total, rounded (0 when the
+  subject has no questions). Subjects with no answers are included with zero
+  mastered. Student and admin values use the same calculation.
+
+  ```json
+  { "subjectId": 3, "subjectName": "Ekologi", "mastered": 12, "total": 24, "answered": 15, "percentage": 50 }
+  ```
+- **Progress over time** (`/api/statistics/progress?weeks=N`): the last `N`
+  calendar weeks (Monday–Sunday), the current week included; `N` is 1–12
+  (default 4, values outside are clamped). Up to 4 weeks there is one point
+  per calendar day; above that one point per week, dated the week's last day
+  (the current week: today). Oldest first. `date` is the day, `mastered` is
+  the number mastered at that day's end, `total` is the current question bank
+  size, `percentage` is mastered ÷ total, rounded, and `practised` is `true`
+  when the student gave a counted answer that day (for a weekly point: that
+  week). Days without answers keep the previous state. The denominator is
+  current because the schema does not record historical bank sizes. A student
+  with no counted answers or an empty question bank gets no points.
+
+  ```json
+  { "date": "2026-11-23", "percentage": 28, "mastered": 28, "total": 100, "practised": true }
+  ```
 - **Dashboard** (`/api/dashboard`): `mockExams`, `averageScore` and
-  `bestScore` from scored mock exams; `questionsAnswered` = all counted answers
-  (practice and mock exams).
+  `bestScore` from scored mock exams.
 - **Recent activity** (`/api/dashboard/recent`): the 5 most recent scored mock
   exams, newest first. `id` is the exam's attempt id; `score` is correct ÷
   total questions, rounded.
@@ -332,6 +431,14 @@ value gives `400`.
 - `401 Unauthorized` — the JWT is missing, expired, or invalid. The frontend clears the token and redirects to `/login?expired=1`.
 - `403 Forbidden` — the user is logged in but not authorized for this endpoint. The frontend does **not** log them out.
 - `401` from `/api/auth/login` means wrong credentials, not session expiry — the frontend does not redirect.
+- **Sliding session:** a JWT is valid for 14 days. Any authenticated
+  response may include an `X-Refreshed-Token` header containing a fresh JWT,
+  valid for 14 days from that request. It is sent when the current token is
+  more than about 5.6 hours old (1/60 of the token lifetime). Clients should
+  replace their stored token with it. Users are therefore logged out
+  **about 14 days** after their last request. The backend exposes this
+  header via CORS (`Access-Control-Expose-Headers`) so the browser can read
+  it.
 
 
 ## Account Deletion (GDPR): request and response
@@ -352,6 +459,47 @@ Admin-only endpoint to delete a student account. Admin accounts cannot be delete
 
 _Used by the participant detail page (Admin → Deltagare → name). The confirmation naming
 the participant and the danger-zone styling are frontend-only._
+
+## Role changes (promote / demote): request and response
+
+### `PUT /api/admin/users/{id}/role`
+Admin-only endpoint that changes a user's role.
+
+Request body:
+```json
+{ "role": "ADMIN" }
+```
+`role` must be `"ADMIN"` or `"STUDENT"`; anything else (including a missing
+body field) is `400 Bad Request`.
+
+- **200 OK**: Success, returns the updated summary.
+  ```json
+  { "userId": 7, "fullName": "Anna Andersson", "role": "ADMIN" }
+  ```
+- **400 Bad Request**: The body is missing or the role is not `ADMIN`/`STUDENT`.
+- **401 Unauthorized**: No (valid) token.
+- **403 Forbidden**: The caller is not an administrator.
+- **404 Not Found**: The id doesn't exist.
+- **409 Conflict**: The change is refused by a business rule —
+  - the caller tries to change their **own** role,
+  - the **last administrator** would be demoted (checked under a lock, so
+    concurrent demotions cannot leave the system without an admin),
+  - the user already has the requested role.
+
+The acting administrator is taken from the token, never from the request body.
+
+**Immediate effect:** JWTs only carry identity claims, so the authority on every
+request is read from the database (`UserExistsJwtAuthenticationConverter`). A
+demoted administrator loses `/api/admin/**` access with their very next request
+— no re-login or token expiry needed — while the same token keeps working for
+regular endpoints (`GET /api/admin/...` answers `403`, `GET /api/users/me`
+still answers `200`). Promotions work the same way in reverse with a fresh
+request.
+
+_Used by the role section on the participant detail page (Admin → Deltagare →
+name): a confirmation dialog naming the participant, and a disabled button with
+an explanation for demoting yourself. The list page re-reads roles (admins
+first) the next time it is opened._
 
 ## Roles
 

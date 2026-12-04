@@ -2,17 +2,30 @@
     display: flex;
     flex-direction: column;
     gap: 2rem;
+    /* As wide as the widest card needs, no wider than a readable line; every
+       card stretches to that same width, so they line up */
+    width: fit-content;
+    max-width: var(--content-max-width);
 }
 
+/* The page's gap (.profile) separates the sections; the heading's own top
+   margin would double it. */
 .profile-section h2 {
+    margin-top: 0;
     margin-bottom: 1rem;
 }
 
 .profile-card {
     background: var(--color-surface);
+    border: 1px solid var(--color-border);
     border-radius: 12px;
     padding: 1.5rem;
-    box-shadow: 0 2px 8px rgba(0,0,0,.08);
+    box-shadow: var(--shadow-card);
+}
+
+/* The card's padding is the space above its content */
+.profile-card > :first-child {
+    margin-top: 0;
 }
 
 .profile-row {
@@ -29,36 +42,15 @@
 .profile-row span {
     flex: 0 0 140px;
     font-weight: 500;
+    color: var(--color-label);
 }
 
 .profile-row strong {
     color: var(--color-text);
-}
-
-.account-settings button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-
-    padding: 0.75rem 1.25rem;
-
-    border: none;
-    border-radius: 8px;
-
-    background: var(--color-primary);
-    color: white;
-    cursor: pointer;
-
-    font-size: 0.95rem;
-    font-weight: 600;
-
-    transition: all 0.2s ease;
-}
-
-.account-settings button:hover {
-    opacity: 0.9;
-    transform: translateY(-2px);
+    /* A long value (e.g. an email address) breaks onto the next line
+       instead of running past the card; min-width lets the flex item shrink */
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 /*
@@ -84,14 +76,11 @@ Change Password
 
 .form-group input {
     padding: 10px 12px;
-    border: 1px solid #d1d5db;
-    border-radius: 6px;
-    font-size: 14px;
 }
 
 .form-group input:focus {
     outline: none;
-    border-color: var(--color-primary);
+    border-color: var(--color-accent);
 }
 
 .change-password-actions {
@@ -101,46 +90,65 @@ Change Password
 }
 
 .password-error {
-    color: #dc2626;
+    color: var(--color-danger);
     margin: 0;
 }
 
 .password-success {
-    color: #16a34a;
+    color: var(--color-success);
     margin: 0;
 }
 
+/* The confirmation after a password change, above the button */
+.account-settings > .password-success {
+    margin-bottom: 0.75rem;
+}
+
+/*
+Result sharing
+ */
+.result-sharing-intro {
+    margin-top: 0;
+    max-width: 60ch;
+}
+
+.result-sharing-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-width: 500px;
+    margin-top: 12px;
+}
+
+.result-sharing-option {
+    font-weight: 500;
+}
+
+/* Delete account: wine background with a light red edge, like other errors */
 .danger-zone {
+    max-width: var(--content-max-width);
     margin-top: 3rem;
     padding: 1.5rem;
-    border: 1px solid #e5b4b4;
-    border-radius: 8px;
-    background: #fff6f6;
+    border: 1px solid var(--color-danger);
+    border-radius: 12px;
+    background: var(--color-danger-bg);
 }
 
 .danger-zone h2 {
-    color: #b3261e;
+    color: var(--color-danger);
     margin-top: 0;
 }
 
 .danger-warning {
-    color: #b3261e;
+    color: var(--color-danger);
     font-weight: 500;
 }
 
-.btn-danger {
-    background: #b3261e;
-    color: #fff;
-    border: none;
-    padding: 0.5rem 1rem;
-    border-radius: 4px;
-    cursor: pointer;
+/* Delete-account buttons ("Avbryt" + confirm) side by side */
+.form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1rem;
 }
 
-.btn-danger:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-}
-.form-error {
-    color: #b3261e;
-}

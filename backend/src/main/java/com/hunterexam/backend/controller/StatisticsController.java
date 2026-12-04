@@ -30,13 +30,14 @@ public class StatisticsController {
 
 
     /**
-     * Returns the authenticated user's performance for practiced subjects.
+     * Returns the authenticated user's question mastery for every subject in
+     * the bank: mastered questions ÷ questions in the subject.
      * <p>
      * The user's email is obtained from the JWT authentication context
      * so that statistics are retrieved only for the currently logged-in user.
      *
      * @param authentication authentication information from Spring Security
-     * @return subject performance data
+     * @return question mastery per subject, ordered by subject id
      */
     @GetMapping("/subjects")
     public ResponseEntity<List<SubjectPerformanceResponse>> getSubjectPerformance(
@@ -51,20 +52,23 @@ public class StatisticsController {
     }
 
     /**
-     * Returns the authenticated user's practice accuracy grouped by week,
-     * for the last {@code weeks} weeks (default 8).
+     * Returns the share of the whole question bank the user had mastered at
+     * the end of each day, for the last {@code weeks} calendar weeks, the
+     * current one included (default 4).
      *
      * @param authentication authentication info from Spring Security
-     * @param weeks          number of weeks to look back (1–52)
-     * @return weekly progress data, oldest first
+     * @param weeks          number of weeks to show (1–12; the page offers 4,
+     *                       8 and 12)
+     * @return one point per day for up to 4 weeks, otherwise one per week,
+     *         oldest first
      */
     @GetMapping("/progress")
     public ResponseEntity<List<ProgressOverTimeResponse>> getProgressOverTime(
             Authentication authentication,
-            @RequestParam(defaultValue = "8") int weeks) {
+            @RequestParam(defaultValue = "4") int weeks) {
 
         // Guard against invalid values
-        int safeWeeks = Math.max(1, Math.min(weeks, 52));
+        int safeWeeks = Math.max(1, Math.min(weeks, 12));
 
         return ResponseEntity.ok(
                 statisticsService.getProgressOverTime(

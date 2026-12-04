@@ -9,24 +9,26 @@ interface LeaveExamDialogProps {
     error?: string | null;
     // After a failed try: the confirm button becomes "Leave anyway" (#188).
     leaveAnyway?: boolean;
+    hasUnsaved?: boolean;
 }
 
 // Asks before leaving a running mock exam through the menu or the back
 // button (#186). Confirming ends the exam on the server without scoring it.
-const LeaveExamDialog = ({ onConfirm, onCancel, isLeaving = false, error, leaveAnyway = false }: LeaveExamDialogProps) => {
+const LeaveExamDialog = ({ onConfirm, onCancel, isLeaving = false, error, leaveAnyway = false, hasUnsaved = false }: LeaveExamDialogProps) => {
     const { t } = useTranslation();
 
     return (
-        <div className="exam-leave-backdrop">
-            <div className="exam-leave-dialog" role="dialog"
+        <div className="confirm-backdrop">
+            <div className="confirm-dialog" role="dialog"
                  aria-modal="true" aria-labelledby="leave-exam-title">
                 <h2 id="leave-exam-title">{t("exam.leave.title")}</h2>
                 <p>{t("exam.leave.text")}</p>
-                {error && <p role="alert" className="exam-leave-error">{error}</p>}
-                <div className="exam-leave-actions">
+                {hasUnsaved && <p role="alert">{t("exam.unsavedLeave")}</p>}
+                {error && <p role="alert" className="confirm-error">{error}</p>}
+                <div className="confirm-actions">
                     <button
                         type="button"
-                        className="next-button"
+                        className="btn btn-primary"
                         onClick={onConfirm}
                         disabled={isLeaving}
                     >
@@ -34,7 +36,7 @@ const LeaveExamDialog = ({ onConfirm, onCancel, isLeaving = false, error, leaveA
                     </button>
                     <button
                         type="button"
-                        className="previous-button"
+                        className="btn btn-secondary"
                         onClick={onCancel}
                         disabled={isLeaving}
                     >

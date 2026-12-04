@@ -227,24 +227,163 @@ describe("Exam page", () => {
         expect(await screen.findByRole("button", { name: "Lämnar in…" })).toBeDisabled();
     });
 
-    it("takes back an answer that could not be saved, and says so (#188)", async () => {
+    it("keeps a failed answer selected and marked unsaved (#224)", async () => {
         mockBackend();
         failOnce("/api/exam/attempt-1/answer", 500);
         renderExam();
         await screen.findByText("First question?");
-
         await userEvent.click(screen.getByRole("radio", { name: "B1" }));
-
-        expect(await screen.findByRole("alert")).toHaveTextContent(
-            "Svaret kunde inte sparas. Välj det igen när servern svarar."
-        );
-        expect(screen.getByRole("radio", { name: "B1" })).not.toBeChecked();
-
-        // Choosing it again works once the server answers; the message goes.
-        await userEvent.click(screen.getByRole("radio", { name: "B1" }));
-
-        await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
         expect(screen.getByRole("radio", { name: "B1" })).toBeChecked();
+        expect(await screen.findByText("Svaret \u00e4r valt men har \u00e4nnu inte sparats.")).toBeInTheDocument();
+        await act(async () => { window.dispatchEvent(new Event("online")); });
+        await waitFor(() => expect(screen.queryByText("Svaret \u00e4r valt men har \u00e4nnu inte sparats.")).not.toBeInTheDocument());
+        expect(screen.getByRole("radio", { name: "B1" })).toBeChecked();
+    });
+
+    it("synchronizes only the latest answer selected while the backend is unavailable", async () => {
+        mockBackend();
+        const normal = vi.mocked(apiClient).getMockImplementation()!;
+        let unavailable = true;
+        const serverAnswers = new Map<number, string>();
+        vi.mocked(apiClient).mockImplementation(async (url: string, options?: RequestInit) => {
+            if (url.endsWith("/answer") && unavailable) throw Object.assign(new Error("offline"), { name: "ServerUnreachableError" });
+            if (url.endsWith("/answer")) {
+                const body = JSON.parse(options!.body as string);
+                serverAnswers.set(body.questionId, body.answer);
+            }
+            return normal(url, options);
+        });
+        renderExam();
+        await screen.findByText("First question?");
+        await userEvent.click(screen.getByRole("radio", { name: "B1" }));
+        await userEvent.click(screen.getByRole("radio", { name: "C1" }));
+        expect(screen.getByRole("radio", { name: "C1" })).toBeChecked();
+        expect(await screen.findByText("Svaret \u00e4r valt men har \u00e4nnu inte sparats.")).toBeInTheDocument();
+        unavailable = false;
+        await act(async () => { window.dispatchEvent(new Event("online")); });
+        await waitFor(() => expect(screen.queryByText("Svaret är valt men har ännu inte sparats.")).not.toBeInTheDocument());
+        expect(serverAnswers.get(1)).toBe("C");
+    });
+
+    it("does not let an older in-flight response clear a newer pending answer", async () => {
+        mockBackend();
+        const normal = vi.mocked(apiClient).getMockImplementation()!;
+        let releaseFirst!: () => void;
+        const persisted: string[] = [];
+        vi.mocked(apiClient).mockImplementation(async (url: string, options?: RequestInit) => {
+            if (url.endsWith("/answer")) {
+                const answer = JSON.parse(options!.body as string).answer;
+                if (answer === "B") await new Promise<void>(resolve => { releaseFirst = resolve; });
+                persisted.push(answer);
+            }
+            return normal(url, options);
+        });
+        renderExam();
+        await userEvent.click(await screen.findByRole("radio", { name: "B1" }));
+        await userEvent.click(screen.getByRole("radio", { name: "C1" }));
+        await act(async () => { releaseFirst(); });
+        await waitFor(() => expect(screen.queryByText("Svaret \u00e4r valt men har \u00e4nnu inte sparats.")).not.toBeInTheDocument());
+        expect(screen.getByRole("radio", { name: "C1" })).toBeChecked();
+        expect(persisted.at(-1)).toBe("C");
+    });
+
+    it("shows nothing about saving while a normal save is on its way", async () => {
+        mockBackend();
+        const normal = vi.mocked(apiClient).getMockImplementation()!;
+        let releaseSave!: () => void;
+        vi.mocked(apiClient).mockImplementation(async (url: string, options?: RequestInit) => {
+            if (url.endsWith("/answer")) await new Promise<void>(resolve => { releaseSave = resolve; });
+            return normal(url, options);
+        });
+        renderExam();
+        await userEvent.click(await screen.findByRole("radio", { name: "B1" }));
+        // The save is still on its way: no "not saved" text yet.
+        expect(screen.queryByText("Svaret \u00e4r valt men har \u00e4nnu inte sparats.")).not.toBeInTheDocument();
+        await act(async () => { releaseSave(); });
+        expect(screen.queryByText("Svaret \u00e4r valt men har \u00e4nnu inte sparats.")).not.toBeInTheDocument();
+    });
+
+    it("waits for pending answers, then shows an error if they can't be saved within 2s", async () => {
+        mockBackend();
+        const normal = vi.mocked(apiClient).getMockImplementation()!;
+        let unavailable = true;
+        vi.mocked(apiClient).mockImplementation(async (url: string, options?: RequestInit) => {
+            if (url.endsWith("/answer") && unavailable) throw Object.assign(new Error("offline"), { name: "ServerUnreachableError" });
+            return normal(url, options);
+        });
+        renderExam();
+
+        await userEvent.click(await screen.findByRole("radio", { name: "B1" }));
+
+        await userEvent.click(screen.getByRole("button", { name: "Lämna in provet" }));
+        await userEvent.click(screen.getByRole("button", { name: "Lämna in ändå" }));
+
+        // 1. It waits 2s for the sync, then shows the error
+        expect(await screen.findByRole("alert", {}, { timeout: 3000 })).toHaveTextContent(
+            "Provet kan inte lämnas in förrän alla svar har sparats."
+        );
+        expect(calledEndpoints()).not.toContain("/api/exam/submit");
+
+        // 2. When the network comes back, submitting succeeds
+        unavailable = false;
+        await userEvent.click(screen.getByRole("button", { name: "Lämna in provet" }));
+        await userEvent.click(screen.getByRole("button", { name: "Lämna in ändå" }));
+        expect(await screen.findByText("Result page")).toBeInTheDocument();
+    });
+
+    it("does NOT block hand-in if the server refuses the answer (4xx)", async () => {
+        mockBackend();
+        const normal = vi.mocked(apiClient).getMockImplementation()!;
+        vi.mocked(apiClient).mockImplementation(async (url: string, options?: RequestInit) => {
+            // Simulate a permanent server rejection (e.g. exam closed, time limit)
+            if (url.endsWith("/answer")) {
+                throw Object.assign(new Error("Time limit exceeded"), { status: 400 });
+            }
+            return normal(url, options);
+        });
+        renderExam();
+
+        await userEvent.click(await screen.findByRole("radio", { name: "B1" }));
+
+        // 1. Wait for the 400 to be processed and the blocked message to appear
+        await waitFor(async () => {
+            const alerts = await screen.findAllByRole("alert");
+            const hasBlockedMessage = alerts.some(el => /svar kunde inte sparas/i.test(el.textContent || ""));
+            expect(hasBlockedMessage).toBe(true);
+        });
+
+        // 2. Hand-in should still go through (because the answer is blocked, not pending)
+        await userEvent.click(screen.getByRole("button", { name: "Lämna in provet" }));
+        await userEvent.click(screen.getByRole("button", { name: "Lämna in ändå" }));
+
+        expect(await screen.findByText("Result page")).toBeInTheDocument();
+        expect(calledEndpoints()).toContain("/api/exam/submit");
+    });
+
+    it("keeps saving the other answers after one is refused", async () => {
+        mockBackend();
+        const normal = vi.mocked(apiClient).getMockImplementation()!;
+        let unavailable = true;
+        const serverAnswers = new Map<number, string>();
+        vi.mocked(apiClient).mockImplementation(async (url: string, options?: RequestInit) => {
+            if (url.endsWith("/answer")) {
+                if (unavailable) throw Object.assign(new Error("offline"), { name: "ServerUnreachableError" });
+                const body = JSON.parse(options!.body as string);
+                if (body.questionId === 1) throw Object.assign(new Error("Refused"), { status: 400 });
+                serverAnswers.set(body.questionId, body.answer);
+            }
+            return normal(url, options);
+        });
+        renderExam();
+        // Both answers wait in the queue while the server is down.
+        await userEvent.click(await screen.findByRole("radio", { name: "B1" }));
+        await userEvent.click(screen.getByRole("button", { name: "Nästa" }));
+        await userEvent.click(screen.getByRole("radio", { name: "C2" }));
+        unavailable = false;
+        await act(async () => { window.dispatchEvent(new Event("online")); });
+        // The first is refused; the second is still saved.
+        await waitFor(() => expect(serverAnswers.get(2)).toBe("C"));
+        expect(await screen.findByText("1 svar kunde inte sparas.")).toBeInTheDocument();
     });
 
     it("shows an error message when the exam cannot be loaded", async () => {
@@ -307,6 +446,48 @@ describe("Exam page", () => {
 
         const body = JSON.parse(submitCall![1]!.body as string);
         expect(body).toEqual({ attemptId: "attempt-1" });
+    });
+
+    it("hands in at 0:00 as soon as the unsaved answers are saved", async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        mockBackend();
+        const normal = vi.mocked(apiClient).getMockImplementation()!;
+        let unavailable = true;
+        vi.mocked(apiClient).mockImplementation(async (url: string, options?: RequestInit) => {
+            if (url.endsWith("/answer") && unavailable) throw Object.assign(new Error("offline"), { name: "ServerUnreachableError" });
+            return normal(url, options);
+        });
+        renderExam();
+        await userEvent.click(await screen.findByRole("radio", { name: "B1" }));
+
+        await act(async () => { await vi.advanceTimersByTimeAsync(60 * 60 * 1000); });
+        // Time is up, but the answer isn't saved: no hand-in yet.
+        expect(calledEndpoints()).not.toContain("/api/exam/submit");
+        expect(screen.getByText("Tiden är slut. Provet lämnas in så snart dina svar har sparats.")).toBeInTheDocument();
+
+        unavailable = false;
+        await act(async () => { window.dispatchEvent(new Event("online")); });
+        expect(await screen.findByText("Result page")).toBeInTheDocument();
+        expect(calledEndpoints()).toContain("/api/exam/submit");
+    });
+
+    it("hands in anyway when the answers still can't be saved after the wait at 0:00", async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        mockBackend();
+        const normal = vi.mocked(apiClient).getMockImplementation()!;
+        vi.mocked(apiClient).mockImplementation(async (url: string, options?: RequestInit) => {
+            if (url.endsWith("/answer")) throw Object.assign(new Error("offline"), { name: "ServerUnreachableError" });
+            return normal(url, options);
+        });
+        renderExam();
+        await userEvent.click(await screen.findByRole("radio", { name: "B1" }));
+
+        // Two steps: the 90 s wait only starts once the page has reached 0:00.
+        await act(async () => { await vi.advanceTimersByTimeAsync(60 * 60 * 1000); });
+        expect(calledEndpoints()).not.toContain("/api/exam/submit");
+        await act(async () => { await vi.advanceTimersByTimeAsync(90 * 1000); });
+        expect(await screen.findByText("Result page")).toBeInTheDocument();
+        expect(calledEndpoints()).toContain("/api/exam/submit");
     });
 
     it("shows a clear message when there are too few questions (409 conflict)", async () => {

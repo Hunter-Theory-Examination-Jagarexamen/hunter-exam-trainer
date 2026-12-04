@@ -2,7 +2,6 @@
 
 .question-bank {
     width: 100%;
-    max-width: 1000px;
     overflow-wrap: anywhere;
 }
 
@@ -13,16 +12,17 @@
     margin: 1rem 0;
 }
 
-.question-bank-field input,
+.question-bank-field input:not([type="radio"]),
 .question-bank-field textarea,
 .question-bank-field select {
     box-sizing: border-box;
     width: 100%;
     min-width: 0;
     padding: 0.75rem;
-    border: 1px solid var(--color-border);
+    border: 1px solid var(--color-field-border);
     border-radius: 8px;
-    background: var(--color-surface);
+    background: var(--color-field-bg);
+    box-shadow: var(--shadow-field);
     color: var(--color-text);
     font: inherit;
 }
@@ -30,6 +30,48 @@
 .question-bank-list {
     display: grid;
     gap: 1rem;
+}
+
+/* Cards in the admin lists: content from the top with even spacing,
+   instead of spread out over the card's minimum height */
+.question-bank-list .card {
+    justify-content: flex-start;
+    gap: 0.5rem;
+    min-height: 0;
+}
+
+.question-bank-list .card p {
+    margin: 0;
+}
+
+.question-bank-list .card .question-bank-actions {
+    margin: 0.5rem 0 0;
+}
+
+/* A subject's name and question count on a black name plate, so they
+   stand out from the green card */
+.admin-card-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding: 0.6rem 1rem;
+    background: var(--color-field-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+}
+
+.admin-card-header .card-title {
+    margin: 0;
+    color: var(--color-heading);
+}
+
+/* The count in brass, next to the name */
+.admin-card-count {
+    color: var(--color-accent);
+    font-size: 0.9rem;
+    white-space: nowrap;
 }
 
 .question-bank-list ol {
@@ -49,32 +91,11 @@
     margin-top: 1rem;
 }
 
-.question-bank-pagination button,
-.question-bank-actions button {
-    padding: 0.75rem 1rem;
-    border: none;
-    border-radius: 8px;
-    background: var(--color-primary);
-    color: white;
-    font: inherit;
-    cursor: pointer;
-}
-
-.question-bank-pagination button:disabled,
-.question-bank-actions button:disabled {
-    opacity: 0.5;
-    cursor: default;
-}
-
 .question-bank-actions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem;
     margin: 1rem 0;
-}
-
-.question-bank-actions .question-delete {
-    background: var(--color-danger);
 }
 
 .question-editor, .question-delete-confirmation {
@@ -87,26 +108,21 @@
     padding: 0;
 }
 
+/* "Ta bort bild": keep its own width instead of stretching across the field */
+.question-bank-field .btn {
+    align-self: flex-start;
+}
+
 .question-bank-field textarea {
     min-height: 5rem;
     resize: vertical;
-}
-
-.question-correct-option {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-}
-
-.question-correct-option input {
-    width: auto;
 }
 
 .mock-exam-summary {
     margin: 1rem 0;
     padding: 0.75rem 1rem;
     border-radius: 8px;
-    background: var(--color-background);
+    background: var(--color-field-bg);   /* an inset panel inside the card */
 }
 
 .mock-exam-line {
@@ -114,12 +130,12 @@
 }
 
 .mock-exam-pass {
-    color: var(--color-primary);
+    color: var(--color-success);
     font-weight: 600;
 }
 
 .mock-exam-fail {
-    color: var(--color-danger, #e53e3e);
+    color: var(--color-danger);
     font-weight: 600;
 }
 
@@ -129,77 +145,13 @@
     font-style: italic;
 }
 
-/* Admin overview cards (/admin) */
-.admin-overview {
-    width: 100%;
-    max-width: 1000px;
-}
-
-.admin-overview-cards {
-    list-style: none;
-    margin: 1.5rem 0 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 1.5rem;
-}
-
-/* Reuses .card (card.css, imported above) so the cards match the dashboard ones. */
-.admin-overview-card {
-    box-sizing: border-box;
-    min-height: 170px;
-    padding: 1.5rem;
-    gap: 0.75rem;
-    color: var(--color-text);
-    text-decoration: none;
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
-}
-
-.admin-overview-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
-}
-
-.admin-overview-card:focus-visible {
-    outline: 2px solid var(--color-primary);
-    outline-offset: 2px;
-}
-
-.admin-overview-card .card-title {
-    margin-top: 0;
-    margin-bottom: 0;
-}
-
-.admin-overview-card-count {
-    font-size: 2.5rem;
-    font-weight: 700;
-    line-height: 1;
-    color: var(--color-primary);
-    text-align: left;
-}
-
-.admin-overview-card-caption {
-    color: var(--color-text-muted);
-    font-size: 0.9rem;
-}
-
-@media (max-width: 768px) {
-    .admin-overview-cards {
-        grid-template-columns: 1fr;
-        gap: 1rem;
-    }
-
-    .admin-overview-card {
-        min-height: 140px;
-        padding: 1.25rem;
-    }
-}
-
 /* A question opened from a link (e.g. a feedback report) */
 .question-bank-list .card.question-bank-linked {
-    outline: 3px solid var(--color-primary);
+    outline: 3px solid var(--color-accent);
     outline-offset: 2px;
-    scroll-margin-top: 1rem;
+    /* Scrolled to just below the pinned admin tabs (at least 52 px tall,
+       see .admin-tab) and, on a phone, the header above them. */
+    scroll-margin-top: calc(var(--sticky-top) + 52px + 1rem);
 }
 
 /* /admin/learners: names in two groups (admins, students) */
@@ -209,7 +161,6 @@
     border-radius: 12px;
     padding: 1rem 1.5rem;
     margin-bottom: 1rem;
-    max-width: 40rem;
 }
 
 .learner-group h2 {
@@ -221,14 +172,175 @@
     list-style: none;
     margin: 0;
     padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
 }
 
-.learner-list li:not(:last-child) {
+/* Each name is a framed row, big enough to tap on a phone */
+.learner-list a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-field-bg);
+    color: var(--color-text);
+    font-size: 1.05rem;
+    text-decoration: none;
+}
+
+.learner-list a:hover,
+.learner-list a:focus-visible {
+    border-color: var(--color-accent);
+    color: var(--color-link-hover);
+}
+
+/* Learner detail: promote / demote a participant's role */
+.role-change {
+    margin-top: 2rem;
+    padding: 1.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: var(--color-surface);
+}
+
+.role-change h2 {
+    margin-top: 0;
+    font-size: 1.1rem;
+}
+
+.role-change-note {
+    margin: 0.5rem 0 0;
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+}
+
+/* Confirmation after a role change or account deletion */
+.success-banner {
+    margin: 1rem 0;
+    padding: 0.6rem 1rem;
+    border: 1px solid var(--color-success);
+    border-radius: 8px;
+    background: var(--color-success-bg);
+    color: var(--color-text);
+    font-weight: 500;
+}
+
+/* =========================
+   Admin pages: readable cards
+   ========================= */
+
+/* Card headings on a black name plate, so they stand out from the green card */
+.main-content[data-section="admin"] :is(.card-title, .learner-group h2, .role-change h2),
+.admin-feedback-meta {
+    margin: 0 0 0.5rem;
+    padding: 0.6rem 1rem;
+    background: var(--color-field-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+}
+
+/* The subject cards already have a plate around name + count */
+.main-content[data-section="admin"] .admin-card-header .card-title {
+    margin: 0;
+    padding: 0;
+    background: none;
+    border: none;
+}
+
+/* Every admin page (the element after the tabs) stops at the readable width,
+   so all its cards and status messages line up on every admin page */
+.main-content[data-section="admin"] > :not(.admin-tabs) {
+    max-width: var(--content-max-width);
+}
+
+/* The learner's e-mail under the name: brass, so it doesn't fade into the page */
+.main-content[data-section="admin"] .statistics h1 + p {
+    color: var(--color-label);
+    font-size: 1.1rem;
+}
+
+/* Tabs between the admin pages, above every admin page: a strip joined to
+   the header and the sidebar, in their dark lacquer with the same thin brass
+   line under it. Pinned at the top while the page scrolls (the app header
+   scrolls away). The negative margins undo .main-content's padding
+   (layout.css: 2rem, 1rem on a phone); the padding keeps the tabs in line
+   with the page's content. */
+.admin-tabs {
+    position: sticky;
+    top: var(--sticky-top);    /* under the header on a phone */
+    z-index: 5;
+    display: flex;
+    margin: -2rem -2rem 1.5rem;
+    padding: 0 2rem;
+    overflow-x: auto;          /* scrolls sideways if it ever doesn't fit */
+    background: var(--color-lacquer-dark);
     border-bottom: 1px solid var(--color-border);
 }
 
-.learner-list a {
-    display: block;
-    padding: 0.6rem 0;
-    color: var(--color-primary);
+.admin-tab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 52px;          /* tap target: at least 44 px */
+    padding: 0 0.9rem;
+    white-space: nowrap;
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.admin-tab:hover {
+    color: var(--color-accent);
+}
+
+.admin-tab:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+}
+
+/* The current page, in the admin colour with a brass line under it */
+.admin-tab.active {
+    background: var(--color-section-admin);
+    box-shadow: inset 0 -3px 0 var(--color-accent);
+}
+
+/* Unhandled feedback on the Feedback tab: brass, like the counts on admin cards */
+.admin-tab-count {
+    min-width: 1.4rem;
+    padding: 0.05rem 0.4rem;
+    border-radius: 999px;
+    background: var(--color-accent);
+    color: var(--color-lacquer-dark);
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+/* Phone: four equal tabs across the whole width, icon above the label, like
+   an app's tab bar; the count sits beside the icon */
+@media (max-width: 768px) {
+    .admin-tabs {
+        margin: -1rem -1rem 1rem;
+        padding: 0;
+    }
+
+    .admin-tab {
+        flex: 1 1 0;
+        min-width: 0;
+        flex-direction: column;
+        justify-content: center;
+        gap: 0.15rem;
+        padding: 0.4rem 0.25rem;
+        font-size: 0.85rem;
+    }
+
+    .admin-tab-count {
+        position: absolute;
+        top: 0.3rem;
+        left: calc(50% + 0.6rem);
+        font-size: 0.7rem;
+    }
 }

@@ -33,6 +33,11 @@ const SubjectQuestions = ({subjectId, subjects, onCountChange, onBusyChange, onS
     const [success, setSuccess] = useState("");
     const pending = useRef(false);
     const addButton = useRef<HTMLButtonElement>(null);
+    // The linked question and its callback as they were when this list mounted
+    // (it mounts again for every subject): used once, after the first load, so
+    // they must not make the load below run again.
+    const openOnLoadRef = useRef(openOnLoad);
+    const onOpenedOnLoadRef = useRef(onOpenedOnLoad);
     // The question a link pointed to: scrolled to and highlighted (not opened for editing).
     const [linkedId, setLinkedId] = useState<number | null>(null);
 
@@ -99,15 +104,16 @@ const SubjectQuestions = ({subjectId, subjects, onCountChange, onBusyChange, onS
 
     useEffect(() => {
         let active = true;
-        apiClient(`/api/admin/questions?subjectId=${subjectId}`).then((data: Question[]) => {
+        apiClient<Question[]>(`/api/admin/questions?subjectId=${subjectId}`).then((data) => {
             if (active) {
                 setQuestions(data);
                 setIsLoading(false);
-                const index = openOnLoad ? data.findIndex(question => question.id === openOnLoad) : -1;
+                const linked = openOnLoadRef.current;
+                const index = linked ? data.findIndex(question => question.id === linked) : -1;
                 if (index >= 0) {
                     setPage(Math.floor(index / PAGE_SIZE) + 1);   // the page the question is on
                     setLinkedId(data[index].id);
-                    onOpenedOnLoad?.();
+                    onOpenedOnLoadRef.current?.();
                 }
             }
         }).catch(() => {
@@ -117,7 +123,7 @@ const SubjectQuestions = ({subjectId, subjects, onCountChange, onBusyChange, onS
             }
         });
         return () => { active = false; };
-    }, [subjectId]);
+    }, [subjectId, t]);
 
     if (isLoading) return <p role="status">{t("questionBank.loadingQuestions")}</p>;
     if (error) return <p role="alert">{error}</p>;
@@ -133,7 +139,7 @@ const SubjectQuestions = ({subjectId, subjects, onCountChange, onBusyChange, onS
 
     return <>
         <div className="question-bank-actions">
-            <button ref={addButton} type="button" disabled={editor !== null || deleting !== null}
+            <button ref={addButton} type="button" className="btn btn-primary" disabled={editor !== null || deleting !== null}
                 onClick={() => { setSuccess(""); setEditor("create"); onBusyChange(true); }}>{t("questionBank.addQuestion")}</button>
         </div>
         {success && <p role="status">{success}</p>}
@@ -145,10 +151,10 @@ const SubjectQuestions = ({subjectId, subjects, onCountChange, onBusyChange, onS
             <p>{t("questionBank.deleteWarning")}</p>
             {deleteError && <p role="alert">{deleteError}</p>}
             <div className="question-bank-actions">
-                <button autoFocus type="button" disabled={submitting} onClick={() => {
+                <button autoFocus type="button" className="btn btn-secondary" disabled={submitting} onClick={() => {
                     setDeleting(null); onBusyChange(false);
                 }}>{t("questionBank.cancelDeletion")}</button>
-                <button type="button" className="question-delete" disabled={submitting} onClick={confirmDelete}>
+                <button type="button" className="btn btn-danger" disabled={submitting} onClick={confirmDelete}>
                     {submitting ? t("questionBank.deleting") : t("questionBank.confirmDeletion")}</button>
             </div>
         </section>}
@@ -175,9 +181,9 @@ const SubjectQuestions = ({subjectId, subjects, onCountChange, onBusyChange, onS
                     <p><strong>{t("questionBank.correctAnswer")}</strong> {question.correctAnswer}</p>
                     {question.explanation && <p><strong>{t("questionBank.explanation")}</strong> {question.explanation}</p>}
                     <div className="question-bank-actions">
-                        <button type="button" aria-label={t("questionBank.editAria", {id: question.id})} disabled={editor !== null || deleting !== null}
+                        <button type="button" className="btn btn-secondary" aria-label={t("questionBank.editAria", {id: question.id})} disabled={editor !== null || deleting !== null}
                             onClick={() => { setSuccess(""); setEditor(question); onBusyChange(true); }}>{t("questionBank.edit")}</button>
-                        <button type="button" className="question-delete" aria-label={t("questionBank.deleteAria", {id: question.id})}
+                        <button type="button" className="btn btn-danger" aria-label={t("questionBank.deleteAria", {id: question.id})}
                             disabled={editor !== null || deleting !== null} onClick={() => {
                                 setSuccess(""); setDeleteError(""); setDeleting(question);
                                 onBusyChange(true);
@@ -187,9 +193,9 @@ const SubjectQuestions = ({subjectId, subjects, onCountChange, onBusyChange, onS
             ))}
         </div>
         {pageCount > 1 && <nav className="question-bank-pagination" aria-label={t("questionBank.pagesAria")}>
-            <button type="button" disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)}>{t("questionBank.previous")}</button>
+            <button type="button" className="btn btn-secondary" disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)}>{t("questionBank.previous")}</button>
             <span>{t("questionBank.page", {current: currentPage, total: pageCount})}</span>
-            <button type="button" disabled={currentPage === pageCount} onClick={() => setPage(currentPage + 1)}>{t("questionBank.next")}</button>
+            <button type="button" className="btn btn-primary" disabled={currentPage === pageCount} onClick={() => setPage(currentPage + 1)}>{t("questionBank.next")}</button>
         </nav>}
     </>;
 };
@@ -205,22 +211,26 @@ const QuestionBank = () => {
     // ?question=12 (e.g. from a feedback report) shows question 12: its subject, its page, highlighted.
     const [searchParams, setSearchParams] = useSearchParams();
     const [openOnLoad, setOpenOnLoad] = useState<number | null>(() => Number(searchParams.get("question")) || null);
+    // The link's question as the page opened: the subjects load below uses it
+    // once; openOnLoad itself is cleared afterwards, which must not reload.
+    const linkedOnStartRef = useRef(openOnLoad);
     const [linkError, setLinkError] = useState("");
 
     useEffect(() => {
         let active = true;
-        apiClient("/api/subjects").then(async (data: Subject[]) => {
+        apiClient<Subject[]>("/api/subjects").then(async (data) => {
             // For a linked question, start in its subject; otherwise in the first one.
             let startSubject = data[0]?.id ?? null;
-            if (openOnLoad) {
+            const linkedId = linkedOnStartRef.current;
+            if (linkedId) {
                 try {
-                    const linked: Question = await apiClient(`/api/admin/questions/${openOnLoad}`);
+                    const linked: Question = await apiClient(`/api/admin/questions/${linkedId}`);
                     startSubject = linked.subject.id;
                 } catch (failure: unknown) {
                     if (active) {
                         setLinkError(t(errorStatus(failure) === 404
                             ? "questionBank.linkedQuestionNotFound"
-                            : "questionBank.linkedQuestionFailed", {id: openOnLoad}));
+                            : "questionBank.linkedQuestionFailed", {id: linkedId}));
                         setOpenOnLoad(null);
                     }
                 }
@@ -237,7 +247,7 @@ const QuestionBank = () => {
             }
         });
         return () => { active = false; };
-    }, []);
+    }, [t]);
 
     return <div className="question-bank">
         <PageTitle title={t("questionBank.title")} subtitle={t("questionBank.subtitle")} />

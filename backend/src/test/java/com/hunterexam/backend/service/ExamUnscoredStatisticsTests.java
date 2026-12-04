@@ -12,7 +12,6 @@ import com.hunterexam.backend.entity.AttemptType;
 import com.hunterexam.backend.entity.Question;
 import com.hunterexam.backend.entity.Role;
 import com.hunterexam.backend.entity.Subject;
-import com.hunterexam.backend.entity.SubjectStats;
 import com.hunterexam.backend.entity.User;
 import com.hunterexam.backend.exception.ConflictException;
 import com.hunterexam.backend.exception.ExamTimeLimitExceededException;
@@ -20,8 +19,8 @@ import com.hunterexam.backend.repository.AttemptQuestionRepository;
 import com.hunterexam.backend.repository.AttemptRepository;
 import com.hunterexam.backend.repository.QuestionRepository;
 import com.hunterexam.backend.repository.SubjectRepository;
-import com.hunterexam.backend.repository.SubjectStatsRepository;
 import com.hunterexam.backend.repository.UserRepository;
+import com.hunterexam.backend.repository.projection.CountedAnswer;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -31,7 +30,10 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.DayOfWeek;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.temporal.TemporalAdjusters;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -60,7 +62,6 @@ class ExamUnscoredStatisticsTests {
     @Autowired private QuestionRepository questions;
     @Autowired private AttemptRepository attempts;
     @Autowired private AttemptQuestionRepository attemptQuestions;
-    @Autowired private SubjectStatsRepository subjectStats;
     @Autowired private PasswordEncoder passwordEncoder;
     @Autowired private EntityManager entityManager;
 
@@ -90,6 +91,10 @@ class ExamUnscoredStatisticsTests {
         user.setPassword(passwordEncoder.encode("secret123"));
         user.setRole(Role.STUDENT);
         user.setCreatedAt(LocalDateTime.now());
+        // This class checks how results are counted, not whether they are
+        // shared, so the student shares both categories (#125).
+        user.setShareSubjectStatistics(true);
+        user.setShareMockExamResults(true);
         return users.saveAndFlush(user);
     }
 
@@ -135,9 +140,6 @@ class ExamUnscoredStatisticsTests {
             }
             attemptQuestions.saveAndFlush(row);
         }
-        if (!subjectStats.existsByUserAndSubject(student, subject)) {
-            subjectStats.saveAndFlush(new SubjectStats(student, subject));
-        }
         return exam;
     }
 
@@ -148,24 +150,16 @@ class ExamUnscoredStatisticsTests {
     }
 
     /**
-     * The student's totals in the subject used by these tests, read as a
-     * later request would see them: the totals are updated with a bulk
-     * UPDATE that skips the persistence context, so flush the pending
-     * entity writes and clear the session first — otherwise a managed
-     * {@link SubjectStats} still holds its pre-update state.
+     * The student's counted answers, as the statistics read them, after
+     * flushing pending writes and clearing the session so the query sees
+     * what a later request would see.
      */
     private Totals totals() {
         entityManager.flush();
         entityManager.clear();
-        List<Object[]> rows = entityManager.createQuery(
-                        "SELECT s.answered, s.correct FROM SubjectStats s"
-                                + " WHERE s.user.id = :userId AND s.subject.id = :subjectId",
-                        Object[].class)
-                .setParameter("userId", student.getId())
-                .setParameter("subjectId", subject.getId())
-                .getResultList();
-        assertThat(rows).hasSize(1);
-        return new Totals((Long) rows.getFirst()[0], (Long) rows.getFirst()[1]);
+        List<CountedAnswer> counted = attemptQuestions.findCountedAnswers(student);
+        return new Totals(counted.size(),
+                counted.stream().filter(CountedAnswer::isCorrect).count());
     }
 
     private record Totals(long answered, long correct) {}
@@ -238,10 +232,17 @@ class ExamUnscoredStatisticsTests {
         assertThat(totals.answered()).isEqualTo(2);
         assertThat(totals.correct()).isEqualTo(1);
 
-        // Visible in the student's per-subject Statistics: 1 of 2 = 50 %.
+        // Visible in the student's per-subject Statistics: 1 of the subject's
+        // questions mastered (the right one, the wrong one is not).
         List<SubjectPerformanceResponse> rows = statisticsService.getSubjectPerformance(EMAIL);
-        assertThat(rows).hasSize(1);
-        assertThat(rows.getFirst().getPercentage()).isEqualTo(50);
+        SubjectPerformanceResponse windowRow = rows.stream()
+                .filter(row -> row.getSubjectId().equals(subject.getId()))
+                .findFirst()
+                .orElseThrow();
+        assertThat(windowRow.getMastered()).isEqualTo(1);
+        assertThat(windowRow.getAnswered()).isEqualTo(2);
+        assertThat(windowRow.getPercentage())
+                .isEqualTo(Math.round(100.0 / windowRow.getTotal()));
     }
 
     @Test
@@ -286,9 +287,17 @@ class ExamUnscoredStatisticsTests {
 
         LearnerProgressResponse progress = adminService.getLearnerProgress(student.getId());
 
-        // Per-subject performance: 1 of 2 correct = 50 %, like any other answer.
-        assertThat(progress.subjectPerformances()).hasSize(1);
-        assertThat(progress.subjectPerformances().getFirst().getPercentage()).isEqualTo(50);
+        // Per-subject performance: 1 of the subject's questions mastered, like
+        // any other counted answer — same numbers as the student's own page.
+        assertThat(progress.subjectPerformances()).isNotEmpty();
+        SubjectPerformanceResponse windowRow = progress.subjectPerformances().stream()
+                .filter(row -> row.getSubjectId().equals(subject.getId()))
+                .findFirst()
+                .orElseThrow();
+        assertThat(windowRow.getMastered()).isEqualTo(1);
+        assertThat(windowRow.getAnswered()).isEqualTo(2);
+        assertThat(windowRow.getPercentage())
+                .isEqualTo(Math.round(100.0 / windowRow.getTotal()));
         // ...but the exam itself is not one of the scored mock exams.
         assertThat(progress.mockExams().count()).isZero();
         assertThat(progress.mockExams().latestScore()).isNull();
@@ -309,11 +318,25 @@ class ExamUnscoredStatisticsTests {
         assertThat(totals.answered()).isEqualTo(1);
         assertThat(totals.correct()).isEqualTo(1);
 
-        List<ProgressOverTimeResponse> weeks = statisticsService.getProgressOverTime(EMAIL, 4);
+        List<ProgressOverTimeResponse> points = statisticsService.getProgressOverTime(EMAIL, 4);
 
-        assertThat(weeks).hasSize(1);
-        assertThat(weeks.getFirst().questionsAnswered()).isEqualTo(1);
-        assertThat(weeks.getFirst().accuracy()).isEqualTo(100);
+        // One point per day of the last 4 calendar weeks, this one included.
+        LocalDate from = LocalDate.now()
+                .with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+                .minusWeeks(3);
+        assertThat(points)
+                .hasSize((int) from.datesUntil(LocalDate.now().plusDays(1)).count());
+
+        // The only eligible answer was given today: every earlier day has
+        // nothing mastered yet, and today shows the one mastered question out
+        // of the whole bank.
+        assertThat(points.subList(0, points.size() - 1))
+                .allMatch(point -> point.mastered() == 0);
+        ProgressOverTimeResponse today = points.getLast();
+        assertThat(today.mastered()).isEqualTo(1);
+        assertThat(today.total()).isEqualTo(questions.count());
+        assertThat(today.percentage())
+                .isEqualTo(Math.round(100.0 / today.total()));
     }
 
     // ----- Existing scored behaviour is unchanged -----

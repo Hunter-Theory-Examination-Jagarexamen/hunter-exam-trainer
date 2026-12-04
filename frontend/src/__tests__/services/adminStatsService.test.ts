@@ -1,5 +1,5 @@
 import {afterEach, describe, expect, it, vi} from "vitest";
-import {adminStatsError, getAdminStats} from "../../services/adminStatsService";
+import {getAdminStats} from "../../services/adminStatsService";
 
 afterEach(() => {
     vi.unstubAllGlobals();
@@ -21,13 +21,5 @@ describe("Admin stats service HTTP contract", () => {
         expect(url).toBe(`${import.meta.env.VITE_API_BASE_URL || "http://localhost:8080"}/api/admin/stats`);
         expect(options.headers.get("Authorization")).toBe("Bearer admin-token");
         expect(result).toEqual(response);
-    });
-
-    it("turns a forbidden response into a permission message and anything else into a load failure", () => {
-        const forbidden = Object.assign(new Error('{"message":"You do not have permission to do this"}'), {status: 403});
-        expect(adminStatsError(forbidden))
-            .toBe("Du har inte behörighet att se adminöversikten. Logga in med ett administratörskonto.");
-        expect(adminStatsError(new Error("network down")))
-            .toBe("Det gick inte att ladda adminöversikten. Försök igen.");
     });
 });

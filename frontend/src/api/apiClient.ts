@@ -1,4 +1,4 @@
-import { setServerStatus } from "./serverStatus";
+import { markServerStarting, setServerStatus } from "./serverStatus";
 
 export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:8080";
 
@@ -42,17 +42,15 @@ const SERVER_UNAVAILABLE_STATUSES = [502, 503, 504];
 const isAuthEndpoint = (endpoint: string): boolean =>
     endpoint.startsWith("/api/auth/") || endpoint.startsWith("/auth/");
 
-const handleSessionExpired = (): void => {
-    localStorage.removeItem("token");
-    if (!window.location.pathname.startsWith("/login")) {
-        window.location.href = "/login?expired=1";
-    }
-};
 
-const apiClient = async (
+/**
+ * The caller names the type it expects (apiClient<User>(...), or the type of
+ * the variable it assigns to); the response isn't checked against it.
+ */
+const apiClient = async <T = unknown>(
     endpoint: string,
     options: RequestInit = {}
-): Promise<any> => {
+): Promise<T> => {
 
     const token = localStorage.getItem("token");
 
@@ -72,7 +70,7 @@ const apiClient = async (
 
     const answersBefore = answerCount;
     const startingId = setTimeout(() => {
-        if (answerCount === answersBefore) setServerStatus("starting");
+        if (answerCount === answersBefore) markServerStarting();
     }, STARTING_MESSAGE_AFTER_MS);
 
     let response: Response;
@@ -84,7 +82,7 @@ const apiClient = async (
         });
     } catch {
         // fetch only throws when no answer came at all, or when we aborted it.
-        setServerStatus("unreachable");
+        markServerStarting();
         throw new ServerUnreachableError();
     } finally {
         clearTimeout(timeoutId);
@@ -92,15 +90,37 @@ const apiClient = async (
     }
 
     if (SERVER_UNAVAILABLE_STATUSES.includes(response.status)) {
-        setServerStatus("unreachable");
+        markServerStarting();
         throw new ServerUnreachableError();
     }
     answerCount++;
     setServerStatus("ok");
 
     if (response.status === 401 && !isAuthEndpoint(endpoint)) {
-        handleSessionExpired();
-        throw new ApiError("Session expired. Please log in again.", 401);
+        // Try to read the body to distinguish "account deleted" (#243) from
+        // a plain session timeout. The backend sends {"code": "..."} only
+        // for the delete case; everything else gets the normal redirect.
+        const bodyText = await response.text();
+        let isAccountDeleted = false;
+        try {
+            const body = JSON.parse(bodyText);
+            isAccountDeleted = body?.code === "ACCOUNT_DELETED";
+        } catch { /* not JSON — treat as ordinary 401 */ }
+
+        localStorage.removeItem("token");
+        if (!window.location.pathname.startsWith("/login")) {
+            window.location.href = isAccountDeleted
+                ? "/login?deleted=1"
+                : "/login?expired=1";
+        }
+        throw new ApiError(bodyText || "Unauthorized", 401);
+    }
+    // #210: the backend may return a refreshed JWT when the current one is
+    // getting old. Store it so the next request uses it. Optional chaining
+    // because a mock or a misbehaving proxy may not have a headers object.
+    const refreshedToken = response.headers?.get?.("X-Refreshed-Token");
+    if (refreshedToken) {
+        localStorage.setItem("token", refreshedToken);
     }
 
     if (!response.ok) {
@@ -112,7 +132,7 @@ const apiClient = async (
     }
 
     if (response.status === 204) {
-        return null;
+        return null as T;
     }
 
     const contentType = response.headers.get("content-type");
@@ -121,7 +141,7 @@ const apiClient = async (
         return response.json();
     }
 
-    return response.text();
+    return (await response.text()) as T;
 };
 
 export default apiClient;

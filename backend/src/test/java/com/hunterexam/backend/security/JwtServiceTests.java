@@ -45,7 +45,7 @@ class JwtServiceTests {
     }
 
     @Test
-    void tokenContainsEmailRoleAndExpiresAfterOneHour() {
+    void tokenContainsEmailRoleAndExpiresAfter14Days() {
         // Act
         String token = jwtService.generateToken("student@example.test", "STUDENT");
 
@@ -56,7 +56,7 @@ class JwtServiceTests {
         assertEquals("STUDENT", claims.get("role", String.class));
 
         long lifetimeMillis = claims.getExpiration().getTime() - claims.getIssuedAt().getTime();
-        assertEquals(60 * 60 * 1000, lifetimeMillis, 1000, "token should live for one hour");
+        assertEquals(14L * 24 * 60 * 60 * 1000, lifetimeMillis, 1000, "token should live for 14 days");
     }
 
     @Test

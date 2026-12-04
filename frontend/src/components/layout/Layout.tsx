@@ -1,5 +1,6 @@
 import Header from "./Header";
 import Sidebar from "./Sidebar";
+import { sectionForPath } from "./pageSections";
 import "../../styles/layout.css";
 import { Outlet, useLocation } from "react-router-dom";
 import { useEffect, useState } from "react";
@@ -13,18 +14,17 @@ const Layout = () => {
         user: null, isLoading: true, error: "",
     });
 
-    const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
-
     const location = useLocation();
 
-    // Auto-close the mobile nav when the route changes.
-    useEffect(() => {
-        setIsMobileNavOpen(false);
-    }, [location.pathname]);
+    // The page the mobile nav was opened on, or null when it is closed. The
+    // nav is open only while that page is shown, so changing page closes it.
+    const [navOpenOnPath, setNavOpenOnPath] = useState<string | null>(null);
+    const isMobileNavOpen = navOpenOnPath === location.pathname;
+    const closeMobileNav = () => setNavOpenOnPath(null);
 
     useEffect(() => {
         let active = true;
-        apiClient("/api/users/me").then((user: User) => {
+        apiClient<User>("/api/users/me").then((user) => {
             if (active) setCurrentUser({ user, isLoading: false, error: "" });
         }).catch(() => {
             if (active) setCurrentUser({
@@ -39,26 +39,25 @@ const Layout = () => {
     return (
         <div className="layout">
             <Header
-                user={currentUser.user}
-                onMenuToggle={() => setIsMobileNavOpen((open) => !open)}
+                onMenuToggle={() => setNavOpenOnPath(isMobileNavOpen ? null : location.pathname)}
             />
 
             <div className="layout-body">
                 <Sidebar
                     user={currentUser.user}
                     isOpen={isMobileNavOpen}
-                    onClose={() => setIsMobileNavOpen(false)}
+                    onClose={closeMobileNav}
                 />
 
                 {isMobileNavOpen && (
                     <div
                         className="sidebar-backdrop"
-                        onClick={() => setIsMobileNavOpen(false)}
+                        onClick={closeMobileNav}
                         aria-hidden="true"
                     />
                 )}
 
-                <main className="main-content">
+                <main className="main-content" data-section={sectionForPath(location.pathname)}>
                     <Outlet context={currentUser} />
                 </main>
             </div>

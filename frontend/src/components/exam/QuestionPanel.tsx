@@ -1,7 +1,9 @@
 import "../../styles/exam.css";
 import { Bookmark } from "lucide-react";
+import type { Ref } from "react";
 import { useTranslation } from "react-i18next";
 import type { ExamQuestion } from "../../types/examQuestion.ts";
+import type { AnswerSyncStatus } from "../../hooks/useExamAnswerSync";
 import QuestionImage from "../common/QuestionImage";
 
 interface QuestionPanelProps {
@@ -10,6 +12,10 @@ interface QuestionPanelProps {
     onAnswerChange: (answerId: string) => void;
     isBookmarked: boolean;
     onToggleBookmark: () => void;
+    disabled?: boolean;
+    answerStatus?: AnswerSyncStatus;
+    // The answer options, for the page's scrolling (see useQuestionScroll).
+    answersRef?: Ref<HTMLDivElement>;
 }
 
 const QuestionPanel = ({
@@ -18,6 +24,9 @@ const QuestionPanel = ({
                            onAnswerChange,
                            isBookmarked,
                            onToggleBookmark,
+                           disabled = false,
+                           answerStatus = "saved",
+                           answersRef,
                        }: QuestionPanelProps) => {
 
     const { t } = useTranslation();
@@ -56,7 +65,18 @@ const QuestionPanel = ({
                 <h3>{question.questionText}</h3>
             </div>
 
-            <div className="answer-options">
+            <div className="answer-options" ref={answersRef}>
+                {/* Show the alert ONLY if the save actually failed or was rejected */}
+                {answerStatus === "unsaved" && (
+                    <p role="status" className="exam-unsaved-status">
+                        {t("exam.unsavedAnswer")}
+                    </p>
+                )}
+                {answerStatus === "blocked" && (
+                    <p role="alert" className="exam-blocked-status">
+                        {t("exam.blockedAnswer")}
+                    </p>
+                )}
 
                 {options.map((option) => (
 
@@ -71,6 +91,7 @@ const QuestionPanel = ({
                             name={`question-${question.id}`}
                             value={option.id}
                             checked={selectedAnswer === option.id}
+                            disabled={disabled}
                             onChange={() => onAnswerChange(option.id)}
                         />
 

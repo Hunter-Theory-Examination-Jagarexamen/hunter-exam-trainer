@@ -1,5 +1,7 @@
 package com.hunterexam.backend.config;
 
+import com.hunterexam.backend.security.ApiErrorAuthenticationEntryPoint;
+import com.hunterexam.backend.security.TokenRefreshFilter;
 import com.hunterexam.backend.security.UserExistsJwtAuthenticationConverter;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
@@ -8,7 +10,6 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Lazy;
-import org.springframework.context.annotation.Primary;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -21,8 +22,6 @@ import org.springframework.security.oauth2.client.registration.InMemoryClientReg
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
-import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
-import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -42,13 +41,17 @@ public class SecurityConfig {
 
     private final OAuth2LoginSuccessHandler oAuth2LoginSuccessHandler;
     private final UserExistsJwtAuthenticationConverter userExistsJwtAuthenticationConverter;
+    private final TokenRefreshFilter tokenRefreshFilter;
 
     public SecurityConfig(
         @Lazy OAuth2LoginSuccessHandler oAuth2LoginSuccessHandler,
-        UserExistsJwtAuthenticationConverter userExistsJwtAuthenticationConverter) {
+        UserExistsJwtAuthenticationConverter userExistsJwtAuthenticationConverter,
+        TokenRefreshFilter tokenRefreshFilter) {
         this.oAuth2LoginSuccessHandler = oAuth2LoginSuccessHandler;
         this.userExistsJwtAuthenticationConverter = userExistsJwtAuthenticationConverter;
+        this.tokenRefreshFilter = tokenRefreshFilter;
     }
+
 
     /**
      * Provides the password encoder used to hash user passwords.
@@ -63,27 +66,10 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
-    /**
-     * Maps the "role" claim from a JWT into a Spring Security authority
-     * of the form {@code ROLE_<role>}.
-     * <p>
-     * Spring Security's {@code hasRole("ADMIN")} check expects an authority
-     * named {@code ROLE_ADMIN}, so the prefix is added here.
-     *
-     * @return JWT authentication converter
-     */
     @Bean
-    @Primary
-    public JwtAuthenticationConverter jwtAuthenticationConverter() {
-        JwtGrantedAuthoritiesConverter authoritiesConverter = new JwtGrantedAuthoritiesConverter();
-        authoritiesConverter.setAuthorityPrefix("ROLE_");
-        authoritiesConverter.setAuthoritiesClaimName("role");
-
-        JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
-        converter.setJwtGrantedAuthoritiesConverter(authoritiesConverter);
-        return converter;
+    public ApiErrorAuthenticationEntryPoint apiErrorAuthenticationEntryPoint() {
+        return new ApiErrorAuthenticationEntryPoint();
     }
-
     /**
      * Configures HTTP security for the application.
      * <p>
@@ -131,14 +117,16 @@ public class SecurityConfig {
                         // All other endpoints require authentication.
                         .anyRequest().authenticated()
                 )
-                // Use JWT tokens to authenticate protected requests.
-            .oauth2ResourceServer(oauth2 ->
-                oauth2.jwt(jwt ->
-                    jwt.jwtAuthenticationConverter(userExistsJwtAuthenticationConverter)
-                )
-            );
-
-
+                // Use JWT tokens to authenticate protected requests. The converter
+                // rejects tokens of deleted users and builds the authorities from the
+                // role in the database, so a role change applies from the next
+                // request on instead of waiting for the token to expire.
+            .oauth2ResourceServer(oauth2 -> oauth2
+                .authenticationEntryPoint(apiErrorAuthenticationEntryPoint())
+                .jwt(jwt -> jwt.jwtAuthenticationConverter(userExistsJwtAuthenticationConverter))
+            )
+            .addFilterAfter(tokenRefreshFilter,
+                org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter.class);
 
         // Google OAuth2 login is optional; it is only activated when the
         // corresponding environment variables are configured.
@@ -262,9 +250,22 @@ public class SecurityConfig {
                 List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
         );
         configuration.setAllowedHeaders(List.of("*"));
+        configuration.setExposedHeaders(List.of(com.hunterexam.backend.security.TokenRefreshFilter.REFRESH_HEADER));
         configuration.setAllowCredentials(true);
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);
         return source;
+    }
+
+    /**
+     * Prevents Spring Boot from registering TokenRefreshFilter globally as a
+     * servlet filter (#268). We only want it to run inside the SecurityFilterChain.
+     */
+    @Bean
+    public org.springframework.boot.web.servlet.FilterRegistrationBean<TokenRefreshFilter> tokenRefreshFilterRegistration(
+        TokenRefreshFilter filter) {
+        var registration = new org.springframework.boot.web.servlet.FilterRegistrationBean<>(filter);
+        registration.setEnabled(false);
+        return registration;
     }
 }

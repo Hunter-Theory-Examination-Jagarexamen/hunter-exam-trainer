@@ -5,7 +5,6 @@ import com.hunterexam.backend.dto.RecentActivityResponse;
 import com.hunterexam.backend.entity.User;
 import com.hunterexam.backend.exception.NotFoundException;
 import com.hunterexam.backend.repository.AttemptQuestionRepository;
-import com.hunterexam.backend.repository.SubjectStatsRepository;
 import com.hunterexam.backend.repository.UserRepository;
 import com.hunterexam.backend.repository.projection.MockExamScore;
 import org.junit.jupiter.api.BeforeEach;
@@ -35,7 +34,6 @@ class DashboardServiceTests {
 
     @Mock UserRepository userRepository;
     @Mock AttemptQuestionRepository attemptQuestionRepository;
-    @Mock SubjectStatsRepository subjectStatsRepository;
 
     private DashboardService dashboardService;
     private User user;
@@ -43,7 +41,7 @@ class DashboardServiceTests {
 
     @BeforeEach
     void setUp() {
-        dashboardService = new DashboardService(userRepository, attemptQuestionRepository, subjectStatsRepository);
+        dashboardService = new DashboardService(userRepository, attemptQuestionRepository);
         user = new User();
         user.setId(1L);
         user.setEmail(EMAIL);
@@ -55,38 +53,19 @@ class DashboardServiceTests {
     }
 
     @Test
-    void cardsCountScoredExamsAndEveryAnsweredQuestion() {
-        // Arrange: two scored exams (63/70 = 90 %, 49/70 = 70 %), and 340 answered
-        // questions in total (practice + the exams), from SubjectStats
+    void cardsCountScoredExams() {
+        // Arrange: two scored exams (63/70 = 90 %, 49/70 = 70 %)
         when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
         when(attemptQuestionRepository.findScoredMockExams(List.of(user)))
                 .thenReturn(List.of(exam(2, 63, 1), exam(1, 49, 3)));
-        when(subjectStatsRepository.countAnsweredByUser(user)).thenReturn(340L);
 
         // Act
         DashboardResponse cards = dashboardService.getDashboard(EMAIL);
 
         // Assert
         assertEquals(2, cards.getMockExams());
-        assertEquals(340, cards.getQuestionsAnswered());
         assertEquals(80, cards.getAverageScore());
         assertEquals(90, cards.getBestScore());
-    }
-
-    @Test
-    void practiceOnlyStudentSeesAnsweredQuestionsButNoExamFigures() {
-        // Arrange: the bug from #180: 200 practice answers used to show as 0
-        when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
-        when(subjectStatsRepository.countAnsweredByUser(user)).thenReturn(200L);
-
-        // Act (findScoredMockExams isn't stubbed, so the mock returns an empty list)
-        DashboardResponse cards = dashboardService.getDashboard(EMAIL);
-
-        // Assert
-        assertEquals(0, cards.getMockExams());
-        assertEquals(200, cards.getQuestionsAnswered());
-        assertEquals(0, cards.getAverageScore());
-        assertEquals(0, cards.getBestScore());
     }
 
     @Test
@@ -96,7 +75,6 @@ class DashboardServiceTests {
         DashboardResponse cards = dashboardService.getDashboard(EMAIL);
 
         assertEquals(0, cards.getMockExams());
-        assertEquals(0, cards.getQuestionsAnswered());
         assertEquals(0, cards.getAverageScore());
         assertEquals(0, cards.getBestScore());
     }

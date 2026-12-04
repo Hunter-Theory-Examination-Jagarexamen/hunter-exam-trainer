@@ -1,8 +1,8 @@
 .header {
     height: 75px;
-    background: var(--color-surface);
-    border-bottom: 1px solid var(--color-border);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    background: var(--color-lacquer-dark);
+    border-bottom: 1px solid var(--color-border);   /* thin brass line */
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
 
     display: flex;
     justify-content: space-between;
@@ -19,18 +19,15 @@
 
 .header-left h1 {
     font-size: 1.4rem;
-    font-weight: 600;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    margin: 0;
 }
 
-.header-right {
-    font-size: 0.95rem;
-}
-
+/* The brass stag from the login page, straight on the lacquer (transparent background) */
 .header-logo {
-    height: 30px;
+    height: 40px;
     width: auto;
-    border: solid 2px darkslategrey;
-    border-radius: 20px;
 }
 
 /* =========================
@@ -41,14 +38,14 @@
     display: none;
     border: none;
     background: transparent;
-    color: var(--color-text, #333);
+    color: var(--color-accent);
     cursor: pointer;
     padding: 0.5rem;
     margin-right: 0.25rem;
 }
 
 .menu-toggle:hover {
-    color: var(--color-primary);
+    color: var(--color-link-hover);
 }
 
 /* =========================
@@ -57,9 +54,20 @@
 
 @media (max-width: 768px) {
 
+    /* Pinned at the top, so the menu button is always in reach */
     .header {
-        height: 64px;
+        position: sticky;
+        top: 0;
+        z-index: 50;           /* above the page, below the open menu (sidebar.css) */
+        height: var(--sticky-top);
         padding: 0 1rem;
+    }
+
+    /* While the server banner shows, the banner stays pinned at the top
+       instead, and the header scrolls with the page (both pinned would
+       overlap). :has() = "a body that contains a banner". */
+    body:has(.server-status-banner) .header {
+        position: static;
     }
 
     .header-left {
@@ -75,13 +83,8 @@
         text-overflow: ellipsis;
     }
 
-    .header-right {
-        font-size: 0.8rem;
-        white-space: nowrap;
-    }
-
     .header-logo {
-        height: 24px;
+        height: 32px;
     }
 
     .menu-toggle {
@@ -89,10 +92,5 @@
         align-items: center;
         justify-content: center;
         flex-shrink: 0;
-    }
-}
-@media (max-width: 400px) {
-    .header-right {
-        display: none;
     }
 }

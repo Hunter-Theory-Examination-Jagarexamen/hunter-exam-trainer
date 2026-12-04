@@ -61,13 +61,6 @@ class AttemptQuestion {
     +recordAnswer(chosenOption, correct, answeredAt)
 }
 
-class SubjectStats {
-    +Long id
-    +long answered
-    +long correct
-    +LocalDateTime lastAnsweredAt
-}
-
 class Feedback {
     +Long id
     +FeedbackType type
@@ -89,8 +82,6 @@ class FeedbackType {
     Attempt --> AttemptType : has
     Attempt "1" --> "*" AttemptQuestion : contains
     AttemptQuestion "*" --> "1" Question : asks
-    User "1" --> "*" SubjectStats : has
-    SubjectStats "*" --> "1" Subject : counts
     Subject "1" --> "*" Question : contains 
     Question "*" --> "1" Subject : belongs to
     Feedback --> FeedbackType : has

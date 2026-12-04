@@ -1,0 +1,76 @@
+import {afterEach, describe, expect, it, vi} from "vitest";
+import {render, screen, within} from "@testing-library/react";
+import SummaryCards from "../../../components/summary/SummaryCards";
+import type {SubjectPerformance} from "../../../types/subjectPerformance";
+import "../../../i18n/config";
+
+afterEach(() => {
+    vi.unstubAllGlobals();
+});
+
+const stubDashboard = (mockExams: number) => {
+    const body = {mockExams, averageScore: mockExams ? 72 : 0, bestScore: mockExams ? 90 : 0};
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(
+        new Response(JSON.stringify(body), {
+            status: 200,
+            headers: {"Content-Type": "application/json"},
+        }),
+    ));
+};
+
+// 2 of 9 questions mastered in the whole bank: 22%
+const subjects: SubjectPerformance[] = [
+    {subjectId: 1, subjectName: "Vapen", mastered: 2, total: 4, answered: 3, percentage: 50},
+    {subjectId: 2, subjectName: "Viltvård", mastered: 0, total: 5, answered: 1, percentage: 0},
+];
+
+const cardOf = async (name: string) =>
+    (await screen.findByRole("heading", {name})).closest(".card") as HTMLElement;
+
+describe("SummaryCards (Statistik)", () => {
+    it("shows the share of the whole bank mastered and the strongest and weakest subject", async () => {
+        stubDashboard(3);
+        render(<SummaryCards subjects={subjects} latestExam={null} />);
+
+        const card = await cardOf("Kunskap");
+        const row = within(card).getByText("Behärskade frågor").closest(".card-row") as HTMLElement;
+
+        expect(within(row).getByText("22%")).toBeInTheDocument();
+        expect(within(card).getByText("Vapen")).toBeInTheDocument();
+        expect(within(card).getByText("Viltvård")).toBeInTheDocument();
+    });
+
+    it("groups the mock exam numbers in the Övningsprov card", async () => {
+        stubDashboard(3);
+        render(<SummaryCards subjects={subjects} latestExam={null} />);
+
+        const card = await cardOf("Övningsprov");
+
+        expect(within(card).getByText("3")).toBeInTheDocument();
+        expect(within(card).getByText("72%")).toBeInTheDocument();
+        expect(within(card).getByText("90%")).toBeInTheDocument();
+    });
+
+    it("shows no 0% when the learner has no mock exam", async () => {
+        stubDashboard(0);
+        render(<SummaryCards subjects={subjects} latestExam={null} />);
+
+        const card = await cardOf("Övningsprov");
+
+        expect(within(card).getByText("Inga övningsprov ännu.")).toBeInTheDocument();
+        expect(within(card).queryByText("0%")).not.toBeInTheDocument();
+    });
+
+    it("shows the latest mock exam's score and date in the Övningsprov card", async () => {
+        stubDashboard(3);
+        const latestExam = {id: 7, correctAnswers: 7, totalQuestions: 25, score: 28, completedAt: "2026-12-03T10:00:00"};
+        render(<SummaryCards subjects={subjects} latestExam={latestExam} />);
+
+        const card = await cardOf("Övningsprov");
+        const row = within(card).getByText("Senaste resultat").closest(".card-row") as HTMLElement;
+
+        expect(within(row).getByText("28%")).toBeInTheDocument();
+        const detail = within(card).getByText("3 dec").closest("p") as HTMLElement;
+        expect(detail).toHaveTextContent("7 av 25 rätt");
+    });
+});

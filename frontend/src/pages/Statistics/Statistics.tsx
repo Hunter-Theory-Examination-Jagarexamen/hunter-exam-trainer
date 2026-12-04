@@ -1,11 +1,9 @@
 import "../../styles/statistics.css";
 import PageTitle from "../../components/common/PageTitle";
-import SummaryCards from "../../components/statistics/SummaryCards";
+import SummaryCards from "../../components/summary/SummaryCards";
 import ProgressBar from "../../components/statistics/ProgressBar";
 import RecentResults from "../../components/statistics/RecentResults";
-import PerformanceSummary from "../../components/statistics/PerformanceSummary";
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { RecentActivity } from "../../types/dashboardInfo.ts";
 import apiClient from "../../api/apiClient.ts";
@@ -15,7 +13,6 @@ import type { ProgressPoint } from "../../types/progressOverTime.ts";
 
 const Statistics = () => {
     const { t } = useTranslation();
-    const navigate = useNavigate();
 
     const [recentActivities, setRecentActivities] = useState<RecentActivity[]>([]);
     const [isLoadingRecent, setIsLoadingRecent] = useState(true);
@@ -28,7 +25,7 @@ const Statistics = () => {
     const [progressOverTime, setProgressOverTime] = useState<ProgressPoint[]>([]);
     const [isLoadingProgressOverTime, setIsLoadingProgressOverTime] = useState(true);
     const [progressOverTimeError, setProgressOverTimeError] = useState("");
-    const [weeksRange, setWeeksRange] = useState(8);
+    const [weeksRange, setWeeksRange] = useState(4);
 
     useEffect(() => {
         const fetchRecentResults = async () => {
@@ -97,31 +94,16 @@ const Statistics = () => {
         void fetchProgressOverTime();
     }, [weeksRange, t]);
 
-    const strongestSubject =
-        subjectPerformance.length > 0
-            ? subjectPerformance.reduce((strongest, current) =>
-                current.percentage > strongest.percentage
-                    ? current
-                    : strongest
-            )
-            : null;
-
-    const needsImprovement =
-        subjectPerformance.length > 0
-            ? subjectPerformance.reduce((lowest, current) =>
-                current.percentage < lowest.percentage
-                    ? current
-                    : lowest
-            )
-            : null;
-
     return (
         <div className="statistics">
             <PageTitle
                 title={t("statistics.title")}
                 subtitle={t("statistics.subtitle")}
             />
-            <SummaryCards />
+            <SummaryCards
+                subjects={isLoadingProgress || progressError ? null : subjectPerformance}
+                latestExam={recentActivities[0] ?? null}
+            />
 
             <section className="dashboard-section">
                 <div className="section-header">
@@ -137,6 +119,7 @@ const Statistics = () => {
                         <option value={12}>{t("statistics.last12Weeks")}</option>
                     </select>
                 </div>
+                <p>{t("statistics.progressOverTimeDescription")}</p>
 
                 <div className="statistics-card">
                     {isLoadingProgressOverTime && <p>{t("statistics.loadingProgress")}</p>}
@@ -148,6 +131,35 @@ const Statistics = () => {
                     {!isLoadingProgressOverTime && !progressOverTimeError && (
                         <ProgressOverTimeChart data={progressOverTime} />
                     )}
+                </div>
+            </section>
+
+            <section className="dashboard-section">
+                <h2>{t("statistics.recentResultsTitle")}</h2>
+
+                <div className="statistics-card statistics-card--narrow">
+                    {isLoadingRecent && (
+                        <p>{t("statistics.loadingRecentResults")}</p>
+                    )}
+
+                    {recentError && (
+                        <p role="alert">{recentError}</p>
+                    )}
+
+                    {!isLoadingRecent &&
+                        !recentError &&
+                        recentActivities.length === 0 && (
+                            <p>{t("statistics.noRecentResults")}</p>
+                        )}
+
+                    {!isLoadingRecent &&
+                        !recentError &&
+                        recentActivities.map((activity) => (
+                            <RecentResults
+                                key={activity.id}
+                                activity={activity}
+                            />
+                        ))}
                 </div>
             </section>
 
@@ -175,58 +187,13 @@ const Statistics = () => {
                                 <ProgressBar
                                     key={subject.subjectId}
                                     subject={subject.subjectName}
+                                    mastered={subject.mastered}
+                                    total={subject.total}
                                     percentage={subject.percentage}
-                                    onClick={() =>
-                                        navigate(`/practice/subjects/${subject.subjectId}`)
-                                    }
                                 />
                             ))}
                         </div>
                     )}
-            </section>
-
-            <section className="dashboard-section">
-                <h2>{t("statistics.recentResultsTitle")}</h2>
-
-                <div className="statistics-card">
-                    {isLoadingRecent && (
-                        <p>{t("statistics.loadingRecentResults")}</p>
-                    )}
-
-                    {recentError && (
-                        <p role="alert">{recentError}</p>
-                    )}
-
-                    {!isLoadingRecent &&
-                        !recentError &&
-                        recentActivities.length === 0 && (
-                            <p>{t("statistics.noRecentResults")}</p>
-                        )}
-
-                    {!isLoadingRecent &&
-                        !recentError &&
-                        recentActivities.map((activity) => (
-                            <RecentResults
-                                key={activity.id}
-                                activity={activity}
-                            />
-                        ))}
-                </div>
-            </section>
-
-            <section className="dashboard-section">
-                <h2>{t("statistics.performanceSummaryTitle")}</h2>
-
-                <div className="statistics-card">
-                    {subjectPerformance.length === 0 ? (
-                        <p>{t("statistics.noSubjectPerformance")}</p>
-                    ) : (
-                        <PerformanceSummary
-                            strongestSubject={strongestSubject?.subjectName ?? ""}
-                            needsImprovement={needsImprovement?.subjectName ?? ""}
-                        />
-                    )}
-                </div>
             </section>
         </div>
     );

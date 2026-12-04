@@ -1,0 +1,52 @@
+/* =========================
+   Confirm pop-ups (leave or submit an exam, quit a Quiz round):
+   a box over a dimmed page, always green
+   ========================= */
+
+.confirm-backdrop {
+    position: fixed;
+    inset: 0;
+    background: var(--color-backdrop);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    z-index: 200;
+}
+
+.confirm-dialog {
+    /* Same green on every page: pin the surface instead of taking the section colour */
+    --color-surface: var(--color-dialog-surface);
+    background: var(--color-surface);
+    border-radius: 12px;
+    padding: 1.5rem;
+    max-width: 28rem;
+    width: 100%;
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-dialog);
+}
+
+.confirm-dialog h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.25rem;
+}
+
+.confirm-dialog:focus {
+    outline: none;
+}
+
+.confirm-dialog p {
+    margin: 0 0 1rem;
+    color: var(--color-text);
+}
+
+.confirm-error {
+    color: var(--color-danger);
+    font-weight: 600;
+}
+
+.confirm-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+}

@@ -87,7 +87,7 @@ describe("Subject management", () => {
         expect(screen.getByLabelText("Namn (obligatoriskt)")).toHaveValue("Wildlife");
     });
     it.each([
-        ["404", httpError(404, '{"message":"Subject not found with id: 1"}'), "Ämnet finns inte längre. Uppdatera ämneslistan innan du försöker igen."],
+        ["404", httpError(404, '{"message":"Subject not found with id: 1"}'), "Ämnet finns inte längre. Ämneslistan har uppdaterats."],
         ["403", httpError(403, "API request failed: 403"), "Du har inte behörighet att hantera ämnen. Logga in med ett administratörskonto."],
         ["network failure", new Error("Failed to fetch"), "Något gick fel. Försök igen. Om det fortsätter, kontakta en administratör."],
         ["400 required", httpError(400, '{"message":"Description is required"}'), "Ange en ämnesbeskrivning."],

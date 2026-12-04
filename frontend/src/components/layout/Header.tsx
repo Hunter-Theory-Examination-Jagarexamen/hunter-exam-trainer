@@ -1,15 +1,13 @@
 import "../../styles/header.css";
-import logo from "../../assets/images/logo.svg";
-import type { User } from "../../types/user.ts";
+import logo from "../../assets/images/tin-box/stag-brass.png";
 import { Menu } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 interface HeaderProps {
-    user: User | null;
     onMenuToggle: () => void;
 }
 
-const Header = ({ user, onMenuToggle }: HeaderProps) => {
+const Header = ({ onMenuToggle }: HeaderProps) => {
     const { t } = useTranslation();
 
     return (
@@ -30,10 +28,6 @@ const Header = ({ user, onMenuToggle }: HeaderProps) => {
                     className="header-logo"
                 />
                 <h1>{t("layout.appTitle")}</h1>
-            </div>
-
-            <div className="header-right">
-                <span>{t("layout.welcome", { name: user ? user.fullName : t("layout.defaultUser") })}</span>
             </div>
         </header>
     );

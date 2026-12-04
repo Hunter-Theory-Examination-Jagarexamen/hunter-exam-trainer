@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import ReportedQuestion from "../../components/feedback/ReportedQuestion";
 import PageTitle from "../../components/common/PageTitle";
+import { useAdminFeedbackCount } from "../../hooks/useAdminFeedbackCount";
 import { listFeedback, setFeedbackHandled } from "../../services/feedbackService";
 import type { FeedbackItem, FeedbackType } from "../../types/feedback";
 import "../../styles/feedback.css";
@@ -52,10 +53,13 @@ const AdminFeedback = () => {
         return () => { cancelled = true; };
     }, [typeFilter, showHandled]);
 
+    const { refresh: refreshFeedbackCount } = useAdminFeedbackCount();
+
     const toggleHandled = async (item: FeedbackItem) => {
         setFailedId(null);
         try {
             const updated = await setFeedbackHandled(item.id, !item.handled);
+            refreshFeedbackCount();   // the number on the Feedback tab
             setItems(current => showHandled
                 ? current.map(other => other.id === updated.id ? updated : other)
                 // When only unhandled items are shown, a handled item leaves the list.
@@ -78,7 +82,7 @@ const AdminFeedback = () => {
                         <option key={type} value={type}>{t(TYPE_LABEL_KEYS[type])}</option>
                     ))}
                 </select>
-                <label className="admin-feedback-checkbox">
+                <label className="choice-row">
                     <input type="checkbox" checked={showHandled}
                            onChange={event => changeFilter(() => setShowHandled(event.target.checked))} />
                     {t("feedback.admin.showHandled")}
@@ -116,7 +120,7 @@ const AdminFeedback = () => {
                             {failedId === item.id &&
                                 <p className="feedback-error" role="alert">{t("feedback.admin.updateFailed")}</p>}
 
-                            <button type="button" className="practice-secondary-button"
+                            <button type="button" className="btn btn-secondary"
                                     onClick={() => void toggleHandled(item)}>
                                 {item.handled ? t("feedback.admin.markUnhandled") : t("feedback.admin.markHandled")}
                             </button>

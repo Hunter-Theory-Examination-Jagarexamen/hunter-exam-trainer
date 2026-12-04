@@ -3,11 +3,14 @@ import type {FormEvent} from "react";
 import PageTitle from "../../components/common/PageTitle";
 import type {Subject} from "../../types/subject";
 import {createSubject, deleteSubject, listSubjects, subjectError, updateSubject} from "../../services/adminSubjectService";
+import {errorStatus} from "../../services/apiErrors";
 import "../../styles/admin.css";
 import {useTranslation} from "react-i18next";
 
-function SubjectForm({subject, onSaved, onCancel}: {
+function SubjectForm({subject, onSaved, onCancel, onGone}: {
     subject?: Subject; onSaved: (saved: Subject) => void; onCancel: () => void;
+    // The subject was deleted elsewhere (404): the page reloads its list.
+    onGone: () => void;
 }) {
     const {t} = useTranslation();
     const [name, setName] = useState(subject?.name ?? "");
@@ -33,6 +36,7 @@ function SubjectForm({subject, onSaved, onCancel}: {
             onSaved(subject ? await updateSubject(subject.id, request) : await createSubject(request));
         } catch (error: unknown) {
             setError(subjectError(error, "save"));
+            if (errorStatus(error) === 404) onGone();
         } finally {
             pending.current = false;
             setSubmitting(false);
@@ -53,8 +57,8 @@ function SubjectForm({subject, onSaved, onCancel}: {
         </fieldset>
         {error && <p role="alert">{error}</p>}
         <div className="question-bank-actions">
-            <button type="submit" disabled={submitting}>{submitting ? t("subjects.saving") : t("subjects.saveSubject")}</button>
-            <button type="button" disabled={submitting} onClick={onCancel}>{t("subjects.cancel")}</button>
+            <button type="submit" className="btn btn-primary" disabled={submitting}>{submitting ? t("subjects.saving") : t("subjects.saveSubject")}</button>
+            <button type="button" className="btn btn-secondary" disabled={submitting} onClick={onCancel}>{t("subjects.cancel")}</button>
         </div>
     </form>;
 }
@@ -74,6 +78,9 @@ export default function Subjects() {
     const returnFocus = useRef<HTMLButtonElement | null>(null);
     const createButton = useRef<HTMLButtonElement>(null);
     const busy = editor !== null || deleting !== null;
+    // Loads the list again in the background (the page stays as it is), e.g.
+    // when a subject turns out to be deleted elsewhere.
+    const reloadList = () => setRevision(value => value + 1);
 
     useEffect(() => {
         let active = true;
@@ -103,6 +110,7 @@ export default function Subjects() {
             setDeleting(null);
         } catch (error: unknown) {
             setDeleteError(subjectError(error, "delete"));
+            if (errorStatus(error) === 404) reloadList();
         } finally {
             pending.current = false;
             setSubmitting(false);
@@ -114,19 +122,17 @@ export default function Subjects() {
         {success && <p role="status">{success}</p>}
         {loading ? <p role="status">{t("subjects.loading")}</p> : error ? <>
             <p role="alert">{error}</p>
-            <div className="question-bank-actions"><button type="button" onClick={() => {
+            <div className="question-bank-actions"><button type="button" className="btn btn-primary" onClick={() => {
                 setLoading(true); setError(""); setRevision(value => value + 1);
             }}>{t("subjects.retry")}</button></div>
         </> : <>
             <div className="question-bank-actions">
-                <button ref={createButton} type="button" disabled={busy} onClick={event => {
+                <button ref={createButton} type="button" className="btn btn-primary" disabled={busy} onClick={event => {
                     returnFocus.current = event.currentTarget; setSuccess(""); setEditor("create");
                 }}>{t("subjects.createSubject")}</button>
-                <button type="button" disabled={busy} onClick={() => {
-                    setSuccess(""); setLoading(true); setRevision(value => value + 1);
-                }}>{t("subjects.refreshList")}</button>
             </div>
             {editor !== null && <SubjectForm subject={editor === "create" ? undefined : editor} onCancel={() => setEditor(null)}
+                                             onGone={reloadList}
                                              onSaved={saved => {
                                                  setSubjects(previous => editor === "create" ? [...previous, saved] : previous.map(subject => subject.id === saved.id ? saved : subject));
                                                  setSuccess(t(editor === "create" ? "subjects.successCreated" : "subjects.successUpdated", {name: saved.name}));
@@ -137,21 +143,23 @@ export default function Subjects() {
                 <p>{t("subjects.deleteWarning")}</p>
                 {deleteError && <p role="alert">{deleteError}</p>}
                 <div className="question-bank-actions">
-                    <button autoFocus type="button" disabled={submitting} onClick={() => setDeleting(null)}>{t("subjects.cancelDeletion")}</button>
-                    <button type="button" className="question-delete" disabled={submitting} onClick={confirmDelete}>
+                    <button autoFocus type="button" className="btn btn-secondary" disabled={submitting} onClick={() => setDeleting(null)}>{t("subjects.cancelDeletion")}</button>
+                    <button type="button" className="btn btn-danger" disabled={submitting} onClick={confirmDelete}>
                         {submitting ? t("subjects.deleting") : t("subjects.confirmDeletion")}</button>
                 </div>
             </section>}
             {subjects.length === 0 && <p>{t("subjects.noSubjects")}</p>}
             <div className="question-bank-list">{subjects.map(subject => <article className="card" key={subject.id}>
-                <h2 className="card-title">{subject.name}</h2>
+                <div className="admin-card-header">
+                    <h2 className="card-title">{subject.name}</h2>
+                    <span className="admin-card-count">{t("subjects.questionsCount", {count: subject.questionCount})}</span>
+                </div>
                 <p>{subject.description}</p>
-                <p>{t("subjects.questionsCount", {count: subject.questionCount})}</p>
                 <div className="question-bank-actions">
-                    <button type="button" disabled={busy} aria-label={t("subjects.editAria", {name: subject.name})} onClick={event => {
+                    <button type="button" className="btn btn-secondary" disabled={busy} aria-label={t("subjects.editAria", {name: subject.name})} onClick={event => {
                         returnFocus.current = event.currentTarget; setSuccess(""); setEditor(subject);
                     }}>{t("subjects.edit")}</button>
-                    <button type="button" disabled={busy} className="question-delete" aria-label={t("subjects.deleteAria", {name: subject.name})} onClick={event => {
+                    <button type="button" disabled={busy} className="btn btn-danger" aria-label={t("subjects.deleteAria", {name: subject.name})} onClick={event => {
                         returnFocus.current = event.currentTarget; setSuccess(""); setDeleteError(""); setDeleting(subject);
                     }}>{t("subjects.delete")}</button>
                 </div>
