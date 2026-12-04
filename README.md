@@ -818,25 +818,11 @@ The backend CORS configuration allows requests from the frontend development ser
 
 ## Current Project Status
 
-The main student-facing functionality has been implemented, including authentication, practice questions, mock exams, result storage, dashboard statistics, and subject performance statistics.
-
-The application is currently suitable for further development and testing.
+The project's status and plan per week are kept in `docs/ProjectManagement/Timeline.md`. What the app can do is listed under [Current Features](#current-features).
 
 ## Future Work
 
-Possible future improvements include:
-
-- Admin authentication/authorization
-- Admin interface for question management
-- More detailed statistics
-- Question review/history
-- Improved exam result history
-- Offline support for exam content (currently only the app shell is cached for install/fast load, not questions or results)
-- Production deployment
-- Automated backend and frontend tests
-- Improved exceptional/error handling
-- Production database configuration
-
+Planned and possible work is tracked as GitHub issues in this repository.
 
 ## Git Workflow
 
