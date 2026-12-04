@@ -81,4 +81,20 @@ describe("Question images", () => {
         expect(image.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
 
+
+    it("shows the image above the question text in the mock exam", () => {
+        render(
+            <QuestionPanel
+                question={question}
+                selectedAnswer={undefined}
+                onAnswerChange={() => {}}
+                isBookmarked={false}
+                onToggleBookmark={() => {}}
+            />
+        );
+        const image = screen.getByRole("img");
+        const heading = screen.getByRole("heading", {name: question.questionText});
+        expect(image.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
 });
