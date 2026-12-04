@@ -25,7 +25,7 @@ The project is built as a Progressive Web App (PWA), allowing it to run on deskt
 ## Project Objectives
 
 - Build a responsive Progressive Web App
-- Provide practice questions for all 15 subjects
+- Provide practice questions for every subject in the question bank
 - Allow users to practice questions by subject
 - Provide a 70-question mock exam simulation
 - Track practice and mock exam results
@@ -104,8 +104,7 @@ to your JDK 25 installation and put its `bin` directory on `PATH`, then reopen
 your terminal. The Maven build requires JDK 25 or newer, and the Spring Boot parent derives
 the compiler release from `java.version` in `backend/pom.xml`.
 
-**On Linux** (tested on Linux Mint 22.3 / Ubuntu 24.04, see
-`docs/Testing/2026-11-15-local-setup-on-linux.md`):
+**On Linux** (tested on Linux Mint 22.3 / Ubuntu 24.04):
 
 - **JDK 25:** install with [SDKMAN](https://sdkman.io/)
   (`sdk install java 25.x.x-tem`, Temurin). SDKMAN also sets `JAVA_HOME` and
@@ -277,7 +276,7 @@ GOOGLE_CLIENT_ID=<client-id-from-google-cloud-console>
 GOOGLE_CLIENT_SECRET=<client-secret-from-google-cloud-console>
 ```
 
-The client ID and secret come from registering the app in Google Cloud Console (#61). When Google login is off, the "Continue with Google" button shows a "not configured yet" message.
+The client ID and secret come from registering the app in Google Cloud Console. When Google login is off, the "Continue with Google" button shows a "not configured yet" message.
 
 **Do not commit the Google client secret to GitHub.**
 
@@ -308,8 +307,8 @@ Start the backend with the local defaults, request a link using Forgot Password,
 and open the email at `http://localhost:8025`. Follow the link, enter and confirm
 a new password, then log in. Restart the backend after changing its environment.
 Production needs an SMTP provider, authorized sender and any required domain
-verification, authentication, STARTTLS, and an HTTPS `FRONTEND_URL`. The temporary
-deployment uses Brevo: see [Password Reset Email (Brevo)](#password-reset-email-brevo). Configure
+verification, authentication, STARTTLS, and an HTTPS `FRONTEND_URL`. The test
+deployment setup uses Brevo: see [Password Reset Email (Brevo)](#password-reset-email-brevo). Configure
 `APP_CORS_ALLOWED_ORIGINS` and `VITE_API_BASE_URL` as usual. The frontend host must
 serve its SPA at `/reset-password`; the existing Vercel rewrite supports this.
 
@@ -610,52 +609,32 @@ values in that header cannot be trusted.
 
 ## Current Features
 
-The current application supports:
+**Students**
 
-- User registration
-- User login
-- JWT authentication
-- Protected routes
-- Logout
-- User profile information
-- Change password
-- 15 hunter-exam subjects
-- Subject question counts
-- Practice questions by subject
-- Immediate answer feedback
-- Practice result storage
-- 70-question mock exam
-- 60-minute exam timer
-- Automatic exam submission when the timer expires
-- Mock exam result calculation
-- Mock exam result storage
-- Dashboard statistics
-- Recent activity
-- Practice performance by subject
-- Performance summary
-- Responsive desktop and mobile layouts
-- PWA support
+- Registration, login (optionally remembered for 14 days), logout, password change and password reset by email
+- Staying logged in while active; clear notice when the session has expired or the server cannot be reached
+- Profile with account deletion
+- Home page with recommendations on what to practise next
+- Practice by subject or mixed practice, with the answer checked as soon as an option is picked
+- Bookmarking questions and reporting a problem with a question
+- 70-question mock exam with a 60-minute timer, overview of all questions, automatic submission when time runs out, and pass/fail result
+- Mock exam answers kept safe if the connection drops
+- Statistics per subject, progress over time and mastery of each question
+- Choosing whether to share results with course leaders
+- Question images
+- Swedish texts throughout, terms of use and privacy policy
 
-## Hunter Exam Subjects
+**Course leaders and admins**
 
-The application currently contains 15 subjects:
+- Admin area with tabs for students, feedback (students' reports about questions), questions (with images) and subjects
+- Adding, editing and categorising questions and subjects
+- Following students who share their results, including mock exams
+- Managing admin roles and deleting student accounts (with password confirmation)
 
-1. Introduktion
-2. Jaktetik
-3. Ekologi
-4. Klövvilt
-5. Övriga däggdjur
-6. Fåglar: gäss & änder
-7. Fåglar: övriga
-8. Vapen: hagel
-9. Vapen: kula
-10. Träffområden
-11. Jakthundar
-12. Eftersök
-13. Viltet efter skottet
-14. Lagen
-15. Repetition
+**General**
 
+- Responsive layout for computer and phone, installable as a PWA with an install hint and update handling
+- The app's own design ("tin box" theme) and its own error messages
 
 ## Test Data
 
@@ -699,25 +678,28 @@ spring.jpa.show-sql=true
 
 This is useful during development and debugging.
 
-## Temporary Deployment (PWA Testing)
+## Deploying a Test Version
 
-The app is temporarily deployed to free hosting so the PWA can be installed on real phones (mobile browsers require HTTPS, which `localhost` cannot provide) and so Allez's students can use it in the user test (from 2026-11-09).
+During development the app was tested live on free hosting, which also makes it possible to install the PWA on real phones (mobile browsers require HTTPS, which `localhost` cannot provide). This section describes that setup so a test version can be deployed again.
 
-This is **not the real deployment.** Allez decides later where and how the app is hosted (see Q-013 in `docs/ProjectManagement/Clarifications.md`). Real students use it, so treat its data with care.
+This is **not the real deployment.** The project owner decides where and how the app is hosted. Moving to other hosting changes only settings, not the code.
 
-### URLs
+### Services Used
 
-| Service | URL | Platform |
-|---|---|---|
-| Backend | https://hunter-exam-trainer-bak.onrender.com | Render (Docker) |
-| Frontend | https://hunter-exam.vercel.app | Vercel (Vite) |
-| Database | Neon (PostgreSQL), used only by the deployment | — |
+| Part | Service |
+|---|---|
+| Backend | Render (Docker, root directory `backend`, free plan) |
+| Frontend | Vercel (Vite, free plan) |
+| Database | Neon (PostgreSQL, free plan), used only by the deployment |
+| Email | Brevo (SMTP relay, free plan) |
+
+Choose an EU region (e.g. Frankfurt) for the backend and database.
 
 ### How It Works
 
-- Both services deploy from `main`. `develop` is merged into `main` only after a release test (see `docs/Testing/`, e.g. `2026-11-08-release-test.md`), so only tested versions reach the students.
+- **Release routine:** both services deploy from `main`. After a release test on `develop` (see `docs/Testing/`), merge `develop` into `main` through a release PR; the services then deploy by themselves.
 - Configuration is via environment variables on each platform. No secrets are committed to the repo.
-- The deployed database holds real students' data. Local development uses its own database (Docker, see [First-Time Setup](#first-time-setup)); never point a local backend at the deployed database.
+- Local development uses its own database (Docker, see [First-Time Setup](#first-time-setup)); never point a local backend at the deployed database.
 
 ### Environment Variables
 
@@ -731,14 +713,14 @@ This is **not the real deployment.** Allez decides later where and how the app i
 | `JWT_SECRET`               | Same Base64 secret used locally                                                                                                             |
 | `ADMIN_EMAIL`              | Admin seed email (optional for local development; app starts with a warning if missing)                                                                                                                        |
 | `ADMIN_PASSWORD`           | Admin seed password (optional for local development)                                                                                                                        |
-| `APP_CORS_ALLOWED_ORIGINS` | Comma-separated; must include `https://hunter-exam.vercel.app`                                                                              |
-| `FRONTEND_URL`             | `https://hunter-exam.vercel.app`: used in password reset links and after Google login (locally `http://localhost:5173`)                     |
+| `APP_CORS_ALLOWED_ORIGINS` | Comma-separated; must include `<frontend URL>`                                                                              |
+| `FRONTEND_URL`             | `<frontend URL>`: used in password reset links and after Google login (locally `http://localhost:5173`)                     |
 
 **On Vercel (frontend):**
 
 | Variable | Value |
 |---|---|
-| `VITE_API_BASE_URL` | `https://hunter-exam-trainer-bak.onrender.com` |
+| `VITE_API_BASE_URL` | `<backend URL>` |
 
 ⚠️ **Vite env vars are baked in at build time.** Changing `VITE_API_BASE_URL` on Vercel has no effect until the frontend is redeployed with the cache disabled.
 
@@ -746,10 +728,9 @@ This is **not the real deployment.** Allez decides later where and how the app i
 
 ### Password Reset Email (Brevo)
 
-The deployed backend sends password reset emails through [Brevo](https://www.brevo.com)'s
-SMTP relay (free plan: 300 emails per day; EU-based company). The Brevo account
-is owned by the development team for the temporary deployment; ask Hans for
-access. Allez can take it over, or use their own provider, for the real
+The deployed backend can send password reset emails through [Brevo](https://www.brevo.com)'s
+SMTP relay (free plan: 300 emails per day; EU-based company). The development team
+has a Brevo account for testing. The project owner can take it over, or use their own provider, for the real
 deployment: only the settings below change, not the code.
 
 Add these on Render (backend), next to the variables above. The SMTP key is a
@@ -799,19 +780,12 @@ Real emails are sent, so use an address you can read.
 
 Once installed, the app launches full-screen and behaves like a native app.
 
-### Current Deployment Setup Is Temporary
-
-The hosting accounts (Render, Vercel, Neon, and Brevo for email) are on free
-plans and owned by the development team for the internship. When Allez decides
-on the real deployment, they take over or replace them; settings change, the
-code doesn't.
-
 ### Frontend API Configuration
 
 The frontend reads the API base URL from `VITE_API_BASE_URL`:
 
 - **Local dev:** defaults to `http://localhost:8080` when the env var is not set.
-- **Deployed:** set on Vercel to the temporary deployment backend URL (see "Temporary Deployment (PWA Testing)").
+- **Deployed:** set on Vercel to the test deployment backend URL (see "Deploying a Test Version").
 
 The frontend development server runs on:
 
@@ -824,48 +798,15 @@ The backend CORS configuration allows requests from the frontend development ser
 
 ## Current Project Status
 
-The main student-facing functionality has been implemented, including authentication, practice questions, mock exams, result storage, dashboard statistics, and subject performance statistics.
-
-The application is currently suitable for further development and testing.
+The project's status and plan per week are kept in `docs/ProjectManagement/Timeline.md`. What the app can do is listed under [Current Features](#current-features).
 
 ## Future Work
 
-Possible future improvements include:
-
-- Admin authentication/authorization
-- Admin interface for question management
-- More detailed statistics
-- Question review/history
-- Improved exam result history
-- Offline support for exam content (currently only the app shell is cached for install/fast load, not questions or results)
-- Production deployment
-- Automated backend and frontend tests
-- Improved exceptional/error handling
-- Production database configuration
-
+Planned and possible work is tracked as GitHub issues in this repository.
 
 ## Git Workflow
 
-Before starting work:
-
-```
-git pull
-```
-
-Create or switch to your development branch before making changes.
-
-After completing a task:
-
-```
-git status
-git add .
-git commit -m "describe your change"
-git push
-```
-
-Keep commits focused on a specific change where possible.
-
-When working with other team members, pull the latest changes before starting new work to reduce merge conflicts.
+The workflow (branches and pull requests), code style, Definition of Done and where things are documented are described in [CONTRIBUTING.md](CONTRIBUTING.md). Read it before starting work.
 
 ## Troubleshooting
 
