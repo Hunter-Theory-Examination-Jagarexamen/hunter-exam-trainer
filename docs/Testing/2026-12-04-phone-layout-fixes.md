@@ -20,7 +20,7 @@ Manual, at 390 × 851 and on a computer: Statistik, Övningsprov, Profil and Hem
 - [x] Statistik cards: every label on the same text line as its value; the label stays on one line.
 - [x] Provöversikt: Ämne, Frågor and Tid side by side on a phone, no big gap above the heading.
 - [x] Profil, Hem and Statistik: the gap above each section heading is the page's normal spacing, not doubled.
-- [ ] Statistik opened directly (reload on /statistics): the section headings have the same size as after opening Hem first.
+- [x] Statistik opened directly (reload on /statistics): the section headings have the same size as after opening Hem first.
 
 No automated tests: CSS only.
 
