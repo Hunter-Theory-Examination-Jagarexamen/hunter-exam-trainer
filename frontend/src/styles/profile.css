@@ -8,7 +8,10 @@
     max-width: var(--content-max-width);
 }
 
+/* The page's gap (.profile) separates the sections; the heading's own top
+   margin would double it. */
 .profile-section h2 {
+    margin-top: 0;
     margin-bottom: 1rem;
 }
 

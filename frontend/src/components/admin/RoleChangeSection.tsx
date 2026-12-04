@@ -42,7 +42,7 @@ const RoleChangeSection = ({
     const [error, setError] = useState<string | null>(null);
     const [success, setSuccess] = useState<string | null>(null);
 
-    // Escape closes the confirmation (matches FeedbackDialog / DangerZone).
+    // Escape closes the confirmation (matches FeedbackDialog / DeleteStudentSection).
     useEffect(() => {
         if (!isConfirming) return;
         const onKeyDown = (event: KeyboardEvent) => {
