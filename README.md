@@ -699,25 +699,28 @@ spring.jpa.show-sql=true
 
 This is useful during development and debugging.
 
-## Temporary Deployment (PWA Testing)
+## Deploying a Test Version
 
-The app is temporarily deployed to free hosting so the PWA can be installed on real phones (mobile browsers require HTTPS, which `localhost` cannot provide) and so Allez's students can use it in the user test (from 2026-11-09).
+During development the app was tested live on free hosting, which also makes it possible to install the PWA on real phones (mobile browsers require HTTPS, which `localhost` cannot provide). This section describes that setup so a test version can be deployed again.
 
-This is **not the real deployment.** Allez decides later where and how the app is hosted (see Q-013 in `docs/ProjectManagement/Clarifications.md`). Real students use it, so treat its data with care.
+This is **not the real deployment.** The project owner decides where and how the app is hosted (see Q-013 in `docs/ProjectManagement/Clarifications.md`). Moving to other hosting changes only settings, not the code.
 
-### URLs
+### Services Used
 
-| Service | URL | Platform |
-|---|---|---|
-| Backend | https://hunter-exam-trainer-bak.onrender.com | Render (Docker) |
-| Frontend | https://hunter-exam.vercel.app | Vercel (Vite) |
-| Database | Neon (PostgreSQL), used only by the deployment | — |
+| Part | Service |
+|---|---|
+| Backend | Render (Docker, root directory `backend`, free plan) |
+| Frontend | Vercel (Vite, free plan) |
+| Database | Neon (PostgreSQL, free plan), used only by the deployment |
+| Email | Brevo (SMTP relay, free plan) |
+
+Choose an EU region (e.g. Frankfurt) for the backend and database.
 
 ### How It Works
 
-- Both services deploy from `main`. `develop` is merged into `main` only after a release test (see `docs/Testing/`, e.g. `2026-11-08-release-test.md`), so only tested versions reach the students.
+- **Release routine:** both services deploy from `main`. After a release test on `develop` (see `docs/Testing/`), merge `develop` into `main` through a release PR; the services then deploy by themselves.
 - Configuration is via environment variables on each platform. No secrets are committed to the repo.
-- The deployed database holds real students' data. Local development uses its own database (Docker, see [First-Time Setup](#first-time-setup)); never point a local backend at the deployed database.
+- Local development uses its own database (Docker, see [First-Time Setup](#first-time-setup)); never point a local backend at the deployed database.
 
 ### Environment Variables
 
@@ -731,14 +734,14 @@ This is **not the real deployment.** Allez decides later where and how the app i
 | `JWT_SECRET`               | Same Base64 secret used locally                                                                                                             |
 | `ADMIN_EMAIL`              | Admin seed email (optional for local development; app starts with a warning if missing)                                                                                                                        |
 | `ADMIN_PASSWORD`           | Admin seed password (optional for local development)                                                                                                                        |
-| `APP_CORS_ALLOWED_ORIGINS` | Comma-separated; must include `https://hunter-exam.vercel.app`                                                                              |
-| `FRONTEND_URL`             | `https://hunter-exam.vercel.app`: used in password reset links and after Google login (locally `http://localhost:5173`)                     |
+| `APP_CORS_ALLOWED_ORIGINS` | Comma-separated; must include `<frontend URL>`                                                                              |
+| `FRONTEND_URL`             | `<frontend URL>`: used in password reset links and after Google login (locally `http://localhost:5173`)                     |
 
 **On Vercel (frontend):**
 
 | Variable | Value |
 |---|---|
-| `VITE_API_BASE_URL` | `https://hunter-exam-trainer-bak.onrender.com` |
+| `VITE_API_BASE_URL` | `<backend URL>` |
 
 ⚠️ **Vite env vars are baked in at build time.** Changing `VITE_API_BASE_URL` on Vercel has no effect until the frontend is redeployed with the cache disabled.
 
@@ -746,10 +749,9 @@ This is **not the real deployment.** Allez decides later where and how the app i
 
 ### Password Reset Email (Brevo)
 
-The deployed backend sends password reset emails through [Brevo](https://www.brevo.com)'s
-SMTP relay (free plan: 300 emails per day; EU-based company). The Brevo account
-is owned by the development team for the temporary deployment; ask Hans for
-access. Allez can take it over, or use their own provider, for the real
+The deployed backend can send password reset emails through [Brevo](https://www.brevo.com)'s
+SMTP relay (free plan: 300 emails per day; EU-based company). The development team
+has a Brevo account for testing. The project owner can take it over, or use their own provider, for the real
 deployment: only the settings below change, not the code.
 
 Add these on Render (backend), next to the variables above. The SMTP key is a
@@ -799,19 +801,12 @@ Real emails are sent, so use an address you can read.
 
 Once installed, the app launches full-screen and behaves like a native app.
 
-### Current Deployment Setup Is Temporary
-
-The hosting accounts (Render, Vercel, Neon, and Brevo for email) are on free
-plans and owned by the development team for the internship. When Allez decides
-on the real deployment, they take over or replace them; settings change, the
-code doesn't.
-
 ### Frontend API Configuration
 
 The frontend reads the API base URL from `VITE_API_BASE_URL`:
 
 - **Local dev:** defaults to `http://localhost:8080` when the env var is not set.
-- **Deployed:** set on Vercel to the temporary deployment backend URL (see "Temporary Deployment (PWA Testing)").
+- **Deployed:** set on Vercel to the test deployment backend URL (see "Deploying a Test Version").
 
 The frontend development server runs on:
 
