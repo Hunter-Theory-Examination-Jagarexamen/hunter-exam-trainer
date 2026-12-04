@@ -68,4 +68,17 @@ describe("Question images", () => {
         } else expect(screen.queryByRole("img")).not.toBeInTheDocument();
         expect(screen.getByRole("radio", {name: "Fox"})).toBeInTheDocument();
     });
+
+
+    it("shows the image above the question text on the practice page", async () => {
+        const {id, questionText, optionA, optionB, optionC, optionD, imageUrl} = question;
+        vi.mocked(apiClient).mockResolvedValueOnce({attemptId: 10, subjectName: "Wildlife",
+            questions: [{id, questionText, optionA, optionB, optionC, optionD, imageUrl}]});
+        render(<RouterProvider router={createMemoryRouter(
+            [{path: "/practice/:subject", element: <PracticeQuestions />}], {initialEntries: ["/practice/1"]})} />);
+        const heading = await screen.findByRole("heading", {name: question.questionText});
+        const image = screen.getByRole("img");
+        expect(image.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
 });
