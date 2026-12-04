@@ -7,16 +7,7 @@ A Progressive Web App (PWA) for practicing the Swedish Hunter Exam theory test (
 
 JägarQuizzen is a web and mobile-friendly application designed to help users prepare for the Swedish Hunter Theory Examination (Jägarexamen).
 
-The application provides:
-
-- Practice questions by subject
-- Mock exam simulation
-- Progress and performance statistics
-- Recent exam results
-- User registration and login
-- Password management
-- Responsive design for desktop, tablet, and mobile devices
-- PWA support
+See [Current Features](#current-features) for what the app can do.
 
 The project is built as a Progressive Web App (PWA), allowing it to run on desktop, tablet, and mobile devices.
 
@@ -24,14 +15,7 @@ The project is built as a Progressive Web App (PWA), allowing it to run on deskt
 
 ## Project Objectives
 
-- Build a responsive Progressive Web App
-- Provide practice questions for every subject in the question bank
-- Allow users to practice questions by subject
-- Provide a 70-question mock exam simulation
-- Track practice and mock exam results
-- Display user statistics and progress
-- Provide user authentication and authorization
-- Prepare the application for future admin functionality
+The project's objectives, scope and deliverables are described in the project plan, `docs/Project/PROJECT PLAN 2.md`.
 
 ---
 
@@ -44,8 +28,10 @@ The project is built as a Progressive Web App (PWA), allowing it to run on deskt
 - Vite
 - React Router
 - CSS
-- Lucide React
-- Progressive Web App (PWA)
+- Lucide React (icons)
+- i18next / react-i18next (all texts in translation files)
+- Progressive Web App (PWA) with vite-plugin-pwa
+- Vitest and React Testing Library (tests)
 
 ### Backend
 
@@ -57,6 +43,8 @@ The project is built as a Progressive Web App (PWA), allowing it to run on deskt
 - JWT Authentication
 - Bean Validation
 - Maven
+- JUnit (tests)
+- Docker (backend image for deployment)
 
 ### Database
 
@@ -473,6 +461,82 @@ Tests live in `frontend/src/__tests__/`, mirroring the folders under `src/`, and
 are named `*.test.tsx`. See `docs/Testing/00-Test-Plan.md` for how testing is
 organised.
 
+## Troubleshooting
+
+### Quick checks
+
+- Make sure the backend starts successfully.
+- Make sure the frontend starts successfully.
+- Verify that PostgreSQL is running.
+- Check that the required environment variables are configured.
+- Test login before testing protected functionality.
+- If using a new database, allow `DataInitializer` to load the initial subjects and questions.
+- Keep the JSON question data and subject names consistent.
+
+### Backend does not start
+
+Check:
+
+- Java version
+- `./mvnw -version` reports Java 25
+- PostgreSQL is running (`docker ps` shows the container as `Up`)
+- PostgreSQL database `hunter_exam` exists
+- `DB_USERNAME` is configured
+- `DB_PASSWORD` is configured
+- `JWT_SECRET` is configured
+
+**`Illegal base64 character: '\'`** (bean `jwtSecretKey` in `SecurityConfig`):
+the `JWT_SECRET` value contains a backslash. This can happen when environment
+variables are copied from one IntelliJ run configuration to another (IntelliJ
+may add `\` before `=`). Remove the backslash, or generate a new secret with
+`openssl rand -base64 32`.
+
+**Normal startup messages:** `No JTA platform available` is an INFO message
+from Hibernate, not an error. Look for `Started BackendApplication` near the
+end of the log; if it is missing, the real cause is in the last `Caused by:`
+line.
+
+### Database connection error
+
+Check the configuration:
+
+```
+spring.datasource.url=${DB_URL:jdbc:postgresql://localhost:5432/hunter_exam}
+spring.datasource.username=${DB_USERNAME}
+spring.datasource.password=${DB_PASSWORD}
+```
+
+Make sure the PostgreSQL server is running, the port matches (`DB_URL` if not 5432) and the credentials are correct.
+
+**`Connection to localhost:<port> refused`:** often a `DB_URL` copied from
+another computer that used a different port. If your container uses the
+README's `-p 5432:5432`, remove `DB_URL` from the run configuration; the
+default already points to port 5432.
+
+### Questions or subjects are not loaded
+
+Check that these files exist:
+
+```
+backend/src/main/resources/data/subjects.json
+backend/src/main/resources/data/questions.json
+```
+
+Remember that `DataInitializer` only loads data when the corresponding table is empty.
+
+Also make sure that every subject referenced by `questions.json` exists in `subjects.json`.
+
+### Frontend cannot connect to backend
+
+Make sure both applications are running:
+
+```
+Frontend: http://localhost:5173
+Backend:  http://localhost:8080
+```
+
+Also check the browser console and backend logs for errors.
+
 ## Project Structure
 
 The project is divided into frontend and backend modules.
@@ -503,11 +567,15 @@ hunter-exam-trainer/
 │   └── src/
 │       ├── api/
 │       ├── components/
+│       ├── hooks/
+│       ├── i18n/
 │       ├── pages/
+│       ├── routes/
+│       ├── services/
 │       ├── styles/
-│       └── types/
+│       ├── types/
+│       └── utils/
 │
-├── assets/
 ├── docs/
 ├── question-bank/
 ├── README.md
@@ -550,15 +618,15 @@ Logging out removes the JWT token from local storage and redirects the user to t
 
 ### Session expiry
 
-JWTs expire after 1 hour (see `JwtService.generateToken`). When a token expires:
+A login token is valid for 14 days (see `JwtService`). While the student is active, the backend sends a new token in the `X-Refreshed-Token` response header once the current one is a few hours old, and the frontend stores it. A student is therefore logged out only after about 14 days without using the app.
+
+When a token has expired:
 
 - The next authenticated API call returns `401`
 - The frontend clears the token from `localStorage`
-- The user is redirected to `/login?expired=1` and shown "Your session has expired. Please log in again."
+- The user is redirected to `/login?expired=1` and shown a message that the session has expired (or to `/login?deleted=1` if the account has been deleted)
 
-There are no refresh tokens: users must log in again after expiry.
-
-**Note:** a `401` from `/api/auth/login` is **not** treated as session expiry it just means wrong credentials. A `403` (forbidden) also does not log the user out.
+**Note:** a `401` from `/api/auth/login` is **not** treated as session expiry; it just means wrong credentials. A `403` (forbidden) also does not log the user out.
 
 ## Main API Endpoints
 
@@ -611,7 +679,7 @@ values in that header cannot be trusted.
 
 **Students**
 
-- Registration, login (optionally remembered for 14 days), logout, password change and password reset by email
+- Registration, login (stays valid for 14 days after the last visit), logout, password change and password reset by email
 - Staying logged in while active; clear notice when the session has expired or the server cannot be reached
 - Profile with account deletion
 - Home page with recommendations on what to practise next
@@ -668,7 +736,7 @@ This allows the Hibernate/JPA to update the database schema based on the entity 
 
 This configuration is intended for the current development setup and should be reviewed before production deployment.
 
-Results are stored per answer: each practice round or mock exam is a row in `attempts`, with one row per question in `attempt_questions` (the chosen answer and whether it was correct). Running totals per student and subject are kept in `subject_stats`; see the [ER diagram](docs/Database/ER-Diagram.md).
+Results are stored per answer: each practice round or mock exam is a row in `attempts`, with one row per question in `attempt_questions` (the chosen answer and whether it was correct). See the [ER diagram](docs/Database/ER-Diagram.md).
 
 SQL logging is currently enabled:
 
@@ -807,86 +875,3 @@ Planned and possible work is tracked as GitHub issues in this repository.
 ## Git Workflow
 
 The workflow (branches and pull requests), code style, Definition of Done and where things are documented are described in [CONTRIBUTING.md](CONTRIBUTING.md). Read it before starting work.
-
-## Troubleshooting
-
-### Backend does not start
-
-Check:
-
-- Java version
-- `./mvnw -version` reports Java 25
-- PostgreSQL is running (`docker ps` shows the container as `Up`)
-- PostgreSQL database `hunter_exam` exists
-- `DB_USERNAME` is configured
-- `DB_PASSWORD` is configured
-- `JWT_SECRET` is configured
-
-**`Illegal base64 character: '\'`** (bean `jwtSecretKey` in `SecurityConfig`):
-the `JWT_SECRET` value contains a backslash. This can happen when environment
-variables are copied from one IntelliJ run configuration to another (IntelliJ
-may add `\` before `=`). Remove the backslash, or generate a new secret with
-`openssl rand -base64 32`.
-
-**Normal startup messages:** `No JTA platform available` is an INFO message
-from Hibernate, not an error. Look for `Started BackendApplication` near the
-end of the log; if it is missing, the real cause is in the last `Caused by:`
-line.
-
-### Database connection error
-
-Check the configuration:
-
-```
-spring.datasource.url=${DB_URL:jdbc:postgresql://localhost:5432/hunter_exam}
-spring.datasource.username=${DB_USERNAME}
-spring.datasource.password=${DB_PASSWORD}
-```
-
-Make sure the PostgreSQL server is running, the port matches (`DB_URL` if not 5432) and the credentials are correct.
-
-**`Connection to localhost:<port> refused`:** often a `DB_URL` copied from
-another computer that used a different port. If your container uses the
-README's `-p 5432:5432`, remove `DB_URL` from the run configuration; the
-default already points to port 5432.
-
-### Questions or subjects are not loaded
-
-Check that these files exist:
-
-```
-backend/src/main/resources/data/subjects.json
-backend/src/main/resources/data/questions.json
-```
-
-Remember that `DataInitializer` only loads data when the corresponding table is empty.
-
-Also make sure that every subject referenced by `questions.json` exists in `subjects.json`.
-
-### Frontend cannot connect to backend
-
-Make sure both applications are running:
-
-```
-Frontend: http://localhost:5173
-Backend:  http://localhost:8080
-```
-
-Also check the browser console and backend logs for errors.
-
-## Handover Notes
-
-Before making changes to the project:
-
-1. Pull the latest changes from GitHub.
-2. Make sure the backend starts successfully.
-3. Make sure the frontend starts successfully.
-4. Verify that PostgreSQL is running.
-5. Check that the required environment variables are configured.
-6. Test login before testing protected functionality.
-7. If using a new database, allow `DataInitializer` to load the initial subjects and questions.
-8. Keep the JSON question data and subject names consistent.
-9. Test the affected feature before committing changes.
-10. Commit and push changes to your development branch.
-
-For questions or changes to the database structure, review the entity, repository, service, controller, and DTO classes together because changes in one layer may require corresponding changes in the other layers.
