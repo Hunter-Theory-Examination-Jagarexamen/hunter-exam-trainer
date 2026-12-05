@@ -97,7 +97,7 @@ const apiClient = async <T = unknown>(
     setServerStatus("ok");
 
     if (response.status === 401 && !isAuthEndpoint(endpoint)) {
-        // Try to read the body to distinguish "account deleted" (#243) from
+        // Try to read the body to distinguish "account deleted" from
         // a plain session timeout. The backend sends {"code": "..."} only
         // for the delete case; everything else gets the normal redirect.
         const bodyText = await response.text();
@@ -115,7 +115,7 @@ const apiClient = async <T = unknown>(
         }
         throw new ApiError(bodyText || "Unauthorized", 401);
     }
-    // #210: the backend may return a refreshed JWT when the current one is
+    // The backend may return a refreshed JWT when the current one is
     // getting old. Store it so the next request uses it. Optional chaining
     // because a mock or a misbehaving proxy may not have a headers object.
     const refreshedToken = response.headers?.get?.("X-Refreshed-Token");

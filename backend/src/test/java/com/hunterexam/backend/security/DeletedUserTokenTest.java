@@ -20,7 +20,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * Proves that a JWT issued before the account was deleted is rejected from the
- * next request on, as required by #194. Without the
+ * next request on. Without the
  * {@link UserExistsJwtAuthenticationConverter} this test fails, because the
  * plain {@code NimbusJwtDecoder} validates signature and expiry only.
  */

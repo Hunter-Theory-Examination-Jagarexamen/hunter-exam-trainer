@@ -25,7 +25,7 @@ import {
 
 interface PracticeQuestionsProps {
     // Which round to start: "subject" (default) takes the subject from the URL,
-    // "random" asks the server for questions from all subjects (#151).
+    // "random" asks the server for questions from all subjects.
     mode?: "subject" | "random";
 }
 

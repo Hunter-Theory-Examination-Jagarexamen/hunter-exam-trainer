@@ -31,10 +31,10 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * Practice rounds stored per question (#168): start a round, answer one
+ * Practice rounds stored per question: start a round, answer one
  * question at a time (checked on the server), finish the round.
  * <p>
- * A round covers one subject ({@link #start}) or, for random practice (#151),
+ * A round covers one subject ({@link #start}) or, for random practice,
  * up to {@value #RANDOM_ROUND_SIZE} questions picked by the server from the
  * whole bank ({@link #startRandom}). Both kinds share the same lifecycle and
  * the same rules: one open round per student, and answers saved as they are
@@ -102,7 +102,7 @@ public class PracticeAttemptService {
     }
 
     /**
-     * Starts a random practice round: questions from all subjects (#151).
+     * Starts a random practice round: questions from all subjects.
      * <p>
      * The server picks the questions ({@link #selectRandomQuestions}), so the
      * client never chooses them and never sees the correct answers. An empty
@@ -310,7 +310,7 @@ public class PracticeAttemptService {
     /**
      * The correct option as a letter (A–D).
      * <p>
-     * As of #155, {@code Question.correctAnswer} stores the letter directly.
+     * {@code Question.correctAnswer} stores the letter directly.
      */
     private String correctOptionOf(Question question) {
         return question.getCorrectAnswer();

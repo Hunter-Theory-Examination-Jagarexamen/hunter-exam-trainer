@@ -36,7 +36,7 @@ const ResetPassword = () => {
         setIsLoading(true);
         try {
             await resetPassword(token, password);
-            setMessage(t("resetPassword.success"));  // Swedish text from sv.json, not the backend's English message (#209)
+            setMessage(t("resetPassword.success"));  // Swedish text from sv.json, not the backend's English message
             setPassword("");
             setConfirmPassword("");
         } catch (err) {
@@ -53,7 +53,7 @@ const ResetPassword = () => {
                     <h2>{t("resetPassword.title")}</h2>
                     <p>{t("resetPassword.subtitle")}</p>
                 </div>
-                {/* A notice that stands on its own: wine box (#259 pattern) */}
+                {/* A notice that stands on its own: wine box */}
                 {!validToken && <p role="alert" className="auth-notice">{t("resetPassword.invalidToken")}</p>}
                 {validToken && !message && (
                     <form onSubmit={handleSubmit} noValidate>

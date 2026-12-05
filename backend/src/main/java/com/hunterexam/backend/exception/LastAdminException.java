@@ -1,7 +1,7 @@
 package com.hunterexam.backend.exception;
 
 /**
- * The last remaining admin tried to delete their own account (#243). The
+ * The last remaining admin tried to delete their own account. The
  * app must always keep at least one admin, so this is a 409 with a code
  * the frontend can translate.
  */

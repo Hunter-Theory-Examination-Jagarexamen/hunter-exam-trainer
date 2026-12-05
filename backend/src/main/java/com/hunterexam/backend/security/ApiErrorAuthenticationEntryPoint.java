@@ -11,7 +11,7 @@ import java.io.IOException;
 
 /**
  * Returns JSON in the same shape as {@code GlobalExceptionHandler} when the
- * filter chain rejects a token because the user was deleted (#243).
+ * filter chain rejects a token because the user was deleted.
  * <p>
  * Registered as a bean from {@code SecurityConfig} (not a {@code @Component}),
  * so {@code @WebMvcTest} slices that include {@code SecurityConfig} still get

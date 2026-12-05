@@ -25,7 +25,7 @@ const RegisterForm = () => {
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
     const [acceptedTerms, setAcceptedTerms] = useState(false);
-    // Which legal text is open in a pop-up, if any (#212).
+    // Which legal text is open in a pop-up, if any.
     const [openLegal, setOpenLegal] = useState<"terms" | "privacy" | null>(null);
 
     const [error, setError] = useState("");

@@ -4,7 +4,7 @@ import { initReactI18next } from "react-i18next";
 import sv from './locales/sv.json'
 import en from './locales/en.json'
 // Long texts live in their own namespace files ("legal" for Terms of Use and
-// Privacy Policy, #212); pages read them with useTranslation("legal").
+// Privacy Policy); pages read them with useTranslation("legal").
 import svLegal from './locales/legal/sv.json'
 import enLegal from './locales/legal/en.json'
 

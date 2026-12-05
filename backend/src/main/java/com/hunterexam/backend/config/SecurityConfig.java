@@ -259,7 +259,7 @@ public class SecurityConfig {
 
     /**
      * Prevents Spring Boot from registering TokenRefreshFilter globally as a
-     * servlet filter (#268). We only want it to run inside the SecurityFilterChain.
+     * servlet filter. We only want it to run inside the SecurityFilterChain.
      */
     @Bean
     public org.springframework.boot.web.servlet.FilterRegistrationBean<TokenRefreshFilter> tokenRefreshFilterRegistration(

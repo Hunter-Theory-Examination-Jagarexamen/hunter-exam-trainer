@@ -28,7 +28,7 @@ function renderLoginForm() {
     );
 }
 
-// Shows the router state as text, so a test can see when it has been cleared (#296).
+// Shows the router state as text, so a test can see when it has been cleared.
 function LocationStateProbe() {
     const location = useLocation();
     return <p data-testid="location-state">{JSON.stringify(location.state)}</p>;

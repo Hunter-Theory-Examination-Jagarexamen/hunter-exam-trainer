@@ -13,7 +13,7 @@ const DangerZone = () => {
     const [error, setError] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
 
-    // Prefer the backend's code if present (#243); fall back to the English
+    // Prefer the backend's code if present; fall back to the English
     // message so any other failure still shows something useful.
     const messageOf = (err: unknown): string => {
         if (err instanceof ApiError) {

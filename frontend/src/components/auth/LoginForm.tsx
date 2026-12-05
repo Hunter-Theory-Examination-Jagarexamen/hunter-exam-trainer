@@ -13,7 +13,7 @@ import { useTranslation } from "react-i18next";
 
 interface LoginFormProps {
     // A message from before the form was shown, e.g. "your session has
-    // expired" (from the page address). Shown at the top of the form (#188).
+    // expired" (from the page address). Shown at the top of the form.
     notice?: string | null;
 }
 
@@ -165,7 +165,7 @@ const LoginForm = ({ notice }: LoginFormProps) => {
                 </button>
             </form>
 
-            {/* Google login is only shown when the backend has it configured (#61). */}
+            {/* Google login is only shown when the backend has it configured. */}
             {googleEnabled && (
                 <>
                     <div className="auth-divider">

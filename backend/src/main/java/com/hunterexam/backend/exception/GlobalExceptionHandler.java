@@ -45,19 +45,19 @@ public class GlobalExceptionHandler {
     }
 
 
-    // 400: the password typed in the delete-account form was wrong (#243)
+    // 400: the password typed in the delete-account form was wrong
     @ExceptionHandler(WrongPasswordException.class)
     public ResponseEntity<Map<String, String>> handleWrongPassword(WrongPasswordException ex) {
         return errorWithCode(HttpStatus.BAD_REQUEST, WrongPasswordException.CODE, ex.getMessage());
     }
 
-    // 409: the caller is the last remaining admin (#243)
+    // 409: the caller is the last remaining admin
     @ExceptionHandler(LastAdminException.class)
     public ResponseEntity<Map<String, String>> handleLastAdmin(LastAdminException ex) {
         return errorWithCode(HttpStatus.CONFLICT, LastAdminException.CODE, ex.getMessage());
     }
 
-    // 401: a valid token refers to a user whose account was deleted (#243)
+    // 401: a valid token refers to a user whose account was deleted
     @ExceptionHandler(AccountDeletedException.class)
     public ResponseEntity<Map<String, String>> handleAccountDeleted(AccountDeletedException ex) {
         return errorWithCode(HttpStatus.UNAUTHORIZED, AccountDeletedException.CODE, ex.getMessage());
@@ -143,7 +143,7 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(status).body(Map.of("message", safeMessage));
     }
 
-    // For the #243 delete-account errors: body carries a code the frontend
+    // For the delete-account errors: body carries a code the frontend
     // can map to a translated message. Only these three cases use it for
     // now; every other handler keeps the "message only" shape so nothing
     // else in the app changes behaviour.
