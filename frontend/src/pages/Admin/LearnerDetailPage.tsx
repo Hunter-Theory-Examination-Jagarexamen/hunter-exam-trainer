@@ -3,12 +3,12 @@ import { Link, useParams, useOutletContext } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import PageTitle from "../../components/common/PageTitle";
 import LearnerProgressCard from "../../components/admin/LearnerProgressCard";
-import DangerZone from "../../components/admin/DangerZone";
 import RoleChangeSection from "../../components/admin/RoleChangeSection";
 import { getLearnerProgress } from "../../services/adminLearnerService";
 import { errorStatus } from "../../services/apiErrors";
 import type { CurrentUserState } from "../../types/user";
 import type { LearnerProgress } from "../../types/learnerProgress";
+import DeleteStudentSection from "../../components/admin/DeleteStudentSection.tsx";
 
 const LearnerDetailPage = () => {
     const { t } = useTranslation();
@@ -50,7 +50,7 @@ const LearnerDetailPage = () => {
                     onRoleChanged={handleRoleChanged}
                 />
                 {learner.role === "STUDENT" && (
-                    <DangerZone userId={learner.userId} userName={learner.fullName} />
+                    <DeleteStudentSection userId={learner.userId} userName={learner.fullName} />
                 )}
             </>}
         </div>

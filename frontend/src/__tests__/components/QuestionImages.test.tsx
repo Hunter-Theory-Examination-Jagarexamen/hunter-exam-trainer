@@ -68,7 +68,7 @@ describe("Question images", () => {
             fireEvent.error(screen.getByRole("img"));
             expect(screen.queryByRole("img")).not.toBeInTheDocument();
         } else expect(screen.queryByRole("img")).not.toBeInTheDocument();
-        expect(screen.getByRole("radio", {name: "Fox"})).toBeInTheDocument();
+        expect(screen.getByRole("button", {name: "Fox"})).toBeInTheDocument();
     });
 
 

@@ -5,8 +5,10 @@ import ExamNavigation from "../../components/exam/ExamNavigation";
 import ExamOverview from "../../components/exam/ExamOverview";
 import LeaveExamDialog from "../../components/exam/LeaveExamDialog";
 import { useExamBookmarks } from "../../hooks/useExamBookmarks";
+import { useQuestionScroll } from "../../hooks/useQuestionScroll";
 import { useExamAnswerSync, type WaitForAllSavedResult } from "../../hooks/useExamAnswerSync";
 import type { ExamQuestion } from "../../types/examQuestion.ts";
+import type { ExamResult } from "../../types/examResult.ts";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useBlocker, useNavigate } from "react-router-dom";
 import apiClient, { ApiError } from "../../api/apiClient.ts";
@@ -165,7 +167,7 @@ const Exam = () => {
                 return;
             }
 
-            const result = await apiClient("/api/exam/submit", {
+            const result = await apiClient<ExamResult>("/api/exam/submit", {
                 method: "POST",
                 // Only which exam: the answers are already saved on the server.
                 body: JSON.stringify({ attemptId })
@@ -309,16 +311,11 @@ const Exam = () => {
 
     const currentQuestion = questions[currentQuestionIndex];
 
-    // On a new question, scroll back up to it if the student had scrolled
-    // past its start (long question on a phone); otherwise leave the page
-    // where it is.
+    // Keeps the question in view above the bottom bar on a phone.
     const questionTopRef = useRef<HTMLDivElement>(null);
-    useEffect(() => {
-        const questionTop = questionTopRef.current;
-        if (questionTop && questionTop.getBoundingClientRect().top < 0) {
-            questionTop.scrollIntoView({ block: "start" });
-        }
-    }, [currentQuestionIndex]);
+    const answersRef = useRef<HTMLDivElement>(null);
+    const bottomBarRef = useRef<HTMLDivElement>(null);
+    useQuestionScroll(currentQuestion?.id, questionTopRef, answersRef, bottomBarRef);
 
     const handleAnswerChange = (answerId: string) => {
         // Skip if the student re-clicked the same option.
@@ -392,7 +389,7 @@ const Exam = () => {
             />
 
             <div className="exam-with-overview">
-                <div className="exam-main" ref={questionTopRef}>
+                <div className="exam-main question-top" ref={questionTopRef}>
                     <QuestionPanel
                         question={currentQuestion}
                         selectedAnswer={answers[currentQuestion.id]}
@@ -401,6 +398,7 @@ const Exam = () => {
                         answerStatus={statuses[String(currentQuestion.id)]}
                         isBookmarked={isBookmarked(currentQuestion.id)}
                         onToggleBookmark={handleToggleBookmark}
+                        answersRef={answersRef}
                     />
 
                     {/* Handing in early: below the answers. The last question has Submit in the bottom bar instead. */}
@@ -414,7 +412,7 @@ const Exam = () => {
                     )}
 
                     {/* Pinned to the bottom of the screen. */}
-                    <div className="exam-bottom-bar">
+                    <div className="exam-bottom-bar" ref={bottomBarRef}>
                         {timeLeft === 0 && isSubmitting && pendingCount > 0 && (
                             <p role="status" className="exam-unsaved-status">{t("exam.timeUpSaving")}</p>
                         )}
@@ -461,10 +459,10 @@ const Exam = () => {
             )}
 
             {showConfirmModal && (
-                <div className="exam-leave-backdrop">
+                <div className="confirm-backdrop">
                     <div
                         ref={confirmDialogRef}
-                        className="exam-leave-dialog"
+                        className="confirm-dialog"
                         role="dialog"
                         aria-modal="true"
                         aria-labelledby="submit-exam-title"
@@ -476,7 +474,7 @@ const Exam = () => {
                                 ? t("exam.confirm.unanswered", { count: unansweredCount })
                                 : t("exam.confirm.allAnswered")}
                         </p>
-                        <div className="exam-leave-actions">
+                        <div className="confirm-actions">
                             <button type="button" className="btn btn-secondary" onClick={handleCancelSubmit}>
                                 {t("exam.confirm.goBack")}
                             </button>

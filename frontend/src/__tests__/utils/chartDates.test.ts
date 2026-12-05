@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dateLocale, fullDate, xAxisLabels } from "../../utils/chartDates";
+import { dateLocale, fullDate, shortDate, xAxisLabels } from "../../utils/chartDates";
 
 /** {@code count} ISO dates from {@code first}, {@code step} days apart. */
 const dates = (first: string, count: number, step = 1): string[] => {
@@ -57,5 +57,12 @@ describe("dateLocale and fullDate", () => {
 
     it("writes the full date for the tooltip", () => {
         expect(fullDate("2026-11-15", "sv-SE")).toBe("15 november");
+    });
+});
+
+describe("shortDate", () => {
+    it("writes a mock exam's date like the chart, without a dot after the month", () => {
+        expect(shortDate("2026-12-03T10:15:00", "sv-SE")).toBe("3 dec 2026");
+        expect(shortDate("2026-12-03T10:15:00", "sv-SE", false)).toBe("3 dec");
     });
 });

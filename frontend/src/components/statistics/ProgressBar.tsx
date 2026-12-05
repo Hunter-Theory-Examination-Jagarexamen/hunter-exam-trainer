@@ -6,19 +6,14 @@ interface ProgressBarProps {
     mastered?: number;
     total?: number;
     percentage: number;
-    onClick?: () => void;
 }
 
 const ProgressBar = (
-    { subject, mastered = 0, total = 0, percentage, onClick }: ProgressBarProps) => {
+    { subject, mastered = 0, total = 0, percentage }: ProgressBarProps) => {
     const { t } = useTranslation();
 
     return (
-        <button
-            type="button"
-            className="subject-progress"
-            onClick={onClick}
-        >
+        <div className="subject-progress">
             <div className="subject-header">
                 <span>{subject}</span>
                 <span>{total === 0 ? t("statistics.noQuestions") : `${percentage}%`}</span>
@@ -29,7 +24,7 @@ const ProgressBar = (
 
                 </div>
             </div>
-        </button>
+        </div>
     );
 };
 

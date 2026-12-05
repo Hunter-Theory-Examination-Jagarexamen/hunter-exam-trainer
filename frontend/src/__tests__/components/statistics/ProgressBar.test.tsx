@@ -1,8 +1,7 @@
 // Tests for src/components/statistics/ProgressBar.tsx
 
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import ProgressBar from "../../../components/statistics/ProgressBar";
 
 describe("ProgressBar", () => {
@@ -34,15 +33,9 @@ describe("ProgressBar", () => {
         expect(fill).toHaveStyle({ width: "40%" });
     });
 
-    it("calls onClick when clicked", async () => {
-        // Arrange: a mock function that records every call, passed as the onClick prop
-        const onClick = vi.fn();
-        render(<ProgressBar subject="Viltvård" mastered={2} total={5} percentage={40} onClick={onClick} />);
+    it("is a plain result card, not a button", () => {
+        render(<ProgressBar subject="Viltvård" mastered={2} total={5} percentage={40} />);
 
-        // Act: click the button, the way a user would
-        await userEvent.click(screen.getByRole("button"));
-
-        // Assert: the click reached our function exactly once
-        expect(onClick).toHaveBeenCalledTimes(1);
+        expect(screen.queryByRole("button")).not.toBeInTheDocument();
     });
 });

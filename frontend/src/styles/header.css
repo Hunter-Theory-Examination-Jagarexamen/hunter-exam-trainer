@@ -54,9 +54,20 @@
 
 @media (max-width: 768px) {
 
+    /* Pinned at the top, so the menu button is always in reach */
     .header {
-        height: 64px;
+        position: sticky;
+        top: 0;
+        z-index: 50;           /* above the page, below the open menu (sidebar.css) */
+        height: var(--sticky-top);
         padding: 0 1rem;
+    }
+
+    /* While the server banner shows, the banner stays pinned at the top
+       instead, and the header scrolls with the page (both pinned would
+       overlap). :has() = "a body that contains a banner". */
+    body:has(.server-status-banner) .header {
+        position: static;
     }
 
     .header-left {

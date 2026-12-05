@@ -6,7 +6,7 @@
 .server-status-banner {
     position: sticky;
     top: 0;
-    z-index: 20;
+    z-index: 60;   /* above the phone header (50), so it scrolls under the banner; below the open menu (1000) */
 
     display: flex;
     flex-wrap: wrap;

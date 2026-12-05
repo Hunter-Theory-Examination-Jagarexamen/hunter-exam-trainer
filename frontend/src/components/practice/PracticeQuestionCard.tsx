@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { type Ref, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import "../../styles/practice.css";
 import type { PracticeQuestion } from "../../types/practiceQuestions";
@@ -13,8 +13,13 @@ interface PracticeQuestionProps {
     feedback: PracticeAnswerResponse | null;
     // True while the answer is on its way to the server.
     isChecking?: boolean;
+    // Called when an option is picked; picking also checks the answer.
     onAnswerSelect: (answerId: string) => void;
-    onCheckAnswer: () => void;
+    // The answer options, for the page's scrolling (see useQuestionScroll).
+    answersRef?: Ref<HTMLDivElement>;
+    // The whole card (options, feedback, report link), for the scrolling after
+    // an answer is checked (see useFeedbackScroll).
+    cardRef?: Ref<HTMLDivElement>;
 }
 
 const PracticeQuestionCard = ({
@@ -23,7 +28,8 @@ const PracticeQuestionCard = ({
                                   feedback,
                                   isChecking = false,
                                   onAnswerSelect,
-                                  onCheckAnswer
+                                  answersRef,
+                                  cardRef
                               }: PracticeQuestionProps) => {
 
     const { t } = useTranslation();
@@ -31,15 +37,20 @@ const PracticeQuestionCard = ({
     // A handle to the feedback box on the page, so we can move focus to it.
     const feedbackRef = useRef<HTMLDivElement>(null);
     const showFeedback = feedback !== null;
+    // The first pick is final: once an option is picked (and while it is being
+    // checked), no option can be picked again.
+    const isLocked = selectedAnswer !== null || isChecking || showFeedback;
     // True while the "report a problem" dialog is open.
     const [isReporting, setIsReporting] = useState(false);
 
-    // When the feedback appears, move focus to it. The Check Answer button is
-    // disabled at that moment, so without this, focus falls back to the whole page
-    // and screen readers announce the page title instead of the feedback.
+    // When the feedback appears, move focus to it. The options are disabled at
+    // that moment, so without this, focus falls back to the whole page and screen
+    // readers announce the page title instead of the feedback.
     useEffect(() => {
         if (showFeedback) {
-            feedbackRef.current?.focus();
+            // preventScroll: the page scrolls itself (useFeedbackScroll), so the
+            // feedback ends above the bottom bar instead of under it.
+            feedbackRef.current?.focus({ preventScroll: true });
         }
     }, [showFeedback]);
 
@@ -49,14 +60,18 @@ const PracticeQuestionCard = ({
     return (
         <section className="practice-question">
 
-            <div className="practice-question-card">
+            <div className="practice-question-card" ref={cardRef}>
                 <QuestionImage imageUrl={question.imageUrl} questionText={question.question} />
                 <h2>{question.question}</h2>
 
-                <div className="practice-answer-options">
+                <div className="practice-answer-options" ref={answersRef}>
                     {question.options.map((option) => (
 
-                        <label
+                        // Buttons, not radio buttons: arrow keys move the choice in a
+                        // radio group, which would send an answer while just moving
+                        // through the options. Tab moves, Enter or Space picks.
+                        <button
+                            type="button"
                             key={option.id}
                             className={`practice-answer ${
                                 selectedAnswer === option.id
@@ -69,28 +84,15 @@ const PracticeQuestionCard = ({
                                         ? "correct"
                                         : ""
                             }`}
+                            aria-pressed={selectedAnswer === option.id}
+                            disabled={isLocked}
+                            onClick={() => onAnswerSelect(option.id)}
                         >
-                            <input
-                                type="radio"
-                                name="practice-answer"
-                                value={option.id}
-                                checked={selectedAnswer === option.id}
-                                disabled={showFeedback}
-                                onChange={() => onAnswerSelect(option.id)}
-                            />
-                            <span>{option.answer}</span>
-                        </label>
+                            {option.answer}
+                        </button>
 
                     ))}
                 </div>
-
-                <button
-                    className="btn btn-primary"
-                    onClick={onCheckAnswer}
-                    disabled={!selectedAnswer || showFeedback || isChecking}
-                >
-                    {t("practice.checkAnswer")}
-                </button>
 
                 {feedback && (
                     <div

@@ -88,6 +88,7 @@ Subject Cards
     grid-template-columns: repeat(2, 1fr);
     gap: 1.5rem;
     margin-top: 2rem;
+    max-width: var(--content-max-width);
 }
 
 .subject-card {
@@ -156,6 +157,7 @@ Practice Subject-Wise Questions
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
+    max-width: var(--content-max-width);
 }
 /* The question view only: at least one screen tall, so the bottom bar sits
  at the bottom of the screen even for short questions. The result view has
@@ -201,7 +203,7 @@ Practice Subject-Wise Questions
     display: flex;
     flex-direction: column;
     gap: 1rem;
-    margin-bottom: 15px;   /* space above "Kontrollera svar" */
+    margin-bottom: 15px;
 }
 
 .practice-answer {
@@ -213,13 +215,25 @@ Practice Subject-Wise Questions
     border: 1px solid var(--color-border);
     border-radius: 8px;
 
+    /* The options are buttons: undo the browser's button look. */
+    width: 100%;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+
     cursor: pointer;
     transition: background-color 0.2s ease,
                 border-color 0.2s ease;
 }
 
-.practice-answer:hover {
+.practice-answer:hover:not(:disabled) {
     border-color: var(--color-accent);
+}
+
+/* Locked after the first pick: keep the colours, only the pointer changes. */
+.practice-answer:disabled {
+    cursor: default;
 }
 
 /* Answer states. Selected: a faint brass tint. Right and wrong: a solid

@@ -65,43 +65,45 @@ const ResultSharingSettings = () => {
     return (
         <section className="profile-section">
             <h2>{t("profile.resultSharingTitle")}</h2>
-            <p className="result-sharing-intro">{t("profile.resultSharingText")}</p>
+            <div className="profile-card">
+                <p className="result-sharing-intro">{t("profile.resultSharingText")}</p>
 
-            {isLoading && <p role="status">{t("profile.resultSharingLoading")}</p>}
-            {error && <p role="alert">{error}</p>}
+                {isLoading && <p role="status">{t("profile.resultSharingLoading")}</p>}
+                {error && <p role="alert">{error}</p>}
 
-            {preferences && (
-                <form className="result-sharing-form" onSubmit={handleSave}>
-                    <label className="choice-row result-sharing-option">
-                        <input
-                            type="checkbox"
-                            checked={preferences.shareSubjectStatistics}
-                            onChange={() => toggle("shareSubjectStatistics")}
-                        />
-                        <span>{t("profile.shareSubjectStatisticsLabel")}</span>
-                    </label>
+                {preferences && (
+                    <form className="result-sharing-form" onSubmit={handleSave}>
+                        <label className="choice-row result-sharing-option">
+                            <input
+                                type="checkbox"
+                                checked={preferences.shareSubjectStatistics}
+                                onChange={() => toggle("shareSubjectStatistics")}
+                            />
+                            <span>{t("profile.shareSubjectStatisticsLabel")}</span>
+                        </label>
 
-                    <label className="choice-row result-sharing-option">
-                        <input
-                            type="checkbox"
-                            checked={preferences.shareMockExamResults}
-                            onChange={() => toggle("shareMockExamResults")}
-                        />
-                        <span>{t("profile.shareMockExamResultsLabel")}</span>
-                    </label>
+                        <label className="choice-row result-sharing-option">
+                            <input
+                                type="checkbox"
+                                checked={preferences.shareMockExamResults}
+                                onChange={() => toggle("shareMockExamResults")}
+                            />
+                            <span>{t("profile.shareMockExamResultsLabel")}</span>
+                        </label>
 
-                    {message && <p className="password-success" role="status">{message}</p>}
+                        {message && <p className="password-success" role="status">{message}</p>}
 
-                    <div className="change-password-actions">
-                        <button type="submit" className="btn btn-primary" disabled={isSaving}>
-                            <Share2 size={16} />
-                            {isSaving
-                                ? t("profile.resultSharingSaving")
-                                : t("profile.resultSharingSaveButton")}
-                        </button>
-                    </div>
-                </form>
-            )}
+                        <div className="change-password-actions">
+                            <button type="submit" className="btn btn-primary" disabled={isSaving}>
+                                <Share2 size={16} />
+                                {isSaving
+                                    ? t("profile.resultSharingSaving")
+                                    : t("profile.resultSharingSaveButton")}
+                            </button>
+                        </div>
+                    </form>
+                )}
+            </div>
         </section>
     );
 };

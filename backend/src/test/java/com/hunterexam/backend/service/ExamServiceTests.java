@@ -39,6 +39,8 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
@@ -750,5 +752,67 @@ class ExamServiceTests {
             "should be 409: only 50 non-Introduktion questions remain");
 
         verifyNoInteractions(attemptRepository, attemptQuestionRepository);
+    }
+
+    // ----- endExpiredExams -----
+
+    /** An open mock exam with the given id, started 70 minutes ago. */
+    private Attempt expiredExam(long id) {
+        Attempt exam = new Attempt(user, AttemptType.MOCK_EXAM, LocalDateTime.now().minusMinutes(70));
+        ReflectionTestUtils.setField(exam, "id", id);
+        return exam;
+    }
+
+    @Test
+    void endExpiredExamsEndsEveryFoundExamWithoutAScore() {
+        // Arrange: the repository finds two exams past their deadline
+        Attempt first = expiredExam(1L);
+        Attempt second = expiredExam(2L);
+        when(attemptRepository.findByFinishedAtIsNullAndTypeAndStartedAtBefore(eq(AttemptType.MOCK_EXAM), any()))
+                .thenReturn(List.of(first, second));
+
+        // Act
+        int ended = examService.endExpiredExams();
+
+        // Assert: both closed through finishIfOpen, neither scored
+        assertEquals(2, ended);
+        verify(attemptRepository).finishIfOpen(eq(1L), any());
+        verify(attemptRepository).finishIfOpen(eq(2L), any());
+        assertNotNull(first.getFinishedAt());
+        assertFalse(first.isScored(), "an exam ended by the cleanup must not count as a result");
+        assertFalse(second.isScored(), "an exam ended by the cleanup must not count as a result");
+    }
+
+    @Test
+    void endExpiredExamsLooksForExamsStartedBeforeTheAnswerWindow() {
+        when(attemptRepository.findByFinishedAtIsNullAndTypeAndStartedAtBefore(any(), any()))
+                .thenReturn(List.of());
+        LocalDateTime before = LocalDateTime.now();
+
+        examService.endExpiredExams();
+
+        // The cutoff is "now minus 62 minutes" (60 minutes + 2 minutes grace).
+        ArgumentCaptor<LocalDateTime> cutoff = ArgumentCaptor.forClass(LocalDateTime.class);
+        verify(attemptRepository).findByFinishedAtIsNullAndTypeAndStartedAtBefore(eq(AttemptType.MOCK_EXAM), cutoff.capture());
+        LocalDateTime expected = before.minusMinutes(62);
+        assertTrue(!cutoff.getValue().isBefore(expected) && cutoff.getValue().isBefore(expected.plusSeconds(5)),
+                "cutoff should be 62 minutes before now, was " + cutoff.getValue());
+    }
+
+    @Test
+    void endExpiredExamsDoesNotCountAnExamTheStudentEndedAtTheSameMoment() {
+        // Arrange: the student ended exam 2 just before the cleanup's update
+        Attempt first = expiredExam(1L);
+        Attempt second = expiredExam(2L);
+        when(attemptRepository.findByFinishedAtIsNullAndTypeAndStartedAtBefore(any(), any()))
+                .thenReturn(List.of(first, second));
+        when(attemptRepository.finishIfOpen(eq(2L), any())).thenReturn(0);
+
+        // Act
+        int ended = examService.endExpiredExams();
+
+        // Assert: only the first counts as ended by the cleanup
+        assertEquals(1, ended);
+        assertNull(second.getFinishedAt(), "the cleanup must not touch an exam it didn't end");
     }
 }

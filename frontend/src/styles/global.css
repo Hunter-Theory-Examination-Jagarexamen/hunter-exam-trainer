@@ -1,5 +1,6 @@
 @import "./variables.css";
 @import "./buttons.css";
+@import "./dialog.css";
 
 body {
     margin: 0;
@@ -92,4 +93,17 @@ p[role="alert"]:not([class]) {
     border: 1px solid var(--color-danger);
     border-radius: 8px;
     color: var(--color-text);
+}
+
+/* A question's top edge (Quiz, Övningsprov): scrolling back to it stops
+   below the pinned header (see useQuestionScroll) */
+.question-top {
+    scroll-margin-top: calc(var(--sticky-top) + 0.5rem);
+}
+
+/* Secondary detail next to or under a main value ("3 dec.", "7 av 25 rätt"):
+   normal size, muted colour. */
+.detail-text {
+    color: var(--color-text-muted);
+    font-size: 1rem;
 }
