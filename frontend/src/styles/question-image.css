@@ -1,6 +1,9 @@
 .question-image-frame {
     width: 100%;
     aspect-ratio: 16 / 9;
+    /* Leaves room for the question and its answers on a low screen,
+       but never shrinks the image below a readable size. */
+    max-height: max(25vh, 12rem);
     border-radius: 8px;
     overflow: hidden;
     margin-bottom: 1rem;
