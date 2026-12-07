@@ -206,6 +206,14 @@
     background: var(--color-surface);
 }
 
+/* Password field in the step-down dialog: label above a full-width field */
+.role-change-password {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
 .role-change h2 {
     margin-top: 0;
     font-size: 1.1rem;

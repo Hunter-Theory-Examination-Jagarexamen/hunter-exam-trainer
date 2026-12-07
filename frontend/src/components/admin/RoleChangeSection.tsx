@@ -149,7 +149,7 @@ const RoleChangeSection = ({
                             )}
                         </p>
                         {steppingDown && (
-                            <>
+                            <div className="role-change-password">
                                 <label htmlFor="step-down-password">
                                     {t("learnerProgress.detail.stepDownPasswordLabel")}
                                 </label>
@@ -163,7 +163,7 @@ const RoleChangeSection = ({
                                     onKeyDown={event => { if (event.key === "Enter") void handleConfirm(); }}
                                     disabled={isSaving}
                                 />
-                            </>
+                            </div>
                         )}
                         {error && <p className="feedback-error" role="alert">{error}</p>}
                         <div className="feedback-actions">
