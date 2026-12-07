@@ -326,7 +326,8 @@ the client never gets the correct answers in advance and never sends its own sco
 { "subjectId": 2 }
 ```
 
-Starts a round with all questions of the subject. Response (no `correctAnswer` or `explanation`):
+Starts a round with all questions of the subject, in random order. The order is
+shuffled once at start and stays the same for the whole round. Response (no `correctAnswer` or `explanation`):
 
 ```json
 {
@@ -347,7 +348,8 @@ No request body. Starts a random practice round: the server picks up to
 **20 questions** at random from the whole question bank, across all subjects.
 The questions are spread over as many subjects as the round size allows (a
 subject with many questions can't fill the round alone), each question appears
-at most once, and the order is random. A smaller bank gives a shorter round.
+at most once, and the order is random. When the round has room for a second
+question from some subjects, which subjects get it varies from round to round. A smaller bank gives a shorter round.
 
 Response has the same shape as `/api/practice/attempts`, but `subjectName` is
 `null`, because a random round mixes subjects:
