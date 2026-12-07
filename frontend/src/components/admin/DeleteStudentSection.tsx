@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { deleteStudent } from "../../services/adminLearnerService";
-import { backendMessage, errorStatus } from "../../services/apiErrors";
+import { backendCode, backendMessage } from "../../services/apiErrors";
 import { getGenitive } from "../../utils/swedishGenitive";
 import "../../styles/admin-delete.css";
 
@@ -57,8 +57,7 @@ const DeleteStudentSection = ({ userId, userName }: DeleteStudentSectionProps) =
                 state: { deleted: genitiveName },
             });
         } catch (failure) {
-            const status = errorStatus(failure);
-            if (status === 400) setError(t("learnerProgress.detail.deleteIncorrectPassword"));
+            if (backendCode(failure) === "WRONG_PASSWORD") setError(t("errors.WRONG_PASSWORD"));
             else setError(backendMessage(failure) ?? t("learnerProgress.detail.deleteFailed"));
         } finally {
             deletingRef.current = false;

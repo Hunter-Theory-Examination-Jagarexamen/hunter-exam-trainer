@@ -317,7 +317,7 @@ describe("LearnerDetailPage", () => {
             if (url === "/api/admin/users/1") {
                 deletionAttempts++;
                 return deletionAttempts === 1
-                    ? Promise.reject(Object.assign(new Error(JSON.stringify({ message: "Incorrect password." })), { status: 400 }))
+                    ? Promise.reject(Object.assign(new Error(JSON.stringify({ code: "WRONG_PASSWORD", message: "Wrong password" })), { status: 400 }))
                     : Promise.resolve(null);
             }
             return Promise.resolve(studentProgress());
@@ -327,7 +327,7 @@ describe("LearnerDetailPage", () => {
         const passwordField = screen.getByLabelText("Bekräfta med ditt lösenord");
         fireEvent.change(passwordField, { target: { value: "wrong" } });
         fireEvent.click(screen.getByText("Ta bort konto"));
-        expect(await screen.findByRole("alert")).toHaveTextContent("Felaktigt lösenord. Försök igen.");
+        expect(await screen.findByRole("alert")).toHaveTextContent("Fel lösenord. Försök igen.");
         expect(screen.getByRole("dialog")).toBeInTheDocument();
         fireEvent.change(passwordField, { target: { value: "correct" } });
         fireEvent.click(screen.getByText("Ta bort konto"));
@@ -335,6 +335,19 @@ describe("LearnerDetailPage", () => {
             "/admin/learners", { replace: true, state: { deleted: "Test Learners" } }
         ));
         expect(deletionAttempts).toBe(2);
+    });
+
+    it("shows the backend's message, not wrong password, for a 400 without that code", async () => {
+        vi.mocked(apiClient).mockImplementation((url) =>
+            url === "/api/admin/users/1"
+                ? Promise.reject(Object.assign(new Error(JSON.stringify({ message: "Please provide a valid JSON request body" })), { status: 400 }))
+                : Promise.resolve(studentProgress()));
+        renderPage();
+        fireEvent.click(await screen.findByText("Ta bort deltagarkonto"));
+        fireEvent.change(screen.getByLabelText("Bekräfta med ditt lösenord"), { target: { value: "admin-password" } });
+        fireEvent.click(screen.getByText("Ta bort konto"));
+        expect(await screen.findByRole("alert")).toHaveTextContent("Please provide a valid JSON request body");
+        expect(screen.queryByText("Fel lösenord. Försök igen.")).not.toBeInTheDocument();
     });
 
     // ─── Promote / demote ───
