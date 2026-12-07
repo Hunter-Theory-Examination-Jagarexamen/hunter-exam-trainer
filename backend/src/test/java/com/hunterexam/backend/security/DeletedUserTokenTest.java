@@ -2,6 +2,7 @@ package com.hunterexam.backend.security;
 
 import com.hunterexam.backend.entity.Role;
 import com.hunterexam.backend.entity.User;
+import com.hunterexam.backend.exception.AccountDeletedException;
 import com.hunterexam.backend.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,6 +17,7 @@ import org.springframework.test.context.ActiveProfiles;
 import java.time.LocalDateTime;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
@@ -56,9 +58,11 @@ class DeletedUserTokenTest {
         userRepository.deleteById(user.getId());
         userRepository.flush();
 
-        // Same token, same request: now rejected.
+        // Same token, same request: now rejected, with a body the frontend can read.
         mockMvc.perform(get("/api/users/me")
                 .header("Authorization", "Bearer " + token))
-            .andExpect(status().isUnauthorized());
+            .andExpect(status().isUnauthorized())
+            .andExpect(jsonPath("$.code").value(AccountDeletedException.CODE))
+            .andExpect(jsonPath("$.message").value("This account has been deleted."));
     }
 }
