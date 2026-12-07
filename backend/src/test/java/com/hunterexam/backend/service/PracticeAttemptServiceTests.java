@@ -29,7 +29,9 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -284,6 +286,34 @@ class PracticeAttemptServiceTests {
         // The round-robin picks one question per subject first, so the small
         // subject is represented even though the big one could fill the round.
         assertTrue(ids.contains(200L));
+    }
+
+    @Test
+    void startRandom_givesTheExtraQuestionsToDifferentSubjects_fromRoundToRound() {
+        // 15 subjects with 2 questions each (ids 100/101, 200/201, ...): a round
+        // of 20 has one question per subject, and 5 subjects get a second one.
+        List<Question> bank = new ArrayList<>();
+        for (long s = 1; s <= 15; s++) {
+            Subject each = subject(s, "Subject " + s);
+            bank.add(question(s * 100, each));
+            bank.add(question(s * 100 + 1, each));
+        }
+        givenRandomBank(bank);
+
+        Set<Long> subjectsWithTwo = new HashSet<>();
+        for (int round = 0; round < 50; round++) {
+            Map<Long, Long> perSubject = service.startRandom(EMAIL).getQuestions().stream()
+                    .collect(Collectors.groupingBy(q -> q.getId() / 100, Collectors.counting()));
+            perSubject.forEach((s, count) -> {
+                if (count == 2) {
+                    subjectsWithTwo.add(s);
+                }
+            });
+        }
+
+        // The same 5 subjects in every round would give exactly 5.
+        assertTrue(subjectsWithTwo.size() > 5,
+                "extra questions always went to the same subjects: " + subjectsWithTwo);
     }
 
     @Test

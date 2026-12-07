@@ -170,11 +170,12 @@ public class PracticeAttemptService {
      * Picks up to {@value #RANDOM_ROUND_SIZE} questions at random from the
      * whole bank, without duplicates, in random order.
      * <p>
-     * The questions of each subject are shuffled, and the subjects are then
-     * walked round-robin, so a subject with many questions can't fill the
-     * round alone and every subject with a question is represented while
-     * there are still slots left. The picked questions are shuffled once
-     * more, so the student sees them in a random order.
+     * The questions of each subject are shuffled, and so is the order of the
+     * subjects, before {@link #takeRoundRobin} picks from them. Shuffling the
+     * subjects matters: the slots left after one question per subject go to
+     * the first subjects in the list, so without it the same subjects would
+     * get the extra questions in every round. The picked questions are
+     * shuffled once more, so the student sees them in a random order.
      *
      * @return the chosen questions, or an empty list when the bank is empty
      */
@@ -190,27 +191,49 @@ public class PracticeAttemptService {
             bySubject.computeIfAbsent(question.getSubject().getId(), id -> new ArrayList<>())
                     .add(question);
         }
-        bySubject.values().forEach(Collections::shuffle);
+        List<List<Question>> subjects = new ArrayList<>(bySubject.values());
+        subjects.forEach(Collections::shuffle);
+        Collections.shuffle(subjects);
+
+        List<Question> chosen = takeRoundRobin(subjects, RANDOM_ROUND_SIZE);
+        Collections.shuffle(chosen);
+        return chosen;
+    }
+
+    /**
+     * Takes up to {@code max} questions from the groups, one group at a time
+     * in turn: the first question of every group, then the second of every
+     * group, and so on. A group with many questions can't fill the round
+     * alone, and every group is represented while there are slots left.
+     * <p>
+     * The groups are walked in the order given, and each group's questions in
+     * their order, so the caller decides who comes first: when the round fills
+     * up part-way through a pass, the groups early in the list got one
+     * question more. A group that runs out is skipped.
+     *
+     * @param groups the questions, grouped (e.g. per subject)
+     * @param max    the most questions to take
+     * @return the taken questions, in the order they were taken
+     */
+    private static List<Question> takeRoundRobin(List<List<Question>> groups, int max) {
 
         List<Question> chosen = new ArrayList<>();
-        for (int position = 0; chosen.size() < RANDOM_ROUND_SIZE; position++) {
+        for (int position = 0; chosen.size() < max; position++) {
             boolean pickedAny = false;
-            for (List<Question> subjectQuestions : bySubject.values()) {
-                if (position >= subjectQuestions.size()) {
+            for (List<Question> group : groups) {
+                if (position >= group.size()) {
                     continue;
                 }
-                chosen.add(subjectQuestions.get(position));
+                chosen.add(group.get(position));
                 pickedAny = true;
-                if (chosen.size() == RANDOM_ROUND_SIZE) {
+                if (chosen.size() == max) {
                     break;
                 }
             }
             if (!pickedAny) {
-                break; // every subject has been exhausted
+                break; // every group has run out
             }
         }
-
-        Collections.shuffle(chosen);
         return chosen;
     }
 
