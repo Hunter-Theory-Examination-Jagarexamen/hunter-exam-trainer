@@ -50,7 +50,7 @@ class RoleChangeSecurityTests {
     }
 
     private String tokenFor(User user) {
-        return jwtService.generateToken(user.getEmail(), user.getRole().name());
+        return jwtService.generateToken(user.getEmail());
     }
 
     private void changeRole(User actingAdmin, User target, Role newRole) throws Exception {
@@ -109,7 +109,7 @@ class RoleChangeSecurityTests {
     }
 
     @Test
-    void promotedStudentGainsAdminAccessAfterLoggingInAgain() throws Exception {
+    void promotedStudentGainsAdminAccessWithoutLoggingInAgain() throws Exception {
         User actingAdmin = saveUser("acting-admin-2@example.com", Role.ADMIN);
         User student = saveUser("promoted-student@example.com", Role.STUDENT);
         String oldToken = tokenFor(student);
@@ -120,13 +120,7 @@ class RoleChangeSecurityTests {
 
         changeRole(actingAdmin, student, Role.ADMIN);
 
-        // A fresh login issues a token with the new role claim …
-        String freshToken = jwtService.generateToken(student.getEmail(), Role.ADMIN.name());
-        mockMvc.perform(get("/api/admin/learners")
-                        .header("Authorization", "Bearer " + freshToken))
-                .andExpect(status().isOk());
-
-        // … and even the token from before the promotion works, because the
+        // The token from before the promotion now works, because the
         // authorities are read from the database on every request.
         mockMvc.perform(get("/api/admin/learners")
                         .header("Authorization", "Bearer " + oldToken))

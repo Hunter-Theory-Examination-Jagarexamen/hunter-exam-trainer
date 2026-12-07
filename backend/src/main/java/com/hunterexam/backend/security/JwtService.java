@@ -43,7 +43,13 @@ public class JwtService {
         this.clock = clock;
     }
 
-    public String generateToken(String email, String role) {
+    /**
+     * Issues a token that only identifies the user (email as subject). It holds
+     * no role: access is read from the database on every request (see
+     * {@code UserExistsJwtAuthenticationConverter}), so a role change applies
+     * immediately and a token can't carry an out-of-date role.
+     */
+    public String generateToken(String email) {
 
         SecretKey key = Keys.hmacShaKeyFor(
             Decoders.BASE64.decode(secret)
@@ -52,7 +58,6 @@ public class JwtService {
 
         return Jwts.builder()
             .subject(email)
-            .claim("role", role)
             .issuedAt(Date.from(now))
             .expiration(Date.from(now.plusMillis(TOKEN_LIFETIME_MILLIS)))
             .signWith(key, Jwts.SIG.HS256)
@@ -63,11 +68,6 @@ public class JwtService {
      * Returns a freshly issued token when the given token is older than
      * {@link #REFRESH_AFTER_MILLIS}, or empty when the token is still fresh
      * enough that a refresh would only add churn.
-     * <p>
-     * The role claim is copied over unchanged from the old token. Note that
-     * access is always checked against the database on every request (see
-     * {@code UserExistsJwtAuthenticationConverter}), so this claim is just
-     * informational; a role change applies immediately, not "on the next refresh".
      */
     public Optional<String> refreshIfStale(org.springframework.security.oauth2.jwt.Jwt token) {
         Instant issuedAt = token.getIssuedAt();
@@ -79,10 +79,9 @@ public class JwtService {
             return Optional.empty();
         }
         String email = token.getSubject();
-        String role = token.getClaimAsString("role");
-        if (email == null || role == null) {
+        if (email == null) {
             return Optional.empty();
         }
-        return Optional.of(generateToken(email, role));
+        return Optional.of(generateToken(email));
     }
 }

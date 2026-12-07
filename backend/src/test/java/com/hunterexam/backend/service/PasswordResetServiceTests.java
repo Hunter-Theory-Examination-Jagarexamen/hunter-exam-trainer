@@ -112,7 +112,7 @@ class PasswordResetServiceTests {
         assertNull(user.getPasswordResetExpiresAt());
         assertThrows(IllegalArgumentException.class, () -> service.resetPassword(token, "another-password"));
         when(users.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
-        when(jwt.generateToken(user.getEmail(), "STUDENT")).thenReturn("login-jwt");
+        when(jwt.generateToken(user.getEmail())).thenReturn("login-jwt");
         LoginRequest login = new LoginRequest();
         login.setEmail(user.getEmail());
         login.setPassword("new-password");
