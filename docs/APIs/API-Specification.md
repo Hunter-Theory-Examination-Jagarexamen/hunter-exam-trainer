@@ -498,7 +498,7 @@ An ordinary `401` (token missing, expired or invalid) has no body.
 _Used by the participant detail page (Admin → Deltagare → name). The confirmation naming
 the participant and the danger-zone styling are frontend-only._
 
-## Role changes (promote / demote): request and response
+## Role changes (promote / demote / step down): request and response
 
 ### `PUT /api/admin/users/{id}/role`
 Admin-only endpoint that changes a user's role.
@@ -510,23 +510,35 @@ Request body:
 `role` must be `"ADMIN"` or `"STUDENT"`; anything else (including a missing
 body field) is `400 Bad Request`.
 
+**Stepping down:** an administrator can make themselves a participant, as long
+as another administrator remains. Because they lose admin access right away,
+they confirm with their own password:
+```json
+{ "role": "STUDENT", "password": "current_password_here" }
+```
+`password` is only checked when the target is the caller; other changes don't
+need it.
+
 - **200 OK**: Success, returns the updated summary.
   ```json
   { "userId": 7, "fullName": "Anna Andersson", "role": "ADMIN" }
   ```
-- **400 Bad Request**: The body is missing or the role is not `ADMIN`/`STUDENT`.
+- **400 Bad Request**: The body is missing or the role is not `ADMIN`/`STUDENT`;
+  or, when stepping down, `code: "WRONG_PASSWORD"` (the password is wrong or
+  missing, or the account has no password login).
 - **401 Unauthorized**: No (valid) token.
 - **403 Forbidden**: The caller is not an administrator.
 - **404 Not Found**: The id doesn't exist.
 - **409 Conflict**: The change is refused by a business rule —
-  - the caller tries to change their **own** role,
-  - the **last administrator** would be demoted (checked under a lock, so
-    concurrent demotions cannot leave the system without an admin),
+  - the **last administrator** would be demoted, also by stepping down
+    (checked under a lock, so concurrent demotions cannot leave the system
+    without an admin),
   - the user already has the requested role.
 
 The acting administrator is taken from the token, never from the request body.
 
-**Immediate effect:** JWTs only carry identity claims, so the authority on every
+**Immediate effect:** a JWT only identifies the user (the email as subject, plus
+issue and expiry times) and holds no role, so the authority on every
 request is read from the database (`UserExistsJwtAuthenticationConverter`). A
 demoted administrator loses `/api/admin/**` access with their very next request
 — no re-login or token expiry needed — while the same token keeps working for
@@ -535,9 +547,9 @@ still answers `200`). Promotions work the same way in reverse with a fresh
 request.
 
 _Used by the role section on the participant detail page (Admin → Deltagare →
-name): a confirmation dialog naming the participant, and a disabled button with
-an explanation for demoting yourself. The list page re-reads roles (admins
-first) the next time it is opened._
+name): a confirmation dialog naming the participant; on your own page, a
+step-down dialog that asks for your password and then leaves the admin views.
+The list page re-reads roles (admins first) the next time it is opened._
 
 ## Roles
 
