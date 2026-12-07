@@ -335,7 +335,11 @@
       "promoteSuccess": "{{name}} är nu administratör.",
       "demoteSuccess": "{{name}} är nu deltagare.",
       "roleChangeFailed": "Kunde inte ändra behörigheten. Försök igen.",
-      "selfDemotionBlocked": "Du kan inte ändra din egen behörighet här."
+      "stepDownButton": "Lämna administratörsrollen",
+      "stepDownConfirmTitle": "Lämna din administratörsroll?",
+      "stepDownConfirmText": "Du förlorar administratörsbehörigheten direkt och kan inte längre använda adminvyer. Bara en annan administratör kan ge dig den tillbaka.",
+      "stepDownPasswordLabel": "Bekräfta med ditt lösenord",
+      "stepDownConfirmButton": "Lämna administratörsrollen"
     },
     "list": {
       "deleteSuccess": "{{name}} konto har tagits bort."

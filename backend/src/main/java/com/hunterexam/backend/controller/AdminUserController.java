@@ -48,15 +48,17 @@ public class AdminUserController {
 
     /**
      * Promotes a student to administrator or demotes an administrator to
-     * student. Unknown id answers 404, a change that is not allowed (own
-     * account, last administrator, role already the requested one) 409.
+     * student. Unknown id answers 404, a wrong password when demoting
+     * yourself 400, a change that is not allowed (last administrator, role
+     * already the requested one) 409.
      * <p>
      * The acting administrator comes from the JWT, so the request body can
      * only ever name the target and the wanted role.
      *
      * @param id             id of the user to change
      * @param authentication the logged-in administrator
-     * @param request        the wanted role ({@code ADMIN} or {@code STUDENT})
+     * @param request        the wanted role ({@code ADMIN} or {@code STUDENT}),
+     *                       plus the caller's password when demoting themselves
      * @return the user's name and new role
      */
     @PutMapping("/{id}/role")
@@ -65,6 +67,6 @@ public class AdminUserController {
             Authentication authentication,
             @Valid @RequestBody UpdateUserRoleRequest request) {
         return ResponseEntity.ok(
-                userRoleService.changeRole(id, request.getRole(), authentication.getName()));
+                userRoleService.changeRole(id, request.getRole(), authentication.getName(), request.getPassword()));
     }
 }

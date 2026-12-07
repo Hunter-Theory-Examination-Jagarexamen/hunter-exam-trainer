@@ -47,7 +47,7 @@ class DeletedUserTokenTest {
         user.setCreatedAt(LocalDateTime.now());
         userRepository.save(user);
 
-        String token = jwtService.generateToken(user.getEmail(), user.getRole().name());
+        String token = jwtService.generateToken(user.getEmail());
 
         // Token works while the user exists.
         mockMvc.perform(get("/api/users/me")

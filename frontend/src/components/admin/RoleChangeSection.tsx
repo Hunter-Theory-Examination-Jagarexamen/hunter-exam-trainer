@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { updateUserRole } from "../../services/adminLearnerService";
-import { backendMessage } from "../../services/apiErrors";
+import { backendCode, backendMessage } from "../../services/apiErrors";
 import "../../styles/admin.css";
 import "../../styles/feedback.css";
 
@@ -22,9 +22,11 @@ interface RoleChangeSectionProps {
  * The action always asks for confirmation first (the dialog explains that
  * administrators can see participants' information and results), and the
  * request is only sent from that dialog. While the request is pending both
- * buttons are disabled, so a double click cannot send it twice. An
- * administrator's own account cannot be demoted here: the button is disabled
- * with an explanation, and the backend refuses it as well (409).
+ * buttons are disabled, so a double click cannot send it twice.
+ * <p>
+ * On their own page an administrator can step down. That dialog warns that
+ * access is lost right away and asks for their password; the backend refuses
+ * it for the last administrator (409).
  */
 const RoleChangeSection = ({
     userId,
@@ -35,31 +37,51 @@ const RoleChangeSection = ({
 }: RoleChangeSectionProps) => {
     const { t } = useTranslation();
     const promoting = role === "STUDENT";
-    const selfDemotionBlocked = isSelf && !promoting;
+    const steppingDown = isSelf && !promoting;
 
     const [isConfirming, setIsConfirming] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [success, setSuccess] = useState<string | null>(null);
+    const [password, setPassword] = useState("");
+
+    // Focus moves into the dialog when it opens (autoFocus below) and back to
+    // the button that opened it when it closes, so keyboard and screen reader
+    // users don't get lost on the page behind. The button is disabled while
+    // saving, so the return waits until saving is done.
+    const openButtonRef = useRef<HTMLButtonElement>(null);
+    const wasConfirming = useRef(false);
+    useEffect(() => {
+        if (isSaving) return;
+        if (wasConfirming.current && !isConfirming) openButtonRef.current?.focus();
+        wasConfirming.current = isConfirming;
+    }, [isConfirming, isSaving]);
+
+    const closeDialog = () => {
+        setIsConfirming(false);
+        setError(null);
+        setPassword("");
+    };
 
     // Escape closes the confirmation (matches FeedbackDialog / DeleteStudentSection).
     useEffect(() => {
         if (!isConfirming) return;
         const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key === "Escape" && !isSaving) setIsConfirming(false);
+            if (event.key === "Escape" && !isSaving) closeDialog();
         };
         window.addEventListener("keydown", onKeyDown);
         return () => window.removeEventListener("keydown", onKeyDown);
     }, [isConfirming, isSaving]);
 
     const handleConfirm = async () => {
-        if (isSaving) return;
+        if (isSaving || (steppingDown && !password.trim())) return;
         setError(null);
         setIsSaving(true);
         try {
             const nextRole: Role = promoting ? "ADMIN" : "STUDENT";
-            await updateUserRole(userId, nextRole);
-            setSuccess(t(
+            await updateUserRole(userId, nextRole, steppingDown ? password : undefined);
+            setPassword("");
+            if (!steppingDown) setSuccess(t(
                 promoting
                     ? "learnerProgress.detail.promoteSuccess"
                     : "learnerProgress.detail.demoteSuccess",
@@ -70,8 +92,9 @@ const RoleChangeSection = ({
             // roles (admins first) the next time it is opened.
             onRoleChanged(nextRole);
         } catch (failure) {
-            setError(backendMessage(failure)
-                ?? t("learnerProgress.detail.roleChangeFailed"));
+            setError(backendCode(failure) === "WRONG_PASSWORD"
+                ? t("errors.WRONG_PASSWORD")
+                : backendMessage(failure) ?? t("learnerProgress.detail.roleChangeFailed"));
         } finally {
             setIsSaving(false);
         }
@@ -84,21 +107,18 @@ const RoleChangeSection = ({
             {success && <p className="success-banner" role="status">{success}</p>}
 
             <button
+                ref={openButtonRef}
                 type="button"
                 className="btn btn-primary"
                 onClick={() => { setError(null); setIsConfirming(true); }}
-                disabled={isSaving || selfDemotionBlocked}
+                disabled={isSaving}
             >
-                {promoting
-                    ? t("learnerProgress.detail.promoteButton")
-                    : t("learnerProgress.detail.demoteButton")}
+                {t(promoting
+                    ? "learnerProgress.detail.promoteButton"
+                    : steppingDown
+                        ? "learnerProgress.detail.stepDownButton"
+                        : "learnerProgress.detail.demoteButton")}
             </button>
-
-            {selfDemotionBlocked && (
-                <p className="role-change-note">
-                    {t("learnerProgress.detail.selfDemotionBlocked")}
-                </p>
-            )}
 
             {isConfirming && (
                 <div className="feedback-backdrop">
@@ -112,7 +132,9 @@ const RoleChangeSection = ({
                             {t(
                                 promoting
                                     ? "learnerProgress.detail.promoteConfirmTitle"
-                                    : "learnerProgress.detail.demoteConfirmTitle",
+                                    : steppingDown
+                                        ? "learnerProgress.detail.stepDownConfirmTitle"
+                                        : "learnerProgress.detail.demoteConfirmTitle",
                                 { name: userName }
                             )}
                         </h2>
@@ -120,16 +142,37 @@ const RoleChangeSection = ({
                             {t(
                                 promoting
                                     ? "learnerProgress.detail.promoteConfirmText"
-                                    : "learnerProgress.detail.demoteConfirmText",
+                                    : steppingDown
+                                        ? "learnerProgress.detail.stepDownConfirmText"
+                                        : "learnerProgress.detail.demoteConfirmText",
                                 { name: userName }
                             )}
                         </p>
+                        {steppingDown && (
+                            <div className="role-change-password">
+                                <label htmlFor="step-down-password">
+                                    {t("learnerProgress.detail.stepDownPasswordLabel")}
+                                </label>
+                                <input
+                                    id="step-down-password"
+                                    type="password"
+                                    autoComplete="current-password"
+                                    autoFocus
+                                    value={password}
+                                    onChange={event => setPassword(event.target.value)}
+                                    onKeyDown={event => { if (event.key === "Enter") void handleConfirm(); }}
+                                    disabled={isSaving}
+                                />
+                            </div>
+                        )}
                         {error && <p className="feedback-error" role="alert">{error}</p>}
                         <div className="feedback-actions">
                             <button
                                 type="button"
                                 className="btn btn-secondary"
-                                onClick={() => { setIsConfirming(false); setError(null); }}
+                                // The safe choice gets focus; stepping down focuses the password instead.
+                                autoFocus={!steppingDown}
+                                onClick={closeDialog}
                                 disabled={isSaving}
                             >
                                 {t("learnerProgress.detail.roleConfirmCancel")}
@@ -138,14 +181,16 @@ const RoleChangeSection = ({
                                 type="button"
                                 className="btn btn-primary"
                                 onClick={handleConfirm}
-                                disabled={isSaving}
+                                disabled={isSaving || (steppingDown && !password.trim())}
                             >
                                 {isSaving
                                     ? t("learnerProgress.detail.roleSaving")
                                     : t(
                                         promoting
                                             ? "learnerProgress.detail.promoteConfirmButton"
-                                            : "learnerProgress.detail.demoteConfirmButton"
+                                            : steppingDown
+                                                ? "learnerProgress.detail.stepDownConfirmButton"
+                                                : "learnerProgress.detail.demoteConfirmButton"
                                     )}
                             </button>
                         </div>

@@ -49,7 +49,6 @@ class ActiveSessionRefreshIntegrationTest {
         SecretKey key = Keys.hmacShaKeyFor(Decoders.BASE64.decode(jwtSecret));
         String staleToken = Jwts.builder()
             .subject(user.getEmail())
-            .claim("role", "STUDENT")
             .issuedAt(new Date(now - JwtService.TOKEN_LIFETIME_MILLIS + fourMinutes))
             .expiration(new Date(now + fourMinutes))
             .signWith(key, Jwts.SIG.HS256)
