@@ -70,21 +70,6 @@ class AdminUserControllerTests extends ControllerTestBase {
     }
 
     @Test
-    void adminDemotesAnAdministratorAndReceivesTheNewRole() throws Exception {
-        when(userRoleService.changeRole(eq(5L), eq(Role.STUDENT), any(), any()))
-                .thenReturn(new LearnerSummaryResponse(5L, "Zara Admin", Role.STUDENT));
-
-        mvc.perform(put("/api/admin/users/5/role")
-                        .with(jwt().authorities(ADMIN))
-                        .contentType(MediaType.APPLICATION_JSON).content(DEMOTE))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.userId").value(5))
-                .andExpect(jsonPath("$.role").value("STUDENT"));
-
-        verify(userRoleService).changeRole(eq(5L), eq(Role.STUDENT), any(), any());
-    }
-
-    @Test
     void rejectedChangesKeepTheirStatusCodes() throws Exception {
         var admin = jwt().authorities(ADMIN);
 

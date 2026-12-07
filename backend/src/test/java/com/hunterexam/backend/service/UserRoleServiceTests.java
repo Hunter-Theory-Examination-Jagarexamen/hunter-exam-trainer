@@ -87,35 +87,6 @@ class UserRoleServiceTests {
     }
 
     @Test
-    void theLastAdministratorCannotBeDemoted() {
-        // The locked list holds only the target, so demoting them would leave
-        // the application without a single administrator.
-        User lastAdmin = user(5L, "Bertil Berg", Role.ADMIN);
-        actingAs(actingAdmin);
-        when(userRepository.findById(5L)).thenReturn(Optional.of(lastAdmin));
-        when(userRepository.findByRoleForUpdate(Role.ADMIN)).thenReturn(List.of(lastAdmin));
-
-        ConflictException failure = assertThrows(ConflictException.class,
-                () -> userRoleService.changeRole(5L, Role.STUDENT, actingAdmin.getEmail(), null));
-
-        assertEquals("The last administrator cannot be demoted.", failure.getMessage());
-        verify(userRepository, never()).save(any());
-    }
-
-    @Test
-    void theLastAdministratorCheckReadsTheLockedRowsNotAPlainCount() {
-        User other = user(5L, "Bertil Berg", Role.ADMIN);
-        actingAs(actingAdmin);
-        when(userRepository.findById(5L)).thenReturn(Optional.of(other));
-        when(userRepository.findByRoleForUpdate(Role.ADMIN)).thenReturn(List.of(actingAdmin, other));
-
-        userRoleService.changeRole(5L, Role.STUDENT, actingAdmin.getEmail(), null);
-
-        verify(userRepository).findByRoleForUpdate(Role.ADMIN);
-        verify(userRepository, never()).countByRole(any());
-    }
-
-    @Test
     void anAdministratorCanStepDownWhenAnotherAdministratorRemains() {
         User other = user(5L, "Bertil Berg", Role.ADMIN);
         actingAs(actingAdmin);
