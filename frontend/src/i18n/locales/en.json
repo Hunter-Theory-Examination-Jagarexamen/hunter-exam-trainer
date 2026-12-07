@@ -335,7 +335,11 @@
       "promoteSuccess": "{{name}} is now an administrator.",
       "demoteSuccess": "{{name}} is now a participant.",
       "roleChangeFailed": "Could not change the role. Please try again.",
-      "selfDemotionBlocked": "You cannot change your own role here."
+      "stepDownButton": "Step down as administrator",
+      "stepDownConfirmTitle": "Step down as administrator?",
+      "stepDownConfirmText": "You lose administrator access immediately and can no longer use the admin views. Only another administrator can give it back.",
+      "stepDownPasswordLabel": "Confirm with your password",
+      "stepDownConfirmButton": "Step down"
     },
     "list": {
       "deleteSuccess": "{{name}} account has been deleted."

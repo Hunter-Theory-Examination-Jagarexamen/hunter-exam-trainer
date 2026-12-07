@@ -36,11 +36,11 @@ const emptyMockExams = {
     latestPassed: null,
 };
 
-function renderPage(currentUser?: User | null) {
+function renderPage(currentUser?: User | null, setUser: (user: User) => void = vi.fn()) {
     render(
         <MemoryRouter initialEntries={["/admin/learners/1"]}>
             <Routes>
-                <Route element={<CurrentUserOutlet user={currentUser ?? null} />}>
+                <Route element={<CurrentUserOutlet user={currentUser ?? null} setUser={setUser} />}>
                     <Route path="/admin/learners/:userId" element={<LearnerDetailPage />} />
                 </Route>
             </Routes>
@@ -48,9 +48,9 @@ function renderPage(currentUser?: User | null) {
     );
 }
 
-// Supplies the same outlet context AdminRoute passes down (the signed-in user).
-function CurrentUserOutlet({ user }: { user: User | null }) {
-    return <Outlet context={{ user, isLoading: false, error: "" }} />;
+// Supplies the same outlet context Layout passes down (the signed-in user and a setter).
+function CurrentUserOutlet({ user, setUser }: { user: User | null; setUser: (user: User) => void }) {
+    return <Outlet context={{ user, isLoading: false, error: "", setUser }} />;
 }
 
 const studentProgress = () => ({
@@ -446,13 +446,47 @@ describe("LearnerDetailPage", () => {
         expect(screen.queryByText("Gör till administratör")).not.toBeInTheDocument();
     });
 
-    it("refuses to demote the signed-in administrator's own account", async () => {
-        vi.mocked(apiClient).mockResolvedValue({ ...studentProgress(), role: "ADMIN", userId: 99 });
-        renderPage(adminUser);
+    it("lets the signed-in administrator step down with their password", async () => {
+        vi.mocked(apiClient).mockImplementation((url) =>
+            url.includes("/role")
+                ? Promise.resolve({ userId: 99, fullName: "Admin User", role: "STUDENT" })
+                : Promise.resolve({ ...studentProgress(), role: "ADMIN", userId: 99 }));
+        const setUser = vi.fn();
+        renderPage(adminUser, setUser);
 
-        const button = await screen.findByText("Gör till deltagare");
-        expect(button).toBeDisabled();
-        expect(screen.getByText("Du kan inte ändra din egen behörighet här.")).toBeInTheDocument();
-        expect(apiClient).toHaveBeenCalledTimes(1); // only the initial load
+        fireEvent.click(await screen.findByText("Lämna administratörsrollen"));
+        const dialog = screen.getByRole("dialog");
+        expect(within(dialog).getByText("Lämna din administratörsroll?")).toBeInTheDocument();
+        const confirm = within(dialog).getByRole("button", { name: "Lämna administratörsrollen" });
+        expect(confirm).toBeDisabled(); // no password yet
+
+        fireEvent.change(within(dialog).getByLabelText("Bekräfta med ditt lösenord"), { target: { value: "secret" } });
+        fireEvent.click(confirm);
+
+        await waitFor(() => {
+            expect(apiClient).toHaveBeenCalledWith("/api/admin/users/99/role", {
+                method: "PUT",
+                body: JSON.stringify({ role: "STUDENT", password: "secret" }),
+            });
+        });
+        // The signed-in user is now a participant, so AdminRoute leaves the admin views.
+        await waitFor(() => expect(setUser).toHaveBeenCalledWith({ ...adminUser, role: "STUDENT" }));
+    });
+
+    it("keeps the administrator when stepping down with a wrong password", async () => {
+        vi.mocked(apiClient).mockImplementation((url) =>
+            url.includes("/role")
+                ? Promise.reject(Object.assign(new Error(JSON.stringify({ code: "WRONG_PASSWORD", message: "Wrong password" })), { status: 400 }))
+                : Promise.resolve({ ...studentProgress(), role: "ADMIN", userId: 99 }));
+        const setUser = vi.fn();
+        renderPage(adminUser, setUser);
+
+        fireEvent.click(await screen.findByText("Lämna administratörsrollen"));
+        const dialog = screen.getByRole("dialog");
+        fireEvent.change(within(dialog).getByLabelText("Bekräfta med ditt lösenord"), { target: { value: "wrong" } });
+        fireEvent.click(within(dialog).getByRole("button", { name: "Lämna administratörsrollen" }));
+
+        expect(await screen.findByRole("alert")).toHaveTextContent("Fel lösenord. Försök igen.");
+        expect(setUser).not.toHaveBeenCalled();
     });
 });

@@ -6,14 +6,14 @@ import LearnerProgressCard from "../../components/admin/LearnerProgressCard";
 import RoleChangeSection from "../../components/admin/RoleChangeSection";
 import { getLearnerProgress } from "../../services/adminLearnerService";
 import { errorStatus } from "../../services/apiErrors";
-import type { CurrentUserState } from "../../types/user";
+import type { CurrentUserContext } from "../../types/user";
 import type { LearnerProgress } from "../../types/learnerProgress";
 import DeleteStudentSection from "../../components/admin/DeleteStudentSection.tsx";
 
 const LearnerDetailPage = () => {
     const { t } = useTranslation();
     const { userId } = useParams();
-    const { user: currentUser } = useOutletContext<CurrentUserState>();
+    const { user: currentUser, setUser } = useOutletContext<CurrentUserContext>();
     const [learner, setLearner] = useState<LearnerProgress | null>(null);
     const [error, setError] = useState("");
 
@@ -28,8 +28,12 @@ const LearnerDetailPage = () => {
         return () => { active = false; };
     }, [userId, t]);
 
+    const isSelf = learner !== null && currentUser?.id === learner.userId;
+
     const handleRoleChanged = (role: LearnerProgress["role"]) => {
         setLearner(previous => previous ? { ...previous, role } : previous);
+        // Stepped down: with the new role, AdminRoute sends the user to Hem.
+        if (isSelf && currentUser) setUser({ ...currentUser, role });
     };
 
     return (
@@ -46,7 +50,7 @@ const LearnerDetailPage = () => {
                     userId={learner.userId}
                     userName={learner.fullName}
                     role={learner.role}
-                    isSelf={currentUser?.id === learner.userId}
+                    isSelf={isSelf}
                     onRoleChanged={handleRoleChanged}
                 />
                 {learner.role === "STUDENT" && (

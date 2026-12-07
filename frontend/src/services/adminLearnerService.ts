@@ -30,9 +30,11 @@ export const deleteStudent = (userId: number, password: string): Promise<void> =
  */
 export const updateUserRole = (
     userId: number,
-    role: LearnerSummary["role"]
+    role: LearnerSummary["role"],
+    password?: string
 ): Promise<LearnerSummary> =>
     apiClient(`/api/admin/users/${userId}/role`, {
         method: "PUT",
-        body: JSON.stringify({ role }),
+        // JSON.stringify leaves out an undefined password.
+        body: JSON.stringify({ role, password }),
     });
