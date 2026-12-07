@@ -20,13 +20,15 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Every administrator demotes a different administrator at the same time.
+ * Concurrent role changes: every administrator demotes a different
+ * administrator at the same time, or the last two step down at the same time.
  * Without the lock around the last-administrator check, all of them could read
  * the same count, all pass it, and leave the application without a single
- * administrator. This test is deliberately not {@code @Transactional}: the
+ * administrator. These tests are deliberately not {@code @Transactional}: the
  * requests run in their own transactions on their own threads, exactly like
  * concurrent HTTP calls.
  */
@@ -83,6 +85,55 @@ class UserRoleConcurrencyTests {
 
             assertTrue(userRepository.countByRole(Role.ADMIN) >= 1,
                     "concurrent demotions must never remove every administrator");
+        } finally {
+            if (pool != null) {
+                pool.shutdownNow();
+            }
+            restore(originalRoles, created);
+        }
+    }
+
+    @Test
+    void theLastTwoAdministratorsSteppingDownAtOnceLeaveOne() throws Exception {
+        // Other administrators are made students for the test and put back after,
+        // so the two created ones are the last two.
+        Map<Long, Role> originalRoles = new HashMap<>();
+        List<User> created = new ArrayList<>();
+        ExecutorService pool = null;
+
+        try {
+            userRepository.findAll().forEach(user -> originalRoles.put(user.getId(), user.getRole()));
+            currentAdmins().forEach(admin -> {
+                admin.setRole(Role.STUDENT);
+                userRepository.save(admin);
+            });
+            created.add(saveAdmin("step-down-a@example.com"));
+            created.add(saveAdmin("step-down-b@example.com"));
+            assertEquals(2, userRepository.countByRole(Role.ADMIN), "the test needs exactly two administrators");
+
+            pool = Executors.newFixedThreadPool(2);
+            CountDownLatch startLine = new CountDownLatch(1);
+            List<Future<?>> attempts = new ArrayList<>();
+
+            for (User admin : created) {
+                attempts.add(pool.submit(() -> {
+                    startLine.await();
+                    try {
+                        userRoleService.changeRole(admin.getId(), Role.STUDENT, admin.getEmail(), "secret");
+                    } catch (Exception refused) {
+                        // The one who would leave no administrator behind is refused.
+                    }
+                    return null;
+                }));
+            }
+
+            startLine.countDown();
+            for (Future<?> attempt : attempts) {
+                attempt.get(30, TimeUnit.SECONDS);
+            }
+
+            assertEquals(1, userRepository.countByRole(Role.ADMIN),
+                    "exactly one of the two administrators must remain");
         } finally {
             if (pool != null) {
                 pool.shutdownNow();
