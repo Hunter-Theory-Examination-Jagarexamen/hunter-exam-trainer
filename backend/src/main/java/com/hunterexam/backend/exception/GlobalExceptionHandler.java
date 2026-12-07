@@ -57,12 +57,6 @@ public class GlobalExceptionHandler {
         return errorWithCode(HttpStatus.CONFLICT, LastAdminException.CODE, ex.getMessage());
     }
 
-    // 401: a valid token refers to a user whose account was deleted
-    @ExceptionHandler(AccountDeletedException.class)
-    public ResponseEntity<Map<String, String>> handleAccountDeleted(AccountDeletedException ex) {
-        return errorWithCode(HttpStatus.UNAUTHORIZED, AccountDeletedException.CODE, ex.getMessage());
-    }
-
     // 400: invalid input, e.g. "Correct answer must match one of the option texts"
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<Map<String, String>> handleIllegalArgument(IllegalArgumentException ex) {

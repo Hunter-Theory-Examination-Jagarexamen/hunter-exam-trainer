@@ -6,8 +6,10 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.AuthenticationEntryPoint;
+import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
+import java.util.Map;
 
 /**
  * Returns JSON in the same shape as {@code GlobalExceptionHandler} when the
@@ -19,6 +21,8 @@ import java.io.IOException;
  */
 public class ApiErrorAuthenticationEntryPoint implements AuthenticationEntryPoint {
 
+    private static final ObjectMapper JSON = new ObjectMapper();
+
     @Override
     public void commence(HttpServletRequest request,
                          HttpServletResponse response,
@@ -27,11 +31,12 @@ public class ApiErrorAuthenticationEntryPoint implements AuthenticationEntryPoin
 
         Throwable cause = authException.getCause();
 
-        if (cause instanceof AccountDeletedException) {
+        if (cause instanceof AccountDeletedException deleted) {
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-            response.getWriter().write(
-                "{\"code\":\"ACCOUNT_DELETED\",\"message\":\"This account has been deleted.\"}");
+            response.setCharacterEncoding("UTF-8");
+            JSON.writeValue(response.getWriter(),
+                Map.of("code", AccountDeletedException.CODE, "message", deleted.getMessage()));
             return;
         }
 

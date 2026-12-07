@@ -59,7 +59,6 @@ const DeleteStudentSection = ({ userId, userName }: DeleteStudentSectionProps) =
         } catch (failure) {
             const status = errorStatus(failure);
             if (status === 400) setError(t("learnerProgress.detail.deleteIncorrectPassword"));
-            else if (status === 409) setError(t("learnerProgress.detail.deletePasswordUnavailable"));
             else setError(backendMessage(failure) ?? t("learnerProgress.detail.deleteFailed"));
         } finally {
             deletingRef.current = false;

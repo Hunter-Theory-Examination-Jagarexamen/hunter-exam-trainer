@@ -431,6 +431,7 @@ value gives `400`.
 **Authentication notes:**
 
 - `401 Unauthorized` — the JWT is missing, expired, or invalid. The frontend clears the token and redirects to `/login?expired=1`.
+- `401 Unauthorized` with a body — the JWT is valid, but its account has been deleted (see "Account Deletion" below). The frontend clears the token and redirects to `/login?deleted=1`.
 - `403 Forbidden` — the user is logged in but not authorized for this endpoint. The frontend does **not** log them out.
 - `401` from `/api/auth/login` means wrong credentials, not session expiry — the frontend does not redirect.
 - **Sliding session:** a JWT is valid for 14 days. Any authenticated
@@ -445,19 +446,54 @@ value gives `400`.
 
 ## Account Deletion (GDPR): request and response
 
-### `DELETE /api/users/me`
-Deletes the logged-in user's account and all personal data (attempts, answers, subject stats). Feedback is kept but de-linked from the user. The token is invalidated immediately.
+Both endpoints take the password of the logged-in user as re-authentication:
 
-Request body:
 ```json
 { "password": "current_password_here" }
 ```
-### `DELETE /api/admin/users/{id}`
-Admin-only endpoint to delete a student account. Admin accounts cannot be deleted via this endpoint.
+
+Error bodies have the shape `{ "code": "...", "message": "..." }`. `code` is
+there only for the cases listed below; clients should check `code`, not
+`message`. Other errors have only `message`.
+
+| `code`           | Status | Meaning |
+|------------------|--------|---------|
+| `WRONG_PASSWORD` | 400    | The password is wrong, or the account has no password login (e.g. Google login only), so it can't be confirmed. |
+| `LAST_ADMIN`     | 409    | The caller is the only administrator and can't delete their own account. |
+| `ACCOUNT_DELETED`| 401    | The token is valid, but its account has been deleted. |
+
+### `DELETE /api/users/me`
+Deletes the logged-in user's account and all personal data (attempts and
+answers). Feedback is kept but de-linked from the user.
 
 - **204 No Content**: Success.
-- **403 Forbidden**: The target is an admin.
+- **400 Bad Request**: `code: "WRONG_PASSWORD"`; or, without `code`, the body
+  is missing, not valid JSON, or `password` is blank.
+- **401 Unauthorized**: No (valid) token, or `code: "ACCOUNT_DELETED"`.
+- **409 Conflict**: `code: "LAST_ADMIN"`. Checked under a lock, so two
+  administrators deleting their accounts at the same time cannot leave the
+  system without an administrator.
+
+### `DELETE /api/admin/users/{id}`
+Admin-only endpoint to delete a student account. The password is the acting
+administrator's own. Admin accounts cannot be deleted via this endpoint.
+
+- **204 No Content**: Success.
+- **400 Bad Request**: `code: "WRONG_PASSWORD"`; or, without `code`, the body
+  is missing, not valid JSON, or `password` is blank.
+- **401 Unauthorized**: No (valid) token, or `code: "ACCOUNT_DELETED"`.
+- **403 Forbidden**: The caller is not an administrator, or the target is an admin.
 - **404 Not Found**: The user doesn't exist.
+
+### Requests after deletion
+The token of a deleted account stops working on the next request. Every
+authenticated endpoint then answers `401` with:
+
+```json
+{ "code": "ACCOUNT_DELETED", "message": "This account has been deleted." }
+```
+
+An ordinary `401` (token missing, expired or invalid) has no body.
 
 _Used by the participant detail page (Admin → Deltagare → name). The confirmation naming
 the participant and the danger-zone styling are frontend-only._
