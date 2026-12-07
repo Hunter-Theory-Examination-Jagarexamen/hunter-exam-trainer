@@ -75,10 +75,13 @@ public class PracticeAttemptService {
     }
 
     /**
-     * Starts a practice round with all questions of one subject.
+     * Starts a practice round with all questions of one subject, in random
+     * order.
      * <p>
      * Creates the round and one {@link AttemptQuestion} row per question, then
-     * returns the questions without their correct answers.
+     * returns the questions without their correct answers. The order is
+     * shuffled once, at start: the rows keep it, so it stays the same for the
+     * whole round, while the next round gets a new order.
      *
      * @param subjectId the subject to practise
      * @param email     email of the logged-in user
@@ -93,10 +96,11 @@ public class PracticeAttemptService {
         Subject subject = subjectRepository.findById(subjectId)
                 .orElseThrow(() -> new NotFoundException("Subject not found with ID: " + subjectId));
 
-        List<Question> questions = questionRepository.findBySubjectId(subjectId);
+        List<Question> questions = new ArrayList<>(questionRepository.findBySubjectId(subjectId));
         if (questions.isEmpty()) {
             throw new ConflictException("This subject has no questions yet.");
         }
+        Collections.shuffle(questions);
 
         return openRound(user, AttemptType.SUBJECT_PRACTICE, questions, subject.getName());
     }

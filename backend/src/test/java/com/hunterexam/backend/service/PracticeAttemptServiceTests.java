@@ -134,10 +134,12 @@ class PracticeAttemptServiceTests {
     // ---------- start ----------
 
     @Test
-    void start_createsRoundWithOneRowPerQuestionInOrder_andHidesCorrectAnswers() {
+    void start_createsRoundWithEveryQuestionOnce_rowsInTheShownOrder_andHidesCorrectAnswers() {
+        List<Question> subjectQuestions = List.of(
+                question(100L), question(101L), question(102L), question(103L), question(104L));
         when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
         when(subjectRepository.findById(5L)).thenReturn(Optional.of(subject));
-        when(questionRepository.findBySubjectId(5L)).thenReturn(List.of(question(100L), question(101L)));
+        when(questionRepository.findBySubjectId(5L)).thenReturn(subjectQuestions);
         // save() returns the attempt with an id, like the database would.
         when(attemptRepository.save(any(Attempt.class))).thenAnswer(call -> {
             Attempt saved = call.getArgument(0);
@@ -149,18 +151,25 @@ class PracticeAttemptServiceTests {
 
         assertEquals(ATTEMPT_ID, response.getAttemptId());
         assertEquals("Viltvård", response.getSubjectName());
-        assertEquals(2, response.getQuestions().size());
-        // QuestionResponse has no correctAnswer field at all; the ids prove the order.
-        assertEquals(100L, response.getQuestions().get(0).getId());
-        assertEquals(101L, response.getQuestions().get(1).getId());
+        // Every question of the subject, exactly once (the order is random).
+        // QuestionResponse has no correctAnswer field at all.
+        List<Long> shownIds = response.getQuestions().stream().map(QuestionResponse::getId).toList();
+        assertEquals(5, shownIds.size());
+        assertEquals(
+                subjectQuestions.stream().map(Question::getId).collect(Collectors.toSet()),
+                new HashSet<>(shownIds));
 
+        // The rows keep the shown order, so it stays the same for the whole round.
         @SuppressWarnings("unchecked")
         ArgumentCaptor<List<AttemptQuestion>> rows = ArgumentCaptor.forClass(List.class);
         verify(attemptQuestionRepository).saveAll(rows.capture());
-        assertEquals(2, rows.getValue().size());
-        assertEquals(0, rows.getValue().get(0).getPosition());
-        assertEquals(1, rows.getValue().get(1).getPosition());
-        assertFalse(rows.getValue().get(0).isAnswered());
+        assertEquals(5, rows.getValue().size());
+        for (int position = 0; position < 5; position++) {
+            AttemptQuestion row = rows.getValue().get(position);
+            assertEquals(position, row.getPosition());
+            assertEquals(shownIds.get(position), row.getQuestion().getId());
+            assertFalse(row.isAnswered());
+        }
     }
 
     @Test
