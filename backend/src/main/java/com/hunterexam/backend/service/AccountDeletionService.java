@@ -59,11 +59,7 @@ public class AccountDeletionService {
         User user = userRepository.findByEmail(email)
             .orElseThrow(() -> new NotFoundException("User not found"));
 
-        if (!user.isPasswordLoginEnabled()
-            || user.getPassword() == null
-            || !passwordEncoder.matches(password, user.getPassword())) {
-            throw new WrongPasswordException();
-        }
+        requirePassword(user, password);
 
         if (user.getRole() == Role.ADMIN) {
             // Lock every admin row so a concurrent admin deletion waits here
@@ -90,15 +86,7 @@ public class AccountDeletionService {
         if (actingAdmin.getRole() != Role.ADMIN) {
             throw new AccessDeniedException("Only administrators can delete participant accounts.");
         }
-        if (!actingAdmin.isPasswordLoginEnabled()
-            || actingAdmin.getPassword() == null
-            || actingAdmin.getPassword().isBlank()) {
-            throw new WrongPasswordException();
-        }
-        if (password == null || password.isBlank()
-            || !passwordEncoder.matches(password, actingAdmin.getPassword())) {
-            throw new WrongPasswordException();
-        }
+        requirePassword(actingAdmin, password);
 
         User target = userRepository.findByIdForUpdate(targetId)
             .orElseThrow(() -> new NotFoundException("User not found"));
@@ -106,6 +94,22 @@ public class AccountDeletionService {
             throw new AccessDeniedException("Admin accounts cannot be deleted through this endpoint.");
         }
         performDeletion(target);
+    }
+
+    /**
+     * Re-authentication for both deletions: the typed password must match the
+     * user's stored password. An account without password login (e.g. Google
+     * login only) can't be confirmed this way, so it gets the same answer.
+     *
+     * @throws WrongPasswordException if the password can't be confirmed
+     */
+    private void requirePassword(User user, String password) {
+        if (!user.isPasswordLoginEnabled()
+            || user.getPassword() == null || user.getPassword().isBlank()
+            || password == null || password.isBlank()
+            || !passwordEncoder.matches(password, user.getPassword())) {
+            throw new WrongPasswordException();
+        }
     }
 
     /**
