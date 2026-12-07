@@ -446,6 +446,27 @@ describe("LearnerDetailPage", () => {
         expect(screen.queryByText("Gör till administratör")).not.toBeInTheDocument();
     });
 
+    it("moves focus into the role dialog and back to its button when it closes", async () => {
+        vi.mocked(apiClient).mockResolvedValue(studentProgress());
+        renderPage(adminUser);
+
+        const openButton = await screen.findByText("Gör till administratör");
+        fireEvent.click(openButton);
+        expect(within(screen.getByRole("dialog")).getByText("Avbryt")).toHaveFocus();
+
+        fireEvent.keyDown(window, { key: "Escape" });
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+        expect(openButton).toHaveFocus();
+    });
+
+    it("focuses the password field when stepping down", async () => {
+        vi.mocked(apiClient).mockResolvedValue({ ...studentProgress(), role: "ADMIN", userId: 99 });
+        renderPage(adminUser);
+
+        fireEvent.click(await screen.findByText("Lämna administratörsrollen"));
+        expect(screen.getByLabelText("Bekräfta med ditt lösenord")).toHaveFocus();
+    });
+
     it("lets the signed-in administrator step down with their password", async () => {
         vi.mocked(apiClient).mockImplementation((url) =>
             url.includes("/role")

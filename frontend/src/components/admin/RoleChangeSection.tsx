@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { updateUserRole } from "../../services/adminLearnerService";
 import { backendCode, backendMessage } from "../../services/apiErrors";
@@ -44,6 +44,18 @@ const RoleChangeSection = ({
     const [error, setError] = useState<string | null>(null);
     const [success, setSuccess] = useState<string | null>(null);
     const [password, setPassword] = useState("");
+
+    // Focus moves into the dialog when it opens (autoFocus below) and back to
+    // the button that opened it when it closes, so keyboard and screen reader
+    // users don't get lost on the page behind. The button is disabled while
+    // saving, so the return waits until saving is done.
+    const openButtonRef = useRef<HTMLButtonElement>(null);
+    const wasConfirming = useRef(false);
+    useEffect(() => {
+        if (isSaving) return;
+        if (wasConfirming.current && !isConfirming) openButtonRef.current?.focus();
+        wasConfirming.current = isConfirming;
+    }, [isConfirming, isSaving]);
 
     const closeDialog = () => {
         setIsConfirming(false);
@@ -95,6 +107,7 @@ const RoleChangeSection = ({
             {success && <p className="success-banner" role="status">{success}</p>}
 
             <button
+                ref={openButtonRef}
                 type="button"
                 className="btn btn-primary"
                 onClick={() => { setError(null); setIsConfirming(true); }}
@@ -144,6 +157,7 @@ const RoleChangeSection = ({
                                     id="step-down-password"
                                     type="password"
                                     autoComplete="current-password"
+                                    autoFocus
                                     value={password}
                                     onChange={event => setPassword(event.target.value)}
                                     onKeyDown={event => { if (event.key === "Enter") void handleConfirm(); }}
@@ -156,6 +170,8 @@ const RoleChangeSection = ({
                             <button
                                 type="button"
                                 className="btn btn-secondary"
+                                // The safe choice gets focus; stepping down focuses the password instead.
+                                autoFocus={!steppingDown}
                                 onClick={closeDialog}
                                 disabled={isSaving}
                             >
