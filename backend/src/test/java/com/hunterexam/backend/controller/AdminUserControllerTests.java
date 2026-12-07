@@ -55,7 +55,7 @@ class AdminUserControllerTests extends ControllerTestBase {
 
     @Test
     void adminPromotesAStudentAndReceivesTheNewRole() throws Exception {
-        when(userRoleService.changeRole(eq(7L), eq(Role.ADMIN), any()))
+        when(userRoleService.changeRole(eq(7L), eq(Role.ADMIN), any(), any()))
                 .thenReturn(new LearnerSummaryResponse(7L, "Anna Andersson", Role.ADMIN));
 
         mvc.perform(put("/api/admin/users/7/role")
@@ -66,12 +66,12 @@ class AdminUserControllerTests extends ControllerTestBase {
                 .andExpect(jsonPath("$.fullName").value("Anna Andersson"))
                 .andExpect(jsonPath("$.role").value("ADMIN"));
 
-        verify(userRoleService).changeRole(eq(7L), eq(Role.ADMIN), any());
+        verify(userRoleService).changeRole(eq(7L), eq(Role.ADMIN), any(), any());
     }
 
     @Test
     void adminDemotesAnAdministratorAndReceivesTheNewRole() throws Exception {
-        when(userRoleService.changeRole(eq(5L), eq(Role.STUDENT), any()))
+        when(userRoleService.changeRole(eq(5L), eq(Role.STUDENT), any(), any()))
                 .thenReturn(new LearnerSummaryResponse(5L, "Zara Admin", Role.STUDENT));
 
         mvc.perform(put("/api/admin/users/5/role")
@@ -81,21 +81,21 @@ class AdminUserControllerTests extends ControllerTestBase {
                 .andExpect(jsonPath("$.userId").value(5))
                 .andExpect(jsonPath("$.role").value("STUDENT"));
 
-        verify(userRoleService).changeRole(eq(5L), eq(Role.STUDENT), any());
+        verify(userRoleService).changeRole(eq(5L), eq(Role.STUDENT), any(), any());
     }
 
     @Test
     void rejectedChangesKeepTheirStatusCodes() throws Exception {
         var admin = jwt().authorities(ADMIN);
 
-        when(userRoleService.changeRole(eq(1L), eq(Role.STUDENT), any()))
-                .thenThrow(new ConflictException("You cannot change your own role."));
+        when(userRoleService.changeRole(eq(1L), eq(Role.STUDENT), any(), any()))
+                .thenThrow(new ConflictException("The last administrator cannot be demoted."));
         mvc.perform(put("/api/admin/users/1/role").with(admin)
                         .contentType(MediaType.APPLICATION_JSON).content(DEMOTE))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.message").value("You cannot change your own role."));
+                .andExpect(jsonPath("$.message").value("The last administrator cannot be demoted."));
 
-        when(userRoleService.changeRole(eq(99L), eq(Role.ADMIN), any()))
+        when(userRoleService.changeRole(eq(99L), eq(Role.ADMIN), any(), any()))
                 .thenThrow(new NotFoundException("User not found"));
         mvc.perform(put("/api/admin/users/99/role").with(admin)
                         .contentType(MediaType.APPLICATION_JSON).content(PROMOTE))

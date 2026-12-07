@@ -67,7 +67,7 @@ class UserRoleConcurrencyTests {
                 attempts.add(pool.submit(() -> {
                     startLine.await();
                     try {
-                        userRoleService.changeRole(target.getId(), Role.STUDENT, actingAdmin.getEmail());
+                        userRoleService.changeRole(target.getId(), Role.STUDENT, actingAdmin.getEmail(), null);
                     } catch (Exception refused) {
                         // The loser of the race (or the one who would leave no
                         // administrator behind) is expected to be refused.
