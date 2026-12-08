@@ -1,8 +1,10 @@
 package com.hunterexam.backend.service;
 
+import com.hunterexam.backend.dto.AdminResetLinkResponse;
 import com.hunterexam.backend.dto.LoginRequest;
 import com.hunterexam.backend.entity.Role;
 import com.hunterexam.backend.entity.User;
+import com.hunterexam.backend.exception.NotFoundException;
 import com.hunterexam.backend.repository.UserRepository;
 import com.hunterexam.backend.security.JwtService;
 import org.junit.jupiter.api.BeforeEach;
@@ -145,5 +147,43 @@ class PasswordResetServiceTests {
         assertNull(user.getPasswordResetTokenHash());
         assertNull(user.getPasswordResetExpiresAt());
         assertEquals(oldPassword, user.getPassword());
+    }
+
+    private String adminLinkToken() {
+        user.setId(7L);
+        when(users.findById(7L)).thenReturn(Optional.of(user));
+        when(emails.resetLink(anyString())).thenAnswer(invocation ->
+                "http://app.test/reset-password#token=" + invocation.getArgument(0));
+        AdminResetLinkResponse response = service.createAdminResetLink(7L);
+        assertEquals(user.getPasswordResetExpiresAt(), response.expiresAt());
+        return response.link().substring(response.link().indexOf("#token=") + 7);
+    }
+
+    @Test
+    void adminLinkWorksOnceAndSendsNoEmail() {
+        String token = adminLinkToken();
+        verify(emails, never()).sendPasswordReset(anyString(), anyString());
+        String hash = user.getPasswordResetTokenHash();
+        when(users.findByPasswordResetTokenHash(hash)).thenAnswer(invocation ->
+                hash.equals(user.getPasswordResetTokenHash()) ? Optional.of(user) : Optional.empty());
+        service.resetPassword(token, "new-password");
+        assertTrue(encoder.matches("new-password", user.getPassword()));
+        assertThrows(IllegalArgumentException.class, () -> service.resetPassword(token, "another-password"));
+    }
+
+    @Test
+    void expiredAdminLinkCannotChangePassword() {
+        String token = adminLinkToken();
+        user.setPasswordResetExpiresAt(Instant.now().minusSeconds(1));
+        String oldPassword = user.getPassword();
+        when(users.findByPasswordResetTokenHash(user.getPasswordResetTokenHash())).thenReturn(Optional.of(user));
+        assertThrows(IllegalArgumentException.class, () -> service.resetPassword(token, "new-password"));
+        assertEquals(oldPassword, user.getPassword());
+    }
+
+    @Test
+    void adminLinkForUnknownUserIsNotFound() {
+        when(users.findById(99L)).thenReturn(Optional.empty());
+        assertThrows(NotFoundException.class, () -> service.createAdminResetLink(99L));
     }
 }

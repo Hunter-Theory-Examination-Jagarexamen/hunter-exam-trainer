@@ -1,6 +1,8 @@
 package com.hunterexam.backend.service;
 
+import com.hunterexam.backend.dto.AdminResetLinkResponse;
 import com.hunterexam.backend.entity.User;
+import com.hunterexam.backend.exception.NotFoundException;
 import com.hunterexam.backend.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -44,12 +46,7 @@ public class PasswordResetService {
         userRepository.findByEmailForPasswordReset(email)
                 .filter(this::canResetPassword)
                 .ifPresent(user -> {
-                    byte[] bytes = new byte[32];
-                    random.nextBytes(bytes);
-                    String token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
-                    // Replacing these fields invalidates any previous outstanding link.
-                    user.setPasswordResetTokenHash(hashToken(token));
-                    user.setPasswordResetExpiresAt(Instant.now().plus(30, ChronoUnit.MINUTES));
+                    String token = issueToken(user);
                     try {
                         emailService.sendPasswordReset(user.getEmail(), token);
                     } catch (MailException ex) {
@@ -59,6 +56,28 @@ public class PasswordResetService {
                     }
                     userRepository.save(user);
                 });
+    }
+
+    /**
+     * Creates a one-time reset link for an administrator to hand over when the
+     * reset email does not reach the user. The link works exactly like the
+     * emailed one and replaces any link the user already has.
+     *
+     * @param userId id of the user who needs a new password
+     * @return the link and when it expires
+     * @throws NotFoundException        if no user has this id
+     * @throws IllegalArgumentException if the account has no password login
+     */
+    @Transactional
+    public AdminResetLinkResponse createAdminResetLink(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new NotFoundException("User not found"));
+        if (!canResetPassword(user)) {
+            throw new IllegalArgumentException("This account does not use password login.");
+        }
+        String token = issueToken(user);
+        userRepository.save(user);
+        return new AdminResetLinkResponse(emailService.resetLink(token), user.getPasswordResetExpiresAt());
     }
 
     @Transactional
@@ -77,6 +96,20 @@ public class PasswordResetService {
         clearToken(user);
         // The row lock and transaction cover both password update and token consumption.
         userRepository.save(user);
+    }
+
+    /**
+     * Gives the user a new random token, stores only its hash and an expiry
+     * 30 minutes ahead, and returns the token itself. Replacing these fields
+     * invalidates any previous outstanding link.
+     */
+    private String issueToken(User user) {
+        byte[] bytes = new byte[32];
+        random.nextBytes(bytes);
+        String token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+        user.setPasswordResetTokenHash(hashToken(token));
+        user.setPasswordResetExpiresAt(Instant.now().plus(30, ChronoUnit.MINUTES));
+        return token;
     }
 
     private boolean canResetPassword(User user) {
