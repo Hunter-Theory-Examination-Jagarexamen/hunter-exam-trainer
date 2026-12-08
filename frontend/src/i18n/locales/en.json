@@ -172,6 +172,7 @@
     "deleteAccountButton": "Delete account",
     "deleteAccountWarning": "Your account, all your answers, and all your statistics will be deleted permanently. This cannot be undone. Backups are purged completely within a few days.",
     "deleteAccountConfirm": "Delete my account",
+    "deleteAccountFailed": "Could not delete the account. Please try again.",
     "deletingAccount": "Deleting...",
     "resultSharingTitle": "Shared results",
     "resultSharingText": "Choose which of your results course leaders can see. Everything is hidden by default and only shown to you.",

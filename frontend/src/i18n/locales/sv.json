@@ -172,6 +172,7 @@
     "deleteAccountButton": "Ta bort konto",
     "deleteAccountWarning": "Ditt konto, alla dina svar och all din statistik raderas permanent. Detta kan inte ångras. Säkerhetskopior rensas helt inom några dagar.",
     "deleteAccountConfirm": "Ta bort mitt konto",
+    "deleteAccountFailed": "Kunde inte ta bort kontot. Försök igen.",
     "deletingAccount": "Tar bort...",
     "resultSharingTitle": "Resultat som delas",
     "resultSharingText": "Välj vilka av dina resultat som kursledningen ska kunna se. Allt är dolt som standard och visas bara för dig.",
