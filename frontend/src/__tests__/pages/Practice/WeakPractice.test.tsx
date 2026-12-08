@@ -6,6 +6,7 @@
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import WeakPractice from "../../../pages/Practice/WeakPractice";
 import apiClient from "../../../api/apiClient";
@@ -51,5 +52,9 @@ describe("WeakPractice", () => {
         renderPage();
 
         expect(await screen.findByText(/Du har inga svaga frågor just nu/)).toBeInTheDocument();
+
+        // The way back leads to the practice mode cards.
+        await userEvent.click(screen.getByRole("button", { name: "Tillbaka till Quiz" }));
+        expect(await screen.findByText("Practice modes")).toBeInTheDocument();
     });
 });

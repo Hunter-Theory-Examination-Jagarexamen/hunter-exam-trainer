@@ -340,13 +340,17 @@ const PracticeQuestions = ({ mode = "subject" }: PracticeQuestionsProps) => {
         );
     }
 
-    if (error) {
+    // No round to show (an error, or no questions): the message, and a way back.
+    if (error || (!currentQuestion && !result)) {
         return (
             <div>
                 <PageTitle
                     title={pageTitle}
-                    subtitle={t(error)}
+                    subtitle={t(error || noQuestionsKey)}
                 />
+                <button className="btn btn-primary" onClick={goBack}>
+                    {t(backLabelKey)}
+                </button>
             </div>
         );
     }
@@ -360,16 +364,6 @@ const PracticeQuestions = ({ mode = "subject" }: PracticeQuestionsProps) => {
         );
     }
 
-    if (!currentQuestion) {
-        return (
-            <div>
-                <PageTitle
-                    title={pageTitle}
-                    subtitle={t(noQuestionsKey)}
-                />
-            </div>
-        );
-    }
 
     return (
         <div className="practice-questions practice-questions--with-bar">
