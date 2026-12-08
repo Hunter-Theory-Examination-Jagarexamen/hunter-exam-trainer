@@ -552,7 +552,7 @@ need it.
 - **409 Conflict**: The change is refused by a business rule —
   - the **last administrator** would be demoted, also by stepping down
     (checked under a lock, so concurrent demotions cannot leave the system
-    without an admin),
+    without an admin); this answer has `code: "LAST_ADMIN"`,
   - the user already has the requested role.
 
 The acting administrator is taken from the token, never from the request body.

@@ -4,6 +4,7 @@ import com.hunterexam.backend.dto.LearnerSummaryResponse;
 import com.hunterexam.backend.entity.Role;
 import com.hunterexam.backend.entity.User;
 import com.hunterexam.backend.exception.ConflictException;
+import com.hunterexam.backend.exception.LastAdminException;
 import com.hunterexam.backend.exception.NotFoundException;
 import com.hunterexam.backend.exception.WrongPasswordException;
 import com.hunterexam.backend.repository.UserRepository;
@@ -107,7 +108,7 @@ class UserRoleServiceTests {
         when(userRepository.findById(1L)).thenReturn(Optional.of(actingAdmin));
         when(userRepository.findByRoleForUpdate(Role.ADMIN)).thenReturn(List.of(actingAdmin));
 
-        ConflictException failure = assertThrows(ConflictException.class,
+        LastAdminException failure = assertThrows(LastAdminException.class,
                 () -> userRoleService.changeRole(1L, Role.STUDENT, actingAdmin.getEmail(), "secret"));
 
         assertEquals("The last administrator cannot be demoted.", failure.getMessage());

@@ -428,19 +428,21 @@ describe("LearnerDetailPage", () => {
         expect(apiClient).toHaveBeenCalledTimes(1); // only the initial load
     });
 
-    it("shows the backend message when the role change is refused", async () => {
+    it("shows a Swedish text when the last administrator would be demoted", async () => {
         vi.mocked(apiClient).mockImplementation((url) =>
             url.includes("/role")
-                ? Promise.reject(new Error(JSON.stringify({
+                ? Promise.reject(Object.assign(new Error(JSON.stringify({
+                    code: "LAST_ADMIN",
                     message: "The last administrator cannot be demoted.",
-                })))
+                })), { status: 409 }))
                 : Promise.resolve({ ...studentProgress(), role: "ADMIN" }));
         renderPage(adminUser);
 
         fireEvent.click(await screen.findByText("Gör till deltagare"));
         fireEvent.click(within(screen.getByRole("dialog")).getByText("Gör till deltagare"));
 
-        expect(await screen.findByText("The last administrator cannot be demoted.")).toBeInTheDocument();
+        expect(await screen.findByText(
+            "Det måste finnas minst en administratör kvar, så rollen kan inte ändras.")).toBeInTheDocument();
         // Still an admin on the page: no "make administrator" button. (The page's
         // "Gör till deltagare" has the same text as the dialog's, which stays open.)
         expect(screen.queryByText("Gör till administratör")).not.toBeInTheDocument();

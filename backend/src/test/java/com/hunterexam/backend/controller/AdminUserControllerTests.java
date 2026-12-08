@@ -3,7 +3,7 @@ package com.hunterexam.backend.controller;
 import com.hunterexam.backend.dto.AdminResetLinkResponse;
 import com.hunterexam.backend.dto.LearnerSummaryResponse;
 import com.hunterexam.backend.entity.Role;
-import com.hunterexam.backend.exception.ConflictException;
+import com.hunterexam.backend.exception.LastAdminException;
 import com.hunterexam.backend.exception.NotFoundException;
 import com.hunterexam.backend.service.AccountDeletionService;
 import com.hunterexam.backend.service.PasswordResetService;
@@ -80,10 +80,11 @@ class AdminUserControllerTests extends ControllerTestBase {
         var admin = jwt().authorities(ADMIN);
 
         when(userRoleService.changeRole(eq(1L), eq(Role.STUDENT), any(), any()))
-                .thenThrow(new ConflictException("The last administrator cannot be demoted."));
+                .thenThrow(new LastAdminException("The last administrator cannot be demoted."));
         mvc.perform(put("/api/admin/users/1/role").with(admin)
                         .contentType(MediaType.APPLICATION_JSON).content(DEMOTE))
                 .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("LAST_ADMIN"))
                 .andExpect(jsonPath("$.message").value("The last administrator cannot be demoted."));
 
         when(userRoleService.changeRole(eq(99L), eq(Role.ADMIN), any(), any()))
