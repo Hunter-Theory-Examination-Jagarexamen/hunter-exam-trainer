@@ -269,6 +269,43 @@ class PracticeAttemptServiceTests {
         assertEquals(20, new HashSet<>(weak).size(), "no question should appear twice");
     }
 
+    // ---------- startWeak ----------
+
+    @Test
+    void startWeak_opensWeakRound_withOnlyTheWeakQuestions() {
+        when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
+        when(attemptQuestionRepository.findCountedAnswers(user)).thenReturn(List.of(
+                answer(100L, 0, false),                          // weak
+                answer(101L, 1, true)));                         // mastered
+        when(questionRepository.findAllById(List.of(100L))).thenReturn(List.of(question(100L)));
+        when(attemptRepository.save(any(Attempt.class))).thenAnswer(call -> {
+            Attempt saved = call.getArgument(0);
+            saved.setId(ATTEMPT_ID);
+            return saved;
+        });
+
+        PracticeStartResponse response = service.startWeak(EMAIL);
+
+        assertEquals(ATTEMPT_ID, response.getAttemptId());
+        assertNull(response.getSubjectName());
+        assertEquals(List.of(100L), response.getQuestions().stream().map(QuestionResponse::getId).toList());
+
+        ArgumentCaptor<Attempt> attempt = ArgumentCaptor.forClass(Attempt.class);
+        verify(attemptRepository).save(attempt.capture());
+        assertEquals(AttemptType.WEAK_PRACTICE, attempt.getValue().getType());
+    }
+
+    @Test
+    void startWeak_throwsConflict_whenTheStudentHasNoResults() {
+        when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
+        when(attemptQuestionRepository.findCountedAnswers(user)).thenReturn(List.of());
+
+        assertThrows(ConflictException.class, () -> service.startWeak(EMAIL));
+
+        // Nothing is opened: no round saved.
+        verify(attemptRepository, never()).save(any());
+    }
+
     // ---------- startRandom ----------
 
     // Stubs what both random start tests need: the user, the bank, and a
