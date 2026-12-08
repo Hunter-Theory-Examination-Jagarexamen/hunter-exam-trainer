@@ -17,6 +17,7 @@ import com.hunterexam.backend.repository.AttemptRepository;
 import com.hunterexam.backend.repository.QuestionRepository;
 import com.hunterexam.backend.repository.SubjectRepository;
 import com.hunterexam.backend.repository.UserRepository;
+import com.hunterexam.backend.repository.projection.CountedAnswer;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -53,6 +54,12 @@ public class PracticeAttemptService {
      * bank gives a shorter round.
      */
     private static final int RANDOM_ROUND_SIZE = 20;
+
+    /**
+     * The most questions a weak-areas round has: the same size as a random
+     * round. A student with fewer weak questions gets a shorter round.
+     */
+    private static final int WEAK_ROUND_SIZE = RANDOM_ROUND_SIZE;
 
     private final AttemptRepository attemptRepository;
     private final AttemptQuestionRepository attemptQuestionRepository;
@@ -202,6 +209,35 @@ public class PracticeAttemptService {
         List<Question> chosen = takeRoundRobin(subjects, RANDOM_ROUND_SIZE);
         Collections.shuffle(chosen);
         return chosen;
+    }
+
+    /**
+     * Picks the questions for a weak-areas round: up to
+     * {@value #WEAK_ROUND_SIZE} of the student's weak questions, at random.
+     * <p>
+     * A question is weak when the student's latest counted answer to it is
+     * wrong: the opposite of mastered on the Statistics page, using the same
+     * answers and the same "latest answer" rule. Questions the student has
+     * never answered are not weak, because nothing is known about them yet.
+     * <p>
+     * The weak questions are shuffled before the round is cut to size, so a
+     * subject with many weak questions gets more of the round.
+     *
+     * @param answers the student's counted answers, oldest first
+     * @return the weak questions' ids in random order, or an empty list when
+     * the student has none
+     */
+    static List<Long> selectWeakQuestionIds(List<CountedAnswer> answers) {
+
+        List<Long> weak = new ArrayList<>();
+        for (CountedAnswer latest : StatisticsService.latestAnswerPerQuestion(answers).values()) {
+            if (!latest.isCorrect()) {
+                weak.add(latest.questionId());
+            }
+        }
+
+        Collections.shuffle(weak);
+        return weak.size() > WEAK_ROUND_SIZE ? new ArrayList<>(weak.subList(0, WEAK_ROUND_SIZE)) : weak;
     }
 
     /**

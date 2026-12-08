@@ -17,6 +17,7 @@ import com.hunterexam.backend.repository.AttemptRepository;
 import com.hunterexam.backend.repository.QuestionRepository;
 import com.hunterexam.backend.repository.SubjectRepository;
 import com.hunterexam.backend.repository.UserRepository;
+import com.hunterexam.backend.repository.projection.CountedAnswer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -227,6 +228,45 @@ class PracticeAttemptServiceTests {
         assertThrows(ConflictException.class, () -> service.start(5L, EMAIL));
         verify(attemptRepository, never()).save(any());
         verify(attemptQuestionRepository, never()).saveAll(anyList());
+    }
+
+    // ---------- selectWeakQuestionIds ----------
+
+    // A counted answer to a question, given `minute` minutes after a fixed start.
+    private static CountedAnswer answer(long questionId, int minute, boolean correct) {
+        return new CountedAnswer(questionId, 5L, LocalDateTime.of(2026, 12, 1, 10, 0).plusMinutes(minute), correct);
+    }
+
+    @Test
+    void selectWeakQuestionIds_picksOnlyQuestionsWhoseLatestAnswerIsWrong() {
+        List<CountedAnswer> answers = List.of(   // oldest first, like the repository
+                answer(1L, 0, false), answer(1L, 5, true),    // wrong, then right: not weak
+                answer(2L, 1, true), answer(2L, 6, false),    // right, then wrong: weak
+                answer(3L, 2, false),                         // wrong once: weak
+                answer(4L, 3, true));                         // right once: not weak
+
+        List<Long> weak = PracticeAttemptService.selectWeakQuestionIds(answers);
+
+        assertEquals(Set.of(2L, 3L), new HashSet<>(weak));
+        assertEquals(2, weak.size(), "each weak question once");
+    }
+
+    @Test
+    void selectWeakQuestionIds_returnsNothing_whenTheStudentHasNoResults() {
+        assertTrue(PracticeAttemptService.selectWeakQuestionIds(List.of()).isEmpty());
+    }
+
+    @Test
+    void selectWeakQuestionIds_takesTwentyAtMost_withoutDuplicates() {
+        List<CountedAnswer> answers = new ArrayList<>();
+        for (long id = 1; id <= 25; id++) {
+            answers.add(answer(id, (int) id, false));
+        }
+
+        List<Long> weak = PracticeAttemptService.selectWeakQuestionIds(answers);
+
+        assertEquals(20, weak.size());
+        assertEquals(20, new HashSet<>(weak).size(), "no question should appear twice");
     }
 
     // ---------- startRandom ----------
