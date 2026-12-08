@@ -541,12 +541,12 @@
       "feature2": "Förbättra din helhetskunskap",
       "button": "Starta Quiz"
     },
-    "mockExam": {
-      "title": "Övningsprov",
-      "description": "Simulera det riktiga provet (70 frågor, tidsbegränsat).",
-      "feature1": "70 frågor",
-      "feature2": "Tidsbegränsat prov",
-      "button": "Starta prov"
+    "weak": {
+      "title": "Svaga frågor",
+      "description": "Öva på frågorna du senast svarade fel på, från alla ämnen.",
+      "feature1": "Upp till 20 frågor",
+      "feature2": "Bli säker inför provet",
+      "button": "Öva"
     }
   },
   "questionImage": {

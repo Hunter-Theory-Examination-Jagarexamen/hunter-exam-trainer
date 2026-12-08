@@ -541,12 +541,12 @@
       "feature2": "Improve overall knowledge",
       "button": "Start Quiz"
     },
-    "mockExam": {
-      "title": "Mock Exam",
-      "description": "Simulate the real exam (70 questions, timed).",
-      "feature1": "70 questions",
-      "feature2": "Timed exam",
-      "button": "Start Exam"
+    "weak": {
+      "title": "Weak questions",
+      "description": "Practise the questions you last answered wrong, from all subjects.",
+      "feature1": "Up to 20 questions",
+      "feature2": "Get confident for the exam",
+      "button": "Practise"
     }
   },
   "questionImage": {
