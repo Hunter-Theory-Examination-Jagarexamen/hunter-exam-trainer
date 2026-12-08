@@ -95,6 +95,10 @@ class GlobalExceptionHandlerTests {
         // e.g. "An unexpected error occurred and has been logged as code 7F3A2C. Please try again. ..."
         assertTrue(message.matches("An unexpected error occurred and has been logged as code [0-9A-F]{6}\\. .*"));
         assertFalse(message.contains("fk_question_subject"));
+        // The same code on its own, for the frontend's translated text.
+        String reference = response.getBody().get("reference");
+        assertTrue(reference.matches("[0-9A-F]{6}"));
+        assertTrue(message.contains(reference));
     }
 
     @Test

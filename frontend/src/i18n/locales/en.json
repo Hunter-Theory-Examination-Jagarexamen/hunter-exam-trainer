@@ -278,7 +278,8 @@
     "PASSWORD_MISMATCH": "Passwords do not match.",
     "TERMS_REQUIRED": "Please accept the Terms of Use and Privacy Policy.",
     "WRONG_PASSWORD": "Wrong password. Please try again.",
-    "LAST_ADMIN": "You are the last admin and cannot delete your account."
+    "LAST_ADMIN": "You are the last admin and cannot delete your account.",
+    "UNEXPECTED_WITH_REFERENCE": "An unexpected error occurred (error code {{reference}}). Please try again. If it keeps happening, contact your course leader and give the error code."
   },
   "serverStatus": {
     "starting": "The server is starting. This can take up to a minute…",
@@ -435,7 +436,8 @@
     "errors": {
       "requestFailed": "The request failed. Please try again. If it persists, refresh the question bank or contact an administrator.",
       "noPermission": "You do not have permission to manage questions. Please sign in with an admin account.",
-      "notFound": "This question or its subject no longer exists. Refresh the question bank before trying again."
+      "notFound": "This question or its subject no longer exists. Refresh the question bank before trying again.",
+      "invalidInput": "The server didn't accept the details. Check the fields and try again."
     }
   },
   "subjects": {
@@ -478,7 +480,8 @@
       "noPermission": "You do not have permission to manage subjects. Please sign in with an admin account.",
       "notFound": "This subject no longer exists. The subject list has been refreshed.",
       "inUse": "This subject cannot currently be deleted because it is in use by questions or practice results. No subject was deleted.",
-      "nameTaken": "A subject with this name already exists. Choose a different name."
+      "nameTaken": "A subject with this name already exists. Choose a different name.",
+      "invalidInput": "The server didn't accept the details. Check the fields and try again."
     }
   },
   "exam": {

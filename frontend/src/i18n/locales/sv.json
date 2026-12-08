@@ -278,7 +278,8 @@
     "PASSWORD_MISMATCH": "Lösenorden matchar inte.",
     "TERMS_REQUIRED": "Du måste godkänna användarvillkoren och integritetspolicyn.",
     "WRONG_PASSWORD": "Fel lösenord. Försök igen.",
-    "LAST_ADMIN": "Du är den sista administratören och kan inte ta bort ditt konto."
+    "LAST_ADMIN": "Du är den sista administratören och kan inte ta bort ditt konto.",
+    "UNEXPECTED_WITH_REFERENCE": "Ett oväntat fel uppstod (felkod {{reference}}). Försök igen. Om det fortsätter, kontakta din kursledare och ange felkoden."
   },
   "serverStatus": {
     "starting": "Servern startar. Det kan ta upp till en minut…",
@@ -435,7 +436,8 @@
     "errors": {
       "requestFailed": "Något gick fel. Försök igen. Om det fortsätter, uppdatera frågebanken eller kontakta en administratör.",
       "noPermission": "Du har inte behörighet att hantera frågor. Logga in med ett administratörskonto.",
-      "notFound": "Frågan eller dess ämne finns inte längre. Uppdatera frågebanken innan du försöker igen."
+      "notFound": "Frågan eller dess ämne finns inte längre. Uppdatera frågebanken innan du försöker igen.",
+      "invalidInput": "Servern godkände inte uppgifterna. Kontrollera fälten och försök igen."
     }
   },
   "subjects": {
@@ -478,7 +480,8 @@
       "noPermission": "Du har inte behörighet att hantera ämnen. Logga in med ett administratörskonto.",
       "notFound": "Ämnet finns inte längre. Ämneslistan har uppdaterats.",
       "inUse": "Ämnet kan inte tas bort just nu eftersom det används av frågor eller övningsresultat. Inget ämne togs bort.",
-      "nameTaken": "Det finns redan ett ämne med det namnet. Välj ett annat namn."
+      "nameTaken": "Det finns redan ett ämne med det namnet. Välj ett annat namn.",
+      "invalidInput": "Servern godkände inte uppgifterna. Kontrollera fälten och försök igen."
     }
   },
   "exam": {

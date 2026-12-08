@@ -637,7 +637,10 @@ endpoints there instead of duplicating endpoint tables in this README.
 ### Error responses
 
 Errors return a JSON body `{"message": "..."}`. The status code depends on the
-kind of error, never on the message text (`GlobalExceptionHandler`):
+kind of error, never on the message text (`GlobalExceptionHandler`). Some errors
+also carry a `code` (e.g. `WRONG_PASSWORD`, `LAST_ADMIN`) for cases that share a
+status. The message is English and meant for developers and logs: the frontend
+shows its own translated texts, chosen by status and `code`.
 
 | Status | When | Thrown as |
 |--------|------|-----------|
@@ -649,9 +652,10 @@ kind of error, never on the message text (`GlobalExceptionHandler`):
 | 429 | Too many requests in a short time (e.g. repeating a password reset request for one email address) | `TooManyRequestsException` |
 | 500 | Unexpected error | anything else |
 
-A 500 response never contains internal details. Its message includes a short generated
-code (e.g. `7F3A2C`) that is also written to the backend log with the full error,
-so a reported code can be looked up there.
+A 500 response never contains internal details. It carries a short generated
+code (e.g. `7F3A2C`), both in the message and in its own `reference` field, that
+is also written to the backend log with the full error, so a reported code can be
+looked up there. The frontend shows the code in its translated error text.
 
 ### Password reset rate limit
 
