@@ -29,7 +29,9 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -132,10 +134,12 @@ class PracticeAttemptServiceTests {
     // ---------- start ----------
 
     @Test
-    void start_createsRoundWithOneRowPerQuestionInOrder_andHidesCorrectAnswers() {
+    void start_createsRoundWithEveryQuestionOnce_rowsInTheShownOrder_andHidesCorrectAnswers() {
+        List<Question> subjectQuestions = List.of(
+                question(100L), question(101L), question(102L), question(103L), question(104L));
         when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
         when(subjectRepository.findById(5L)).thenReturn(Optional.of(subject));
-        when(questionRepository.findBySubjectId(5L)).thenReturn(List.of(question(100L), question(101L)));
+        when(questionRepository.findBySubjectId(5L)).thenReturn(subjectQuestions);
         // save() returns the attempt with an id, like the database would.
         when(attemptRepository.save(any(Attempt.class))).thenAnswer(call -> {
             Attempt saved = call.getArgument(0);
@@ -147,18 +151,25 @@ class PracticeAttemptServiceTests {
 
         assertEquals(ATTEMPT_ID, response.getAttemptId());
         assertEquals("Viltvård", response.getSubjectName());
-        assertEquals(2, response.getQuestions().size());
-        // QuestionResponse has no correctAnswer field at all; the ids prove the order.
-        assertEquals(100L, response.getQuestions().get(0).getId());
-        assertEquals(101L, response.getQuestions().get(1).getId());
+        // Every question of the subject, exactly once (the order is random).
+        // QuestionResponse has no correctAnswer field at all.
+        List<Long> shownIds = response.getQuestions().stream().map(QuestionResponse::getId).toList();
+        assertEquals(5, shownIds.size());
+        assertEquals(
+                subjectQuestions.stream().map(Question::getId).collect(Collectors.toSet()),
+                new HashSet<>(shownIds));
 
+        // The rows keep the shown order, so it stays the same for the whole round.
         @SuppressWarnings("unchecked")
         ArgumentCaptor<List<AttemptQuestion>> rows = ArgumentCaptor.forClass(List.class);
         verify(attemptQuestionRepository).saveAll(rows.capture());
-        assertEquals(2, rows.getValue().size());
-        assertEquals(0, rows.getValue().get(0).getPosition());
-        assertEquals(1, rows.getValue().get(1).getPosition());
-        assertFalse(rows.getValue().get(0).isAnswered());
+        assertEquals(5, rows.getValue().size());
+        for (int position = 0; position < 5; position++) {
+            AttemptQuestion row = rows.getValue().get(position);
+            assertEquals(position, row.getPosition());
+            assertEquals(shownIds.get(position), row.getQuestion().getId());
+            assertFalse(row.isAnswered());
+        }
     }
 
     @Test
@@ -284,6 +295,34 @@ class PracticeAttemptServiceTests {
         // The round-robin picks one question per subject first, so the small
         // subject is represented even though the big one could fill the round.
         assertTrue(ids.contains(200L));
+    }
+
+    @Test
+    void startRandom_givesTheExtraQuestionsToDifferentSubjects_fromRoundToRound() {
+        // 15 subjects with 2 questions each (ids 100/101, 200/201, ...): a round
+        // of 20 has one question per subject, and 5 subjects get a second one.
+        List<Question> bank = new ArrayList<>();
+        for (long s = 1; s <= 15; s++) {
+            Subject each = subject(s, "Subject " + s);
+            bank.add(question(s * 100, each));
+            bank.add(question(s * 100 + 1, each));
+        }
+        givenRandomBank(bank);
+
+        Set<Long> subjectsWithTwo = new HashSet<>();
+        for (int round = 0; round < 50; round++) {
+            Map<Long, Long> perSubject = service.startRandom(EMAIL).getQuestions().stream()
+                    .collect(Collectors.groupingBy(q -> q.getId() / 100, Collectors.counting()));
+            perSubject.forEach((s, count) -> {
+                if (count == 2) {
+                    subjectsWithTwo.add(s);
+                }
+            });
+        }
+
+        // The same 5 subjects in every round would give exactly 5.
+        assertTrue(subjectsWithTwo.size() > 5,
+                "extra questions always went to the same subjects: " + subjectsWithTwo);
     }
 
     @Test
