@@ -206,6 +206,8 @@
     "backToModes": "Back to Quiz",
     "subjectNotFound": "Subject not found.",
     "randomNoQuestions": "There are no questions to practise yet.",
+    "weakTitle": "Practise weak questions",
+    "weakNoQuestions": "You have no weak questions right now. Practise by subject or at random, and the questions you answer wrong are collected here.",
     "noQuestionsYet": "There are no questions in this subject yet.",
     "loadFailed": "Failed to load questions. Please try again.",
     "roundClosed": "This round is already finished, for example in another tab. Your answers are saved.",

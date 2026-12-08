@@ -206,6 +206,8 @@
     "backToModes": "Tillbaka till Quiz",
     "subjectNotFound": "Ämnet hittades inte.",
     "randomNoQuestions": "Det finns inga frågor att öva på än.",
+    "weakTitle": "Öva på svaga frågor",
+    "weakNoQuestions": "Du har inga svaga frågor just nu. Öva per ämne eller slumpmässigt, så samlas frågorna du svarar fel på här.",
     "noQuestionsYet": "Det finns inga frågor i det här ämnet än.",
     "loadFailed": "Det gick inte att ladda frågorna. Försök igen.",
     "roundClosed": "Omgången är redan avslutad, till exempel i en annan flik. Dina svar är sparade.",

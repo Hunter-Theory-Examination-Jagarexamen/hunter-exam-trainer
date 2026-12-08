@@ -10,6 +10,7 @@ import Result from "../pages/Results/Result";
 import Exam from "../pages/Exam/Exam";
 import PracticeSubjects from "../pages/Practice/PracticeSubjects";
 import RandomPractice from "../pages/Practice/RandomPractice";
+import WeakPractice from "../pages/Practice/WeakPractice";
 import PracticeQuestions from "../pages/Practice/PracticeQuestions";
 import Register from "../pages/Register/Register";
 import ResetPassword from "../pages/ResetPassword/ResetPassword";
@@ -51,6 +52,7 @@ export const routes = createRoutesFromElements(
                         <Route path="/practice/subjects" element={<PracticeSubjects />} />
                         <Route path="/practice/subjects/:subject" element={<PracticeQuestions />} />
                         <Route path="/practice/random" element={<RandomPractice />} />
+                        <Route path="/practice/weak" element={<WeakPractice />} />
 
                         <Route path="/mockexam" element={<MockExam />} />
                         <Route path="/exam" element={<Exam />} />
