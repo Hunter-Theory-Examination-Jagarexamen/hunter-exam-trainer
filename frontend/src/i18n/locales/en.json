@@ -341,7 +341,25 @@
       "stepDownConfirmTitle": "Step down as administrator?",
       "stepDownConfirmText": "You lose administrator access immediately and can no longer use the admin views. Only another administrator can give it back.",
       "stepDownPasswordLabel": "Confirm with your password",
-      "stepDownConfirmButton": "Step down"
+      "stepDownConfirmButton": "Step down",
+      "resetLinkTitle": "Help to log in",
+      "resetLinkText": "If the password reset email doesn't arrive, you can create a reset link and give it to the person. Only do this if you know they own the account, for example a participant in your course.",
+      "resetLinkButton": "Create reset link",
+      "resetLinkNewButton": "Create new link",
+      "resetLinkConfirmTitle": "Create a reset link for {{name}}?",
+      "resetLinkConfirmText": "With the link, {{name}} chooses a new password themselves. It works for 30 minutes, can only be used once and replaces earlier links.",
+      "resetLinkConfirmButton": "Create link",
+      "resetLinkCancel": "Cancel",
+      "resetLinkCreating": "Creating…",
+      "resetLinkFailed": "Could not create the link. Please try again.",
+      "resetLinkNotFound": "The account no longer exists. Reload the participant list.",
+      "resetLinkNoPasswordLogin": "The account doesn't log in with a password, so there is no password to reset.",
+      "resetLinkLabel": "Reset link (works until {{time}})",
+      "resetLinkCopy": "Copy link",
+      "resetLinkCopied": "Copied",
+      "resetLinkEmail": "Send by email",
+      "resetLinkMailSubject": "Reset your password",
+      "resetLinkMailBody": "Hi {{name}},\n\nHere is a link to choose a new password:\n{{link}}\n\nThe link works until {{time}} and can only be used once."
     },
     "list": {
       "deleteSuccess": "{{name}} account has been deleted."

@@ -1,9 +1,11 @@
 package com.hunterexam.backend.controller;
 
+import com.hunterexam.backend.dto.AdminResetLinkResponse;
 import com.hunterexam.backend.dto.DeleteAccountRequest;
 import com.hunterexam.backend.dto.LearnerSummaryResponse;
 import com.hunterexam.backend.dto.UpdateUserRoleRequest;
 import com.hunterexam.backend.service.AccountDeletionService;
+import com.hunterexam.backend.service.PasswordResetService;
 import com.hunterexam.backend.service.UserRoleService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -11,6 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -27,11 +30,14 @@ public class AdminUserController {
 
     private final AccountDeletionService accountDeletionService;
     private final UserRoleService userRoleService;
+    private final PasswordResetService passwordResetService;
 
     public AdminUserController(AccountDeletionService accountDeletionService,
-                               UserRoleService userRoleService) {
+                               UserRoleService userRoleService,
+                               PasswordResetService passwordResetService) {
         this.accountDeletionService = accountDeletionService;
         this.userRoleService = userRoleService;
+        this.passwordResetService = passwordResetService;
     }
 
     /**
@@ -68,5 +74,19 @@ public class AdminUserController {
             @Valid @RequestBody UpdateUserRoleRequest request) {
         return ResponseEntity.ok(
                 userRoleService.changeRole(id, request.getRole(), authentication.getName(), request.getPassword()));
+    }
+
+    /**
+     * Creates a one-time password reset link for the administrator to pass on
+     * when the reset email does not reach the user. The link expires after 30
+     * minutes and replaces any link the user already has. Unknown id answers
+     * 404, an account without password login 400.
+     *
+     * @param id id of the user who needs a new password
+     * @return the link and when it expires
+     */
+    @PostMapping("/{id}/password-reset-link")
+    public ResponseEntity<AdminResetLinkResponse> createPasswordResetLink(@PathVariable Long id) {
+        return ResponseEntity.ok(passwordResetService.createAdminResetLink(id));
     }
 }

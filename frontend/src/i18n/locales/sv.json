@@ -86,7 +86,7 @@
       "evening": "God kväll, {{name}}"
     },
     "loadingDetails": "Laddar översikten...",
-    "detailsError":"Kunde inte ladda översikten. Försök igen.",
+    "detailsError": "Kunde inte ladda översikten. Försök igen.",
     "noDetails": "Översikten är inte tillgänglig.",
     "cardMockExams": "Övningsprov",
     "mockExamCount": "Antal",
@@ -341,7 +341,25 @@
       "stepDownConfirmTitle": "Lämna din administratörsroll?",
       "stepDownConfirmText": "Du förlorar administratörsbehörigheten direkt och kan inte längre använda adminvyer. Bara en annan administratör kan ge dig den tillbaka.",
       "stepDownPasswordLabel": "Bekräfta med ditt lösenord",
-      "stepDownConfirmButton": "Lämna administratörsrollen"
+      "stepDownConfirmButton": "Lämna administratörsrollen",
+      "resetLinkTitle": "Hjälp att logga in",
+      "resetLinkText": "Om mejlet för att återställa lösenordet inte kommer fram kan du skapa en återställningslänk och ge den till personen. Gör det bara om du vet att det är kontots ägare, till exempel en deltagare i din kurs.",
+      "resetLinkButton": "Skapa återställningslänk",
+      "resetLinkNewButton": "Skapa ny länk",
+      "resetLinkConfirmTitle": "Skapa en återställningslänk för {{name}}?",
+      "resetLinkConfirmText": "Med länken väljer {{name}} själv ett nytt lösenord. Den gäller i 30 minuter, kan bara användas en gång och ersätter tidigare länkar.",
+      "resetLinkConfirmButton": "Skapa länk",
+      "resetLinkCancel": "Avbryt",
+      "resetLinkCreating": "Skapar…",
+      "resetLinkFailed": "Kunde inte skapa länken. Försök igen.",
+      "resetLinkNotFound": "Kontot finns inte längre. Ladda om listan med deltagare.",
+      "resetLinkNoPasswordLogin": "Kontot loggar inte in med lösenord, så det finns inget lösenord att återställa.",
+      "resetLinkLabel": "Återställningslänk (gäller till {{time}})",
+      "resetLinkCopy": "Kopiera länk",
+      "resetLinkCopied": "Kopierad",
+      "resetLinkEmail": "Skicka via e-post",
+      "resetLinkMailSubject": "Återställ ditt lösenord",
+      "resetLinkMailBody": "Hej {{name}}!\n\nHär är en länk för att välja ett nytt lösenord:\n{{link}}\n\nLänken gäller till {{time}} och kan bara användas en gång."
     },
     "list": {
       "deleteSuccess": "{{name}} konto har tagits bort."

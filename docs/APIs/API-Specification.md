@@ -47,6 +47,7 @@ endpoints are added to this table, not duplicated elsewhere.
 | DELETE | /api/users/me                 | Delete own account and all personal data        | Required         |
 | DELETE | /api/admin/users/{id}         | Delete a student account                        | Required (ADMIN) |
 | PUT    | /api/admin/users/{id}/role    | Promote a participant to ADMIN or demote an ADMIN to STUDENT | Required (ADMIN) |
+| POST   | /api/admin/users/{id}/password-reset-link | Create a one-time password reset link to pass on to the user | Required (ADMIN) |
 
 Subject writes are under `/api/admin/subjects`. `/api/subjects` has no write
 handlers: an ADMIN write call to it answers
@@ -569,6 +570,36 @@ _Used by the role section on the participant detail page (Admin → Deltagare �
 name): a confirmation dialog naming the participant; on your own page, a
 step-down dialog that asks for your password and then leaves the admin views.
 The list page re-reads roles (admins first) the next time it is opened._
+
+## Password reset link from an administrator: request and response
+
+### `POST /api/admin/users/{id}/password-reset-link`
+Admin-only endpoint for when the password reset email does not reach the user.
+It creates the same kind of one-time reset link as "Glömt lösenord?", but
+returns it to the administrator instead of emailing it. No request body.
+
+- **200 OK**: Success, returns the link and when it expires.
+  ```json
+  {
+    "link": "https://example.com/reset-password#token=...",
+    "expiresAt": "2026-12-08T13:00:00Z"
+  }
+  ```
+- **400 Bad Request**: The account has no password login.
+- **401 Unauthorized**: No (valid) token.
+- **403 Forbidden**: The caller is not an administrator.
+- **404 Not Found**: The id doesn't exist.
+
+The link works for 30 minutes and only once, and it replaces any earlier reset
+link the user has (also an emailed one). The user opens it and chooses their
+own new password on the normal reset page (`POST /api/auth/reset-password`),
+so the administrator never sets or sees the password. Only a hash of the
+token is stored.
+
+_Used by the "Hjälp att logga in" section on the participant detail page
+(Admin → Deltagare → name): a confirmation dialog, then the link with its
+expiry time, a copy button and a button that opens the administrator's own
+mail program with the link filled in._
 
 ## Roles
 
