@@ -214,6 +214,14 @@
     margin-bottom: 1rem;
 }
 
+/* The created reset link: label above a full-width read-only field */
+.reset-link-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
 .role-change h2 {
     margin-top: 0;
     font-size: 1.1rem;

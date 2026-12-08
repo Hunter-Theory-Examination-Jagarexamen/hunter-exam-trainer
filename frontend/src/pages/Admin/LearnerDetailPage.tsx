@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import PageTitle from "../../components/common/PageTitle";
 import LearnerProgressCard from "../../components/admin/LearnerProgressCard";
 import RoleChangeSection from "../../components/admin/RoleChangeSection";
+import PasswordResetLinkSection from "../../components/admin/PasswordResetLinkSection";
 import { getLearnerProgress } from "../../services/adminLearnerService";
 import { errorStatus } from "../../services/apiErrors";
 import type { CurrentUserContext } from "../../types/user";
@@ -52,6 +53,11 @@ const LearnerDetailPage = () => {
                     role={learner.role}
                     isSelf={isSelf}
                     onRoleChanged={handleRoleChanged}
+                />
+                <PasswordResetLinkSection
+                    userId={learner.userId}
+                    userName={learner.fullName}
+                    email={learner.email}
                 />
                 {learner.role === "STUDENT" && (
                     <DeleteStudentSection userId={learner.userId} userName={learner.fullName} />
