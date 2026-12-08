@@ -38,7 +38,8 @@
 
 .practice-card--subject { --mode-color: var(--color-mode-subject); }
 .practice-card--random  { --mode-color: var(--color-mode-random); }
-.practice-card--exam    { --mode-color: var(--color-mode-exam); }
+/* Weak questions share the mock exam's colour: practising them prepares for the exam. */
+.practice-card--weak    { --mode-color: var(--color-mode-exam); }
 
 .practice-title h3 {
     font-size: 18px;

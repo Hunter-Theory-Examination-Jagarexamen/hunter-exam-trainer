@@ -17,6 +17,7 @@ import com.hunterexam.backend.repository.AttemptRepository;
 import com.hunterexam.backend.repository.QuestionRepository;
 import com.hunterexam.backend.repository.SubjectRepository;
 import com.hunterexam.backend.repository.UserRepository;
+import com.hunterexam.backend.repository.projection.CountedAnswer;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -45,7 +46,8 @@ public class PracticeAttemptService {
 
     // The round types this service handles. Mock exams are not included.
     private static final Set<AttemptType> PRACTICE_TYPES =
-            Set.of(AttemptType.SUBJECT_PRACTICE, AttemptType.RANDOM_PRACTICE);
+            Set.of(AttemptType.SUBJECT_PRACTICE, AttemptType.RANDOM_PRACTICE,
+                    AttemptType.WEAK_PRACTICE);
 
     /**
      * How many questions a random round has when the bank has that many:
@@ -53,6 +55,12 @@ public class PracticeAttemptService {
      * bank gives a shorter round.
      */
     private static final int RANDOM_ROUND_SIZE = 20;
+
+    /**
+     * The most questions a weak-areas round has: the same size as a random
+     * round. A student with fewer weak questions gets a shorter round.
+     */
+    private static final int WEAK_ROUND_SIZE = RANDOM_ROUND_SIZE;
 
     private final AttemptRepository attemptRepository;
     private final AttemptQuestionRepository attemptQuestionRepository;
@@ -131,6 +139,42 @@ public class PracticeAttemptService {
     }
 
     /**
+     * Starts a weak-areas round: the questions the student last answered
+     * wrong ({@link #selectWeakQuestionIds}), from all subjects.
+     * <p>
+     * A student with no weak questions (no results yet, or every answered
+     * question mastered) gets a conflict, the same as an empty bank, so the
+     * page can show a message instead of an empty round.
+     *
+     * @param email email of the logged-in user
+     * @return the round's id and its questions; {@code subjectName} is null,
+     * because a weak-areas round mixes subjects
+     */
+    @Transactional
+    public PracticeStartResponse startWeak(String email) {
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new NotFoundException("User not found"));
+
+        List<Long> weakIds = selectWeakQuestionIds(attemptQuestionRepository.findCountedAnswers(user));
+
+        // findAllById returns the questions in any order: put them back in
+        // the picked (random) order.
+        Map<Long, Question> byId = questionRepository.findAllById(weakIds).stream()
+                .collect(Collectors.toMap(Question::getId, question -> question));
+        List<Question> questions = weakIds.stream()
+                .map(byId::get)
+                .filter(question -> question != null)
+                .toList();
+
+        if (questions.isEmpty()) {
+            throw new ConflictException("There are no weak questions to practise.");
+        }
+
+        return openRound(user, AttemptType.WEAK_PRACTICE, questions, null);
+    }
+
+    /**
      * Opens a round: closes any earlier practice round the student left
      * running, saves the new round with one {@link AttemptQuestion} row per
      * question (in the order they are given), and returns the questions
@@ -140,7 +184,7 @@ public class PracticeAttemptService {
      * a round is never opened (and no earlier round closed) for an empty bank.
      *
      * @param user        the student
-     * @param type        SUBJECT_PRACTICE or RANDOM_PRACTICE
+     * @param type        SUBJECT_PRACTICE, RANDOM_PRACTICE or WEAK_PRACTICE
      * @param questions   the round's questions, in the order to show them
      * @param subjectName the subject's name, or null for a mixed round
      * @return the round's id and its questions
@@ -202,6 +246,35 @@ public class PracticeAttemptService {
         List<Question> chosen = takeRoundRobin(subjects, RANDOM_ROUND_SIZE);
         Collections.shuffle(chosen);
         return chosen;
+    }
+
+    /**
+     * Picks the questions for a weak-areas round: up to
+     * {@value #WEAK_ROUND_SIZE} of the student's weak questions, at random.
+     * <p>
+     * A question is weak when the student's latest counted answer to it is
+     * wrong: the opposite of mastered on the Statistics page, using the same
+     * answers and the same "latest answer" rule. Questions the student has
+     * never answered are not weak, because nothing is known about them yet.
+     * <p>
+     * The weak questions are shuffled before the round is cut to size, so a
+     * subject with many weak questions gets more of the round.
+     *
+     * @param answers the student's counted answers, oldest first
+     * @return the weak questions' ids in random order, or an empty list when
+     * the student has none
+     */
+    static List<Long> selectWeakQuestionIds(List<CountedAnswer> answers) {
+
+        List<Long> weak = new ArrayList<>();
+        for (CountedAnswer latest : StatisticsService.latestAnswerPerQuestion(answers).values()) {
+            if (!latest.isCorrect()) {
+                weak.add(latest.questionId());
+            }
+        }
+
+        Collections.shuffle(weak);
+        return weak.size() > WEAK_ROUND_SIZE ? new ArrayList<>(weak.subList(0, WEAK_ROUND_SIZE)) : weak;
     }
 
     /**

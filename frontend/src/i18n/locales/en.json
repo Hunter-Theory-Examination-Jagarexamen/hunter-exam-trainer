@@ -206,6 +206,8 @@
     "backToModes": "Back to Quiz",
     "subjectNotFound": "Subject not found.",
     "randomNoQuestions": "There are no questions to practise yet.",
+    "weakTitle": "Practise weak questions",
+    "weakNoQuestions": "You have no weak questions right now. Practise by subject or at random, and the questions you answer wrong are collected here.",
     "noQuestionsYet": "There are no questions in this subject yet.",
     "loadFailed": "Failed to load questions. Please try again.",
     "roundClosed": "This round is already finished, for example in another tab. Your answers are saved.",
@@ -539,12 +541,12 @@
       "feature2": "Improve overall knowledge",
       "button": "Start Quiz"
     },
-    "mockExam": {
-      "title": "Mock Exam",
-      "description": "Simulate the real exam (70 questions, timed).",
-      "feature1": "70 questions",
-      "feature2": "Timed exam",
-      "button": "Start Exam"
+    "weak": {
+      "title": "Weak questions",
+      "description": "Practise the questions you last answered wrong, from all subjects.",
+      "feature1": "Up to 20 questions",
+      "feature2": "Get confident for the exam",
+      "button": "Practise"
     }
   },
   "questionImage": {
