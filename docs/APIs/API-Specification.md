@@ -22,6 +22,7 @@ endpoints are added to this table, not duplicated elsewhere.
 | DELETE | /api/admin/subjects/{id}      | Delete a subject                                | Required (ADMIN) |
 | POST   | /api/practice/attempts        | Start a practice round for a subject            | Required         |
 | POST   | /api/practice/attempts/random | Start a random practice round (questions from all subjects) | Required |
+| POST   | /api/practice/attempts/weak | Start a round with the student's weak questions (last answered wrong) | Required |
 | POST   | /api/practice/attempts/{id}/answers | Answer one question in a practice round (checked by the server) | Required |
 | POST   | /api/practice/attempts/{id}/finish | Finish a practice round and get its totals | Required         |
 | POST   | /api/exam/start               | Start a mock exam and receive 70 questions      | Required         |
@@ -368,6 +369,22 @@ Response has the same shape as `/api/practice/attempts`, but `subjectName` is
 - The round is answered and finished exactly like a subject round: `/answers`
   saves and checks each answer (attributed to that question's subject in the
   statistics), `/finish` returns the totals.
+
+### `POST /api/practice/attempts/weak`
+
+No request body. Starts a round with the student's **weak questions**: the
+questions whose latest counted answer is wrong (the opposite of mastered on
+the Statistics page, with the same rule for which answers count). Questions
+the student has never answered are not weak. The server picks up to **20**
+of them at random, from all subjects, so a subject with many weak questions
+gets more of the round.
+
+Response has the same shape as `/api/practice/attempts/random`
+(`subjectName` is `null`).
+
+- `409 Conflict` if the student has no weak questions (no results yet, or
+  every answered question mastered).
+- The round is answered and finished exactly like a subject round.
 
 ### `POST /api/practice/attempts/{id}/answers`
 
