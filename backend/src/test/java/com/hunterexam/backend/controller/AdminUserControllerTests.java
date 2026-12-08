@@ -1,11 +1,15 @@
 package com.hunterexam.backend.controller;
 
+import com.hunterexam.backend.dto.AdminResetLinkResponse;
 import com.hunterexam.backend.dto.LearnerSummaryResponse;
 import com.hunterexam.backend.entity.Role;
 import com.hunterexam.backend.exception.ConflictException;
 import com.hunterexam.backend.exception.NotFoundException;
 import com.hunterexam.backend.service.AccountDeletionService;
+import com.hunterexam.backend.service.PasswordResetService;
 import com.hunterexam.backend.service.UserRoleService;
+import java.time.Instant;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
@@ -19,6 +23,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -28,6 +33,7 @@ class AdminUserControllerTests extends ControllerTestBase {
 
     @MockitoBean AccountDeletionService accountDeletionService;
     @MockitoBean UserRoleService userRoleService;
+    @MockitoBean PasswordResetService passwordResetService;
 
     private static final SimpleGrantedAuthority ADMIN = new SimpleGrantedAuthority("ROLE_ADMIN");
     private static final SimpleGrantedAuthority STUDENT = new SimpleGrantedAuthority("ROLE_STUDENT");
@@ -123,5 +129,31 @@ class AdminUserControllerTests extends ControllerTestBase {
                         .contentType(MediaType.APPLICATION_JSON).content("{\"password\":\"secret123\"}"))
                 .andExpect(status().isForbidden());
         verifyNoInteractions(accountDeletionService);
+    }
+
+    @Test
+    void anonymousAndStudentsCannotCreateResetLinks() throws Exception {
+        mvc.perform(post("/api/admin/users/7/password-reset-link"))
+                .andExpect(status().isUnauthorized());
+
+        mvc.perform(post("/api/admin/users/7/password-reset-link")
+                        .with(jwt().authorities(STUDENT)))
+                .andExpect(status().isForbidden());
+
+        verifyNoInteractions(passwordResetService);
+    }
+
+    @Test
+    void adminReceivesResetLinkOrNotFound() throws Exception {
+        when(passwordResetService.createAdminResetLink(7L)).thenReturn(new AdminResetLinkResponse(
+                "https://app.test/reset-password#token=abc", Instant.parse("2026-12-08T13:00:00Z")));
+        mvc.perform(post("/api/admin/users/7/password-reset-link").with(jwt().authorities(ADMIN)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.link").value("https://app.test/reset-password#token=abc"))
+                .andExpect(jsonPath("$.expiresAt").value("2026-12-08T13:00:00Z"));
+
+        when(passwordResetService.createAdminResetLink(99L)).thenThrow(new NotFoundException("User not found"));
+        mvc.perform(post("/api/admin/users/99/password-reset-link").with(jwt().authorities(ADMIN)))
+                .andExpect(status().isNotFound());
     }
 }
