@@ -323,6 +323,8 @@
       "deletePasswordLabel": "Bekräfta med ditt lösenord",
       "deletePasswordHelp": "Ange ditt eget lösenord för att ta bort deltagarens konto.",
       "deleteFailed": "Kunde inte ta bort kontot. Försök igen.",
+      "deleteNotFound": "Kontot finns inte längre. Ladda om listan med deltagare.",
+      "deleteNotStudent": "Kontot är inte längre ett deltagarkonto och kan inte tas bort här. Ladda om sidan.",
       "roleChangeTitle": "Behörighet",
       "promoteButton": "Gör till administratör",
       "demoteButton": "Gör till deltagare",

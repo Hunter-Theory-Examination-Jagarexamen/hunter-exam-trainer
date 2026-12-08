@@ -323,6 +323,8 @@
       "deletePasswordLabel": "Confirm with your password",
       "deletePasswordHelp": "Enter your own password to delete the participant's account.",
       "deleteFailed": "Could not delete the account. Please try again.",
+      "deleteNotFound": "The account no longer exists. Reload the participant list.",
+      "deleteNotStudent": "The account is no longer a participant account and can't be deleted here. Reload the page.",
       "roleChangeTitle": "Role",
       "promoteButton": "Make administrator",
       "demoteButton": "Make participant",
