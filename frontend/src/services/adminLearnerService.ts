@@ -1,5 +1,5 @@
 import apiClient from "../api/apiClient";
-import type { LearnerProgress, LearnerSummary } from "../types/learnerProgress";
+import type { LearnerProgress, LearnerSummary, PasswordResetLink } from "../types/learnerProgress";
 
 // Admin pages for users and their progress (see the API spec, /api/admin/learners).
 const endpoint = "/api/admin/learners";
@@ -38,3 +38,10 @@ export const updateUserRole = (
         // JSON.stringify leaves out an undefined password.
         body: JSON.stringify({ role, password }),
     });
+
+/**
+ * Creates a one-time password reset link for a user whose reset email did not
+ * arrive. Admin-only. The link replaces any earlier link the user has.
+ */
+export const createPasswordResetLink = (userId: number): Promise<PasswordResetLink> =>
+    apiClient(`/api/admin/users/${userId}/password-reset-link`, { method: "POST" });

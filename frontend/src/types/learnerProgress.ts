@@ -34,3 +34,10 @@ export interface LearnerSummary {
     fullName: string;
     role: "ADMIN" | "STUDENT";
 }
+
+// A one-time password reset link an admin passes on to a user.
+// expiresAt is an ISO date-time string (the link works for 30 minutes).
+export interface PasswordResetLink {
+    link: string;
+    expiresAt: string;
+}
