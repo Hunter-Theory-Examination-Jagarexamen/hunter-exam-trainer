@@ -49,4 +49,14 @@ describe("PasswordResetLinkSection", () => {
         expect(mail.startsWith("mailto:anna@example.test?")).toBe(true);
         expect(mail).toContain(encodeURIComponent(LINK));
     });
+
+    it("shows a Swedish message when the account no longer exists (404)", async () => {
+        createLinkMock.mockRejectedValue(Object.assign(new Error("User not found"), { status: 404 }));
+        renderSection();
+        fireEvent.click(screen.getByRole("button", { name: "Skapa återställningslänk" }));
+        fireEvent.click(screen.getByRole("button", { name: "Skapa länk" }));
+
+        expect((await screen.findByRole("alert")).textContent)
+            .toBe("Kontot finns inte längre. Ladda om listan med deltagare.");
+    });
 });

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { createPasswordResetLink } from "../../services/adminLearnerService";
-import { backendMessage } from "../../services/apiErrors";
+import { errorStatus } from "../../services/apiErrors";
 import type { PasswordResetLink } from "../../types/learnerProgress";
 import "../../styles/admin.css";
 import "../../styles/feedback.css";
@@ -47,7 +47,13 @@ const PasswordResetLinkSection = ({ userName, userId, email }: PasswordResetLink
             setCopied(false);
             setIsConfirming(false);
         } catch (failure) {
-            setError(backendMessage(failure) ?? t("learnerProgress.detail.resetLinkFailed"));
+            // Our own texts by status, so the message follows the app language.
+            const status = errorStatus(failure);
+            setError(t(status === 404
+                ? "learnerProgress.detail.resetLinkNotFound"
+                : status === 400
+                    ? "learnerProgress.detail.resetLinkNoPasswordLogin"
+                    : "learnerProgress.detail.resetLinkFailed"));
         } finally {
             setIsCreating(false);
         }

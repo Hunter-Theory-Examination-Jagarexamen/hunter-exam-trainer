@@ -352,6 +352,8 @@
       "resetLinkCancel": "Avbryt",
       "resetLinkCreating": "Skapar…",
       "resetLinkFailed": "Kunde inte skapa länken. Försök igen.",
+      "resetLinkNotFound": "Kontot finns inte längre. Ladda om listan med deltagare.",
+      "resetLinkNoPasswordLogin": "Kontot loggar inte in med lösenord, så det finns inget lösenord att återställa.",
       "resetLinkLabel": "Återställningslänk (gäller till {{time}})",
       "resetLinkCopy": "Kopiera länk",
       "resetLinkCopied": "Kopierad",

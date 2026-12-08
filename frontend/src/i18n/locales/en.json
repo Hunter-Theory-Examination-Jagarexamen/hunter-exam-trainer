@@ -352,6 +352,8 @@
       "resetLinkCancel": "Cancel",
       "resetLinkCreating": "Creating…",
       "resetLinkFailed": "Could not create the link. Please try again.",
+      "resetLinkNotFound": "The account no longer exists. Reload the participant list.",
+      "resetLinkNoPasswordLogin": "The account doesn't log in with a password, so there is no password to reset.",
       "resetLinkLabel": "Reset link (works until {{time}})",
       "resetLinkCopy": "Copy link",
       "resetLinkCopied": "Copied",
