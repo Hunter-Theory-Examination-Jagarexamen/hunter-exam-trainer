@@ -4,6 +4,7 @@ import com.hunterexam.backend.dto.AdminResetLinkResponse;
 import com.hunterexam.backend.dto.LoginRequest;
 import com.hunterexam.backend.entity.Role;
 import com.hunterexam.backend.entity.User;
+import com.hunterexam.backend.exception.InvalidResetTokenException;
 import com.hunterexam.backend.exception.NotFoundException;
 import com.hunterexam.backend.repository.UserRepository;
 import com.hunterexam.backend.security.JwtService;
@@ -185,5 +186,30 @@ class PasswordResetServiceTests {
     void adminLinkForUnknownUserIsNotFound() {
         when(users.findById(99L)).thenReturn(Optional.empty());
         assertThrows(NotFoundException.class, () -> service.createAdminResetLink(99L));
+    }
+
+    @Test
+    void checkAcceptsAValidTokenWithoutUsingItUp() {
+        String token = requestToken();
+        String hash = user.getPasswordResetTokenHash();
+        when(users.findByPasswordResetTokenHash(hash)).thenReturn(Optional.of(user));
+        assertDoesNotThrow(() -> service.checkToken(token));
+        assertEquals(hash, user.getPasswordResetTokenHash());
+    }
+
+    @Test
+    void checkRejectsUsedAndExpiredTokens() {
+        String used = requestToken();
+        String usedHash = user.getPasswordResetTokenHash();
+        when(users.findByPasswordResetTokenHash(usedHash)).thenAnswer(invocation ->
+                usedHash.equals(user.getPasswordResetTokenHash()) ? Optional.of(user) : Optional.empty());
+        service.resetPassword(used, "new-password");
+        assertThrows(InvalidResetTokenException.class, () -> service.checkToken(used));
+
+        reset(emails);
+        String expired = requestToken();
+        user.setPasswordResetExpiresAt(Instant.now().minusSeconds(1));
+        when(users.findByPasswordResetTokenHash(user.getPasswordResetTokenHash())).thenReturn(Optional.of(user));
+        assertThrows(InvalidResetTokenException.class, () -> service.checkToken(expired));
     }
 }

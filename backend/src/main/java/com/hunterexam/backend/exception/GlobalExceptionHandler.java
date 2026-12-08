@@ -52,6 +52,11 @@ public class GlobalExceptionHandler {
     }
 
     // 409: the caller is the last remaining admin
+    @ExceptionHandler(InvalidResetTokenException.class)
+    public ResponseEntity<Map<String, String>> handleInvalidResetToken(InvalidResetTokenException ex) {
+        return errorWithCode(HttpStatus.BAD_REQUEST, InvalidResetTokenException.CODE, ex.getMessage());
+    }
+
     @ExceptionHandler(LastAdminException.class)
     public ResponseEntity<Map<String, String>> handleLastAdmin(LastAdminException ex) {
         return errorWithCode(HttpStatus.CONFLICT, LastAdminException.CODE, ex.getMessage());

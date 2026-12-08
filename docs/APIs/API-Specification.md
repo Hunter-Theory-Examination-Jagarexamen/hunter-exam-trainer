@@ -9,6 +9,7 @@ endpoints are added to this table, not duplicated elsewhere.
 | POST   | /api/auth/login               | Authenticate user and return JWT                | Public           |
 | POST   | /api/auth/forgot-password     | Request a password reset email                  | Public           |
 | POST   | /api/auth/reset-password      | Set a new password using a reset token          | Public           |
+| POST   | /api/auth/reset-password/check | Check a reset token without using it           | Public           |
 | POST   | /api/auth/oauth2/exchange     | Exchange a one-time OAuth2 code for an app JWT  | Public           |
 | GET    | /api/auth/google/status       | Whether Google login is enabled                 | Public           |
 | GET    | /api/users/me                 | Get logged-in user's profile                    | Required         |
@@ -570,6 +571,28 @@ _Used by the role section on the participant detail page (Admin â†’ Deltagare â†
 name): a confirmation dialog naming the participant; on your own page, a
 step-down dialog that asks for your password and then leaves the admin views.
 The list page re-reads roles (admins first) the next time it is opened._
+
+## Password reset: invalid links
+
+### `POST /api/auth/reset-password/check`
+Checks a reset token before the user types a new password. The token is not
+used up. It goes in the body, not the URL, so it stays out of access logs.
+
+Request body:
+```json
+{ "token": "the 43-character token from the link" }
+```
+
+- **204 No Content**: The token works.
+- **400 Bad Request**: `code: "INVALID_RESET_TOKEN"` when the token is unknown,
+  expired or already used; without a code when the body or token is missing.
+
+`POST /api/auth/reset-password` answers an unknown, expired or used token the
+same way (400 with `code: "INVALID_RESET_TOKEN"`), so the reset page can tell it
+apart from other 400s such as a too short password.
+
+_Used by the reset password page: it checks the link when the page opens and
+shows the "invalid link" message at once instead of the form._
 
 ## Password reset link from an administrator: request and response
 
