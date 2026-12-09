@@ -37,8 +37,25 @@ The server took about **2½ minutes** to start. Testers had reported about
 - The banner and each request now wait **5 minutes** before giving up
   (3 minutes measured, plus margin).
 
-## Still to do
+## Local check of the changes
 
-- Measure again (after the backend has slept) to confirm the range.
-- Register and log in while the server is starting, after the form change in
-  #327, and note what the user sees.
+With the backend stopped to imitate a sleeping server (local, before deploying):
+
+- The orange banner showed "Servern startar. Det kan ta upp till tre minuter…".
+- Pressing "Logga in" showed the calm notice "Servern startar fortfarande. Dina
+  uppgifter finns kvar – tryck igen när meddelandet överst har försvunnit."
+  under the form, not the red "Det går inte att nå servern" error. The typed
+  email and password stayed in the fields.
+- The backend was started about 2 minutes later: the banner disappeared by
+  itself without turning red first, and "Logga in" then worked.
+
+## To do on the deployed app (after merge and deployment)
+
+A live test on the deployed app, after the backend has slept (15+ minutes
+without requests, pinger off):
+
+1. Time a cold start again, to confirm the 2½–3 minutes.
+2. Log in during the start: the calm notice shows, not the red error, and the
+   banner stays orange until the server answers.
+3. Register a new account during the start: the same, and pressing again
+   after the banner has gone creates the account (only once).
