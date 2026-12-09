@@ -83,6 +83,7 @@ public class ExamService {
      * flag on {@link Subject}. Until then, keep the name stable.
      */
     private static final String EXCLUDED_FROM_MOCK_EXAM = "Introduktion";
+
     private final QuestionRepository questionRepository;
     private final UserRepository userRepository;
     private final AttemptRepository attemptRepository;
