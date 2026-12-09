@@ -1,5 +1,6 @@
 package com.hunterexam.backend.service;
 
+import com.hunterexam.backend.domain.ExamScoring;
 import com.hunterexam.backend.dto.AdminStatsResponse;
 import com.hunterexam.backend.dto.LearnerProgressResponse;
 import com.hunterexam.backend.dto.LearnerSummaryResponse;
@@ -16,7 +17,6 @@ import com.hunterexam.backend.repository.UserRepository;
 import com.hunterexam.backend.repository.projection.LastAnswer;
 import com.hunterexam.backend.repository.projection.MockExamScore;
 import org.springframework.stereotype.Service;
-import com.hunterexam.backend.domain.ExamScoring;
 
 import java.time.LocalDateTime;
 import java.util.Comparator;
