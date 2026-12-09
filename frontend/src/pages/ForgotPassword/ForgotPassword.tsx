@@ -5,6 +5,7 @@ import {Mail} from "lucide-react";
 import TinLidLayout from "../../components/auth/TinLidLayout";
 import {forgotPassword} from "../../services/authService.ts";
 import {isValidEmail} from "../../utils/email";
+import {errorStatus} from "../../services/apiErrors";
 
 const ForgotPassword = () => {
     const {t} = useTranslation();
@@ -36,7 +37,10 @@ const ForgotPassword = () => {
             setMessage(t("forgotPassword.sent"));  // Swedish text from sv.json, not the backend's English message
 
         } catch (error) {
-            setError(error instanceof Error ? error.message : t("forgotPassword.defaultError"));
+            // Our own texts: 429 when the same address asks again within a minute.
+            setError(t(errorStatus(error) === 429
+                ? "forgotPassword.tooManyRequests"
+                : "forgotPassword.defaultError"));
         } finally {
             setIsLoading(false);
         }

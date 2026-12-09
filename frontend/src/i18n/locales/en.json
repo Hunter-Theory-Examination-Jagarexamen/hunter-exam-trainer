@@ -61,13 +61,14 @@
     "submittingButton": "Sending...",
     "sent": "If an account exists for that email address, we have sent a link to reset the password. Also check your spam folder.",
     "defaultError": "Something went wrong. Please try again.",
+    "tooManyRequests": "You have already requested a link for this email address. Wait a minute and try again.",
     "backToLogin": "Back to login"
   },
   "resetPassword": {
     "title": "Reset password",
     "subtitle": "Choose a new password of at least 8 characters.",
     "success": "Your password has been changed. You can now log in.",
-    "invalidToken": "The reset link is invalid. Please request a new reset link.",
+    "invalidToken": "The reset link is invalid, has expired or has already been used. Request a new reset link.",
     "passwordLabel": "New password",
     "confirmPasswordLabel": "Confirm new password",
     "submitButton": "Reset password",

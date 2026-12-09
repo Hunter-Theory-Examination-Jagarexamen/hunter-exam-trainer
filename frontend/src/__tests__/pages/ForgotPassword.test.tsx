@@ -38,7 +38,7 @@ describe("ForgotPassword", () => {
 
     it("shows an error message when the reset request fails", async () => {
         vi.mocked(forgotPassword).mockRejectedValue(
-            new Error("E-post hittades inte")
+            Object.assign(new Error(JSON.stringify({message: "An unexpected error occurred"})), {status: 500})
         );
 
         renderForgotPassword();
@@ -52,7 +52,7 @@ describe("ForgotPassword", () => {
         );
 
         await waitFor(() =>
-            expect(screen.getByRole("alert")).toHaveTextContent("E-post hittades inte")
+            expect(screen.getByRole("alert")).toHaveTextContent("Något gick fel. Försök igen.")
         );
     });
 

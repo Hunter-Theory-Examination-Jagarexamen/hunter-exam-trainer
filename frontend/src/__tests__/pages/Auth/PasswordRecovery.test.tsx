@@ -6,12 +6,17 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
 import ForgotPassword from "../../../pages/ForgotPassword/ForgotPassword";
 import ResetPassword from "../../../pages/ResetPassword/ResetPassword";
-import { forgotPassword, resetPassword } from "../../../services/authService";
+import { checkResetToken, forgotPassword, resetPassword } from "../../../services/authService";
 
 vi.mock("../../../services/authService", () => ({
     forgotPassword: vi.fn(),
     resetPassword: vi.fn(),
+    checkResetToken: vi.fn(),
 }));
+
+// What apiClient throws for a refused reset link.
+const invalidLinkError = () => Object.assign(
+    new Error(JSON.stringify({code: "INVALID_RESET_TOKEN", message: "Reset link is invalid"})), {status: 400});
 
 const VALID_TOKEN = "1234567890123456789012345678901234567890123";
 
@@ -46,6 +51,7 @@ function renderResetPassword(hashToken = `#token=${VALID_TOKEN}`) {
 describe("Password Recovery Pages", () => {
     beforeEach(() => {
         vi.clearAllMocks();
+        vi.mocked(checkResetToken).mockResolvedValue(undefined);
         Object.defineProperty(window, "location", {
             writable: true,
             configurable: true,
@@ -74,7 +80,8 @@ describe("Password Recovery Pages", () => {
         });
 
         it("displays error message when backend request fails", async () => {
-            vi.mocked(forgotPassword).mockRejectedValueOnce(new Error("Användaren hittades inte"));
+            vi.mocked(forgotPassword).mockRejectedValueOnce(
+                Object.assign(new Error(JSON.stringify({message: "Too many password reset requests."})), {status: 429}));
             renderForgotPassword();
 
             const emailInput = screen.getByLabelText(/e-post/i);
@@ -83,7 +90,8 @@ describe("Password Recovery Pages", () => {
             await userEvent.type(emailInput, "unknown@example.com");
             await userEvent.click(submitButton);
 
-            expect(await screen.findByRole("alert")).toHaveTextContent("Användaren hittades inte");
+            expect(await screen.findByRole("alert")).toHaveTextContent("Vänta en minut och försök igen.");
+            expect(screen.queryByText(/Too many/)).not.toBeInTheDocument();
         });
     });
 
@@ -99,7 +107,7 @@ describe("Password Recovery Pages", () => {
             vi.mocked(resetPassword).mockResolvedValueOnce({message: "Lösenordet har återställts"});
             renderResetPassword(`#token=${VALID_TOKEN}`);
 
-            const passwordInput = screen.getByLabelText(/^nytt lösenord/i);
+            const passwordInput = await screen.findByLabelText(/^nytt lösenord/i);
             const confirmInput = screen.getByLabelText(/bekräfta nytt lösenord/i);
             const submitButton = screen.getByRole("button", {name: /återställ lösenord/i});
 
@@ -114,7 +122,7 @@ describe("Password Recovery Pages", () => {
         it("shows error when passwords do not match", async () => {
             renderResetPassword(`#token=${VALID_TOKEN}`);
 
-            const passwordInput = screen.getByLabelText(/^nytt lösenord/i);
+            const passwordInput = await screen.findByLabelText(/^nytt lösenord/i);
             const confirmInput = screen.getByLabelText(/bekräfta nytt lösenord/i);
             const submitButton = screen.getByRole("button", {name: /återställ lösenord/i});
 
@@ -129,7 +137,7 @@ describe("Password Recovery Pages", () => {
         it("shows error when password is under 8 characters", async () => {
             renderResetPassword(`#token=${VALID_TOKEN}`);
 
-            const passwordInput = screen.getByLabelText(/^nytt lösenord/i);
+            const passwordInput = await screen.findByLabelText(/^nytt lösenord/i);
             const confirmInput = screen.getByLabelText(/bekräfta nytt lösenord/i);
             const submitButton = screen.getByRole("button", {name: /återställ lösenord/i});
 
@@ -140,5 +148,26 @@ describe("Password Recovery Pages", () => {
             expect(await screen.findByRole("alert")).toHaveTextContent(/minst 8 tecken/i);
             expect(resetPassword).not.toHaveBeenCalled();
         });
-    });
+    
+        it("shows a used or expired link as invalid before the user types, without the form", async () => {
+            vi.mocked(checkResetToken).mockRejectedValueOnce(invalidLinkError());
+            renderResetPassword(`#token=${VALID_TOKEN}`);
+
+            expect(await screen.findByText(/har gått ut eller har redan använts/i)).toBeInTheDocument();
+            expect(checkResetToken).toHaveBeenCalledWith(VALID_TOKEN);
+            expect(screen.queryByLabelText(/bekräfta nytt lösenord/i)).not.toBeInTheDocument();
+        });
+
+        it("shows the invalid-link notice, not an English message, if the link stops working before submit", async () => {
+            vi.mocked(resetPassword).mockRejectedValueOnce(invalidLinkError());
+            renderResetPassword(`#token=${VALID_TOKEN}`);
+
+            await userEvent.type(await screen.findByLabelText(/^nytt lösenord/i), "ValidPassword123");
+            await userEvent.type(screen.getByLabelText(/bekräfta nytt lösenord/i), "ValidPassword123");
+            await userEvent.click(screen.getByRole("button", {name: /återställ lösenord/i}));
+
+            expect(await screen.findByText(/har gått ut eller har redan använts/i)).toBeInTheDocument();
+            expect(screen.queryByText("Reset link is invalid")).not.toBeInTheDocument();
+        });
+});
 });
