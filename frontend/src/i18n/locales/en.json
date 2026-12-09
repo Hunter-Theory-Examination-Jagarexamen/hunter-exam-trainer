@@ -288,7 +288,7 @@
     "UNEXPECTED_WITH_REFERENCE": "An unexpected error occurred (error code {{reference}}). Please try again. If it keeps happening, contact your course leader and give the error code."
   },
   "serverStatus": {
-    "starting": "The server is starting. This can take up to a minute…",
+    "starting": "The server is starting. This can take up to three minutes…",
     "error": "Can't reach the server. Check your internet connection, or try again in a few minutes.",
     "stillDown": "Still no contact.",
     "tryAgain": "Try again"

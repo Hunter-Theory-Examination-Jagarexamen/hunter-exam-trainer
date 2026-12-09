@@ -288,7 +288,7 @@
     "UNEXPECTED_WITH_REFERENCE": "Ett oväntat fel uppstod (felkod {{reference}}). Försök igen. Om det fortsätter, kontakta din kursledare och ange felkoden."
   },
   "serverStatus": {
-    "starting": "Servern startar. Det kan ta upp till en minut…",
+    "starting": "Servern startar. Det kan ta upp till tre minuter…",
     "error": "Det går inte att nå servern. Kontrollera din internetanslutning eller försök igen om en stund.",
     "stillDown": "Fortfarande ingen kontakt.",
     "tryAgain": "Försök igen"

@@ -12,8 +12,9 @@ export class ApiError extends Error {
 }
 
 // How long to wait for an answer before giving up. A sleeping backend on
-// Render can take about a minute to wake up.
-export const REQUEST_TIMEOUT_MS = 90_000;
+// Render has been measured to take about 2½–3 minutes to wake up; 5 minutes
+// leaves room for a slow start.
+export const REQUEST_TIMEOUT_MS = 300_000;
 
 // How long a request may wait before we tell the user the server is starting.
 export const STARTING_MESSAGE_AFTER_MS = 5_000;

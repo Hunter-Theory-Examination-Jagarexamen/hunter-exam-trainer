@@ -5,9 +5,10 @@ import { API_BASE_URL } from "../../api/apiClient";
 import "../../styles/server-status.css";
 
 // How often the banner checks in the background, and how long "starting"
-// may last before it turns red (about as long as Render takes to wake).
+// may last before it turns red. Render has been measured to take about
+// 2½–3 minutes to wake; 5 minutes leaves room for a slow start.
 const CHECK_INTERVAL_MS = 3_000;
-const GIVE_UP_AFTER_MS = 90_000;
+const GIVE_UP_AFTER_MS = 300_000;
 
 // One shared message for the whole app when the backend is slow to answer
 // or can't be reached. The pages keep their own "Loading…" and
