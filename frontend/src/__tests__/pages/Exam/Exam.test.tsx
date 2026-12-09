@@ -9,7 +9,7 @@ import { render, screen, act, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import Exam from "../../../pages/Exam/Exam";
-import apiClient from "../../../api/apiClient.ts";
+import apiClient, { ApiError } from "../../../api/apiClient.ts";
 import type { ExamQuestion } from "../../../types/examQuestion.ts";
 
 vi.mock("../../../api/apiClient.ts", () => ({
@@ -491,10 +491,9 @@ describe("Exam page", () => {
     });
 
     it("shows a clear message when there are too few questions (409 conflict)", async () => {
-        vi.mocked(apiClient).mockRejectedValue({
-            status: 409,
-            message: "Det finns inte tillräckligt många frågor för att starta provet."
-        });
+        vi.mocked(apiClient).mockRejectedValue(
+            new ApiError("Det finns inte tillräckligt många frågor för att starta provet.", 409)
+        );
         renderExam();
 
         expect(await screen.findByText("Det finns inte tillräckligt många frågor för att starta provet.")).toBeInTheDocument();

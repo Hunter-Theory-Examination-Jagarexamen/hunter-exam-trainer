@@ -225,9 +225,8 @@ const Exam = () => {
             }
             catch (err: unknown) {
                 console.error("Failed to load exam questions.", err);
-                const errorObj = err as { status?: number; message?: string };
-                if (errorObj.status === 409 || (errorObj?.message && errorObj.message.includes("Not enough questions"))) {
-                    setError(errorObj.message || t("exam.startNotEnough"));
+                if (err instanceof ApiError && err.status === 409) {
+                    setError(err.message || t("exam.startNotEnough"));
                 } else {
                     setError(t("exam.startError"));
                 }
@@ -376,7 +375,7 @@ const Exam = () => {
 
     return (
         <div className="exam">
-            <div className="exam-progress-bar text-center my-2">
+            <div className="exam-progress-bar">
                 {t("exam.answeredProgress", { answered: answeredCount, total: totalQuestions })}
             </div>
 
