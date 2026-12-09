@@ -15,6 +15,11 @@
     "dashboardButton": "Gå till Hem",
     "loginButton": "Gå till inloggningen"
   },
+  "routeError": {
+    "title": "Sidan kunde inte visas",
+    "message": "Något gick fel när sidan skulle laddas, till exempel om du är offline eller om appen har uppdaterats. Försök igen.",
+    "retryButton": "Försök igen"
+  },
   "auth": {
     "loginTitle": "Logga in",
     "registerTitle": "Skapa konto",

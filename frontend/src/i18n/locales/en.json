@@ -15,6 +15,11 @@
     "dashboardButton": "Go to Home",
     "loginButton": "Go to login"
   },
+  "routeError": {
+    "title": "The page could not be shown",
+    "message": "Something went wrong while loading the page, for example if you are offline or the app has been updated. Please try again.",
+    "retryButton": "Try again"
+  },
   "auth": {
     "loginTitle": "Log In",
     "registerTitle": "Register",
