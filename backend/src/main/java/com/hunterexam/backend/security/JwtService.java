@@ -4,6 +4,7 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
@@ -69,7 +70,7 @@ public class JwtService {
      * {@link #REFRESH_AFTER_MILLIS}, or empty when the token is still fresh
      * enough that a refresh would only add churn.
      */
-    public Optional<String> refreshIfStale(org.springframework.security.oauth2.jwt.Jwt token) {
+    public Optional<String> refreshIfStale(Jwt token) {
         Instant issuedAt = token.getIssuedAt();
         if (issuedAt == null) {
             return Optional.empty();
