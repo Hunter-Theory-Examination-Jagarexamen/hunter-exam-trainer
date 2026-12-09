@@ -45,19 +45,9 @@ public class DataInitializerTest {
 
     @Test
     void testDoesNotModifyExistingAdminsWhenMultipleAdminsExist() throws Exception {
-        User admin1 = new User();
-        admin1.setId(1L);
-        admin1.setEmail("admin1@example.com");
-        admin1.setRole(Role.ADMIN);
-
-        User admin2 = new User();
-        admin2.setId(2L);
-        admin2.setEmail("admin2@example.com");
-        admin2.setRole(Role.ADMIN);
-
         when(subjectRepository.count()).thenReturn(1L);
         when(questionRepository.count()).thenReturn(1L);
-        when(userRepository.findAll()).thenReturn(List.of(admin1, admin2));
+        when(userRepository.countByRole(Role.ADMIN)).thenReturn(2L);
 
         java.lang.reflect.Field emailField = DataInitializer.class.getDeclaredField("adminEmail");
         emailField.setAccessible(true);
