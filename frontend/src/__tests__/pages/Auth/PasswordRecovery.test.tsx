@@ -139,6 +139,19 @@ describe("Password Recovery Pages", () => {
             expect(await screen.findByText(/Lösenordet är ändrat/i)).toBeInTheDocument();
         });
 
+        it("asks to wait, not an error, when the server can't be reached while it may still be starting", async () => {
+            vi.mocked(resetPassword).mockRejectedValue(new ServerUnreachableError());
+            setServerStatus("starting");
+            renderResetPassword(`#token=${VALID_TOKEN}`);
+
+            await userEvent.type(await screen.findByLabelText(/^nytt lösenord/i), "ValidPassword123");
+            await userEvent.type(screen.getByLabelText(/bekräfta nytt lösenord/i), "ValidPassword123");
+            await userEvent.click(screen.getByRole("button", {name: /återställ lösenord/i}));
+
+            expect(await screen.findByText(/Servern startar fortfarande/)).toBeInTheDocument();
+            expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+        });
+
         it("shows error when passwords do not match", async () => {
             renderResetPassword(`#token=${VALID_TOKEN}`);
 
