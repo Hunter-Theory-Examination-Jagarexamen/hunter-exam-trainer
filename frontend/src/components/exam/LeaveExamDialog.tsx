@@ -28,7 +28,7 @@ const LeaveExamDialog = ({ onConfirm, onCancel, isLeaving = false, error, leaveA
                 <div className="confirm-actions">
                     <button
                         type="button"
-                        className="btn btn-primary"
+                        className="btn btn-secondary"
                         onClick={onConfirm}
                         disabled={isLeaving}
                     >
@@ -36,7 +36,7 @@ const LeaveExamDialog = ({ onConfirm, onCancel, isLeaving = false, error, leaveA
                     </button>
                     <button
                         type="button"
-                        className="btn btn-secondary"
+                        className="btn btn-primary"
                         onClick={onCancel}
                         disabled={isLeaving}
                     >
