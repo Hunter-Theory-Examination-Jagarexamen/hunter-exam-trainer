@@ -91,17 +91,6 @@
       "afternoon": "Good afternoon, {{name}}",
       "evening": "Good evening, {{name}}"
     },
-    "loadingDetails": "Loading the overview...",
-    "detailsError": "Failed to load the overview. Please try again.",
-    "noDetails": "The overview is not available.",
-    "cardMockExams": "Mock exams",
-    "mockExamCount": "Number",
-    "mockExamAverage": "Average",
-    "mockExamBest": "Best",
-    "mockExamLatest": "Latest result",
-    "cardKnowledge": "Knowledge",
-    "masteredQuestions": "Mastered questions",
-    "noMockExams": "No mock exams yet.",
     "installHint": {
       "title": "Install the app",
       "android": "Open the Chrome menu (⋮) and choose “Install app”. JägarQuizzen then gets its own icon on your home screen.",
@@ -124,6 +113,19 @@
       "nextStepLabel": "Next step",
       "nextStepButton": "Start"
     }
+  },
+  "summary": {
+    "loadingDetails": "Loading the overview...",
+    "detailsError": "Failed to load the overview. Please try again.",
+    "noDetails": "The overview is not available.",
+    "cardMockExams": "Mock exams",
+    "mockExamCount": "Number",
+    "mockExamAverage": "Average",
+    "mockExamBest": "Best",
+    "mockExamLatest": "Latest result",
+    "cardKnowledge": "Knowledge",
+    "masteredQuestions": "Mastered questions",
+    "noMockExams": "No mock exams yet."
   },
   "statistics": {
     "title": "Statistics",
@@ -497,13 +499,11 @@
     "answeredProgress": "Answered {{answered}} / {{total}}",
     "startError": "Failed to load exam questions. Please try again.",
     "startNotEnough": "Not enough questions available to start the exam.",
-    "answerSaveFailed": "Your answer could not be saved.",
     "unsavedAnswer": "The answer is selected but has not been saved yet.",
     "timeUpSaving": "Time is up. The exam will be handed in as soon as your answers are saved.",
     "blockedAnswer": "This answer could not be saved and will be counted as unanswered.",
     "blockedSummary_one": "{{count}} answer could not be saved.",
     "blockedSummary_other": "{{count}} answers could not be saved.",
-    "unsavedCount": "You have {{count}} unsaved answers.",
     "unsavedSubmit": "The exam cannot be submitted until all answers have been saved. Please try again when the connection is restored.",
     "unsavedLeave": "Unsaved answers may be lost if you leave. Stay here and retry synchronization, or confirm leaving to end the exam.",
     "submitFailed": "Failed to submit exam. Your answers are saved on the server — please try again.",

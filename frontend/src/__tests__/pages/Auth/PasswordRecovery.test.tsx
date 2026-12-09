@@ -65,6 +65,11 @@ describe("Password Recovery Pages", () => {
     });
 
     describe("ForgotPassword Page", () => {
+        it("shows no error message on initial load", () => {
+            renderForgotPassword();
+            expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+        });
+
         it("sends request link on valid email submission", async () => {
             vi.mocked(forgotPassword).mockResolvedValueOnce({message: "Återställningslänk skickad"});
             renderForgotPassword();

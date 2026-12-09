@@ -35,7 +35,7 @@ export class ServerUnreachableError extends Error {
 }
 
 // Answers from the host (e.g. Render) when the backend itself is down or restarting.
-const SERVER_UNAVAILABLE_STATUSES = [502, 503, 504];
+export const SERVER_UNAVAILABLE_STATUSES = [502, 503, 504];
 
 // Login, register, password reset etc. These work without a login, so they get
 // no token (an old token makes the backend answer 401 even here), and a 401

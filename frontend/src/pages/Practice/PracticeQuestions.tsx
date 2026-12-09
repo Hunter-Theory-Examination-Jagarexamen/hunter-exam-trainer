@@ -412,6 +412,7 @@ const PracticeQuestions = ({ mode = "subject" }: PracticeQuestionsProps) => {
                 {actionError && (
                     <PracticeErrorMessage
                         message={t(errorMessageKey)}
+                        // Trying again can't help once the round is closed.
                         onRetry={actionError.roundClosed ? undefined : retryFailedAction}
                         onBack={actionError.roundClosed ? goBack : undefined}
                         backLabelKey={backLabelKey}
