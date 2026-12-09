@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { getServerStatus, setServerStatus, subscribeServerStatus } from "../../api/serverStatus";
-import { API_BASE_URL } from "../../api/apiClient";
+import { API_BASE_URL, SERVER_UNAVAILABLE_STATUSES } from "../../api/apiClient";
 import "../../styles/server-status.css";
 
 // How often the banner checks in the background, and how long "starting"
@@ -39,7 +39,7 @@ const ServerStatusBanner = () => {
             try {
                 const response = await fetch(API_BASE_URL, { cache: "no-store" });
                 // 502/503/504 is the host's error page, not our backend.
-                if (!cancelled && ![502, 503, 504].includes(response.status)) {
+                if (!cancelled && !SERVER_UNAVAILABLE_STATUSES.includes(response.status)) {
                     setServerStatus("ok");
                 }
             } catch {
@@ -71,7 +71,7 @@ const ServerStatusBanner = () => {
         setStillDown(false);
         try {
             const response = await fetch(API_BASE_URL, { cache: "no-store" });
-            if ([502, 503, 504].includes(response.status)) {
+            if (SERVER_UNAVAILABLE_STATUSES.includes(response.status)) {
                 throw new Error("Host error page");
             }
         } catch {
