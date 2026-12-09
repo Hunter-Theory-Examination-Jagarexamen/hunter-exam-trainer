@@ -1,3 +1,5 @@
+import { getServerStatus } from "../api/serverStatus";
+
 // Helpers for reading errors thrown by apiClient (an ApiError: the response body as
 // message, plus the HTTP status). Kept outside apiClient.ts so tests that mock
 // apiClient can still use them.
@@ -43,4 +45,14 @@ export function backendReference(error: unknown): string | undefined {
 // Checks the name instead of instanceof, which also works with mocks.
 export function isServerUnreachable(error: unknown): boolean {
     return error instanceof Error && error.name === "ServerUnreachableError";
+}
+
+// For a request the server didn't answer: while the server may still be
+// starting (orange banner), a calm "still starting, press again" text; only
+// once the banner has given up (red), the "can't reach the server" error.
+// Returns the text key and whether it is an error or just a wait notice.
+export function serverUnreachableText(): { key: string; isError: boolean } {
+    return getServerStatus() === "unreachable"
+        ? { key: "serverStatus.error", isError: true }
+        : { key: "serverStatus.stillStarting", isError: false };
 }

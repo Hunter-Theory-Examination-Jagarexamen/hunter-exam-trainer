@@ -290,6 +290,7 @@
   "serverStatus": {
     "starting": "Servern startar. Det kan ta upp till tre minuter…",
     "error": "Det går inte att nå servern. Kontrollera din internetanslutning eller försök igen om en stund.",
+    "stillStarting": "Servern startar fortfarande. Dina uppgifter finns kvar – tryck igen när meddelandet överst har försvunnit.",
     "stillDown": "Fortfarande ingen kontakt.",
     "tryAgain": "Försök igen"
   },

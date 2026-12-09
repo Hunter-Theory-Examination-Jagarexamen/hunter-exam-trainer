@@ -290,6 +290,7 @@
   "serverStatus": {
     "starting": "The server is starting. This can take up to three minutes…",
     "error": "Can't reach the server. Check your internet connection, or try again in a few minutes.",
+    "stillStarting": "The server is still starting. Your details are still here – press again when the message at the top has gone.",
     "stillDown": "Still no contact.",
     "tryAgain": "Try again"
   },
