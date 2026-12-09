@@ -15,6 +15,11 @@
     "dashboardButton": "Go to Home",
     "loginButton": "Go to login"
   },
+  "routeError": {
+    "title": "The page could not be shown",
+    "message": "Something went wrong while loading the page, for example if you are offline or the app has been updated. Please try again.",
+    "retryButton": "Try again"
+  },
   "auth": {
     "loginTitle": "Log In",
     "registerTitle": "Register",
@@ -61,13 +66,14 @@
     "submittingButton": "Sending...",
     "sent": "If an account exists for that email address, we have sent a link to reset the password. Also check your spam folder.",
     "defaultError": "Something went wrong. Please try again.",
+    "tooManyRequests": "You have already requested a link for this email address. Wait a minute and try again.",
     "backToLogin": "Back to login"
   },
   "resetPassword": {
     "title": "Reset password",
     "subtitle": "Choose a new password of at least 8 characters.",
     "success": "Your password has been changed. You can now log in.",
-    "invalidToken": "The reset link is invalid. Please request a new reset link.",
+    "invalidToken": "The reset link is invalid, has expired or has already been used. Request a new reset link.",
     "passwordLabel": "New password",
     "confirmPasswordLabel": "Confirm new password",
     "submitButton": "Reset password",
@@ -172,6 +178,7 @@
     "deleteAccountButton": "Delete account",
     "deleteAccountWarning": "Your account, all your answers, and all your statistics will be deleted permanently. This cannot be undone. Backups are purged completely within a few days.",
     "deleteAccountConfirm": "Delete my account",
+    "deleteAccountFailed": "Could not delete the account. Please try again.",
     "deletingAccount": "Deleting...",
     "resultSharingTitle": "Shared results",
     "resultSharingText": "Choose which of your results course leaders can see. Everything is hidden by default and only shown to you.",
@@ -277,11 +284,13 @@
     "PASSWORD_MISMATCH": "Passwords do not match.",
     "TERMS_REQUIRED": "Please accept the Terms of Use and Privacy Policy.",
     "WRONG_PASSWORD": "Wrong password. Please try again.",
-    "LAST_ADMIN": "You are the last admin and cannot delete your account."
+    "LAST_ADMIN": "You are the last admin and cannot delete your account.",
+    "UNEXPECTED_WITH_REFERENCE": "An unexpected error occurred (error code {{reference}}). Please try again. If it keeps happening, contact your course leader and give the error code."
   },
   "serverStatus": {
-    "starting": "The server is starting. This can take up to a minute…",
+    "starting": "The server is starting. This can take up to three minutes…",
     "error": "Can't reach the server. Check your internet connection, or try again in a few minutes.",
+    "stillStarting": "The server is still starting. Your details are still here – press again when the message at the top has gone.",
     "stillDown": "Still no contact.",
     "tryAgain": "Try again"
   },
@@ -323,6 +332,8 @@
       "deletePasswordLabel": "Confirm with your password",
       "deletePasswordHelp": "Enter your own password to delete the participant's account.",
       "deleteFailed": "Could not delete the account. Please try again.",
+      "deleteNotFound": "The account no longer exists. Reload the participant list.",
+      "deleteNotStudent": "The account is no longer a participant account and can't be deleted here. Reload the page.",
       "roleChangeTitle": "Role",
       "promoteButton": "Make administrator",
       "demoteButton": "Make participant",
@@ -337,6 +348,9 @@
       "promoteSuccess": "{{name}} is now an administrator.",
       "demoteSuccess": "{{name}} is now a participant.",
       "roleChangeFailed": "Could not change the role. Please try again.",
+      "roleChangeLastAdmin": "There must be at least one administrator left, so the role can't be changed.",
+      "roleChangeNotFound": "The account no longer exists. Reload the participant list.",
+      "roleChangeAlreadyDone": "The role has already been changed. Reload the page to see the current role.",
       "stepDownButton": "Step down as administrator",
       "stepDownConfirmTitle": "Step down as administrator?",
       "stepDownConfirmText": "You lose administrator access immediately and can no longer use the admin views. Only another administrator can give it back.",
@@ -429,7 +443,8 @@
     "errors": {
       "requestFailed": "The request failed. Please try again. If it persists, refresh the question bank or contact an administrator.",
       "noPermission": "You do not have permission to manage questions. Please sign in with an admin account.",
-      "notFound": "This question or its subject no longer exists. Refresh the question bank before trying again."
+      "notFound": "This question or its subject no longer exists. Refresh the question bank before trying again.",
+      "invalidInput": "The server didn't accept the details. Check the fields and try again."
     }
   },
   "subjects": {
@@ -472,7 +487,8 @@
       "noPermission": "You do not have permission to manage subjects. Please sign in with an admin account.",
       "notFound": "This subject no longer exists. The subject list has been refreshed.",
       "inUse": "This subject cannot currently be deleted because it is in use by questions or practice results. No subject was deleted.",
-      "nameTaken": "A subject with this name already exists. Choose a different name."
+      "nameTaken": "A subject with this name already exists. Choose a different name.",
+      "invalidInput": "The server didn't accept the details. Check the fields and try again."
     }
   },
   "exam": {

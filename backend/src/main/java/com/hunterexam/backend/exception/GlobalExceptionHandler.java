@@ -52,6 +52,11 @@ public class GlobalExceptionHandler {
     }
 
     // 409: the caller is the last remaining admin
+    @ExceptionHandler(InvalidResetTokenException.class)
+    public ResponseEntity<Map<String, String>> handleInvalidResetToken(InvalidResetTokenException ex) {
+        return errorWithCode(HttpStatus.BAD_REQUEST, InvalidResetTokenException.CODE, ex.getMessage());
+    }
+
     @ExceptionHandler(LastAdminException.class)
     public ResponseEntity<Map<String, String>> handleLastAdmin(LastAdminException ex) {
         return errorWithCode(HttpStatus.CONFLICT, LastAdminException.CODE, ex.getMessage());
@@ -126,9 +131,12 @@ public class GlobalExceptionHandler {
         // The short code is in both, so a reported code can be found in the log.
         String code = UUID.randomUUID().toString().substring(0, 6).toUpperCase();
         log.error("Unexpected error, code {}", code, ex);
-        return error(HttpStatus.INTERNAL_SERVER_ERROR,
-                "An unexpected error occurred and has been logged as code " + code
-                        + ". Please try again. If it keeps happening, contact your course leader.");
+        // The code also goes in its own "reference" field, so the frontend can show it
+        // in a translated text without reading it out of the English message.
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of(
+                "message", "An unexpected error occurred and has been logged as code " + code
+                        + ". Please try again. If it keeps happening, contact your course leader.",
+                "reference", code));
     }
 
     // Builds the {"message": "..."} body that every handler returns.

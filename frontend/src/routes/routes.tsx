@@ -27,11 +27,15 @@ import { ADMIN_START_PATH } from "../components/admin/adminPages";
 import AdminFeedback from "../pages/Admin/AdminFeedback";
 import RootLayout from "../components/layout/RootLayout";
 import LazyStatistics from "../pages/Statistics/LazyStatistics";
+import RouteError from "../pages/RouteError/RouteError";
 
 // The app's route tree. Kept in its own file so tests can use the same routes
 // with a memory router (see __tests__/routes/AppRoutes.test.tsx).
+// errorElement: a page that can't be shown gets a message with "Försök igen"
+// instead of the router's technical error page. The inner one, around the
+// logged-in pages, keeps the menu in view.
 export const routes = createRoutesFromElements(
-        <Route element={<RootLayout />}>
+        <Route element={<RootLayout />} errorElement={<RouteError />}>
 
                 {/* Public Routes */}
                 <Route path="/login" element={ <Login /> } />
@@ -45,6 +49,7 @@ export const routes = createRoutesFromElements(
                 <Route element={<ProtectedRoute />} >
 
                     <Route element={ <Layout /> }>
+                      <Route errorElement={<RouteError />}>
 
                         <Route path="/dashboard" element={<Dashboard />} />
 
@@ -72,6 +77,7 @@ export const routes = createRoutesFromElements(
                             <Route path="/admin/feedback" element={<AdminFeedback />} />
                         </Route>
 
+                      </Route>
                     </Route>
                 </Route>
 

@@ -1,11 +1,24 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { updateUserRole } from "../../services/adminLearnerService";
-import { backendCode, backendMessage } from "../../services/apiErrors";
+import { backendCode, errorStatus } from "../../services/apiErrors";
 import "../../styles/admin.css";
 import "../../styles/feedback.css";
 
 type Role = "STUDENT" | "ADMIN";
+
+// Our own text for a refused role change, so the message follows the app
+// language: by the backend's code first, then by HTTP status.
+const roleChangeErrorKey = (failure: unknown): string => {
+    const code = backendCode(failure);
+    if (code === "WRONG_PASSWORD") return "errors.WRONG_PASSWORD";
+    if (code === "LAST_ADMIN") return "learnerProgress.detail.roleChangeLastAdmin";
+    const status = errorStatus(failure);
+    if (status === 404) return "learnerProgress.detail.roleChangeNotFound";
+    // The other 409: the user already has the requested role (changed elsewhere).
+    if (status === 409) return "learnerProgress.detail.roleChangeAlreadyDone";
+    return "learnerProgress.detail.roleChangeFailed";
+};
 
 interface RoleChangeSectionProps {
     userId: number;
@@ -92,9 +105,7 @@ const RoleChangeSection = ({
             // roles (admins first) the next time it is opened.
             onRoleChanged(nextRole);
         } catch (failure) {
-            setError(backendCode(failure) === "WRONG_PASSWORD"
-                ? t("errors.WRONG_PASSWORD")
-                : backendMessage(failure) ?? t("learnerProgress.detail.roleChangeFailed"));
+            setError(t(roleChangeErrorKey(failure)));
         } finally {
             setIsSaving(false);
         }

@@ -2,9 +2,19 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { deleteStudent } from "../../services/adminLearnerService";
-import { backendCode, backendMessage } from "../../services/apiErrors";
+import { backendCode, errorStatus } from "../../services/apiErrors";
 import { getGenitive } from "../../utils/swedishGenitive";
 import "../../styles/admin-delete.css";
+
+// Our own text for a refused deletion, so the message follows the app language.
+const deleteErrorKey = (failure: unknown): string => {
+    if (backendCode(failure) === "WRONG_PASSWORD") return "errors.WRONG_PASSWORD";
+    const status = errorStatus(failure);
+    if (status === 404) return "learnerProgress.detail.deleteNotFound";
+    // 403: the account is an administrator now (promoted elsewhere).
+    if (status === 403) return "learnerProgress.detail.deleteNotStudent";
+    return "learnerProgress.detail.deleteFailed";
+};
 
 interface DeleteStudentSectionProps {
     userId: number;
@@ -57,8 +67,7 @@ const DeleteStudentSection = ({ userId, userName }: DeleteStudentSectionProps) =
                 state: { deleted: genitiveName },
             });
         } catch (failure) {
-            if (backendCode(failure) === "WRONG_PASSWORD") setError(t("errors.WRONG_PASSWORD"));
-            else setError(backendMessage(failure) ?? t("learnerProgress.detail.deleteFailed"));
+            setError(t(deleteErrorKey(failure)));
         } finally {
             deletingRef.current = false;
             setIsDeleting(false);

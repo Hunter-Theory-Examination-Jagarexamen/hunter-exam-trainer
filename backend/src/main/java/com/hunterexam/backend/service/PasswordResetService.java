@@ -2,6 +2,7 @@ package com.hunterexam.backend.service;
 
 import com.hunterexam.backend.dto.AdminResetLinkResponse;
 import com.hunterexam.backend.entity.User;
+import com.hunterexam.backend.exception.InvalidResetTokenException;
 import com.hunterexam.backend.exception.NotFoundException;
 import com.hunterexam.backend.repository.UserRepository;
 import org.slf4j.Logger;
@@ -80,18 +81,20 @@ public class PasswordResetService {
         return new AdminResetLinkResponse(emailService.resetLink(token), user.getPasswordResetExpiresAt());
     }
 
+    /**
+     * Checks a reset token without using it up, so the reset page can tell the
+     * user at once that a link no longer works.
+     *
+     * @throws InvalidResetTokenException if the token is unknown, expired or used
+     */
+    @Transactional
+    public void checkToken(String token) {
+        findUserForToken(token);
+    }
+
     @Transactional
     public void resetPassword(String token, String newPassword) {
-        if (token == null || !token.matches("[A-Za-z0-9_-]{43}")) {
-            throw invalidToken();
-        }
-        User user = userRepository.findByPasswordResetTokenHash(hashToken(token))
-                .orElseThrow(this::invalidToken);
-        if (!canResetPassword(user) || !hashToken(token).equals(user.getPasswordResetTokenHash())
-                || user.getPasswordResetExpiresAt() == null
-                || !user.getPasswordResetExpiresAt().isAfter(Instant.now())) {
-            throw invalidToken();
-        }
+        User user = findUserForToken(token);
         user.setPassword(passwordEncoder.encode(newPassword));
         clearToken(user);
         // The row lock and transaction cover both password update and token consumption.
@@ -112,6 +115,21 @@ public class PasswordResetService {
         return token;
     }
 
+    /** The user a valid token belongs to; throws if the token is unknown, expired or used. */
+    private User findUserForToken(String token) {
+        if (token == null || !token.matches("[A-Za-z0-9_-]{43}")) {
+            throw invalidToken();
+        }
+        User user = userRepository.findByPasswordResetTokenHash(hashToken(token))
+                .orElseThrow(this::invalidToken);
+        if (!canResetPassword(user) || !hashToken(token).equals(user.getPasswordResetTokenHash())
+                || user.getPasswordResetExpiresAt() == null
+                || !user.getPasswordResetExpiresAt().isAfter(Instant.now())) {
+            throw invalidToken();
+        }
+        return user;
+    }
+
     private boolean canResetPassword(User user) {
         return user.isPasswordLoginEnabled();
     }
@@ -121,8 +139,8 @@ public class PasswordResetService {
         user.setPasswordResetExpiresAt(null);
     }
 
-    private IllegalArgumentException invalidToken() {
-        return new IllegalArgumentException("Reset link is invalid, expired, or already used. Please request a new reset link.");
+    private InvalidResetTokenException invalidToken() {
+        return new InvalidResetTokenException();
     }
 
     static String hashToken(String token) {

@@ -1,5 +1,6 @@
 package com.hunterexam.backend.controller;
 
+import com.hunterexam.backend.exception.InvalidResetTokenException;
 import com.hunterexam.backend.exception.TooManyRequestsException;
 import com.hunterexam.backend.service.AuthService;
 import com.hunterexam.backend.service.PasswordResetService;
@@ -65,11 +66,13 @@ class PasswordResetControllerTests extends ControllerTestBase {
 
     @Test
     void invalidExpiredOrUsedTokenReturnsClearBadRequest() throws Exception {
-        doThrow(new IllegalArgumentException("Reset link is invalid, expired, or already used. Please request a new reset link."))
+        doThrow(new InvalidResetTokenException())
                 .when(resets).resetPassword("a".repeat(43), "new-password");
         mvc.perform(post("/api/auth/reset-password").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"token\":\"" + "a".repeat(43) + "\",\"newPassword\":\"new-password\"}"))
-                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.message").value("Reset link is invalid, expired, or already used. Please request a new reset link."));
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_RESET_TOKEN"))
+                .andExpect(jsonPath("$.message").value("Reset link is invalid, expired, or already used. Please request a new reset link."));
     }
 
     @Test
@@ -92,5 +95,19 @@ class PasswordResetControllerTests extends ControllerTestBase {
             }
         }
         verifyNoInteractions(resets);
+    }
+
+    @Test
+    void checkAnswers204ForAWorkingTokenAndCodedBadRequestOtherwise() throws Exception {
+        String body = "{\"token\":\"" + "a".repeat(43) + "\"}";
+        mvc.perform(post("/api/auth/reset-password/check").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isNoContent());
+        verify(resets).checkToken("a".repeat(43));
+
+        doThrow(new InvalidResetTokenException()).when(resets).checkToken("b".repeat(43));
+        mvc.perform(post("/api/auth/reset-password/check").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"token\":\"" + "b".repeat(43) + "\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_RESET_TOKEN"));
     }
 }

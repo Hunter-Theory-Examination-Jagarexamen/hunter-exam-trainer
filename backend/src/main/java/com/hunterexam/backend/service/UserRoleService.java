@@ -4,6 +4,7 @@ import com.hunterexam.backend.dto.LearnerSummaryResponse;
 import com.hunterexam.backend.entity.Role;
 import com.hunterexam.backend.entity.User;
 import com.hunterexam.backend.exception.ConflictException;
+import com.hunterexam.backend.exception.LastAdminException;
 import com.hunterexam.backend.exception.NotFoundException;
 import com.hunterexam.backend.exception.WrongPasswordException;
 import com.hunterexam.backend.repository.UserRepository;
@@ -120,7 +121,7 @@ public class UserRoleService {
                 .orElseThrow(() -> new ConflictException("This user is already a student."));
 
         if (admins.size() <= 1) {
-            throw new ConflictException("The last administrator cannot be demoted.");
+            throw new LastAdminException("The last administrator cannot be demoted.");
         }
 
         target.setRole(Role.STUDENT);

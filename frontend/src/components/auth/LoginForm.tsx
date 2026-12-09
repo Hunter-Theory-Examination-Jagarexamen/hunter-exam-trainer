@@ -7,7 +7,7 @@ import {
     loginUser
 } from "../../services/authService";
 import { API_BASE_URL } from "../../api/apiClient";
-import { errorStatus, isServerUnreachable } from "../../services/apiErrors";
+import { errorStatus, isServerUnreachable, serverUnreachableText } from "../../services/apiErrors";
 import { isValidEmail } from "../../utils/email";
 import { useTranslation } from "react-i18next";
 
@@ -35,6 +35,8 @@ const LoginForm = ({ notice }: LoginFormProps) => {
     const [isLoading, setIsLoading] = useState(false);
     const [googleEnabled, setGoogleEnabled] = useState(false);
     const [error, setError] = useState("");
+    // A calm notice instead of an error while the server is still starting.
+    const [waitNotice, setWaitNotice] = useState("");
 
     useEffect(() => {
         checkGoogleLoginEnabled().then(setGoogleEnabled);
@@ -50,6 +52,7 @@ const LoginForm = ({ notice }: LoginFormProps) => {
 
     const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();
+        setWaitNotice("");
         setError(""); // clear the message from the previous attempt
 
         if(!email || !password) {
@@ -63,6 +66,8 @@ const LoginForm = ({ notice }: LoginFormProps) => {
 
         try {
             setIsLoading(true);
+            setError("");
+            setWaitNotice("");
 
             const response = await loginUser({
                 email,
@@ -76,7 +81,9 @@ const LoginForm = ({ notice }: LoginFormProps) => {
         } catch (error) {
             console.error("Login/API error:", error);
             if (isServerUnreachable(error)) {
-                setError(t("serverStatus.error"));
+                const {key, isError} = serverUnreachableText();
+                if (isError) setError(t(key));
+                else setWaitNotice(t(key));
             } else if ((errorStatus(error) ?? 0) >= 500) {
                 setError(t("errors.UNKNOWN_ERROR"));
             } else {
@@ -153,6 +160,12 @@ const LoginForm = ({ notice }: LoginFormProps) => {
                 {error && (
                     <p role="alert" className="auth-message auth-message-error">
                         {error}
+                    </p>
+                )}
+
+                {waitNotice && (
+                    <p role="status" className="auth-message auth-message-wait">
+                        {waitNotice}
                     </p>
                 )}
 

@@ -3,7 +3,8 @@ import {Link} from "react-router-dom";
 import {useTranslation} from "react-i18next";
 import {Lock} from "lucide-react";
 import TinLidLayout from "../../components/auth/TinLidLayout";
-import {resetPassword} from "../../services/authService";
+import {checkResetToken, resetPassword} from "../../services/authService";
+import {backendCode} from "../../services/apiErrors";
 import {PASSWORD_ERROR_KEYS, passwordProblem} from "../../utils/password";
 
 const ResetPassword = () => {
@@ -14,12 +15,31 @@ const ResetPassword = () => {
     const [error, setError] = useState("");
     const [message, setMessage] = useState("");
     const [isLoading, setIsLoading] = useState(false);
-    const validToken = /^[A-Za-z0-9_-]{43}$/.test(token);
+    // "checking" until the backend has answered; a token that doesn't even look
+    // right is invalid at once, without asking.
+    const [linkStatus, setLinkStatus] = useState<"checking" | "valid" | "invalid">(
+        () => /^[A-Za-z0-9_-]{43}$/.test(token) ? "checking" : "invalid");
 
     useEffect(() => {
         // Keep the bearer reset token out of the address bar and browser history.
         window.history.replaceState(window.history.state, "", window.location.pathname);
     }, []);
+
+    // Ask the backend whether the link still works, so a used or expired link
+    // is shown as invalid before the user types a password.
+    useEffect(() => {
+        if (linkStatus !== "checking") return;
+        let active = true;
+        checkResetToken(token)
+            .then(() => { if (active) setLinkStatus("valid"); })
+            .catch((err) => {
+                if (!active) return;
+                // Any other failure (e.g. the server is starting): show the form;
+                // submitting checks the link again anyway.
+                setLinkStatus(backendCode(err) === "INVALID_RESET_TOKEN" ? "invalid" : "valid");
+            });
+        return () => { active = false; };
+    }, [linkStatus, token]);
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -40,7 +60,9 @@ const ResetPassword = () => {
             setPassword("");
             setConfirmPassword("");
         } catch (err) {
-            setError(err instanceof Error ? err.message : t("resetPassword.defaultError"));
+            // The link stopped working after the page opened (used or expired meanwhile).
+            if (backendCode(err) === "INVALID_RESET_TOKEN") setLinkStatus("invalid");
+            else setError(t("resetPassword.defaultError"));
         } finally {
             setIsLoading(false);
         }
@@ -54,8 +76,8 @@ const ResetPassword = () => {
                     <p>{t("resetPassword.subtitle")}</p>
                 </div>
                 {/* A notice that stands on its own: wine box */}
-                {!validToken && <p role="alert" className="auth-notice">{t("resetPassword.invalidToken")}</p>}
-                {validToken && !message && (
+                {linkStatus === "invalid" && <p role="alert" className="auth-notice">{t("resetPassword.invalidToken")}</p>}
+                {linkStatus === "valid" && !message && (
                     <form onSubmit={handleSubmit} noValidate>
                         <div className="form-field">
                             <label htmlFor="password">{t("resetPassword.passwordLabel")}</label>

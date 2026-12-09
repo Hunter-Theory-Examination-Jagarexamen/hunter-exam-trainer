@@ -290,10 +290,11 @@ describe("LearnerDetailPage", () => {
         );
     });
 
-    it("shows an error and does not navigate if the API call fails", async () => {
+    it("shows a Swedish error and does not navigate if the account is gone (404)", async () => {
         vi.mocked(apiClient).mockImplementation((url) => {
             if (url === "/api/admin/users/1") {
-                return Promise.reject(new Error(JSON.stringify({ message: "Server error" })));
+                return Promise.reject(Object.assign(
+                    new Error(JSON.stringify({ message: "User not found" })), { status: 404 }));
             }
             return Promise.resolve({
                 ...baseLearner, lastActivityAt: null, subjectPerformances: [], mockExams: emptyMockExams,
@@ -307,7 +308,8 @@ describe("LearnerDetailPage", () => {
 
         fireEvent.click(screen.getByText("Ta bort konto"));
 
-        expect(await screen.findByText("Server error")).toBeInTheDocument();
+        expect(await screen.findByText("Kontot finns inte längre. Ladda om listan med deltagare.")).toBeInTheDocument();
+        expect(screen.queryByText("User not found")).not.toBeInTheDocument();
         expect(navigate).not.toHaveBeenCalled();
     });
 
@@ -337,7 +339,7 @@ describe("LearnerDetailPage", () => {
         expect(deletionAttempts).toBe(2);
     });
 
-    it("shows the backend's message, not wrong password, for a 400 without that code", async () => {
+    it("shows the general error, not wrong password, for a 400 without that code", async () => {
         vi.mocked(apiClient).mockImplementation((url) =>
             url === "/api/admin/users/1"
                 ? Promise.reject(Object.assign(new Error(JSON.stringify({ message: "Please provide a valid JSON request body" })), { status: 400 }))
@@ -346,7 +348,7 @@ describe("LearnerDetailPage", () => {
         fireEvent.click(await screen.findByText("Ta bort deltagarkonto"));
         fireEvent.change(screen.getByLabelText("Bekräfta med ditt lösenord"), { target: { value: "admin-password" } });
         fireEvent.click(screen.getByText("Ta bort konto"));
-        expect(await screen.findByRole("alert")).toHaveTextContent("Please provide a valid JSON request body");
+        expect(await screen.findByRole("alert")).toHaveTextContent("Kunde inte ta bort kontot. Försök igen.");
         expect(screen.queryByText("Fel lösenord. Försök igen.")).not.toBeInTheDocument();
     });
 
@@ -428,19 +430,21 @@ describe("LearnerDetailPage", () => {
         expect(apiClient).toHaveBeenCalledTimes(1); // only the initial load
     });
 
-    it("shows the backend message when the role change is refused", async () => {
+    it("shows a Swedish text when the last administrator would be demoted", async () => {
         vi.mocked(apiClient).mockImplementation((url) =>
             url.includes("/role")
-                ? Promise.reject(new Error(JSON.stringify({
+                ? Promise.reject(Object.assign(new Error(JSON.stringify({
+                    code: "LAST_ADMIN",
                     message: "The last administrator cannot be demoted.",
-                })))
+                })), { status: 409 }))
                 : Promise.resolve({ ...studentProgress(), role: "ADMIN" }));
         renderPage(adminUser);
 
         fireEvent.click(await screen.findByText("Gör till deltagare"));
         fireEvent.click(within(screen.getByRole("dialog")).getByText("Gör till deltagare"));
 
-        expect(await screen.findByText("The last administrator cannot be demoted.")).toBeInTheDocument();
+        expect(await screen.findByText(
+            "Det måste finnas minst en administratör kvar, så rollen kan inte ändras.")).toBeInTheDocument();
         // Still an admin on the page: no "make administrator" button. (The page's
         // "Gör till deltagare" has the same text as the dialog's, which stays open.)
         expect(screen.queryByText("Gör till administratör")).not.toBeInTheDocument();
