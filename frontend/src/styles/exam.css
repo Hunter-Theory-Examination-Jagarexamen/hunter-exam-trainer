@@ -253,6 +253,11 @@
 
     .exam-navigation .btn {
         padding-inline: 1rem;
+        /* Slightly smaller, tighter capitals, and never two lines:
+           when space is short, the Översikt button gives way instead */
+        font-size: 0.9rem;
+        letter-spacing: 0.04em;
+        white-space: nowrap;
     }
 
     .exam-with-overview {
@@ -436,5 +441,11 @@
 @media (max-width: 380px) {
     .exam-navigation .btn {
         padding-inline: 0.75rem;
+    }
+
+    /* A fixed 44px here, so it doesn't change size when Nästa
+       turns into the wider Lämna in on the last question */
+    .exam-overview-toggle {
+        flex: 0 0 2.75rem;
     }
 }

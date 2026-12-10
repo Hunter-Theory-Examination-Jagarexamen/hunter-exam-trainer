@@ -45,8 +45,11 @@ const ExamNavigation = (
                 mistake here). Only on the last question, where Next has
                 nowhere to go, does it take Next's place (#188). */}
             {isLastQuestion ? (
-                <button className="btn btn-primary" onClick={onSubmit} disabled={isSubmitting}>
-                    {isSubmitting ? t("exam.navigation.submitting") : t("exam.navigation.submit")}
+                // Short visible label so it fits beside the other two buttons on a
+                // phone; the accessible name stays the full "Lämna in provet".
+                <button className="btn btn-primary" onClick={onSubmit} disabled={isSubmitting}
+                        aria-label={isSubmitting ? undefined : t("exam.navigation.submit")}>
+                    {isSubmitting ? t("exam.navigation.submitting") : t("exam.navigation.submitShort")}
                 </button>
             ) : (
                 <button className="btn btn-primary" onClick={onNext}>
