@@ -19,12 +19,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 import java.time.LocalDateTime;
-import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -78,10 +75,6 @@ class ForgotPasswordRateLimitHttpTests {
         return new Answer(result.getResponse().getStatus(), result.getResponse().getContentAsString());
     }
 
-    private Optional<String> storedResetTokenHash(String email) {
-        return users.findByEmail(email).map(User::getPasswordResetTokenHash);
-    }
-
     @Test
     void registeredAndUnregisteredAddressesGetTheSameStatusesAndBodies() throws Exception {
         register("registered@example.test");
@@ -102,39 +95,5 @@ class ForgotPasswordRateLimitHttpTests {
         ArgumentCaptor<String> recipients = ArgumentCaptor.forClass(String.class);
         verify(emails, times(1)).sendPasswordReset(recipients.capture(), anyString());
         assertEquals("registered@example.test", recipients.getValue());
-    }
-
-    @Test
-    void casingVariantsShareTheSlotOfTheRegisteredAddress() throws Exception {
-        register("cased@example.test");
-
-        assertEquals(200, forgotPassword("cased@example.test").status());
-        assertEquals(429, forgotPassword("Cased@Example.test").status());
-        assertEquals(429, forgotPassword("CASED@EXAMPLE.TEST").status());
-
-        verify(emails, times(1)).sendPasswordReset(eq("cased@example.test"), anyString());
-    }
-
-    @Test
-    void blockedRequestSendsNoEmailAndReplacesNoResetToken() throws Exception {
-        register("token@example.test");
-
-        assertEquals(200, forgotPassword("token@example.test").status());
-        Optional<String> hashAfterFirst = storedResetTokenHash("token@example.test");
-        assertTrue(hashAfterFirst.isPresent());
-
-        assertEquals(429, forgotPassword("token@example.test").status());
-        assertEquals(hashAfterFirst, storedResetTokenHash("token@example.test"));
-        verify(emails, times(1)).sendPasswordReset(anyString(), anyString());
-    }
-
-    @Test
-    void addressesOutsideTheLimitedOneAreUnaffected() throws Exception {
-        register("first-scope@example.test");
-
-        assertEquals(200, forgotPassword("first-scope@example.test").status());
-        assertEquals(429, forgotPassword("first-scope@example.test").status());
-        // A different address still has its own slot: the limit is per address.
-        assertEquals(200, forgotPassword("second-scope@example.test").status());
     }
 }

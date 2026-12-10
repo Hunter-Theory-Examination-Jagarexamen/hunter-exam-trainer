@@ -17,8 +17,8 @@ import java.util.Optional;
 @Service
 public class JwtService {
 
-    /** How long a token is valid: 14 days. */
-    public static final long TOKEN_LIFETIME_MILLIS = 1000L * 60 * 60 * 24 * 14;
+    /** How long a token is valid: 14 days. Package-private so the tests in this package can use it. */
+    static final long TOKEN_LIFETIME_MILLIS = 1000L * 60 * 60 * 24 * 14;
 
     /**
      * How old a token must be before a request triggers a refresh:
