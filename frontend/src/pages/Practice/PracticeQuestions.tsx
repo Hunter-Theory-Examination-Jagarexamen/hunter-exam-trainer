@@ -88,7 +88,10 @@ const PracticeQuestions = ({ mode = "subject" }: PracticeQuestionsProps) => {
     const actionErrorFor = (action: "answer" | "finish" | "quit", error: unknown) => {
         if (isServerUnreachable(error)) {
             const {key, isError} = serverUnreachableText();
-            return { action, roundClosed: false, messageKey: key, isNotice: !isError };
+            // The wait notice in the page's own words ("svar"; the shared text says "uppgifter")
+            return isError
+                ? { action, roundClosed: false, messageKey: key }
+                : { action, roundClosed: false, messageKey: "practice.stillStarting", isNotice: true };
         }
         return { action, roundClosed: errorStatus(error) === 409 };
     };

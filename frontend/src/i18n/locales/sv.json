@@ -220,6 +220,7 @@
     "noQuestionsYet": "Det finns inga frågor i det här ämnet än.",
     "loadFailed": "Det gick inte att ladda frågorna. Försök igen.",
     "roundClosed": "Omgången är redan avslutad, till exempel i en annan flik. Dina svar är sparade.",
+    "stillStarting": "Servern startar fortfarande. Dina svar finns kvar – tryck igen när meddelandet överst har försvunnit.",
     "answerFailed": "Det gick inte att spara svaret. Försök igen.",
     "finishFailed": "Det gick inte att avsluta omgången. Försök igen.",
     "loadingQuestions": "Laddar frågor...",
