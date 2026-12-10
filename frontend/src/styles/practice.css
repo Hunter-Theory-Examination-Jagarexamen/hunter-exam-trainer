@@ -93,7 +93,9 @@ Subject Cards
 }
 
 .subject-card {
-    background-color: var(--color-surface);
+    /* A navigation card like .practice-card: darkens towards the bottom */
+    background: linear-gradient(160deg, var(--color-surface),
+                                color-mix(in srgb, var(--color-surface) 60%, var(--color-lacquer-dark)));
     border: 1px solid var(--color-border);
     border-radius: 12px;
     padding: 1.5rem;

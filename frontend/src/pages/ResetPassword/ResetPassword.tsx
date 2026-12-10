@@ -4,7 +4,7 @@ import {useTranslation} from "react-i18next";
 import {Lock} from "lucide-react";
 import TinLidLayout from "../../components/auth/TinLidLayout";
 import {checkResetToken, resetPassword} from "../../services/authService";
-import {backendCode} from "../../services/apiErrors";
+import {backendCode, isServerUnreachable, serverUnreachableText} from "../../services/apiErrors";
 import {PASSWORD_ERROR_KEYS, passwordProblem} from "../../utils/password";
 
 const ResetPassword = () => {
@@ -13,6 +13,7 @@ const ResetPassword = () => {
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
     const [error, setError] = useState("");
+    const [waitNotice, setWaitNotice] = useState("");
     const [message, setMessage] = useState("");
     const [isLoading, setIsLoading] = useState(false);
     // "checking" until the backend has answered; a token that doesn't even look
@@ -44,6 +45,7 @@ const ResetPassword = () => {
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         setError("");
+        setWaitNotice("");
         if (password !== confirmPassword) {
             setError(t("resetPassword.passwordMismatch"));
             return;
@@ -60,8 +62,15 @@ const ResetPassword = () => {
             setPassword("");
             setConfirmPassword("");
         } catch (err) {
+            if (isServerUnreachable(err)) {
+                // No answer from the server: while it may still be starting, a calm
+                // "press again" notice instead of an error, as on the login page.
+                const {key, isError} = serverUnreachableText();
+                if (isError) setError(t(key));
+                else setWaitNotice(t(key));
+            }
             // The link stopped working after the page opened (used or expired meanwhile).
-            if (backendCode(err) === "INVALID_RESET_TOKEN") setLinkStatus("invalid");
+            else if (backendCode(err) === "INVALID_RESET_TOKEN") setLinkStatus("invalid");
             else setError(t("resetPassword.defaultError"));
         } finally {
             setIsLoading(false);
@@ -98,6 +107,7 @@ const ResetPassword = () => {
                             </div>
                         </div>
                         {error && <p role="alert" className="auth-message auth-message-error">{error}</p>}
+                        {waitNotice && <p role="status" className="auth-message auth-message-wait">{waitNotice}</p>}
                         <button type="submit" className="btn btn-primary auth-primary-button" disabled={isLoading}>
                             {isLoading ? t("resetPassword.submittingButton") : t("resetPassword.submitButton")}
                         </button>

@@ -7,6 +7,8 @@ import { MemoryRouter, Routes, Route } from "react-router-dom";
 import ForgotPassword from "../../../pages/ForgotPassword/ForgotPassword";
 import ResetPassword from "../../../pages/ResetPassword/ResetPassword";
 import { checkResetToken, forgotPassword, resetPassword } from "../../../services/authService";
+import { ServerUnreachableError } from "../../../api/apiClient";
+import { setServerStatus } from "../../../api/serverStatus";
 
 vi.mock("../../../services/authService", () => ({
     forgotPassword: vi.fn(),
@@ -51,6 +53,7 @@ function renderResetPassword(hashToken = `#token=${VALID_TOKEN}`) {
 describe("Password Recovery Pages", () => {
     beforeEach(() => {
         vi.clearAllMocks();
+        setServerStatus("ok"); // the server status is shared by the whole app
         vi.mocked(checkResetToken).mockResolvedValue(undefined);
         Object.defineProperty(window, "location", {
             writable: true,
@@ -67,6 +70,18 @@ describe("Password Recovery Pages", () => {
     describe("ForgotPassword Page", () => {
         it("shows no error message on initial load", () => {
             renderForgotPassword();
+            expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+        });
+
+        it("asks to wait, not an error, when the server can't be reached while it may still be starting", async () => {
+            vi.mocked(forgotPassword).mockRejectedValue(new ServerUnreachableError());
+            setServerStatus("starting");
+            renderForgotPassword();
+
+            await userEvent.type(screen.getByLabelText(/e-post/i), "test@example.com");
+            await userEvent.click(screen.getByRole("button", {name: /skicka/i}));
+
+            expect(await screen.findByRole("status")).toHaveTextContent("Servern startar fortfarande.");
             expect(screen.queryByRole("alert")).not.toBeInTheDocument();
         });
 
@@ -122,6 +137,19 @@ describe("Password Recovery Pages", () => {
 
             expect(resetPassword).toHaveBeenCalledWith(VALID_TOKEN, "ValidPassword123");
             expect(await screen.findByText(/Lösenordet är ändrat/i)).toBeInTheDocument();
+        });
+
+        it("asks to wait, not an error, when the server can't be reached while it may still be starting", async () => {
+            vi.mocked(resetPassword).mockRejectedValue(new ServerUnreachableError());
+            setServerStatus("starting");
+            renderResetPassword(`#token=${VALID_TOKEN}`);
+
+            await userEvent.type(await screen.findByLabelText(/^nytt lösenord/i), "ValidPassword123");
+            await userEvent.type(screen.getByLabelText(/bekräfta nytt lösenord/i), "ValidPassword123");
+            await userEvent.click(screen.getByRole("button", {name: /återställ lösenord/i}));
+
+            expect(await screen.findByText(/Servern startar fortfarande/)).toBeInTheDocument();
+            expect(screen.queryByRole("alert")).not.toBeInTheDocument();
         });
 
         it("shows error when passwords do not match", async () => {
