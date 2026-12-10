@@ -42,7 +42,10 @@ const QuestionPanel = ({
         <section className="question-panel">
 
             <div className="question-card">
-                <div className="question-card-header">
+                <QuestionImage imageUrl={question.imageUrl} questionText={question.questionText} />
+                {/* The question with its bookmark beside it, so the button needs no row of its own */}
+                <div className="question-card-title">
+                    <h3>{question.questionText}</h3>
                     <button
                         type="button"
                         className={`question-bookmark-toggle ${isBookmarked ? "is-bookmarked" : ""}`}
@@ -61,8 +64,6 @@ const QuestionPanel = ({
                             : t("exam.bookmark.add")}
                     </button>
                 </div>
-                <QuestionImage imageUrl={question.imageUrl} questionText={question.questionText} />
-                <h3>{question.questionText}</h3>
             </div>
 
             <div className="answer-options" ref={answersRef}>
