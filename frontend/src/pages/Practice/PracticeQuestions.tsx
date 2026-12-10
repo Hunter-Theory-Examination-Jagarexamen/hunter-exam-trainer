@@ -408,7 +408,7 @@ const PracticeQuestions = ({ mode = "subject" }: PracticeQuestionsProps) => {
                 />
             </div>
 
-            <div className="practice-bottom-bar" ref={bottomBarRef}>
+            <div className="question-bottom-bar practice-bottom-bar" ref={bottomBarRef}>
                 {actionError && (
                     <PracticeErrorMessage
                         message={t(errorMessageKey)}
