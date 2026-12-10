@@ -6,6 +6,21 @@
     margin: 0 auto;
 }
 
+/* "Besvarade 3 / 70" above the exam: centred over the cards below it.
+   The space below it comes from .exam's gap. Phones only: on desktop the
+   overview sidebar is always visible and already shows the same count. */
+.exam-answered-count {
+    display: none;
+    text-align: center;
+    margin-top: 0.5rem;
+}
+
+@media (max-width: 768px) {
+    .exam-answered-count {
+        display: block;
+    }
+}
+
 
 /* =========================
    Exam Header
@@ -195,6 +210,32 @@
     position: sticky;
     top: 1rem;
     align-self: start;
+}
+
+/* Desktop, running exam: the overview sidebar starts at the top, beside the
+   header card, so the header is only as wide as the question cards.
+   display: contents lets .exam-main and the sidebar take part in this grid
+   directly, as if .exam-with-overview weren't there. Phones keep the
+   single column (the sidebar is an overlay there). */
+@media (min-width: 769px) {
+    .exam-running {
+        display: grid;
+        grid-template-columns: 1fr 240px;
+    }
+
+    .exam-running .exam-with-overview {
+        display: contents;
+    }
+
+    .exam-running .exam-header,
+    .exam-running .exam-main {
+        grid-column: 1;
+    }
+
+    .exam-running .exam-overview-sidebar {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+    }
 }
 
 /* Desktop: sidebar always visible; hide toggle button */

@@ -374,8 +374,8 @@ const Exam = () => {
     const unansweredCount = totalQuestions - answeredCount;
 
     return (
-        <div className="exam">
-            <div className="exam-progress-bar">
+        <div className="exam exam-running">
+            <div className="exam-answered-count">
                 {t("exam.answeredProgress", { answered: answeredCount, total: totalQuestions })}
             </div>
 
