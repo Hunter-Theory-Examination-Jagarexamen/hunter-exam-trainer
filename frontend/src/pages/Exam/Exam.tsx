@@ -375,13 +375,10 @@ const Exam = () => {
 
     return (
         <div className="exam exam-running">
-            <div className="exam-answered-count">
-                {t("exam.answeredProgress", { answered: answeredCount, total: totalQuestions })}
-            </div>
-
             <ExamHeader
                 currentQuestion={currentQuestionIndex + 1}
                 totalQuestions={questions.length}
+                answeredCount={answeredCount}
                 timeLeft={timeLeft}
                 isBookmarked={isBookmarked(currentQuestion.id)}
                 onToggleBookmark={handleToggleBookmark}

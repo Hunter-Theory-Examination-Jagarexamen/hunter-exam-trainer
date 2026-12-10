@@ -6,22 +6,6 @@
     margin: 0 auto;
 }
 
-/* "Besvarade 3 / 70" above the exam: centred over the cards below it.
-   The space below it comes from .exam's gap. Phones only: on desktop the
-   overview sidebar is always visible and already shows the same count. */
-.exam-answered-count {
-    display: none;
-    text-align: center;
-    margin-top: 0.5rem;
-}
-
-@media (max-width: 768px) {
-    .exam-answered-count {
-        display: block;
-    }
-}
-
-
 /* =========================
    Exam Header
    ========================= */
@@ -54,15 +38,21 @@
 }
 
 .exam-header-title {
+    flex: 1;   /* the whole row, so the bookmark sits at the right edge */
     display: flex;
+    justify-content: space-between;
     align-items: center;
     gap: 0.5rem;
 }
 
-.exam-header-actions {
+/* Second row: answered count on the left (it labels the bar below), timer on the right */
+.exam-header-status {
     display: flex;
+    justify-content: space-between;
     align-items: center;
     gap: 0.75rem;
+    margin-top: 0.75rem;
+    font-size: 0.95rem;
 }
 
 /* =========================
@@ -72,7 +62,7 @@
 .exam-progress {
     width: 100%;
     height: 8px;
-    margin-top: 1.25rem;
+    margin-top: 0.75rem;
 
     background-color: var(--color-field-bg);
     border-radius: 10px;
@@ -256,6 +246,15 @@
 
 /* Mobile: sidebar becomes an overlay */
 @media (max-width: 768px) {
+    /* Room for three buttons in the bottom bar: Föregående, Översikt, Nästa */
+    .exam-navigation {
+        gap: 0.5rem;
+    }
+
+    .exam-navigation .btn {
+        padding-inline: 1rem;
+    }
+
     .exam-with-overview {
         grid-template-columns: 1fr;
     }
@@ -291,8 +290,10 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        /* Icon only, between Föregående and Nästa: a 44px square */
-        width: 2.75rem;
+        /* Icon only, between Föregående and Nästa: 56px where the bar has
+           room, giving way down to the 44px tap minimum on narrow phones. */
+        flex: 0 1 3.5rem;
+        min-width: 2.75rem;
         height: 2.75rem;
         padding: 0;
         background: var(--color-surface);
@@ -428,4 +429,12 @@
 /* An answer the server refused: solid, in the error colour. */
 .exam-overview-cell.is-blocked {
     outline: 2px solid var(--color-danger);
+}
+
+/* Narrow phones (e.g. 360px): a little less padding still, so the
+   Översikt button keeps its 44px between the two text buttons. */
+@media (max-width: 380px) {
+    .exam-navigation .btn {
+        padding-inline: 0.75rem;
+    }
 }
