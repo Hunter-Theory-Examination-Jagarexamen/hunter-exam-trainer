@@ -383,8 +383,8 @@ const Exam = () => {
                 currentQuestion={currentQuestionIndex + 1}
                 totalQuestions={questions.length}
                 timeLeft={timeLeft}
-                onToggleOverview={() => setOverviewOpen((open) => !open)}
-                overviewOpen={overviewOpen}
+                isBookmarked={isBookmarked(currentQuestion.id)}
+                onToggleBookmark={handleToggleBookmark}
             />
 
             <div className="exam-with-overview">
@@ -395,8 +395,6 @@ const Exam = () => {
                         onAnswerChange={handleAnswerChange}
                         disabled={isSubmitting}
                         answerStatus={statuses[String(currentQuestion.id)]}
-                        isBookmarked={isBookmarked(currentQuestion.id)}
-                        onToggleBookmark={handleToggleBookmark}
                         answersRef={answersRef}
                     />
 
@@ -433,6 +431,8 @@ const Exam = () => {
                             isFirstQuestion={currentQuestionIndex === 0}
                             isLastQuestion={currentQuestionIndex === questions.length - 1}
                             isSubmitting={isSubmitting}
+                            onToggleOverview={() => setOverviewOpen((open) => !open)}
+                            overviewOpen={overviewOpen}
                         />
                     </div>
                 </div>

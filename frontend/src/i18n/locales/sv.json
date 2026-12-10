@@ -527,8 +527,6 @@
       "stateBookmarked": "bokmärkt"
     },
     "bookmark": {
-      "add": "Bokmärk",
-      "remove": "Bokmärkt",
       "ariaLabelAdd": "Bokmärk denna fråga",
       "ariaLabelRemove": "Ta bort bokmärke"
     },

@@ -1,4 +1,5 @@
 import "../../styles/exam.css";
+import { List } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 interface ExamNavigationProps {
@@ -9,10 +10,13 @@ interface ExamNavigationProps {
     isLastQuestion: boolean;
     // A hand-in is on its way.
     isSubmitting?: boolean;
+    // Opens the question overview (phones only; on desktop it is always shown).
+    onToggleOverview: () => void;
+    overviewOpen: boolean;
 }
 
 const ExamNavigation = (
-    { onPrevious, onNext, onSubmit, isFirstQuestion, isLastQuestion, isSubmitting = false }: ExamNavigationProps
+    { onPrevious, onNext, onSubmit, isFirstQuestion, isLastQuestion, isSubmitting = false, onToggleOverview, overviewOpen }: ExamNavigationProps
 ) => {
     const { t } = useTranslation();
 
@@ -24,6 +28,17 @@ const ExamNavigation = (
                 disabled={isFirstQuestion}
             >
                 {t("exam.navigation.previous")}
+            </button>
+
+            <button
+                type="button"
+                className="exam-overview-toggle"
+                onClick={onToggleOverview}
+                aria-expanded={overviewOpen}
+                aria-label={t("exam.toggleOverview")}
+                title={t("exam.toggleOverview")}
+            >
+                <List size={20} />
             </button>
 
             {/* Submit lives below the question (rarely used, easy to hit by

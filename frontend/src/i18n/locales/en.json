@@ -527,8 +527,6 @@
       "stateBookmarked": "bookmarked"
     },
     "bookmark": {
-      "add": "Bookmark",
-      "remove": "Bookmarked",
       "ariaLabelAdd": "Bookmark this question",
       "ariaLabelRemove": "Remove bookmark"
     },

@@ -53,6 +53,12 @@
     color: var(--color-accent);
 }
 
+.exam-header-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
 .exam-header-actions {
     display: flex;
     align-items: center;
@@ -111,16 +117,6 @@
     font-weight: 600;
     letter-spacing: normal;
     color: var(--color-text);
-}
-
-.question-card-title {
-    display: flex;
-    align-items: flex-start;
-    gap: 1rem;
-}
-
-.question-card-title h3 {
-    flex: 1;   /* the text takes the room, the bookmark keeps its size */
 }
 
 /* Phones: less padding, so the question and its answers get the room */
@@ -294,8 +290,11 @@
     .exam-overview-toggle {
         display: inline-flex;
         align-items: center;
-        gap: 0.4rem;
-        padding: 0.5rem 0.75rem;
+        justify-content: center;
+        /* Icon only, between Föregående and Nästa: a 44px square */
+        width: 2.75rem;
+        height: 2.75rem;
+        padding: 0;
         background: var(--color-surface);
         border: 1px solid var(--color-border);
         border-radius: 8px;
@@ -387,16 +386,17 @@
    ========================= */
 
 .question-bookmark-toggle {
-    flex-shrink: 0;   /* keeps its size beside a long question */
+    flex-shrink: 0;   /* keeps its size next to the question number */
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
-    padding: 0.4rem 0.65rem;
+    justify-content: center;
+    /* Icon only: a 44px square, a comfortable size to tap */
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: 6px;
-    font: inherit;
-    font-size: 0.8rem;
     cursor: pointer;
     color: var(--color-text);
 }

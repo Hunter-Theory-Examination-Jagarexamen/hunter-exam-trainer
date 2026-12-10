@@ -1,4 +1,4 @@
-import { Clock, List } from "lucide-react";
+import { Bookmark, Clock } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import "../../styles/exam.css";
 
@@ -6,12 +6,12 @@ interface ExamHeaderProps {
     currentQuestion: number;
     totalQuestions: number;
     timeLeft: number;
-    onToggleOverview: () => void;
-    overviewOpen: boolean;
+    isBookmarked: boolean;
+    onToggleBookmark: () => void;
 }
 
 const ExamHeader = (
-    { currentQuestion, totalQuestions, timeLeft, onToggleOverview, overviewOpen } : ExamHeaderProps) => {
+    { currentQuestion, totalQuestions, timeLeft, isBookmarked, onToggleBookmark } : ExamHeaderProps) => {
 
     const { t } = useTranslation();
 
@@ -23,20 +23,27 @@ const ExamHeader = (
     return (
         <section className="exam-header">
             <div className="exam-header-top">
-                <h2>
-                    {t("exam.questionOf", { current: currentQuestion, total: totalQuestions })}
-                </h2>
-                <div className="exam-header-actions">
+                {/* The bookmark sits next to the number of the question it marks */}
+                <div className="exam-header-title">
+                    <h2>
+                        {t("exam.questionOf", { current: currentQuestion, total: totalQuestions })}
+                    </h2>
                     <button
                         type="button"
-                        className="exam-overview-toggle"
-                        onClick={onToggleOverview}
-                        aria-expanded={overviewOpen}
-                        aria-label={t("exam.toggleOverview")}
+                        className={`question-bookmark-toggle ${isBookmarked ? "is-bookmarked" : ""}`}
+                        onClick={onToggleBookmark}
+                        aria-pressed={isBookmarked}
+                        aria-label={isBookmarked
+                            ? t("exam.bookmark.ariaLabelRemove")
+                            : t("exam.bookmark.ariaLabelAdd")}
+                        title={isBookmarked
+                            ? t("exam.bookmark.ariaLabelRemove")
+                            : t("exam.bookmark.ariaLabelAdd")}
                     >
-                        <List size={16} />
-                        {t("exam.toggleOverview")}
+                        <Bookmark size={18} fill={isBookmarked ? "currentColor" : "none"} />
                     </button>
+                </div>
+                <div className="exam-header-actions">
                     <span className="timer">
                         <Clock size={16} />
                         {formattedTime}
