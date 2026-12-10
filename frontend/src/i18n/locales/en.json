@@ -220,6 +220,7 @@
     "noQuestionsYet": "There are no questions in this subject yet.",
     "loadFailed": "Failed to load questions. Please try again.",
     "roundClosed": "This round is already finished, for example in another tab. Your answers are saved.",
+    "stillStarting": "The server is still starting. Your answers are still here – press again when the message at the top has gone.",
     "answerFailed": "Your answer couldn't be saved. Please try again.",
     "finishFailed": "The round couldn't be finished. Please try again.",
     "loadingQuestions": "Loading questions...",
@@ -514,6 +515,7 @@
       "previous": "Previous",
       "next": "Next",
       "submit": "Submit Exam",
+      "submitShort": "Submit",
       "submitting": "Submitting…"
     },
     "overview": {
@@ -527,8 +529,6 @@
       "stateBookmarked": "bookmarked"
     },
     "bookmark": {
-      "add": "Bookmark",
-      "remove": "Bookmarked",
       "ariaLabelAdd": "Bookmark this question",
       "ariaLabelRemove": "Remove bookmark"
     },

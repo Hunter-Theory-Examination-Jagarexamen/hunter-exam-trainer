@@ -45,8 +45,6 @@ describe("Question images", () => {
                 question={question}
                 selectedAnswer={undefined}
                 onAnswerChange={onAnswerChange}
-                isBookmarked={false}
-                onToggleBookmark={() => {}}
             />
         );
         expect(screen.getByRole("img")).toHaveAttribute("src", question.imageUrl);
@@ -90,8 +88,6 @@ describe("Question images", () => {
                 question={question}
                 selectedAnswer={undefined}
                 onAnswerChange={() => {}}
-                isBookmarked={false}
-                onToggleBookmark={() => {}}
             />
         );
         const image = screen.getByRole("img");

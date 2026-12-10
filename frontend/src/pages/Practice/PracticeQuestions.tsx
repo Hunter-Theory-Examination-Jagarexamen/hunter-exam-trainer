@@ -5,7 +5,7 @@ import PracticeNavigation from "../../components/practice/PracticeNavigation";
 import QuitRoundDialog from "../../components/practice/QuitRoundDialog";
 import PracticeRoundResult from "../../components/practice/PracticeRoundResult";
 import PracticeErrorMessage from "../../components/practice/PracticeErrorMessage";
-import { errorStatus } from "../../services/apiErrors";
+import { errorStatus, isServerUnreachable, serverUnreachableText } from "../../services/apiErrors";
 import type { PracticeQuestion } from "../../types/practiceQuestions";
 import {useEffect, useRef, useState} from "react";
 import { useFeedbackScroll, useQuestionScroll } from "../../hooks/useQuestionScroll";
@@ -75,7 +75,26 @@ const PracticeQuestions = ({ mode = "subject" }: PracticeQuestionsProps) => {
     const [isQuitting, setIsQuitting] = useState(false);
     // What failed last (saving an answer, finishing, quitting), and whether the
     // server said the round is already closed (409); null when nothing failed.
-    const [actionError, setActionError] = useState<{ action: "answer" | "finish" | "quit"; roundClosed: boolean } | null>(null);
+    // messageKey / isNotice: set when the server didn't answer (see actionErrorFor).
+    const [actionError, setActionError] = useState<{
+        action: "answer" | "finish" | "quit";
+        roundClosed: boolean;
+        messageKey?: string;
+        isNotice?: boolean;
+    } | null>(null);
+
+    // What to show after a failed action. No answer from the server: while it
+    // may still be starting, a calm "press again" notice, as on the login page.
+    const actionErrorFor = (action: "answer" | "finish" | "quit", error: unknown) => {
+        if (isServerUnreachable(error)) {
+            const {key, isError} = serverUnreachableText();
+            // The wait notice in the page's own words ("svar"; the shared text says "uppgifter")
+            return isError
+                ? { action, roundClosed: false, messageKey: key }
+                : { action, roundClosed: false, messageKey: "practice.stillStarting", isNotice: true };
+        }
+        return { action, roundClosed: errorStatus(error) === 409 };
+    };
 
     // The start request for this page visit. Starting a round changes data on the
     // server (it closes the student's other open round), so it must be sent only
@@ -232,7 +251,7 @@ const PracticeQuestions = ({ mode = "subject" }: PracticeQuestionsProps) => {
             console.error("Failed to save answer:", error);
             // 409: the round was closed meanwhile (e.g. a new round in another tab).
             markRoundClosedIfConflict(error);
-            setActionError({ action: "answer", roundClosed: errorStatus(error) === 409 });
+            setActionError(actionErrorFor("answer", error));
         } finally {
             setIsChecking(false);
         }
@@ -255,9 +274,9 @@ const PracticeQuestions = ({ mode = "subject" }: PracticeQuestionsProps) => {
         }
     };
 
-    const errorMessageKey = actionError?.roundClosed
+    const errorMessageKey = actionError?.messageKey ?? (actionError?.roundClosed
         ? "practice.roundClosed"
-        : actionError?.action === "answer" ? "practice.answerFailed" : "practice.finishFailed";
+        : actionError?.action === "answer" ? "practice.answerFailed" : "practice.finishFailed");
 
     // Finishes the round on the server and shows its result. Returns the totals,
     // or null if it failed.
@@ -274,7 +293,7 @@ const PracticeQuestions = ({ mode = "subject" }: PracticeQuestionsProps) => {
         } catch (error) {
             console.error("Failed to finish practice round:", error);
             markRoundClosedIfConflict(error);
-            setActionError({ action, roundClosed: errorStatus(error) === 409 });
+            setActionError(actionErrorFor(action, error));
             return null;
         }
     };
@@ -416,6 +435,7 @@ const PracticeQuestions = ({ mode = "subject" }: PracticeQuestionsProps) => {
                         onRetry={actionError.roundClosed ? undefined : retryFailedAction}
                         onBack={actionError.roundClosed ? goBack : undefined}
                         backLabelKey={backLabelKey}
+                        isNotice={actionError.isNotice}
                     />
                 )}
 
