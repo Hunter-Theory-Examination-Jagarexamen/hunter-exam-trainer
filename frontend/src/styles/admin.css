@@ -103,6 +103,24 @@
     margin-top: 1rem;
 }
 
+/* Phones: the page number above the two buttons, which share the row below */
+@media (max-width: 480px) {
+    .question-bank-pagination {
+        gap: 0.5rem 0.75rem;
+    }
+
+    .question-bank-pagination span {
+        order: -1;
+        flex-basis: 100%;
+        text-align: center;
+    }
+
+    .question-bank-pagination .btn {
+        flex: 1 1 auto;
+        padding-inline: 0.75rem;
+    }
+}
+
 .question-bank-actions {
     display: flex;
     flex-wrap: wrap;
