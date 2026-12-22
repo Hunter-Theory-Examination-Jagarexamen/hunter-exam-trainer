@@ -8,14 +8,17 @@ import type {Question} from "../../types/question";
 import "../../styles/admin.css";
 import QuestionForm from "./QuestionForm";
 import {
+    getQuestion,
     questionMutationError,
     questionSearchEndpoint,
     setQuestionArchived,
     type QuestionSearchResult,
 } from "../../services/adminQuestionService";
+import {errorStatus} from "../../services/apiErrors";
 import {useApiData} from "../../hooks/useApiData";
 import {useDebouncedValue} from "../../hooks/useDebouncedValue";
 import {useTranslation} from "react-i18next";
+import {useSearchParams} from "react-router-dom";
 
 // How long the admin must stop typing before the search runs.
 const SEARCH_DELAY_MS = 300;
@@ -45,6 +48,27 @@ const QuestionBank = () => {
         }),
         t("questionBank.loadQuestionsFailed"), null);
 
+    // ?question=12 (e.g. from a feedback report) shows only question 12.
+    const [searchParams, setSearchParams] = useSearchParams();
+    const linkedId = Number(searchParams.get("question")) || null;
+    const [linked, setLinked] = useState<Question | null>(null);
+    const [linkError, setLinkError] = useState("");
+
+    useEffect(() => {
+        if (linkedId === null) return;
+        let ignore = false;
+        getQuestion(linkedId).then(question => {
+            if (!ignore) setLinked(question);
+        }).catch((failure: unknown) => {
+            if (ignore) return;
+            setLinkError(t(errorStatus(failure) === 404
+                ? "questionBank.linkedQuestionNotFound"
+                : "questionBank.linkedQuestionFailed", {id: linkedId}));
+            setSearchParams({}, {replace: true}); // show the whole list instead
+        });
+        return () => { ignore = true; };
+    }, [linkedId, setSearchParams, t]);
+
     const [editor, setEditor] = useState<Question | "create" | null>(null);
     const [deleting, setDeleting] = useState<Question | null>(null);
     const [deletedId, setDeletedId] = useState<number | null>(null); // the latest one
@@ -52,19 +76,25 @@ const QuestionBank = () => {
     // Shown on the question it is about, which may be far down the list.
     const [archiveError, setArchiveError] = useState<{id: number; text: string} | null>(null);
     const archivePending = useRef(false);
-    const addButton = useRef<HTMLButtonElement>(null);
+    // "Add question", or "Show all questions" when only a linked one is shown.
+    const topButton = useRef<HTMLButtonElement>(null);
     const busy = editor !== null || deleting !== null;
 
     // Back to the top of the list, where the message is, when the form closes or a
     // question has been deleted. (A cancelled deletion stays where it was.)
     useEffect(() => {
-        if (editor === null) addButton.current?.focus();
+        if (editor === null) topButton.current?.focus();
     }, [editor, deletedId]);
 
     // After every change: the list, and the subjects, which hold the question counts.
     function reload() {
         result.reload();
         subjects.reload();
+    }
+
+    // Leaves the linked question: takes ?question off the address.
+    function showAll() {
+        setSearchParams({}, {replace: true});
     }
 
     function saved(question: Question) {
@@ -78,6 +108,7 @@ const QuestionBank = () => {
             if (filter === "archived") setFilter("all");
             if (subjectId !== null) setSubjectId(question.subject.id);
         }
+        setLinked(question);
         setSuccess(t(created ? "questionBank.successCreated"
             : moved ? "questionBank.successMoved" : "questionBank.successUpdated",
             {id: question.id, subject: question.subject.name}));
@@ -89,6 +120,7 @@ const QuestionBank = () => {
         setSuccess(t("questionBank.successDeleted", {id: question.id}));
         setDeleting(null);
         setDeletedId(question.id);
+        if (linkedId !== null) showAll();
         reload();
     }
 
@@ -100,6 +132,7 @@ const QuestionBank = () => {
         setArchiveError(null);
         try {
             const saved = await setQuestionArchived(question.id, !question.archived);
+            setLinked(saved);
             setSuccess(t(saved.archived ? "questionBank.successArchived" : "questionBank.successRestored", {id: saved.id}));
             reload();
         } catch (error: unknown) {
@@ -117,6 +150,38 @@ const QuestionBank = () => {
         return t(subjectId === null ? "questionBank.noQuestions" : "questionBank.noQuestionsInSubject");
     }
 
+    function renderCard(question: Question) {
+        return <QuestionCard key={question.id} question={question} disabled={busy}
+            error={archiveError?.id === question.id ? archiveError.text : ""}
+            onEdit={() => { setSuccess(""); setEditor(question); }}
+            onToggleArchived={() => toggleArchived(question)}
+            onDelete={() => { setSuccess(""); setDeleting(question); }} />;
+    }
+
+    // The message after a change, the add/edit form and the delete pop-up.
+    function renderForms(allSubjects: Subject[]) {
+        return <>
+            {success && <p className="success-banner" role="status">{success}</p>}
+            {editor !== null && <QuestionForm question={editor === "create" ? undefined : editor}
+                subjectId={subjectId} subjects={allSubjects} onSaved={saved} onCancel={() => setEditor(null)} />}
+            {deleting && <DeleteQuestionDialog question={deleting} onDeleted={() => deleted(deleting)}
+                onCancel={() => setDeleting(null)} />}
+        </>;
+    }
+
+    function renderLinked(allSubjects: Subject[], id: number) {
+        return <>
+            <div className="question-bank-toolbar">
+                <p>{t("questionBank.linkedOnly", {id})}</p>
+                <button ref={topButton} type="button" className="btn btn-primary" disabled={busy}
+                    onClick={() => { setSuccess(""); showAll(); }}>{t("questionBank.showAll")}</button>
+            </div>
+            {renderForms(allSubjects)}
+            {linked?.id === id ? <div className="question-bank-list">{renderCard(linked)}</div>
+                : <p role="status">{t("questionBank.loadingQuestions")}</p>}
+        </>;
+    }
+
     function renderList(allSubjects: Subject[], found: QuestionSearchResult) {
         const counts: Record<Filter, number> = {
             all: found.allCount, active: found.activeCount, archived: found.archivedCount,
@@ -131,24 +196,14 @@ const QuestionBank = () => {
                         onClick={() => { setFilter(value); setPage(0); }}>
                         {t(`questionBank.filter.${value}`, {count: counts[value]})}</button>)}
                 </div>
-                <button ref={addButton} type="button" className="btn btn-primary" disabled={busy}
+                <button ref={topButton} type="button" className="btn btn-primary" disabled={busy}
                     onClick={() => { setSuccess(""); setEditor("create"); }}>{t("questionBank.addQuestion")}</button>
             </div>
-            {success && <p className="success-banner" role="status">{success}</p>}
-            {editor !== null && <QuestionForm question={editor === "create" ? undefined : editor}
-                subjectId={subjectId} subjects={allSubjects} onSaved={saved} onCancel={() => setEditor(null)} />}
-            {deleting && <DeleteQuestionDialog question={deleting} onDeleted={() => deleted(deleting)}
-                onCancel={() => setDeleting(null)} />}
+            {renderForms(allSubjects)}
             {result.error ? <p role="alert">{result.error}</p> : <>
                 {empty && <p>{empty}</p>}
                 <div className="question-bank-list" aria-busy={result.isLoading}>
-                    {found.questions.map(question => (
-                        <QuestionCard key={question.id} question={question} linked={false} disabled={busy}
-                            error={archiveError?.id === question.id ? archiveError.text : ""}
-                            onEdit={() => { setSuccess(""); setEditor(question); }}
-                            onToggleArchived={() => toggleArchived(question)}
-                            onDelete={() => { setSuccess(""); setDeleting(question); }} />
-                    ))}
+                    {found.questions.map(renderCard)}
                 </div>
                 {/* found.page, not page: the backend answers with the last page when a later one is gone. */}
                 {found.totalPages > 1 && <nav className="question-bank-pagination" aria-label={t("questionBank.pagesAria")}>
@@ -168,6 +223,8 @@ const QuestionBank = () => {
                 : <p role="status">{t("questionBank.loadingSubjects")}</p>;
         }
         if (subjects.data.length === 0) return <p>{t("questionBank.noSubjects")}</p>;
+
+        if (linkedId !== null) return renderLinked(subjects.data, linkedId);
 
         // Archived questions too: the list shows both.
         const questionCount = (subject: Subject) => subject.questionCount + (subject.archivedQuestionCount ?? 0);
@@ -203,6 +260,7 @@ const QuestionBank = () => {
         <PageTitle title={t("questionBank.title")} subtitle={t("questionBank.subtitle")} />
         {/* The subjects are loaded again after every added, archived, moved or deleted question. */}
         {subjects.data && subjects.data.length > 0 && <MockExamSupplyNotice changeKey={subjects.data} />}
+        {linkError && <p role="alert">{linkError}</p>}
         {renderBank()}
     </div>;
 };

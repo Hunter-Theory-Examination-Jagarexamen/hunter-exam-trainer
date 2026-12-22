@@ -252,15 +252,6 @@
     color: var(--color-text);
 }
 
-/* A question opened from a link (e.g. a feedback report) */
-.question-bank-list .card.question-bank-linked {
-    outline: 3px solid var(--color-accent);
-    outline-offset: 2px;
-    /* Scrolled to just below the pinned admin tabs (at least 52 px tall,
-       see .admin-tab) and, on a phone, the header above them. */
-    scroll-margin-top: calc(var(--sticky-top) + 52px + 1rem);
-}
-
 /* /admin/learners: names in two groups (admins, students) */
 .learner-group {
     background: var(--color-surface);

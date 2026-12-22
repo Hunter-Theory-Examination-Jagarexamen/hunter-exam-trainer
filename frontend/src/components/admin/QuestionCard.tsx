@@ -4,8 +4,6 @@ import type {Question} from "../../types/question";
 
 interface Props {
     question: Question;
-    // True for the question a link pointed to: drawn highlighted.
-    linked: boolean;
     // True while another question is being edited or deleted.
     disabled: boolean;
     // Shown under the buttons; "" when there is none.
@@ -17,12 +15,10 @@ interface Props {
 
 // One question in the admin's question bank, with the correct answer and its buttons.
 // It only draws: the page decides what the buttons do.
-const QuestionCard = ({question, linked, disabled, error, onEdit, onToggleArchived, onDelete}: Props) => {
+const QuestionCard = ({question, disabled, error, onEdit, onToggleArchived, onDelete}: Props) => {
     const {t} = useTranslation();
 
-    // The id and tabIndex let the page scroll to a linked question and focus it.
-    return <article id={`question-${question.id}`} tabIndex={-1}
-        className={`card${linked ? " question-bank-linked" : ""}`}>
+    return <article className="card">
         {question.archived && <p className="question-archived-notice"><strong>{t("questionBank.archivedLabel")}</strong> {t("questionBank.archivedHelp")}</p>}
         <QuestionImage imageUrl={question.imageUrl} questionText={question.questionText} />
         <h2 className="card-title">#{question.id}: {question.questionText}</h2>
