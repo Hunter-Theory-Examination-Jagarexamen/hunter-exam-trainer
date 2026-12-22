@@ -12,7 +12,8 @@ type OptionKey = typeof optionKeys[number];
 
 interface Props {
     question?: Question;
-    subjectId: number;
+    // The subject a new question starts with; null when the admin has to choose one.
+    subjectId: number | null;
     subjects: Subject[];
     onSaved: (question: Question) => void;
     onCancel: () => void;
@@ -27,7 +28,8 @@ export default function QuestionForm({question, subjectId, subjects, onSaved, on
         question ? (`option${question.correctAnswer}` as OptionKey) : "");
     const [explanation, setExplanation] = useState(question?.explanation ?? "");
     const [imageUrl, setImageUrl] = useState(question?.imageUrl ?? "");
-    const [selectedSubject, setSelectedSubject] = useState(question?.subject.id ?? subjectId);
+    // 0 is no subject: the form can't be saved until one is chosen.
+    const [selectedSubject, setSelectedSubject] = useState(question?.subject.id ?? subjectId ?? 0);
     const [error, setError] = useState("");
     const [submitting, setSubmitting] = useState(false);
     const pending = useRef(false);
@@ -87,6 +89,7 @@ export default function QuestionForm({question, subjectId, subjects, onSaved, on
             <div className="question-bank-field">
                 <label htmlFor="edit-subject">{t("questionBank.editor.subjectLabel")}</label>
                 <select id="edit-subject" value={selectedSubject} onChange={e => setSelectedSubject(Number(e.target.value))}>
+                    {selectedSubject === 0 && <option value={0} disabled>{t("questionBank.editor.chooseSubject")}</option>}
                     {subjects && subjects.map(subject => <option key={subject.id} value={subject.id}>{subject.name}</option>)}
                 </select>
             </div>

@@ -5,22 +5,18 @@ import userEvent from "@testing-library/user-event";
 import QuestionBank from "../../../pages/Admin/QuestionBank";
 import apiClient from "../../../api/apiClient";
 import type {Question} from "../../../types/question";
+import {fakeQuestionBank} from "../../fakeQuestionBank";
 
 vi.mock("../../../api/apiClient", () => ({default: vi.fn()}));
-const subjects = [{id: 1, name: "Safety", description: "Safety", questionCount: 1},
-    {id: 2, name: "Wildlife", description: "Wildlife", questionCount: 0}];
+const subjects = [{id: 1, name: "Safety", description: "Safety"},
+    {id: 2, name: "Wildlife", description: "Wildlife"}];
 const question: Question = {id: 1, questionText: "Original question?", optionA: "Moose", optionB: "Deer",
     optionC: "Fox", optionD: "Bear", correctAnswer: "C", explanation: "An explanation",
     imageUrl: "https://example.com/existing.jpg", subject: subjects[0]};
 
 beforeEach(() => {
     vi.resetAllMocks();
-    vi.mocked(apiClient).mockImplementation(async endpoint => {
-        if (endpoint === "/api/subjects") return subjects;
-        if (endpoint === "/api/admin/questions?subjectId=1") return [question];
-        if (endpoint === "/api/admin/questions?subjectId=2") return [];
-        throw new Error("Unexpected request");
-    });
+    vi.mocked(apiClient).mockImplementation(fakeQuestionBank(subjects, [question]));
 });
 
 async function open(mode: "create" | "edit" | "delete") {
@@ -30,6 +26,7 @@ async function open(mode: "create" | "edit" | "delete") {
 }
 
 async function fillCreate() {
+    await userEvent.selectOptions(screen.getByLabelText("Frågans ämne (obligatoriskt)"), "1");
     await userEvent.type(screen.getByLabelText("Frågetext (obligatoriskt)"), "New question?");
     for (const [letter, value] of [["A", "Moose"], ["B", "Deer"], ["C", "Fox"], ["D", "Bear"]]) {
         await userEvent.type(screen.getByLabelText(`Alternativ ${letter} (obligatoriskt)`), value);
@@ -56,7 +53,6 @@ describe("Admin question CRUD", () => {
         const imageUrl = "https://example.com/new.jpg";
         fireEvent.change(screen.getByLabelText("Bild-URL (valfritt)"), {target: {value: ` ${imageUrl} `}});
         expect(within(screen.getByRole("form")).getByRole("img")).toHaveAttribute("src", imageUrl);
-        vi.mocked(apiClient).mockResolvedValueOnce({...question, id: 2, imageUrl});
         await userEvent.click(screen.getByRole("button", {name: "Spara fråga"}));
         expect(JSON.parse(mutations()[0][1]!.body as string)).toEqual({
             questionText: "New question?", optionA: "Moose", optionB: "Deer", optionC: "Fox", optionD: "Bear",
@@ -71,14 +67,15 @@ describe("Admin question CRUD", () => {
         if (mode === "remove") await userEvent.click(screen.getByRole("button", {name: "Ta bort bild"}));
         else fireEvent.change(input, {target: {value: mode === "replace" ? "https://example.com/replaced.jpg" : ""}});
         const imageUrl = mode === "replace" ? "https://example.com/replaced.jpg" : null;
-        vi.mocked(apiClient).mockResolvedValueOnce({...question, imageUrl});
         await userEvent.click(screen.getByRole("button", {name: "Spara fråga"}));
         expect(JSON.parse(mutations()[0][1]!.body as string)).toEqual({
             questionText: question.questionText, optionA: "Moose", optionB: "Deer", optionC: "Fox", optionD: "Bear",
             correctAnswer: "C", explanation: question.explanation, subjectId: 1, imageUrl});
         await screen.findByText("Fråga #1 uppdaterades i Safety.");
-        if (imageUrl) expect(screen.getByRole("img")).toHaveAttribute("src", imageUrl);
-        else expect(screen.queryByRole("img")).not.toBeInTheDocument();
+        await waitFor(() => {
+            if (imageUrl) expect(screen.getByRole("img")).toHaveAttribute("src", imageUrl);
+            else expect(screen.queryByRole("img")).not.toBeInTheDocument();
+        });
     });
 
     it.each(["javascript:alert(1)", "not a URL", "https://example.com/" + "a".repeat(1000)])(
@@ -107,12 +104,12 @@ describe("Admin question CRUD", () => {
     it("preserves a matching search after an edit", async () => {
         render(<MemoryRouter><QuestionBank /></MemoryRouter>);
         await userEvent.type(await screen.findByRole("searchbox"), "Original");
-        await userEvent.click(screen.getByRole("button", {name: "Redigera fråga 1"}));
-        vi.mocked(apiClient).mockResolvedValueOnce({...question, explanation: "Updated explanation"});
+        await userEvent.click(await screen.findByRole("button", {name: "Redigera fråga 1"}));
+        fireEvent.change(screen.getByLabelText("Förklaring (valfritt)"), {target: {value: "Updated explanation"}});
         await userEvent.click(screen.getByRole("button", {name: "Spara fråga"}));
         expect(await screen.findByText("Fråga #1 uppdaterades i Safety.")).toBeInTheDocument();
         expect(screen.getByRole("searchbox")).toHaveValue("Original");
-        expect(screen.getByText(/Updated explanation/)).toBeInTheDocument();
+        expect(await screen.findByText(/Updated explanation/)).toBeInTheDocument();
     });
 
     it("validates required text, all four options, and a correct selection before sending", async () => {
@@ -137,14 +134,13 @@ describe("Admin question CRUD", () => {
         await fillCreate();
         await userEvent.clear(screen.getByLabelText("Alternativ C (obligatoriskt)"));
         await userEvent.type(screen.getByLabelText("Alternativ C (obligatoriskt)"), "Red fox");
-        vi.mocked(apiClient).mockResolvedValueOnce({...question, id: 2, questionText: "New question?", optionC: "Red fox", correctAnswer: "C"});
         await userEvent.click(screen.getByRole("button", {name: "Spara fråga"}));
         expect(apiClient).toHaveBeenCalledWith("/api/admin/questions", {method: "POST", body: JSON.stringify({
             questionText: "New question?", optionA: "Moose", optionB: "Deer", optionC: "Red fox", optionD: "Bear",
             correctAnswer: "C", explanation: "", subjectId: 1, imageUrl: null})});
         expect(await screen.findByRole("heading", {name: "#2: New question?"})).toBeInTheDocument();
         expect(screen.getByText("Fråga #2 skapades i Safety.")).toBeInTheDocument();
-        expect(screen.getByRole("option", {name: "Safety (2 frågor)"})).toBeInTheDocument();
+        expect(await screen.findByRole("option", {name: "Safety (2 frågor)"})).toBeInTheDocument();
     });
 
     it("prepopulates editing, maps correct text, preserves existing image data and immediately updates", async () => {
@@ -161,7 +157,6 @@ describe("Admin question CRUD", () => {
         await userEvent.type(screen.getByLabelText("Alternativ C (obligatoriskt)"), "Arctic fox");
         await userEvent.clear(screen.getByLabelText("Frågetext (obligatoriskt)"));
         await userEvent.type(screen.getByLabelText("Frågetext (obligatoriskt)"), "Updated question?");
-        vi.mocked(apiClient).mockResolvedValueOnce({...question, questionText: "Updated question?", optionC: "Arctic fox", correctAnswer: "C"});
         await userEvent.click(screen.getByRole("button", {name: "Spara fråga"}));
         expect(apiClient).toHaveBeenCalledWith("/api/admin/questions/1", {method: "PUT", body: JSON.stringify({
             questionText: "Updated question?", optionA: "Moose", optionB: "Deer", optionC: "Arctic fox", optionD: "Bear",
@@ -171,22 +166,27 @@ describe("Admin question CRUD", () => {
         expect(screen.queryByRole("heading", {name: "#1: Original question?"})).not.toBeInTheDocument();
     });
 
-    it("moves a question to another subject and keeps browsing consistent", async () => {
+    it("moves a question to another subject and updates both subjects' counts", async () => {
         await open("edit");
         await userEvent.selectOptions(screen.getByLabelText("Frågans ämne (obligatoriskt)"), "2");
-        const moved = {...question, subject: subjects[1]};
-        vi.mocked(apiClient).mockImplementation(async (endpoint, options) => {
-            if (options?.method === "PUT") return moved;
-            if (endpoint === "/api/admin/questions?subjectId=2") return [moved];
-            throw new Error("Unexpected request");
-        });
         await userEvent.click(screen.getByRole("button", {name: "Spara fråga"}));
-        expect(await screen.findByText("Fråga #1 uppdaterades i Wildlife.")).toBeInTheDocument();
-        expect(await screen.findByRole("heading", {name: "#1: Original question?"})).toBeInTheDocument();
-        expect(screen.getByLabelText("Ämne")).toHaveValue("2");
+        expect(await screen.findByText("Fråga #1 flyttades till Wildlife.")).toBeInTheDocument();
+        expect(await screen.findByRole("option", {name: "Wildlife (1 frågor)"})).toBeInTheDocument();
         expect(screen.getByRole("option", {name: "Safety (0 frågor)"})).toBeInTheDocument();
-        expect(screen.getByRole("option", {name: "Wildlife (1 frågor)"})).toBeInTheDocument();
+        expect(screen.getByRole("heading", {name: "#1: Original question?"})).toBeInTheDocument();
         expect(JSON.parse(mutations()[0][1]!.body as string).subjectId).toBe(2);
+    });
+
+    it("asks for a subject when a question is added while all subjects are shown", async () => {
+        await open("create");
+        expect(screen.getByLabelText("Frågans ämne (obligatoriskt)")).toHaveDisplayValue("Välj ämne");
+        for (const label of ["Frågetext", "Alternativ A", "Alternativ B", "Alternativ C", "Alternativ D"]) {
+            fireEvent.change(screen.getByLabelText(`${label} (obligatoriskt)`), {target: {value: "Text"}});
+        }
+        await userEvent.click(screen.getByRole("radio", {name: "Rätt alternativ C"}));
+        await userEvent.click(screen.getByRole("button", {name: "Spara fråga"}));
+        expect(screen.getByRole("alert")).toHaveTextContent("Välj ett tillgängligt ämne.");
+        expect(mutations()).toHaveLength(0);
     });
 
     it("requires confirmation, cancels without a request, and deletes immediately on confirmation", async () => {
@@ -194,32 +194,38 @@ describe("Admin question CRUD", () => {
         expect(screen.getByRole("heading", {name: "Ta bort fråga #1?"})).toBeInTheDocument();
         expect(screen.getByText("Original question?")).toBeInTheDocument();
         expect(mutations()).toHaveLength(0);
-        await userEvent.click(screen.getByRole("button", {name: "Avbryt borttagning"}));
-        expect(screen.queryByRole("button", {name: "Bekräfta borttagning"})).not.toBeInTheDocument();
+        await userEvent.click(screen.getByRole("button", {name: "Avbryt"}));
+        expect(screen.queryByRole("button", {name: "Ta bort fråga"})).not.toBeInTheDocument();
         expect(mutations()).toHaveLength(0);
         await userEvent.click(screen.getByRole("button", {name: "Ta bort fråga 1"}));
-        vi.mocked(apiClient).mockResolvedValueOnce(null);
-        await userEvent.click(screen.getByRole("button", {name: "Bekräfta borttagning"}));
+        await userEvent.click(screen.getByRole("button", {name: "Ta bort fråga"}));
         expect(apiClient).toHaveBeenCalledWith("/api/admin/questions/1", {method: "DELETE"});
         expect(await screen.findByText("Fråga #1 har tagits bort.")).toBeInTheDocument();
+        expect(await screen.findByText("Det finns inga frågor ännu.")).toBeInTheDocument();
         expect(screen.queryByRole("article")).not.toBeInTheDocument();
-        expect(screen.getByText("Inga frågor tillgängliga för detta ämne.")).toBeInTheDocument();
+    });
+
+    it("asks in a pop-up, which Escape closes, back at the same question", async () => {
+        await open("delete");
+        expect(screen.getByRole("dialog", {name: "Ta bort fråga #1?"})).toBeInTheDocument();
+        await userEvent.keyboard("{Escape}");
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+        expect(screen.getByRole("button", {name: "Ta bort fråga 1"})).toHaveFocus();
+        expect(mutations()).toHaveLength(0);
     });
 
     it("archives and restores a question, and shows how many are archived", async () => {
         render(<MemoryRouter><QuestionBank /></MemoryRouter>);
         await screen.findByRole("button", {name: "Arkivera fråga 1"});
-        vi.mocked(apiClient).mockResolvedValueOnce({...question, archived: true});
         await userEvent.click(screen.getByRole("button", {name: "Arkivera fråga 1"}));
         expect(await screen.findByText("Fråga #1 har arkiverats.")).toBeInTheDocument();
-        expect(screen.getByText("Arkiverad.")).toBeInTheDocument();
+        expect(await screen.findByText("Arkiverad.")).toBeInTheDocument();
         expect(screen.getByRole("option", {name: "Safety (1 frågor)"})).toBeInTheDocument();
         expect(screen.getByRole("button", {name: "Arkiverade (1)"})).toBeInTheDocument();
 
-        vi.mocked(apiClient).mockResolvedValueOnce({...question, archived: false});
         await userEvent.click(screen.getByRole("button", {name: "Återställ fråga 1"}));
         expect(await screen.findByText("Fråga #1 har återställts.")).toBeInTheDocument();
-        expect(screen.queryByText("Arkiverad.")).not.toBeInTheDocument();
+        await waitFor(() => expect(screen.queryByText("Arkiverad.")).not.toBeInTheDocument());
         expect(screen.getByRole("option", {name: "Safety (1 frågor)"})).toBeInTheDocument();
         expect(mutations().map(([url, options]) => [url, options!.method, options!.body])).toEqual([
             ["/api/admin/questions/1/archived", "PATCH", '{"archived":true}'],
@@ -229,53 +235,48 @@ describe("Admin question CRUD", () => {
 
     it("filters on active and archived questions, and keeps the filter in the next subject", async () => {
         const archived = {...question, id: 2, questionText: "Old question?", archived: true};
-        vi.mocked(apiClient).mockImplementation(async endpoint => {
-            if (endpoint === "/api/subjects") return subjects;
-            return endpoint === "/api/admin/questions?subjectId=1" ? [archived, question] : [];
-        });
+        vi.mocked(apiClient).mockImplementation(fakeQuestionBank(subjects, [archived, question]));
         render(<MemoryRouter><QuestionBank /></MemoryRouter>);
         await screen.findByRole("heading", {name: "#2: Old question?"});
         expect(screen.getAllByRole("article")).toHaveLength(2);
 
         await userEvent.click(screen.getByRole("button", {name: "Aktiva (1)"}));
+        await waitFor(() => expect(screen.queryByRole("heading", {name: "#2: Old question?"})).not.toBeInTheDocument());
         expect(screen.getByRole("heading", {name: "#1: Original question?"})).toBeInTheDocument();
-        expect(screen.queryByRole("heading", {name: "#2: Old question?"})).not.toBeInTheDocument();
 
         await userEvent.click(screen.getByRole("button", {name: "Arkiverade (1)"}));
-        expect(screen.getByRole("heading", {name: "#2: Old question?"})).toBeInTheDocument();
+        expect(await screen.findByRole("heading", {name: "#2: Old question?"})).toBeInTheDocument();
         expect(screen.queryByRole("heading", {name: "#1: Original question?"})).not.toBeInTheDocument();
         await userEvent.type(screen.getByRole("searchbox"), "Original");
-        expect(screen.getByRole("button", {name: "Alla (1)"})).toBeInTheDocument();
+        expect(await screen.findByRole("button", {name: "Alla (1)"})).toBeInTheDocument();
         expect(screen.getByText("Inga frågor matchar din sökning.")).toBeInTheDocument();
 
+        await userEvent.clear(screen.getByRole("searchbox"));
         await userEvent.selectOptions(screen.getByLabelText("Ämne"), "2");
         await screen.findByText("Inga frågor tillgängliga för detta ämne.");
         expect(screen.getByRole("button", {name: "Arkiverade (0)"})).toHaveAttribute("aria-pressed", "true");
     });
 
     it("warns while a mock exam has too few questions, and stops when one is restored", async () => {
+        const bank = fakeQuestionBank(subjects, [question]);
         let archived = false;
-        vi.mocked(apiClient).mockImplementation(async (endpoint, options) => {
-            if (endpoint === "/api/subjects") return subjects;
+        vi.mocked(apiClient).mockImplementation((async (endpoint: string, options?: RequestInit) => {
             if (endpoint === "/api/admin/questions/mock-exam-supply") return {available: archived ? 69 : 70, required: 70};
-            if (options?.method === "PATCH") {
-                archived = JSON.parse(options.body as string).archived;
-                return {...question, archived};
-            }
-            return [question];
-        });
+            if (options?.method === "PATCH") archived = JSON.parse(options.body as string).archived;
+            return bank(endpoint, options);
+        }) as typeof apiClient);
         render(<MemoryRouter><QuestionBank /></MemoryRouter>);
         await userEvent.click(await screen.findByRole("button", {name: "Arkivera fråga 1"}));
         expect(await screen.findByRole("alert")).toHaveTextContent("det finns 69 frågor att välja bland, men provet behöver 70");
 
-        await userEvent.click(screen.getByRole("button", {name: "Återställ fråga 1"}));
+        await userEvent.click(await screen.findByRole("button", {name: "Återställ fråga 1"}));
         await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
     });
 
     it("points to archiving when a used question can't be deleted", async () => {
         await open("delete");
         vi.mocked(apiClient).mockRejectedValueOnce(Object.assign(new Error("{}"), {status: 409}));
-        await userEvent.click(screen.getByRole("button", {name: "Bekräfta borttagning"}));
+        await userEvent.click(screen.getByRole("button", {name: "Ta bort fråga"}));
         expect(await screen.findByRole("alert")).toHaveTextContent("Arkivera den i stället.");
         expect(screen.getByRole("heading", {name: "#1: Original question?"})).toBeInTheDocument();
     });
@@ -285,7 +286,7 @@ describe("Admin question CRUD", () => {
         if (mode === "create") await fillCreate();
         let reject!: (error: Error) => void;
         vi.mocked(apiClient).mockImplementationOnce(() => new Promise((_resolve, rejectRequest) => { reject = rejectRequest; }));
-        const button = screen.getByRole("button", {name: mode === "delete" ? "Bekräfta borttagning" : "Spara fråga"});
+        const button = screen.getByRole("button", {name: mode === "delete" ? "Ta bort fråga" : "Spara fråga"});
         fireEvent.click(button);
         fireEvent.click(button);
         if (mode !== "delete") fireEvent.submit(screen.getByRole("form"));
@@ -297,7 +298,6 @@ describe("Admin question CRUD", () => {
         expect(screen.getByRole("alert")).not.toHaveTextContent("Database technical details");
         expect(button).toBeEnabled();
         expect(screen.getByRole("heading", {name: "#1: Original question?"})).toBeInTheDocument();
-        vi.mocked(apiClient).mockResolvedValueOnce(mode === "delete" ? null : {...question, id: mode === "create" ? 2 : 1});
         await userEvent.click(button);
         expect(mutations()).toHaveLength(2);
         expect(screen.queryByRole("alert")).not.toBeInTheDocument();

@@ -1,19 +1,23 @@
-import {useEffect, useState} from "react";
+import {useCallback, useEffect, useState} from "react";
 import apiClient from "../api/apiClient";
 
 /**
  * Loads data from one GET endpoint, and loads it again when the endpoint
- * changes (e.g. a new week range in the address).
+ * changes (e.g. a new week range in the address) or when `reload` is called.
+ * The old data stays until the new data has arrived.
  *
  * @param endpoint     the API path to load
  * @param errorMessage the text to show when loading fails
  * @param initial      the data before anything has loaded (e.g. an empty list)
- * @returns the data, whether it is loading, and the error text ("" when none)
+ * @returns the data, whether it is loading, the error text ("" when none), and `reload`
  */
 export const useApiData = <T>(endpoint: string, errorMessage: string, initial: T) => {
     const [data, setData] = useState<T>(initial);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState("");
+    // Goes up by one for every reload, which makes the effect below run again.
+    const [reloadCount, setReloadCount] = useState(0);
+    const reload = useCallback(() => setReloadCount(count => count + 1), []);
 
     useEffect(() => {
         // An answer that arrives after the endpoint changed (or the page closed)
@@ -38,7 +42,7 @@ export const useApiData = <T>(endpoint: string, errorMessage: string, initial: T
         return () => {
             ignore = true;
         };
-    }, [endpoint, errorMessage]);
+    }, [endpoint, errorMessage, reloadCount]);
 
-    return {data, isLoading, error};
+    return {data, isLoading, error, reload};
 };

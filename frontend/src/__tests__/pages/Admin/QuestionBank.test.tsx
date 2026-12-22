@@ -1,98 +1,130 @@
 import {MemoryRouter} from "react-router-dom";
 import {beforeEach, describe, expect, it, vi} from "vitest";
-import {act, render, screen, waitForElementToBeRemoved} from "@testing-library/react";
+import {act, render, screen, waitFor} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import QuestionBank from "../../../pages/Admin/QuestionBank";
 import apiClient from "../../../api/apiClient";
 import type {Question} from "../../../types/question";
+import {fakeQuestionBank} from "../../fakeQuestionBank";
 
 vi.mock("../../../api/apiClient", () => ({default: vi.fn()}));
 
 const subjects = [
-    {id: 1, name: "Safety", description: "Safety", questionCount: 101},
-    {id: 2, name: "Wildlife", description: "Wildlife", questionCount: 1},
+    {id: 1, name: "Safety", description: "Safety"},
+    {id: 2, name: "Wildlife", description: "Wildlife"},
 ];
-const questions: Question[] = Array.from({length: 101}, (_, index) => ({
-    id: index + 1, questionText: `Safety question ${index + 1}?`,
+// Questions 1-101 in Safety and 102 in Wildlife. The newest (highest number) comes first.
+const questions: Question[] = Array.from({length: 102}, (_, index) => ({
+    id: index + 1, questionText: index < 101 ? `Safety question ${index + 1}?` : "Identify wildlife?",
     optionA: "Safe answer", optionB: "Second answer", optionC: "Third answer", optionD: "Fourth answer",
-    correctAnswer: "A", explanation: "Keep a safe distance.", subject: subjects[0],
+    correctAnswer: "A", explanation: "Keep a safe distance.", subject: subjects[index < 101 ? 0 : 1],
 }));
+
+const show = () => render(<MemoryRouter><QuestionBank /></MemoryRouter>);
+const subjectSelect = () => screen.getByRole("combobox", {name: "Ämne"});
+const searches = () => vi.mocked(apiClient).mock.calls.map(([endpoint]) => endpoint)
+    .filter(endpoint => endpoint === "/api/admin/questions" || endpoint.startsWith("/api/admin/questions?"));
 
 beforeEach(() => {
     vi.resetAllMocks();
-    vi.mocked(apiClient).mockImplementation(async endpoint => {
-        if (endpoint === "/api/subjects") return subjects;
-        if (endpoint === "/api/admin/questions?subjectId=1") return questions;
-        if (endpoint === "/api/admin/questions?subjectId=2") return [{...questions[0], id: 102, questionText: "Identify wildlife?"}];
-        throw new Error(`Unexpected endpoint: ${endpoint}`);
-    });
+    vi.mocked(apiClient).mockImplementation(fakeQuestionBank(subjects, questions));
 });
 
 describe("Admin question bank", () => {
-    it("loads questions, displays read-only details and paginates a bank of 100+ questions", async () => {
-        render(<MemoryRouter><QuestionBank /></MemoryRouter>);
+    it("starts with all subjects, shows each question's subject and answer, and loads one page at a time", async () => {
+        show();
 
-        await waitForElementToBeRemoved(() => screen.queryByText(/Laddar/i));
-        expect(screen.getByRole("heading", {name: "#1: Safety question 1?"})).toBeInTheDocument();
+        const newest = await screen.findByRole("heading", {name: "#102: Identify wildlife?"});
+        expect(newest.closest("article")).toHaveTextContent("Ämne: Wildlife");
+        expect(screen.getByRole("heading", {name: "#101: Safety question 101?"}).closest("article"))
+            .toHaveTextContent("Ämne: Safety");
+        expect(subjectSelect()).toHaveDisplayValue("Alla ämnen (102 frågor)");
         expect(screen.getAllByText("Rätt svar:")).toHaveLength(20);
         expect(screen.getAllByText("Keep a safe distance.", {exact: false})).toHaveLength(20);
         expect(screen.getByRole("button", {name: "Föregående"})).toBeDisabled();
         await userEvent.click(screen.getByRole("button", {name: "Nästa"}));
-        expect(screen.getByRole("heading", {name: "#21: Safety question 21?"})).toBeInTheDocument();
+        expect(await screen.findByRole("heading", {name: "#82: Safety question 82?"})).toBeInTheDocument();
         expect(screen.getByText("Sida 2 av 6")).toBeInTheDocument();
+        expect(searches()).toEqual(["/api/admin/questions", "/api/admin/questions?page=1"]);
     });
 
-    it("searches by question text and ID, resets pagination, and switches subjects", async () => {
-        render(<MemoryRouter><QuestionBank /></MemoryRouter>);
-        const input = await screen.findByRole("searchbox");
-        await userEvent.click(screen.getByRole("button", {name: "Nästa"}));
-        await userEvent.type(input, "101");
-        expect(screen.getByRole("heading", {name: "#101: Safety question 101?"})).toBeInTheDocument();
-        expect(screen.getAllByRole("article")).toHaveLength(1);
-        await userEvent.clear(input);
-        await userEvent.type(input, "no match");
-        expect(screen.getByText("Inga frågor matchar din sökning.")).toBeInTheDocument();
-        await userEvent.clear(input);
-        await userEvent.type(input, "SAFETY question 99");
-        expect(screen.getByRole("heading", {name: "#99: Safety question 99?"})).toBeInTheDocument();
-        await userEvent.selectOptions(screen.getByRole("combobox", {name: "Ämne"}), "2");
-        expect(await screen.findByRole("heading", {name: "#102: Identify wildlife?"})).toBeInTheDocument();
-        expect(screen.getByRole("searchbox")).toHaveValue("");
+    it("starts at the top of the list on a new page, but not after a search", async () => {
+        const scrollIntoView = vi.fn();
+        Element.prototype.scrollIntoView = scrollIntoView; // jsdom has no scrolling
+        show();
+        await userEvent.click(await screen.findByRole("button", {name: "Nästa"}));
+        await screen.findByText("Sida 2 av 6");
+        await waitFor(() => expect(scrollIntoView).toHaveBeenCalledTimes(1));
+
+        await userEvent.type(screen.getByRole("searchbox"), "102");
+        await waitFor(() => expect(screen.getAllByRole("article")).toHaveLength(1));
+        expect(scrollIntoView).toHaveBeenCalledTimes(1);
+        expect(screen.getByRole("searchbox")).toHaveFocus();
     });
 
-    it("shows loading questions and ignores responses from a previous subject", async () => {
-        let resolveSubjects!: (value: typeof subjects) => void;
-        let resolveQuestions!: (value: Question[]) => void;
-        vi.mocked(apiClient).mockImplementation(async endpoint => {
-            if (endpoint === "/api/subjects") return new Promise(resolve => { resolveSubjects = resolve; });
-            if (endpoint.endsWith("=1")) return new Promise<Question[]>(resolve => { resolveQuestions = resolve; });
-            return [{...questions[0], questionText: "Wildlife question?"}];
-        });
-        render(<MemoryRouter><QuestionBank /></MemoryRouter>);
+    it("searches in every subject from page one, once the typing has stopped", async () => {
+        show();
+        await userEvent.click(await screen.findByRole("button", {name: "Nästa"}));
+        await screen.findByText("Sida 2 av 6");
+        await userEvent.type(screen.getByRole("searchbox"), "102");
+
+        await waitFor(() => expect(screen.getAllByRole("article")).toHaveLength(1));
+        expect(screen.getByRole("heading", {name: "#102: Identify wildlife?"})).toBeInTheDocument();
+        expect(searches().filter(endpoint => endpoint.includes("search="))).toEqual(["/api/admin/questions?search=102"]);
+
+        await userEvent.clear(screen.getByRole("searchbox"));
+        await userEvent.type(screen.getByRole("searchbox"), "no match");
+        expect(await screen.findByText("Inga frågor matchar din sökning.")).toBeInTheDocument();
+    });
+
+    it("narrows the search to one subject and keeps the text", async () => {
+        show();
+        await userEvent.type(await screen.findByRole("searchbox"), "10");
+        // 10, 100, 101 and 102 have "10" in their number.
+        await waitFor(() => expect(screen.getAllByRole("article")).toHaveLength(4));
+
+        await userEvent.selectOptions(subjectSelect(), "2");
+        await waitFor(() => expect(screen.getAllByRole("article")).toHaveLength(1));
+        expect(screen.getByRole("heading", {name: "#102: Identify wildlife?"})).toBeInTheDocument();
+        expect(screen.getByRole("searchbox")).toHaveValue("10");
+        expect(screen.getByRole("button", {name: "Alla (1)"})).toBeInTheDocument();
+    });
+
+    it("shows that it is loading, and ignores a late answer for the previous subject", async () => {
+        const bank = fakeQuestionBank(subjects, questions);
+        let answerForSafety!: () => void;
+        vi.mocked(apiClient).mockImplementation((async (endpoint: string) => {
+            if (endpoint.endsWith("subjectId=1")) await new Promise<void>(resolve => { answerForSafety = resolve; });
+            return bank(endpoint);
+        }) as typeof apiClient);
+        show();
         expect(screen.getByText("Laddar ämnen...")).toBeInTheDocument();
-        await act(async () => resolveSubjects(subjects));
-        const select = await screen.findByRole("combobox");
-        await userEvent.selectOptions(select, "2");
-        await screen.findByRole("heading", {name: "#1: Wildlife question?"});
-        await act(async () => resolveQuestions(questions));
-        expect(screen.queryByText("#1: Safety question 1?")).not.toBeInTheDocument();
+        await screen.findByRole("heading", {name: "#102: Identify wildlife?"});
+
+        await userEvent.selectOptions(subjectSelect(), "1");
+        await userEvent.selectOptions(subjectSelect(), "2");
+        await waitFor(() => expect(screen.getAllByRole("article")).toHaveLength(1));
+        await act(async () => answerForSafety());
+        expect(screen.getAllByRole("article")).toHaveLength(1);
+        expect(screen.getByRole("heading", {name: "#102: Identify wildlife?"})).toBeInTheDocument();
     });
 
     it.each(["subjects", "questions"])("shows an error when %s fail to load", async resource => {
-        vi.mocked(apiClient).mockImplementation(async endpoint => {
-            if (resource === "questions" && endpoint === "/api/subjects") return subjects;
+        const bank = fakeQuestionBank(subjects, questions);
+        vi.mocked(apiClient).mockImplementation((async (endpoint: string) => {
+            if (resource === "questions" && endpoint === "/api/subjects") return bank(endpoint);
             throw new Error("Server down");
-        });
-        render(<MemoryRouter><QuestionBank /></MemoryRouter>);
+        }) as typeof apiClient);
+        show();
         expect(await screen.findByRole("alert")).toHaveTextContent(`Det gick inte att ladda ${resource === "subjects" ? "ämnena" : "frågorna"}. Försök igen.`);
     });
 
-    it.each(["subjects", "questions"])("shows an empty state for no %s", async resource => {
-        vi.mocked(apiClient).mockImplementation(async endpoint =>
-            resource === "questions" && endpoint === "/api/subjects" ? subjects : []);
-        render(<MemoryRouter><QuestionBank /></MemoryRouter>);
-
-        expect(await screen.findByText(resource === "subjects"
-        ? "Inga ämnen tillgängliga." : "Inga frågor tillgängliga för detta ämne.")).toBeInTheDocument();
+    it.each([
+        ["subjects", [], "Inga ämnen tillgängliga."],
+        ["questions", subjects, "Det finns inga frågor ännu."],
+    ])("shows an empty state for no %s", async (_resource, existingSubjects, message) => {
+        vi.mocked(apiClient).mockImplementation(fakeQuestionBank(existingSubjects, []));
+        show();
+        expect(await screen.findByText(message)).toBeInTheDocument();
     });
 });

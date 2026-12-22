@@ -1,26 +1,28 @@
 package com.hunterexam.backend.service;
 
 import com.hunterexam.backend.dto.QuestionRequest;
+import com.hunterexam.backend.dto.QuestionSearchResponse;
 import com.hunterexam.backend.entity.Question;
 import com.hunterexam.backend.exception.ConflictException;
 import com.hunterexam.backend.exception.NotFoundException;
 import com.hunterexam.backend.repository.AttemptQuestionRepository;
 import com.hunterexam.backend.repository.QuestionRepository;
 import com.hunterexam.backend.repository.SubjectRepository;
+import com.hunterexam.backend.repository.projection.QuestionCounts;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Locale;
 
-/**
- * Handles question retrieval and administrative question management.
- * <p>
- * This service fetches questions belonging to a specific subject,
- * used for the "Practice by Subject" feature.
- */
+/** The admin's question management: searching, adding, editing, archiving and deleting. */
 @Service
 public class QuestionService {
+
+    /** How many questions one page of the admin's question search holds. */
+    static final int SEARCH_PAGE_SIZE = 20;
 
     private final QuestionRepository questionRepository;
     private final SubjectRepository subjectRepository;
@@ -94,6 +96,45 @@ public class QuestionService {
         return findQuestion(id);
     }
 
+    /**
+     * One page of the admin's question search, newest first. The questions
+     * include the correct answer, so only admin endpoints may return them.
+     *
+     * @param subjectId the subject to search in, or {@code null} for all subjects
+     * @param search    the text to look for, in upper or lower case; {@code null}
+     *                  or blank matches every question
+     * @param archived  {@code true} for archived questions only, {@code false} for
+     *                  active ones only, {@code null} for both
+     * @param page      the page number, starting at 0. After the last page, the
+     *                  last one is returned: the page may have disappeared, e.g.
+     *                  when its only question was deleted.
+     */
+    public QuestionSearchResponse search(Long subjectId, String search, Boolean archived, int page) {
+        String pattern = likePattern(search);
+        QuestionCounts counts = questionRepository.countSearch(subjectId, pattern);
+        long found = archived == null ? counts.total()
+                : archived ? counts.archived()
+                : counts.active();
+        int totalPages = Math.ceilDiv((int) found, SEARCH_PAGE_SIZE);
+        int existingPage = Math.min(page, Math.max(0, totalPages - 1));
+
+        List<Question> questions = questionRepository.search(
+                subjectId, pattern, archived, PageRequest.of(existingPage, SEARCH_PAGE_SIZE));
+        return new QuestionSearchResponse(questions, existingPage, totalPages,
+                counts.total(), counts.active(), counts.archived());
+    }
+
+    /**
+     * The LIKE pattern for "contains this text". {@code %} and {@code _} are
+     * wildcards in LIKE, so the ones the user typed get a {@code !} in front
+     * and match themselves. {@code !} goes first, or it would also double the
+     * ones just added.
+     */
+    private static String likePattern(String search) {
+        String text = search == null ? "" : search.trim().toLowerCase(Locale.ROOT);
+        return "%" + text.replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%";
+    }
+
     private Question findQuestion(Long id) {
         return questionRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Question not found"));
@@ -115,25 +156,5 @@ public class QuestionService {
         question.setExplanation(request.explanation());
         question.setImageUrl(request.imageUrl());
         question.setSubject(subject);
-    }
-
-
-    /**
-     * Fetches all questions belonging to a given subject, archived ones included, newest first.
-     * <p>
-     * The questions include the correct answer, so only admin endpoints may
-     * return them (students get questions from the practice and mock exam endpoints).
-     *
-     * @param subjectId id of the subject to fetch questions for
-     * @return list of questions for the specified subject
-     */
-    public List<Question> findBySubjectId(Long subjectId) {
-
-        // Subject id must be provided to know which questions to return.
-        if(subjectId == null) {
-            throw new IllegalArgumentException("Subject id is required.");
-        }
-
-        return questionRepository.findBySubjectIdOrderByIdDesc(subjectId);
     }
 }

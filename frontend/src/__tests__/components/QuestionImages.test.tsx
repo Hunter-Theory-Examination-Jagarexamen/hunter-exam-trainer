@@ -101,7 +101,9 @@ describe("Question images", () => {
             if (endpoint === "/api/subjects") {
                 return [{id: 1, name: "Wildlife", description: "", questionCount: 1, includedInMockExam: true}];
             }
-            if (endpoint === "/api/admin/questions?subjectId=1") return [question];
+            if (endpoint === "/api/admin/questions") {
+                return {questions: [question], page: 0, totalPages: 1, allCount: 1, activeCount: 1, archivedCount: 0};
+            }
             throw new Error(`Unexpected request ${endpoint}`);
         });
         render(<RouterProvider router={createMemoryRouter(

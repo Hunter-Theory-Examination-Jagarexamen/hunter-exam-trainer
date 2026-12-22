@@ -53,7 +53,7 @@ describe("Admin navigation and routing", () => {
         vi.mocked(apiClient).mockImplementation(async endpoint => {
             if (endpoint === "/api/users/me") return {id: 1, fullName: "Admin", role: UserRole.ADMIN};
             if (endpoint === "/api/subjects") return [{id: 1, name: "Safety", description: "", questionCount: 0}];
-            return [];
+            return {questions: [], page: 0, totalPages: 0, allCount: 0, activeCount: 0, archivedCount: 0};
         });
         render(<AppRoutes />);
         await userEvent.click(await screen.findByRole("button", {name: "Lägg till fråga"}, {timeout: 5000}));

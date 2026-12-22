@@ -1,7 +1,9 @@
 package com.hunterexam.backend.repository;
 
 import com.hunterexam.backend.entity.Question;
+import com.hunterexam.backend.repository.projection.QuestionCounts;
 import com.hunterexam.backend.repository.projection.QuestionSubject;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -31,10 +33,66 @@ public interface QuestionRepository extends JpaRepository<Question, Long> {
     String ANSWERED_QUESTION_ACTIVE = " q.question.archivedAt IS NULL ";
 
     /**
-     * Every question in the subject, archived ones included, for the admin
-     * pages. Newest first, so a question just added is easy to find again.
+     * Which questions the admin's search finds, as a JPQL condition, before the
+     * active/archived filter. The list and its counts both use it, so they
+     * can't drift apart.
+     * <p>
+     * The query must name the question {@code q} and have the parameters
+     * {@code subjectId} and {@code pattern}, see {@link #search}.
      */
-    List<Question> findBySubjectIdOrderByIdDesc(Long subjectId);
+    String MATCHES_SEARCH = """
+            (:subjectId IS NULL OR q.subject.id = :subjectId)
+              AND (CAST(q.id AS string) LIKE :pattern ESCAPE '!'
+                OR LOWER(q.questionText) LIKE :pattern ESCAPE '!'
+                OR LOWER(q.optionA) LIKE :pattern ESCAPE '!'
+                OR LOWER(q.optionB) LIKE :pattern ESCAPE '!'
+                OR LOWER(q.optionC) LIKE :pattern ESCAPE '!'
+                OR LOWER(q.optionD) LIKE :pattern ESCAPE '!'
+                OR LOWER(q.explanation) LIKE :pattern ESCAPE '!')
+            """;
+
+    /**
+     * One page of the admin's question search, newest first, so a question
+     * just added is easy to find again. Looks in the question's number, text,
+     * options and explanation.
+     *
+     * @param subjectId the subject to search in, or {@code null} for all subjects
+     * @param pattern   a LIKE pattern in lower case, e.g. {@code %räv%}; {@code %}
+     *                  matches every question. A {@code %}, {@code _} or {@code !}
+     *                  from the user's own text needs a {@code !} in front of it.
+     * @param archived  {@code true} for archived questions only, {@code false} for
+     *                  active ones only ({@link #ACTIVE}), {@code null} for both
+     * @param pageable  which page, and how many questions on it
+     */
+    @Query("""
+            SELECT q FROM Question q
+            JOIN FETCH q.subject
+            WHERE
+            """ + MATCHES_SEARCH + """
+              AND (:archived IS NULL
+                OR (:archived = TRUE AND q.archivedAt IS NOT NULL)
+                OR (:archived = FALSE AND""" + ACTIVE + """
+            ))
+            ORDER BY q.id DESC
+            """)
+    List<Question> search(
+            @Param("subjectId") Long subjectId,
+            @Param("pattern") String pattern,
+            @Param("archived") Boolean archived,
+            Pageable pageable
+    );
+
+    /**
+     * How many questions {@link #search} finds with this subject and pattern,
+     * on all pages together: in total, and how many of them are archived.
+     */
+    @Query("""
+            SELECT new com.hunterexam.backend.repository.projection.QuestionCounts(
+                COUNT(q), COUNT(q.archivedAt))
+            FROM Question q
+            WHERE
+            """ + MATCHES_SEARCH)
+    QuestionCounts countSearch(@Param("subjectId") Long subjectId, @Param("pattern") String pattern);
 
     /** The number of active questions ({@link #ACTIVE}) in the whole bank. */
     @Query("SELECT COUNT(q) FROM Question q WHERE" + ACTIVE)

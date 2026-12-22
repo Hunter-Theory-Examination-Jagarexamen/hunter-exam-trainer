@@ -30,6 +30,14 @@
 .question-bank-list {
     display: grid;
     gap: 1rem;
+    /* Scrolled to just below the pinned admin tabs (at least 52 px tall,
+       see .admin-tab) and, on a phone, the header above them. */
+    scroll-margin-top: calc(var(--sticky-top) + 52px + 1rem);
+}
+
+/* Gets the focus when a new page is shown, but isn't something to click */
+.question-bank-list:focus {
+    outline: none;
 }
 
 /* Cards in the admin lists: content from the top with even spacing,
@@ -93,6 +101,24 @@
     justify-content: center;
     gap: 1rem;
     margin-top: 1rem;
+}
+
+/* Phones: the page number above the two buttons, which share the row below */
+@media (max-width: 480px) {
+    .question-bank-pagination {
+        gap: 0.5rem 0.75rem;
+    }
+
+    .question-bank-pagination span {
+        order: -1;
+        flex-basis: 100%;
+        text-align: center;
+    }
+
+    .question-bank-pagination .btn {
+        flex: 1 1 auto;
+        padding-inline: 0.75rem;
+    }
 }
 
 .question-bank-actions {
@@ -229,6 +255,7 @@
 
     .question-filter .btn {
         flex: 1 1 auto;
+        max-width: calc(50% - 0.1875rem);   /* half the row (minus half the gap): one on its own row isn't wider */
         padding-inline: 0.25rem;
         letter-spacing: 0;
     }
@@ -250,15 +277,6 @@
     border: 1px solid var(--color-danger);
     border-radius: 8px;
     color: var(--color-text);
-}
-
-/* A question opened from a link (e.g. a feedback report) */
-.question-bank-list .card.question-bank-linked {
-    outline: 3px solid var(--color-accent);
-    outline-offset: 2px;
-    /* Scrolled to just below the pinned admin tabs (at least 52 px tall,
-       see .admin-tab) and, on a phone, the header above them. */
-    scroll-margin-top: calc(var(--sticky-top) + 52px + 1rem);
 }
 
 /* /admin/learners: names in two groups (admins, students) */
@@ -334,8 +352,9 @@
     font-size: 1.1rem;
 }
 
-/* Confirmation after a role change or account deletion */
+/* Confirmation on an admin page, e.g. after a role change or a deleted question */
 .success-banner {
+    width: fit-content;    /* as wide as the text, but never wider than the page */
     margin: 1rem 0;
     padding: 0.6rem 1rem;
     border: 1px solid var(--color-success);

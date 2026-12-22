@@ -1,6 +1,7 @@
 package com.hunterexam.backend.controller;
 
 import com.hunterexam.backend.dto.MockExamSupplyResponse;
+import com.hunterexam.backend.dto.QuestionSearchResponse;
 import com.hunterexam.backend.exception.NotFoundException;
 import com.hunterexam.backend.entity.Question;
 import com.hunterexam.backend.service.ExamService;
@@ -12,6 +13,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.eq;
@@ -40,7 +42,7 @@ class AdminQuestionControllerTests extends ControllerTestBase {
 
     @Test
     void anonymousAndRegularUsersCannotManageQuestions() throws Exception {
-        for (var request : java.util.List.of(get("/api/admin/questions?subjectId=1"),
+        for (var request : List.of(get("/api/admin/questions"),
                 get("/api/admin/questions/mock-exam-supply"),
                 post("/api/admin/questions"),
                 put("/api/admin/questions/1"), patch("/api/admin/questions/1/archived"),
@@ -95,16 +97,29 @@ class AdminQuestionControllerTests extends ControllerTestBase {
     }
 
     @Test
-    void adminGetsQuestionsWithCorrectAnswer() throws Exception {
+    void adminSearchesTheWholeBankWithoutFilters() throws Exception {
         Question question = new Question();
         question.setId(7L);
         question.setCorrectAnswer("A");
-        when(service.findBySubjectId(1L)).thenReturn(java.util.List.of(question));
-        mvc.perform(get("/api/admin/questions?subjectId=1")
+        when(service.search(null, null, null, 0))
+                .thenReturn(new QuestionSearchResponse(List.of(question), 0, 1, 1, 1, 0));
+        mvc.perform(get("/api/admin/questions")
                         .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN"))))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].id").value(7))
-                .andExpect(jsonPath("$[0].correctAnswer").value("A"));
+                .andExpect(jsonPath("$.questions[0].id").value(7))
+                .andExpect(jsonPath("$.questions[0].correctAnswer").value("A"))
+                .andExpect(jsonPath("$.totalPages").value(1))
+                .andExpect(jsonPath("$.activeCount").value(1));
+    }
+
+    @Test
+    void adminCanCombineSubjectTextFilterAndPage() throws Exception {
+        mvc.perform(get("/api/admin/questions")
+                        .param("subjectId", "3").param("search", "räv")
+                        .param("archived", "true").param("page", "2")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN"))))
+                .andExpect(status().isOk());
+        verify(service).search(3L, "räv", true, 2);
     }
 
     @Test

@@ -17,6 +17,36 @@ export interface QuestionRequest {
 
 const endpoint = "/api/admin/questions";
 
+// What to search the question bank for; a filter left out means "any".
+export interface QuestionSearchFilter {
+    subjectId?: number;
+    search?: string;
+    archived?: boolean;
+    page?: number; // starts at 0
+}
+
+// One page of questions. The counts cover all pages, whichever `archived` filter is chosen.
+export interface QuestionSearchResult {
+    questions: Question[];
+    page: number; // the last page when a later one was asked for
+    totalPages: number;
+    allCount: number;
+    activeCount: number;
+    archivedCount: number;
+}
+
+// The address to load for a search. Only the filters that are set go into it,
+// e.g. ?search=r%C3%A4v&archived=false
+export const questionSearchEndpoint = ({subjectId, search, archived, page}: QuestionSearchFilter): string => {
+    const params = new URLSearchParams();
+    if (subjectId !== undefined) params.set("subjectId", String(subjectId));
+    if (search?.trim()) params.set("search", search.trim());
+    if (archived !== undefined) params.set("archived", String(archived));
+    if (page) params.set("page", String(page));
+    const query = params.toString();
+    return `${endpoint}${query ? `?${query}` : ""}`;
+};
+
 // One question, with the correct answer (admin only).
 export const getQuestion = (id: number): Promise<Question> =>
     apiClient(`/api/admin/questions/${id}`);

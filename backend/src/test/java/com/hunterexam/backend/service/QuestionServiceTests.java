@@ -8,10 +8,12 @@ import com.hunterexam.backend.exception.NotFoundException;
 import com.hunterexam.backend.repository.AttemptQuestionRepository;
 import com.hunterexam.backend.repository.QuestionRepository;
 import com.hunterexam.backend.repository.SubjectRepository;
+import com.hunterexam.backend.repository.projection.QuestionCounts;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageRequest;
 
 import java.time.LocalDateTime;
 import java.util.Optional;
@@ -88,6 +90,34 @@ class QuestionServiceTests {
         assertEquals(firstDate, service.setArchived(7L, true).getArchivedAt());
 
         assertFalse(service.setArchived(7L, false).isArchived());
+    }
+
+    @Test
+    void searchTreatsTheTypedTextAsPlainText() {
+        when(questions.countSearch(any(), any())).thenReturn(new QuestionCounts(0, 0));
+        var service = new QuestionService(questions, subjects, attemptQuestions);
+
+        service.search(2L, " 50%_RÄV! ", true, 0);
+        verify(questions).search(2L, "%50!%!_räv!!%", true, PageRequest.of(0, 20));
+
+        service.search(null, null, null, 0);
+        verify(questions).search(null, "%%", null, PageRequest.of(0, 20));
+    }
+
+    @Test
+    void searchCountsPagesForTheFilterAndStopsAtTheLastPage() {
+        // 41 questions, 20 of them archived, so 21 active.
+        when(questions.countSearch(null, "%%")).thenReturn(new QuestionCounts(41, 20));
+        var service = new QuestionService(questions, subjects, attemptQuestions);
+
+        assertEquals(3, service.search(null, "", null, 0).totalPages());
+        assertEquals(1, service.search(null, "", true, 0).totalPages());
+
+        var active = service.search(null, "", false, 9);
+        assertEquals(2, active.totalPages());
+        assertEquals(1, active.page());
+        assertEquals(21, active.activeCount());
+        verify(questions).search(null, "%%", false, PageRequest.of(1, 20));
     }
 
     @Test

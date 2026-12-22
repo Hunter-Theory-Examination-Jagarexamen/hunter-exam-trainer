@@ -78,7 +78,7 @@ endpoints are added to this table, not duplicated elsewhere.
 | GET    | /api/admin/learners           | List all users (admins first, then students) | Required (ADMIN) |
 | GET    | /api/admin/learners/{userId}  | Get one user's progress (`404` if the id doesn't exist) | Required (ADMIN) |
 | GET    | /api/admin/stats              | Get question, subject and learner counts, and unhandled feedback | Required (ADMIN) |
-| GET    | /api/admin/questions?subjectId={id} | Get a subject's questions, archived ones included, newest first, with the correct answer (admin Question Bank) | Required (ADMIN) |
+| GET    | /api/admin/questions?subjectId=&search=&archived=&page= | Search the question bank, newest first, 20 questions per page, with the correct answer (all parameters optional) | Required (ADMIN) |
 | GET    | /api/admin/questions/mock-exam-supply | Get how many questions a mock exam can pick from, and how many it needs | Required (ADMIN) |
 | GET    | /api/admin/questions/{id}     | Get one question, including the correct answer (`404` if unknown) | Required (ADMIN) |
 | POST   | /api/admin/questions          | Create a question (201, with `Location` header) | Required (ADMIN) |
@@ -144,6 +144,40 @@ question or subject returns 404. PUT replaces all editable fields, including
 clearing the explanation or image URL when omitted. Students receive
 `403 Forbidden` on these admin routes, and requests without a token
 `401 Unauthorized`.
+
+### Searching the question bank
+
+`GET /api/admin/questions` answers with one page of questions, newest first. All
+parameters are optional and can be combined; without any, it gives the first
+page of the whole bank:
+
+| Parameter   | Meaning                                                              |
+|-------------|----------------------------------------------------------------------|
+| `subjectId` | Only questions in this subject.                                      |
+| `search`    | Only questions containing this text in their number, question text, options or explanation. Upper and lower case count as the same, and `%` and `_` are ordinary characters. |
+| `archived`  | `true` for archived questions only, `false` for active ones only.    |
+| `page`      | The page number, starting at 0 (the default). A page has 20 questions. |
+
+```json
+{
+  "questions": [
+    { "id": 12, "questionText": "...", "optionA": "...", "optionB": "...", "optionC": "...", "optionD": "...",
+      "correctAnswer": "B", "explanation": "...", "imageUrl": null, "archivedAt": null, "archived": false,
+      "subject": { "id": 3, "name": "Wildlife", "description": "Animals", "includedInMockExam": true } }
+  ],
+  "page": 0,
+  "totalPages": 2,
+  "allCount": 27,
+  "activeCount": 25,
+  "archivedCount": 2
+}
+```
+
+The counts cover all pages. They follow `subjectId` and `search` but not
+`archived`, so each filter can show its own number. `totalPages` follows all
+three, and is 0 when nothing is found. A `page` after the last one gives the
+last page, and `page` in the answer says which page it is. A negative `page` or
+a value of the wrong type (e.g. `subjectId=abc`) answers `400`.
 
 ### Archived questions
 
