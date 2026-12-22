@@ -13,8 +13,14 @@ import {useSearchParams} from "react-router-dom";
 
 const PAGE_SIZE = 20;
 
-const SubjectQuestions = ({subjectId, subjects, onCountChange, onBusyChange, onSavedElsewhere, openOnLoad, onOpenedOnLoad}: {
-    subjectId: number; subjects: Subject[]; 
+// Which questions the list shows.
+const FILTERS = ["all", "active", "archived"] as const;
+type Filter = typeof FILTERS[number];
+
+const SubjectQuestions = ({subjectId, subjects, filter, onFilterChange, onCountChange, onBusyChange, onSavedElsewhere, openOnLoad, onOpenedOnLoad}: {
+    subjectId: number; subjects: Subject[];
+    // Kept by the page, so it stays when the admin picks another subject.
+    filter: Filter; onFilterChange: (filter: Filter) => void;
     // Changes one of the subject's two counts: its archived or its active questions.
     onCountChange: (id: number, delta: number, archived: boolean) => void;
     // A question to show once the list has loaded (from a link, ?question=<id>).
@@ -74,6 +80,7 @@ const SubjectQuestions = ({subjectId, subjects, onCountChange, onBusyChange, onS
         }
         // Keep matching search results, but reveal a saved question if the old
         // search no longer matches it. Browsing stays in the selected subject.
+        if (editor === "create" && filter === "archived") onFilterChange("all"); // a new question is active
         if (question.subject.id === subjectId) {
             if (![question.id.toString(), question.questionText, question.optionA, question.optionB,
                 question.optionC, question.optionD, question.explanation].some(value =>
@@ -156,23 +163,35 @@ const SubjectQuestions = ({subjectId, subjects, onCountChange, onBusyChange, onS
     if (error) return <p role="alert">{error}</p>;
 
     const term = search.trim().toLocaleLowerCase();
-    const filtered = questions.filter(question => [
+    const matches = questions.filter(question => [
         question.id.toString(), question.questionText,
         question.optionA, question.optionB, question.optionC, question.optionD,
         question.explanation,
     ].some(value => value?.toLocaleLowerCase().includes(term)));
-    // While searching: how many match. Otherwise the subject's total, and how many are archived (if any).
-    const archivedCount = questions.filter(question => question.archived).length;
-    const countText = term
-        ? t("questionBank.questionCount", {filtered: filtered.length, total: questions.length})
-        : archivedCount > 0
-            ? t("subjects.questionsCountArchived", {total: questions.length, count: archivedCount})
-            : t("subjects.questionsCount", {count: questions.length});
+    // The search result per filter: the numbers on the filter buttons, and the chosen one is the list.
+    const byFilter: Record<Filter, Question[]> = {
+        all: matches,
+        active: matches.filter(question => !question.archived),
+        archived: matches.filter(question => question.archived),
+    };
+    const filtered = byFilter[filter];
     const pageCount = Math.ceil(filtered.length / PAGE_SIZE);
     const currentPage = Math.min(page, Math.max(1, pageCount));
 
     return <>
-        <div className="question-bank-actions">
+        <div className="question-bank-field">
+            <label htmlFor="question-search">{t("questionBank.searchLabel")}</label>
+            <input id="question-search" type="search" value={search}
+                placeholder={t("questionBank.searchPlaceholder")}
+                onChange={event => { setSearch(event.target.value); setPage(1); }} />
+        </div>
+        <div className="question-bank-toolbar">
+            <div className="question-filter" role="group" aria-label={t("questionBank.filterLabel")}>
+                {FILTERS.map(value => <button key={value} type="button" aria-pressed={value === filter}
+                    className="btn btn-secondary"
+                    onClick={() => { onFilterChange(value); setPage(1); }}>
+                    {t(`questionBank.filter.${value}`, {count: byFilter[value].length})}</button>)}
+            </div>
             <button ref={addButton} type="button" className="btn btn-primary" disabled={editor !== null || deleting !== null}
                 onClick={() => { setSuccess(""); setEditor("create"); onBusyChange(true); }}>{t("questionBank.addQuestion")}</button>
         </div>
@@ -193,14 +212,7 @@ const SubjectQuestions = ({subjectId, subjects, onCountChange, onBusyChange, onS
             </div>
         </section>}
         {questions.length === 0 && <p>{t("questionBank.noQuestions")}</p>}
-        <div className="question-bank-field">
-            <label htmlFor="question-search">{t("questionBank.searchLabel")}</label>
-            <input id="question-search" type="search" value={search}
-                placeholder={t("questionBank.searchPlaceholder")}
-                onChange={event => { setSearch(event.target.value); setPage(1); }} />
-        </div>
-        <p role="status">{countText}</p>
-        {questions.length > 0 && filtered.length === 0 && <p>{t("questionBank.noMatch")}</p>}
+        {questions.length > 0 && filtered.length === 0 && <p>{t(term ? "questionBank.noMatch" : "questionBank.noneInFilter")}</p>}
         <div className="question-bank-list">
             {filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE).map(question => (
                 <article key={question.id} id={`question-${question.id}`} tabIndex={-1}
@@ -246,6 +258,7 @@ const QuestionBank = () => {
     const [success, setSuccess] = useState("");
     const [subjects, setSubjects] = useState<Subject[]>([]);
     const [subjectId, setSubjectId] = useState<number | null>(null);
+    const [filter, setFilter] = useState<Filter>("all");
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState("");
     // ?question=12 (e.g. from a feedback report) shows question 12: its subject, its page, highlighted.
@@ -305,6 +318,7 @@ const QuestionBank = () => {
                     </select>
                 </div>
                 {subjectId !== null && <SubjectQuestions key={subjectId} subjectId={subjectId} subjects={subjects}
+                    filter={filter} onFilterChange={setFilter}
                     openOnLoad={openOnLoad}
                     onOpenedOnLoad={() => {
                         // Only once: clear it, and take ?question off the address.

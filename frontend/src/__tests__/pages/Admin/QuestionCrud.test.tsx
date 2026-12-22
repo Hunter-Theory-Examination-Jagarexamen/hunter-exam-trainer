@@ -210,7 +210,7 @@ describe("Admin question CRUD", () => {
         expect(await screen.findByText("Fråga #1 har arkiverats.")).toBeInTheDocument();
         expect(screen.getByText("Arkiverad.")).toBeInTheDocument();
         expect(screen.getByRole("option", {name: "Safety (1 frågor)"})).toBeInTheDocument();
-        expect(screen.getByText("1 frågor, varav 1 arkiverad")).toBeInTheDocument();
+        expect(screen.getByRole("button", {name: "Arkiverade (1)"})).toBeInTheDocument();
 
         vi.mocked(apiClient).mockResolvedValueOnce({...question, archived: false});
         await userEvent.click(screen.getByRole("button", {name: "Återställ fråga 1"}));
@@ -221,6 +221,32 @@ describe("Admin question CRUD", () => {
             ["/api/admin/questions/1/archived", "PATCH", '{"archived":true}'],
             ["/api/admin/questions/1/archived", "PATCH", '{"archived":false}'],
         ]);
+    });
+
+    it("filters on active and archived questions, and keeps the filter in the next subject", async () => {
+        const archived = {...question, id: 2, questionText: "Old question?", archived: true};
+        vi.mocked(apiClient).mockImplementation(async endpoint => {
+            if (endpoint === "/api/subjects") return subjects;
+            return endpoint === "/api/admin/questions?subjectId=1" ? [archived, question] : [];
+        });
+        render(<MemoryRouter><QuestionBank /></MemoryRouter>);
+        await screen.findByRole("heading", {name: "#2: Old question?"});
+        expect(screen.getAllByRole("article")).toHaveLength(2);
+
+        await userEvent.click(screen.getByRole("button", {name: "Aktiva (1)"}));
+        expect(screen.getByRole("heading", {name: "#1: Original question?"})).toBeInTheDocument();
+        expect(screen.queryByRole("heading", {name: "#2: Old question?"})).not.toBeInTheDocument();
+
+        await userEvent.click(screen.getByRole("button", {name: "Arkiverade (1)"}));
+        expect(screen.getByRole("heading", {name: "#2: Old question?"})).toBeInTheDocument();
+        expect(screen.queryByRole("heading", {name: "#1: Original question?"})).not.toBeInTheDocument();
+        await userEvent.type(screen.getByRole("searchbox"), "Original");
+        expect(screen.getByRole("button", {name: "Alla (1)"})).toBeInTheDocument();
+        expect(screen.getByText("Inga frågor matchar din sökning.")).toBeInTheDocument();
+
+        await userEvent.selectOptions(screen.getByLabelText("Ämne"), "2");
+        await screen.findByText("Inga frågor tillgängliga för detta ämne.");
+        expect(screen.getByRole("button", {name: "Arkiverade (0)"})).toHaveAttribute("aria-pressed", "true");
     });
 
     it("points to archiving when a used question can't be deleted", async () => {

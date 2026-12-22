@@ -155,6 +155,42 @@
     font-style: italic;
 }
 
+/* The row above the question list: the filter to the left and "add" to the
+   right. When they don't fit side by side (phones), "add" gets its own row, still
+   to the right. */
+.question-bank-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 1rem 0;
+}
+
+.question-bank-toolbar > .btn {
+    margin-left: auto;
+}
+
+/* Which questions the list shows, with a count on each button. Smaller than
+   other buttons, so the three fit side by side on most phones. */
+.question-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.question-filter .btn {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.85rem;
+    letter-spacing: 0.04em;
+}
+
+/* The chosen filter is black like the fields, not brass like the "add" button,
+   which does something else. */
+.question-filter .btn[aria-pressed="true"] {
+    background: var(--color-lacquer-dark);
+    box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+
 /* First on an archived question, in the question bank and in a feedback report:
    the same wine box as errors, so it is seen while scrolling through the list */
 .question-archived-notice {
