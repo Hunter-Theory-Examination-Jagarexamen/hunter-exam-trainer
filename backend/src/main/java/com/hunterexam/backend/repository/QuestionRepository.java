@@ -38,14 +38,15 @@ public interface QuestionRepository extends JpaRepository<Question, Long> {
     List<Question> findBySubjectIdOrderByIdDesc(Long subjectId);
 
     /**
-     * One page of the admin's question search, archived questions included,
-     * newest first. Looks in the question's number, text, options and
-     * explanation.
+     * One page of the admin's question search, newest first. Looks in the
+     * question's number, text, options and explanation.
      *
      * @param subjectId the subject to search in, or {@code null} for all subjects
      * @param pattern   a LIKE pattern in lower case, e.g. {@code %räv%}; {@code %}
      *                  matches every question. A {@code %}, {@code _} or {@code !}
      *                  from the user's own text needs a {@code !} in front of it.
+     * @param archived  {@code true} for archived questions only, {@code false} for
+     *                  active ones only ({@link #ACTIVE}), {@code null} for both
      * @param pageable  which page, and how many questions on it
      */
     @Query("""
@@ -59,9 +60,18 @@ public interface QuestionRepository extends JpaRepository<Question, Long> {
                 OR LOWER(q.optionC) LIKE :pattern ESCAPE '!'
                 OR LOWER(q.optionD) LIKE :pattern ESCAPE '!'
                 OR LOWER(q.explanation) LIKE :pattern ESCAPE '!')
+              AND (:archived IS NULL
+                OR (:archived = TRUE AND q.archivedAt IS NOT NULL)
+                OR (:archived = FALSE AND""" + ACTIVE + """
+            ))
             ORDER BY q.id DESC
             """)
-    List<Question> search(@Param("subjectId") Long subjectId, @Param("pattern") String pattern, Pageable pageable);
+    List<Question> search(
+            @Param("subjectId") Long subjectId,
+            @Param("pattern") String pattern,
+            @Param("archived") Boolean archived,
+            Pageable pageable
+    );
 
     /** The number of active questions ({@link #ACTIVE}) in the whole bank. */
     @Query("SELECT COUNT(q) FROM Question q WHERE" + ACTIVE)

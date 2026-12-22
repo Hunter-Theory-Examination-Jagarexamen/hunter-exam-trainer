@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageRequest;
 
 import java.time.LocalDateTime;
 import java.util.Optional;
@@ -88,6 +89,17 @@ class QuestionServiceTests {
         assertEquals(firstDate, service.setArchived(7L, true).getArchivedAt());
 
         assertFalse(service.setArchived(7L, false).isArchived());
+    }
+
+    @Test
+    void searchTreatsTheTypedTextAsPlainText() {
+        var service = new QuestionService(questions, subjects, attemptQuestions);
+
+        service.search(2L, " 50%_RÄV! ", true, 1);
+        verify(questions).search(2L, "%50!%!_räv!!%", true, PageRequest.of(1, 20));
+
+        service.search(null, null, null, 0);
+        verify(questions).search(null, "%%", null, PageRequest.of(0, 20));
     }
 
     @Test

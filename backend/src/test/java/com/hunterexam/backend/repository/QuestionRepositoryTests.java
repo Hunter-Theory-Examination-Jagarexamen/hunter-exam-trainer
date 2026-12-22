@@ -109,9 +109,28 @@ class QuestionRepositoryTests {
         PageRequest firstPage = PageRequest.of(0, 20);
 
         assertEquals(List.of(byOption.getId(), byText.getId()),
-                ids(questions.search(null, "%räv%", firstPage)));
+                ids(questions.search(null, "%räv%", null, firstPage)));
         assertEquals(List.of(byText.getId()),
-                ids(questions.search(hunting.getId(), "%räv%", firstPage)));
+                ids(questions.search(hunting.getId(), "%räv%", null, firstPage)));
+    }
+
+    @Test
+    void searchCombinesSubjectTextAndArchivedFilter() {
+        // The other two differ from the first in one way only.
+        Question match = saveQuestion(hunting, LocalDateTime.now());
+        match.setQuestionText("Räv");
+        Question stillActive = saveQuestion(hunting, null);
+        stillActive.setQuestionText("Räv");
+        Question otherSubject = saveQuestion(saveSubject("Wildlife-test", true), LocalDateTime.now());
+        otherSubject.setQuestionText("Räv");
+        questions.flush();
+        PageRequest firstPage = PageRequest.of(0, 20);
+
+        // The archived question from setUp has another text, so it is left out too.
+        assertEquals(List.of(match.getId()),
+                ids(questions.search(hunting.getId(), "%räv%", true, firstPage)));
+        assertEquals(List.of(stillActive.getId()),
+                ids(questions.search(hunting.getId(), "%räv%", false, firstPage)));
     }
 
     @Test
@@ -119,9 +138,9 @@ class QuestionRepositoryTests {
         Question third = saveQuestion(hunting, null);
 
         assertEquals(List.of(third.getId(), archived.getId()),
-                ids(questions.search(null, "%", PageRequest.of(0, 2))));
+                ids(questions.search(null, "%", null, PageRequest.of(0, 2))));
         assertEquals(List.of(active.getId()),
-                ids(questions.search(null, "%", PageRequest.of(1, 2))));
+                ids(questions.search(null, "%", null, PageRequest.of(1, 2))));
     }
 
     @Test

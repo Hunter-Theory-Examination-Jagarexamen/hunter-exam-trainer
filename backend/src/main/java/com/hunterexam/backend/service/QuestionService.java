@@ -7,11 +7,13 @@ import com.hunterexam.backend.exception.NotFoundException;
 import com.hunterexam.backend.repository.AttemptQuestionRepository;
 import com.hunterexam.backend.repository.QuestionRepository;
 import com.hunterexam.backend.repository.SubjectRepository;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Handles question retrieval and administrative question management.
@@ -21,6 +23,9 @@ import java.util.List;
  */
 @Service
 public class QuestionService {
+
+    /** How many questions one page of the admin's question search holds. */
+    static final int SEARCH_PAGE_SIZE = 20;
 
     private final QuestionRepository questionRepository;
     private final SubjectRepository subjectRepository;
@@ -92,6 +97,33 @@ public class QuestionService {
      */
     public Question findById(Long id) {
         return findQuestion(id);
+    }
+
+    /**
+     * One page of the admin's question search, newest first. The questions
+     * include the correct answer, so only admin endpoints may return them.
+     *
+     * @param subjectId the subject to search in, or {@code null} for all subjects
+     * @param search    the text to look for, in upper or lower case; {@code null}
+     *                  or blank matches every question
+     * @param archived  {@code true} for archived questions only, {@code false} for
+     *                  active ones only, {@code null} for both
+     * @param page      the page number, starting at 0
+     */
+    public List<Question> search(Long subjectId, String search, Boolean archived, int page) {
+        return questionRepository.search(
+                subjectId, likePattern(search), archived, PageRequest.of(page, SEARCH_PAGE_SIZE));
+    }
+
+    /**
+     * The LIKE pattern for "contains this text". {@code %} and {@code _} are
+     * wildcards in LIKE, so the ones the user typed get a {@code !} in front
+     * and match themselves. {@code !} goes first, or it would also double the
+     * ones just added.
+     */
+    private static String likePattern(String search) {
+        String text = search == null ? "" : search.trim().toLowerCase(Locale.ROOT);
+        return "%" + text.replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%";
     }
 
     private Question findQuestion(Long id) {
