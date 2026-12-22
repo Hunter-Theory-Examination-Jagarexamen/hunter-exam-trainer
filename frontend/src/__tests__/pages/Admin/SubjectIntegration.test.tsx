@@ -45,8 +45,8 @@ describe("Subject synchronization on navigation", () => {
         }
         await screen.findByText(new RegExp(`Ämne .* ${mode === "create" ? "skapades" : mode === "edit" ? "uppdaterades" : "har tagits bort"}\\.`));
         await userEvent.click(screen.getByRole("link", {name: "Frågor"}));
-        await screen.findByRole("option", {name: `${mode === "delete" ? "Wildlife" : "New subject"} (0)`});
-        if (mode !== "create") expect(screen.queryByRole("option", {name: "Safety (0)"})).not.toBeInTheDocument();
+        await screen.findByRole("option", {name: `${mode === "delete" ? "Wildlife" : "New subject"} (0 frågor)`});
+        if (mode !== "create") expect(screen.queryByRole("option", {name: "Safety (0 frågor)"})).not.toBeInTheDocument();
         await userEvent.click(screen.getByRole("button", {name: "Lägg till fråga"}));
         expect(screen.getByLabelText("Frågans ämne (obligatoriskt)")).toHaveTextContent(mode === "delete" ? "Wildlife" : "New subject");
         await userEvent.click(screen.getByRole("link", {name: "Quiz"}));

@@ -396,8 +396,6 @@
     "edit": "Redigera",
     "archive": "Arkivera",
     "restore": "Återställ",
-    "subjectOptionArchived_one": "{{name}} ({{total}}, varav {{count}} arkiverad)",
-    "subjectOptionArchived_other": "{{name}} ({{total}}, varav {{count}} arkiverade)",
     "archivedLabel": "Arkiverad.",
     "archivedHelp": "Visas inte för deltagare i nya övningar och övningsprov.",
     "delete": "Ta bort",

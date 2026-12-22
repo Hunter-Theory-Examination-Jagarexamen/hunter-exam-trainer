@@ -396,8 +396,6 @@
     "edit": "Edit",
     "archive": "Archive",
     "restore": "Restore",
-    "subjectOptionArchived_one": "{{name}} ({{total}}, {{count}} archived)",
-    "subjectOptionArchived_other": "{{name}} ({{total}}, {{count}} archived)",
     "archivedLabel": "Archived.",
     "archivedHelp": "Not shown to participants in new practice rounds and mock exams.",
     "delete": "Delete",

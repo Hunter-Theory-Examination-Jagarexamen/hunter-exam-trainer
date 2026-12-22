@@ -161,6 +161,13 @@ const SubjectQuestions = ({subjectId, subjects, onCountChange, onBusyChange, onS
         question.optionA, question.optionB, question.optionC, question.optionD,
         question.explanation,
     ].some(value => value?.toLocaleLowerCase().includes(term)));
+    // While searching: how many match. Otherwise the subject's total, and how many are archived (if any).
+    const archivedCount = questions.filter(question => question.archived).length;
+    const countText = term
+        ? t("questionBank.questionCount", {filtered: filtered.length, total: questions.length})
+        : archivedCount > 0
+            ? t("subjects.questionsCountArchived", {total: questions.length, count: archivedCount})
+            : t("subjects.questionsCount", {count: questions.length});
     const pageCount = Math.ceil(filtered.length / PAGE_SIZE);
     const currentPage = Math.min(page, Math.max(1, pageCount));
 
@@ -192,7 +199,7 @@ const SubjectQuestions = ({subjectId, subjects, onCountChange, onBusyChange, onS
                 placeholder={t("questionBank.searchPlaceholder")}
                 onChange={event => { setSearch(event.target.value); setPage(1); }} />
         </div>
-        <p role="status">{t("questionBank.questionCount", {filtered: filtered.length, total: questions.length})}</p>
+        <p role="status">{countText}</p>
         {questions.length > 0 && filtered.length === 0 && <p>{t("questionBank.noMatch")}</p>}
         <div className="question-bank-list">
             {filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE).map(question => (
@@ -282,15 +289,6 @@ const QuestionBank = () => {
         return () => { active = false; };
     }, [t]);
 
-    // Every question in the subject, and how many of them are archived (if any).
-    function subjectOption(subject: Subject) {
-        const archived = subject.archivedQuestionCount ?? 0;
-        const total = subject.questionCount + archived;
-        return archived > 0
-            ? t("questionBank.subjectOptionArchived", {name: subject.name, total, count: archived})
-            : `${subject.name} (${total})`;
-    }
-
     return <div className="question-bank">
         <PageTitle title={t("questionBank.title")} subtitle={t("questionBank.subtitle")} />
         {success && <p role="status">{success}</p>}
@@ -302,7 +300,7 @@ const QuestionBank = () => {
                     <select id="question-subject" value={subjectId ?? ""} disabled={busy}
                         onChange={event => { setSuccess(""); setSubjectId(Number(event.target.value)); }}>
                         {subjects.map(subject => <option key={subject.id} value={subject.id}>
-                            {subjectOption(subject)}
+                            {subject.name} ({t("subjects.questionsCount", {count: subject.questionCount + (subject.archivedQuestionCount ?? 0)})})
                         </option>)}
                     </select>
                 </div>
