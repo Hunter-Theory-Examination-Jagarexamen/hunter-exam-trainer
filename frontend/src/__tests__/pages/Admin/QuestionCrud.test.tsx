@@ -202,6 +202,34 @@ describe("Admin question CRUD", () => {
         expect(screen.getByText("Inga frågor tillgängliga för detta ämne.")).toBeInTheDocument();
     });
 
+    it("archives and restores a question, and shows both counts on the subject", async () => {
+        render(<MemoryRouter><QuestionBank /></MemoryRouter>);
+        await screen.findByRole("button", {name: "Arkivera fråga 1"});
+        vi.mocked(apiClient).mockResolvedValueOnce({...question, archived: true});
+        await userEvent.click(screen.getByRole("button", {name: "Arkivera fråga 1"}));
+        expect(await screen.findByText("Fråga #1 har arkiverats.")).toBeInTheDocument();
+        expect(screen.getByText("Arkiverad.")).toBeInTheDocument();
+        expect(screen.getByRole("option", {name: "Safety (1, varav 1 arkiverad)"})).toBeInTheDocument();
+
+        vi.mocked(apiClient).mockResolvedValueOnce({...question, archived: false});
+        await userEvent.click(screen.getByRole("button", {name: "Återställ fråga 1"}));
+        expect(await screen.findByText("Fråga #1 har återställts.")).toBeInTheDocument();
+        expect(screen.queryByText("Arkiverad.")).not.toBeInTheDocument();
+        expect(screen.getByRole("option", {name: "Safety (1)"})).toBeInTheDocument();
+        expect(mutations().map(([url, options]) => [url, options!.method, options!.body])).toEqual([
+            ["/api/admin/questions/1/archived", "PATCH", '{"archived":true}'],
+            ["/api/admin/questions/1/archived", "PATCH", '{"archived":false}'],
+        ]);
+    });
+
+    it("points to archiving when a used question can't be deleted", async () => {
+        await open("delete");
+        vi.mocked(apiClient).mockRejectedValueOnce(Object.assign(new Error("{}"), {status: 409}));
+        await userEvent.click(screen.getByRole("button", {name: "Bekräfta borttagning"}));
+        expect(await screen.findByRole("alert")).toHaveTextContent("Arkivera den i stället.");
+        expect(screen.getByRole("heading", {name: "#1: Original question?"})).toBeInTheDocument();
+    });
+
     it.each(["create", "edit", "delete"] as const)("prevents duplicate %s requests and restores retry after failure", async mode => {
         await open(mode);
         if (mode === "create") await fillCreate();

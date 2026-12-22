@@ -27,6 +27,10 @@ export const createQuestion = (request: QuestionRequest): Promise<Question> =>
 export const updateQuestion = (id: number, request: QuestionRequest): Promise<Question> =>
     apiClient(`${endpoint}/${id}`, {method: "PUT", body: JSON.stringify(request)});
 
+// Archives the question (true) or restores it (false).
+export const setQuestionArchived = (id: number, archived: boolean): Promise<Question> =>
+    apiClient(`${endpoint}/${id}/archived`, {method: "PATCH", body: JSON.stringify({archived})});
+
 export const deleteQuestion = async (id: number): Promise<void> => {
     await apiClient(`${endpoint}/${id}`, {method: "DELETE"});
 };

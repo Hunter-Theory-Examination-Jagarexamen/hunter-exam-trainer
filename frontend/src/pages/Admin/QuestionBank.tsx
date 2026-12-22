@@ -6,7 +6,7 @@ import type {Question} from "../../types/question";
 import "../../styles/admin.css";
 import QuestionForm from "./QuestionForm";
 import QuestionImage from "../../components/common/QuestionImage";
-import {deleteQuestion, questionMutationError} from "../../services/adminQuestionService";
+import {deleteQuestion, questionMutationError, setQuestionArchived} from "../../services/adminQuestionService";
 import {useTranslation} from "react-i18next";
 import {errorStatus} from "../../services/apiErrors";
 import {useSearchParams} from "react-router-dom";
@@ -14,7 +14,9 @@ import {useSearchParams} from "react-router-dom";
 const PAGE_SIZE = 20;
 
 const SubjectQuestions = ({subjectId, subjects, onCountChange, onBusyChange, onSavedElsewhere, openOnLoad, onOpenedOnLoad}: {
-    subjectId: number; subjects: Subject[]; onCountChange: (id: number, delta: number) => void;
+    subjectId: number; subjects: Subject[]; 
+    // Changes one of the subject's two counts: its archived or its active questions.
+    onCountChange: (id: number, delta: number, archived: boolean) => void;
     // A question to show once the list has loaded (from a link, ?question=<id>).
     openOnLoad?: number | null; onOpenedOnLoad?: () => void;
     onBusyChange: (busy: boolean) => void;
@@ -29,6 +31,8 @@ const SubjectQuestions = ({subjectId, subjects, onCountChange, onBusyChange, onS
     const [editor, setEditor] = useState<Question | "create" | null>(null);
     const [deleting, setDeleting] = useState<Question | null>(null);
     const [deleteError, setDeleteError] = useState("");
+    // Shown on the question it is about, which may be far down the list.
+    const [archiveError, setArchiveError] = useState<{id: number; text: string} | null>(null);
     const [submitting, setSubmitting] = useState(false);
     const [success, setSuccess] = useState("");
     const pending = useRef(false);
@@ -65,8 +69,8 @@ const SubjectQuestions = ({subjectId, subjects, onCountChange, onBusyChange, onS
             return question.subject.id === subjectId ? [question, ...remaining] : remaining;
         });
         if (oldSubject !== question.subject.id) {
-            if (oldSubject !== null) onCountChange(oldSubject, -1);
-            onCountChange(question.subject.id, 1);
+            if (oldSubject !== null) onCountChange(oldSubject, -1, !!question.archived);
+            onCountChange(question.subject.id, 1, !!question.archived);
         }
         // Keep matching search results, but reveal a saved question if the old
         // search no longer matches it. Browsing stays in the selected subject.
@@ -90,15 +94,38 @@ const SubjectQuestions = ({subjectId, subjects, onCountChange, onBusyChange, onS
         try {
             await deleteQuestion(deleting.id);
             setQuestions(previous => previous.filter(question => question.id !== deleting.id));
-            onCountChange(subjectId, -1);
+            onCountChange(subjectId, -1, !!deleting.archived);
             setSuccess(t("questionBank.successDeleted", {id: deleting.id}));
             setDeleting(null);
             onBusyChange(false);
         } catch (error: unknown) {
-            setDeleteError(questionMutationError(error));
+            // 409: the question has been used in a round, so it can only be archived.
+            setDeleteError(errorStatus(error) === 409 ? t("questionBank.errors.inUse") : questionMutationError(error));
         } finally {
             pending.current = false;
             setSubmitting(false);
+        }
+    }
+
+    // No confirmation step: archiving loses nothing and is undone with the same button.
+    async function toggleArchived(question: Question) {
+        if (pending.current) return;
+        pending.current = true;
+        setSuccess("");
+        setArchiveError(null);
+        onBusyChange(true);
+        try {
+            const saved = await setQuestionArchived(question.id, !question.archived);
+            setQuestions(previous => previous.map(item => item.id === saved.id ? saved : item));
+            // Out of one count and into the other: the subject's total stays the same.
+            onCountChange(subjectId, -1, !saved.archived);
+            onCountChange(subjectId, 1, !!saved.archived);
+            setSuccess(t(saved.archived ? "questionBank.successArchived" : "questionBank.successRestored", {id: saved.id}));
+        } catch (error: unknown) {
+            setArchiveError({id: question.id, text: questionMutationError(error)});
+        } finally {
+            pending.current = false;
+            onBusyChange(false);
         }
     }
 
@@ -171,6 +198,7 @@ const SubjectQuestions = ({subjectId, subjects, onCountChange, onBusyChange, onS
             {filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE).map(question => (
                 <article key={question.id} id={`question-${question.id}`} tabIndex={-1}
                     className={`card${question.id === linkedId ? " question-bank-linked" : ""}`}>
+                    {question.archived && <p className="question-archived-notice"><strong>{t("questionBank.archivedLabel")}</strong> {t("questionBank.archivedHelp")}</p>}
                     <QuestionImage imageUrl={question.imageUrl} questionText={question.questionText} />
                     <h2 className="card-title">#{question.id}: {question.questionText}</h2>
                     <ol type="A">
@@ -183,12 +211,17 @@ const SubjectQuestions = ({subjectId, subjects, onCountChange, onBusyChange, onS
                     <div className="question-bank-actions">
                         <button type="button" className="btn btn-secondary" aria-label={t("questionBank.editAria", {id: question.id})} disabled={editor !== null || deleting !== null}
                             onClick={() => { setSuccess(""); setEditor(question); onBusyChange(true); }}>{t("questionBank.edit")}</button>
+                        <button type="button" className="btn btn-secondary"
+                            aria-label={t(question.archived ? "questionBank.restoreAria" : "questionBank.archiveAria", {id: question.id})}
+                            disabled={editor !== null || deleting !== null} onClick={() => toggleArchived(question)}>
+                            {t(question.archived ? "questionBank.restore" : "questionBank.archive")}</button>
                         <button type="button" className="btn btn-danger" aria-label={t("questionBank.deleteAria", {id: question.id})}
                             disabled={editor !== null || deleting !== null} onClick={() => {
                                 setSuccess(""); setDeleteError(""); setDeleting(question);
                                 onBusyChange(true);
                             }}>{t("questionBank.delete")}</button>
                     </div>
+                    {archiveError?.id === question.id && <p role="alert">{archiveError.text}</p>}
                 </article>
             ))}
         </div>
@@ -249,6 +282,15 @@ const QuestionBank = () => {
         return () => { active = false; };
     }, [t]);
 
+    // Every question in the subject, and how many of them are archived (if any).
+    function subjectOption(subject: Subject) {
+        const archived = subject.archivedQuestionCount ?? 0;
+        const total = subject.questionCount + archived;
+        return archived > 0
+            ? t("questionBank.subjectOptionArchived", {name: subject.name, total, count: archived})
+            : `${subject.name} (${total})`;
+    }
+
     return <div className="question-bank">
         <PageTitle title={t("questionBank.title")} subtitle={t("questionBank.subtitle")} />
         {success && <p role="status">{success}</p>}
@@ -260,7 +302,7 @@ const QuestionBank = () => {
                     <select id="question-subject" value={subjectId ?? ""} disabled={busy}
                         onChange={event => { setSuccess(""); setSubjectId(Number(event.target.value)); }}>
                         {subjects.map(subject => <option key={subject.id} value={subject.id}>
-                            {subject.name} ({subject.questionCount})
+                            {subjectOption(subject)}
                         </option>)}
                     </select>
                 </div>
@@ -277,8 +319,12 @@ const QuestionBank = () => {
                             {id: question.id, subject: question.subject.name}));
                         setSubjectId(question.subject.id);
                     }}
-                    onCountChange={(id, delta) => setSubjects(previous => previous.map(subject =>
-                        subject.id === id ? {...subject, questionCount: Math.max(0, subject.questionCount + delta)} : subject))} />}
+                    onCountChange={(id, delta, archived) => setSubjects(previous => previous.map(subject => {
+                        if (subject.id !== id) return subject;
+                        return archived
+                            ? {...subject, archivedQuestionCount: Math.max(0, (subject.archivedQuestionCount ?? 0) + delta)}
+                            : {...subject, questionCount: Math.max(0, subject.questionCount + delta)};
+                    }))} />}
             </>}
     </div>;
 };

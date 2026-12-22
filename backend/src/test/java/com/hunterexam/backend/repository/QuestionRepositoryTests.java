@@ -90,6 +90,14 @@ class QuestionRepositoryTests {
     }
 
     @Test
+    void countsActiveAndArchivedQuestionsSeparately() {
+        saveQuestion(hunting, null);
+
+        assertEquals(2, questions.countActiveBySubjectId(hunting.getId()));
+        assertEquals(1, questions.countBySubjectIdAndArchivedAtIsNotNull(hunting.getId()));
+    }
+
+    @Test
     void restoredQuestionIsPickedAgain() {
         archived.setArchivedAt(null);
         questions.saveAndFlush(archived);

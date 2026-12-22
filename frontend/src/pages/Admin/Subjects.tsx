@@ -122,6 +122,15 @@ export default function Subjects() {
         }
     }
 
+    // Every question in the subject, and how many of them are archived (if any).
+    function questionsCount(subject: Subject) {
+        const archived = subject.archivedQuestionCount ?? 0;
+        const total = subject.questionCount + archived;
+        return archived > 0
+            ? t("subjects.questionsCountArchived", {total, count: archived})
+            : t("subjects.questionsCount", {count: total});
+    }
+
     return <div className="question-bank">
         <PageTitle title={t("subjects.title")} subtitle={t("subjects.subtitle")} />
         {success && <p role="status">{success}</p>}
@@ -157,7 +166,7 @@ export default function Subjects() {
             <div className="question-bank-list">{subjects.map(subject => <article className="card" key={subject.id}>
                 <div className="admin-card-header">
                     <h2 className="card-title">{subject.name}</h2>
-                    <span className="admin-card-count">{t("subjects.questionsCount", {count: subject.questionCount})}</span>
+                    <span className="admin-card-count">{questionsCount(subject)}</span>
                 </div>
                 <p>{subject.description}</p>
                 {!subject.includedInMockExam && <p>{t("subjects.notInMockExam")}</p>}

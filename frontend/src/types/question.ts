@@ -9,6 +9,8 @@ export interface Question {
     imageUrl?: string | null;
     correctAnswer: string;
     explanation: string;
+    // True when an admin has taken the question out of use.
+    archived?: boolean;
     subject: {
         id: number;
         name: string;

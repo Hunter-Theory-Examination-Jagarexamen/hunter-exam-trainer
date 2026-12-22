@@ -102,6 +102,7 @@ public class SubjectService  {
     private SubjectResponse mapToResponse(Subject subject) {
         // Counted separately, since Subject doesn't hold a direct reference to its questions.
         long questionCount = questionRepository.countActiveBySubjectId(subject.getId());
+        long archivedQuestionCount = questionRepository.countBySubjectIdAndArchivedAtIsNotNull(subject.getId());
 
         // Return populated DTO
         return new SubjectResponse(
@@ -109,6 +110,7 @@ public class SubjectService  {
                 subject.getName(),
                 subject.getDescription(),
                 questionCount,
+                archivedQuestionCount,
                 subject.isIncludedInMockExam()
         );
     }

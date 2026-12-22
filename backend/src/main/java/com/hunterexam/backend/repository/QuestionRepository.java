@@ -40,6 +40,9 @@ public interface QuestionRepository extends JpaRepository<Question, Long> {
     @Query("SELECT COUNT(q) FROM Question q WHERE q.subject.id = :subjectId AND" + ACTIVE)
     long countActiveBySubjectId(@Param("subjectId") Long subjectId);
 
+    /** The number of archived questions in one subject, for the admin pages. */
+    long countBySubjectIdAndArchivedAtIsNotNull(Long subjectId);
+
     /** The subject's active questions ({@link #ACTIVE}), for subject practice. */
     @Query("""
             SELECT q FROM Question q
