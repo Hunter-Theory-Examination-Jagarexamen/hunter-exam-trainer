@@ -140,7 +140,7 @@ class PracticeAttemptServiceTests {
                 question(100L), question(101L), question(102L), question(103L), question(104L));
         when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
         when(subjectRepository.findById(5L)).thenReturn(Optional.of(subject));
-        when(questionRepository.findBySubjectId(5L)).thenReturn(subjectQuestions);
+        when(questionRepository.findActiveBySubjectId(5L)).thenReturn(subjectQuestions);
         // save() returns the attempt with an id, like the database would.
         when(attemptRepository.save(any(Attempt.class))).thenAnswer(call -> {
             Attempt saved = call.getArgument(0);
@@ -174,6 +174,24 @@ class PracticeAttemptServiceTests {
     }
 
     @Test
+    void start_takesTwentyAtMost_withoutDuplicates() {
+        List<Question> subjectQuestions = new ArrayList<>();
+        for (long id = 1; id <= 25; id++) {
+            subjectQuestions.add(question(id));
+        }
+        when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
+        when(subjectRepository.findById(5L)).thenReturn(Optional.of(subject));
+        when(questionRepository.findActiveBySubjectId(5L)).thenReturn(subjectQuestions);
+        when(attemptRepository.save(any(Attempt.class))).thenAnswer(call -> call.getArgument(0));
+
+        List<Long> ids = service.start(5L, EMAIL).getQuestions().stream()
+                .map(QuestionResponse::getId).toList();
+
+        assertEquals(20, ids.size());
+        assertEquals(20, new HashSet<>(ids).size());
+    }
+
+    @Test
     void start_closesEarlierRunningRound() {
         Attempt leftRound = runningAttempt(user);
         AttemptQuestion answered = new AttemptQuestion(leftRound, question(100L), 0);
@@ -181,7 +199,7 @@ class PracticeAttemptServiceTests {
 
         when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
         when(subjectRepository.findById(5L)).thenReturn(Optional.of(subject));
-        when(questionRepository.findBySubjectId(5L)).thenReturn(List.of(question(100L)));
+        when(questionRepository.findActiveBySubjectId(5L)).thenReturn(List.of(question(100L)));
         when(attemptRepository.findByUserAndFinishedAtIsNullAndTypeIn(eq(user), any()))
                 .thenReturn(List.of(leftRound));
         when(attemptQuestionRepository.findByAttemptIdOrderByPosition(ATTEMPT_ID)).thenReturn(List.of(answered));
@@ -198,7 +216,7 @@ class PracticeAttemptServiceTests {
         // the practice types are asked for, so an open exam stays open.
         when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
         when(subjectRepository.findById(5L)).thenReturn(Optional.of(subject));
-        when(questionRepository.findBySubjectId(5L)).thenReturn(List.of(question(100L)));
+        when(questionRepository.findActiveBySubjectId(5L)).thenReturn(List.of(question(100L)));
         when(attemptRepository.save(any(Attempt.class))).thenAnswer(call -> call.getArgument(0));
 
         service.start(5L, EMAIL);
@@ -223,7 +241,7 @@ class PracticeAttemptServiceTests {
     void start_throwsConflict_whenSubjectHasNoQuestions() {
         when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
         when(subjectRepository.findById(5L)).thenReturn(Optional.of(subject));
-        when(questionRepository.findBySubjectId(5L)).thenReturn(List.of());
+        when(questionRepository.findActiveBySubjectId(5L)).thenReturn(List.of());
 
         assertThrows(ConflictException.class, () -> service.start(5L, EMAIL));
         verify(attemptRepository, never()).save(any());
@@ -312,7 +330,7 @@ class PracticeAttemptServiceTests {
     // round that gets an id when saved (like the database would give it).
     private void givenRandomBank(List<Question> bank) {
         when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
-        when(questionRepository.findAllWithSubject()).thenReturn(bank);
+        when(questionRepository.findActiveWithSubject()).thenReturn(bank);
         when(attemptRepository.save(any(Attempt.class))).thenAnswer(call -> {
             Attempt saved = call.getArgument(0);
             saved.setId(ATTEMPT_ID);
@@ -405,7 +423,7 @@ class PracticeAttemptServiceTests {
     @Test
     void startRandom_throwsConflict_whenQuestionBankIsEmpty() {
         when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
-        when(questionRepository.findAllWithSubject()).thenReturn(List.of());
+        when(questionRepository.findActiveWithSubject()).thenReturn(List.of());
 
         assertThrows(ConflictException.class, () -> service.startRandom(EMAIL));
 
@@ -422,7 +440,7 @@ class PracticeAttemptServiceTests {
         answered.recordAnswer("B", true, LocalDateTime.now());
 
         when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
-        when(questionRepository.findAllWithSubject()).thenReturn(List.of(question(101L)));
+        when(questionRepository.findActiveWithSubject()).thenReturn(List.of(question(101L)));
         when(attemptRepository.findByUserAndFinishedAtIsNullAndTypeIn(eq(user), any()))
                 .thenReturn(List.of(leftRound));
         when(attemptQuestionRepository.findByAttemptIdOrderByPosition(ATTEMPT_ID))

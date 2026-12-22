@@ -20,17 +20,15 @@ public interface QuestionRepository extends JpaRepository<Question, Long> {
      */
     String ACTIVE = " q.archivedAt IS NULL ";
 
+    /**
+     * The same rule as {@link #ACTIVE}, for queries over answers, where
+     * {@code q} is the answer and not the question.
+     */
+    String ANSWERED_QUESTION_ACTIVE = " q.question.archivedAt IS NULL ";
+
     List<Question> findBySubjectId(Long subjectId);
 
     long countBySubjectId(Long subjectId);
-
-    /**
-     * Every question with its subject loaded in the same query, for random
-     * practice, which groups the whole bank by subject. Without the
-     * {@code JOIN FETCH} each question would load its subject separately.
-     */
-    @Query("SELECT q FROM Question q JOIN FETCH q.subject")
-    List<Question> findAllWithSubject();
 
     /** The subject's active questions ({@link #ACTIVE}), for subject practice. */
     @Query("""
