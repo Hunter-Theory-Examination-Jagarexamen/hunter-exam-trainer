@@ -11,12 +11,15 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.LocalDateTime;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -64,7 +67,24 @@ class QuestionServiceTests {
         var service = new QuestionService(questions, subjects);
         assertThrows(NotFoundException.class, () -> service.update(7L, request("One")));
         assertThrows(NotFoundException.class, () -> service.delete(7L));
+        assertThrows(NotFoundException.class, () -> service.setArchived(7L, true));
         verify(questions, never()).delete(any());
+    }
+
+    @Test
+    void archivesAndRestoresAndKeepsTheFirstArchiveDate() {
+        var service = new QuestionService(questions, subjects);
+        var question = new Question();
+        when(questions.findById(7L)).thenReturn(Optional.of(question));
+        when(questions.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+        assertTrue(service.setArchived(7L, true).isArchived());
+
+        var firstDate = LocalDateTime.of(2026, 12, 1, 10, 0);
+        question.setArchivedAt(firstDate);
+        assertEquals(firstDate, service.setArchived(7L, true).getArchivedAt());
+
+        assertFalse(service.setArchived(7L, false).isArchived());
     }
 
     @Test

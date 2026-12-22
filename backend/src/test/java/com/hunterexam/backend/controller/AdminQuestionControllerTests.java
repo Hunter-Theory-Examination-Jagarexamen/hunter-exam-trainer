@@ -9,6 +9,8 @@ import org.springframework.http.MediaType;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
+import java.time.LocalDateTime;
+
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.eq;
 import static org.mockito.Mockito.verify;
@@ -17,6 +19,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -36,7 +39,8 @@ class AdminQuestionControllerTests extends ControllerTestBase {
     void anonymousAndRegularUsersCannotManageQuestions() throws Exception {
         for (var request : java.util.List.of(get("/api/admin/questions?subjectId=1"),
                 post("/api/admin/questions"),
-                put("/api/admin/questions/1"), delete("/api/admin/questions/1"))) {
+                put("/api/admin/questions/1"), patch("/api/admin/questions/1/archived"),
+                delete("/api/admin/questions/1"))) {
             mvc.perform(request.contentType(MediaType.APPLICATION_JSON).content(BODY))
                     .andExpect(status().isUnauthorized());
             mvc.perform(request.with(jwt().authorities(new SimpleGrantedAuthority("ROLE_USER"))))
@@ -62,6 +66,28 @@ class AdminQuestionControllerTests extends ControllerTestBase {
         mvc.perform(delete("/api/admin/questions/7").with(admin))
                 .andExpect(status().isNoContent());
         verify(service).delete(7L);
+    }
+
+    @Test
+    void adminCanArchiveAndTheAnswerSaysSo() throws Exception {
+        Question question = new Question();
+        question.setId(7L);
+        question.setArchivedAt(LocalDateTime.of(2026, 12, 1, 10, 0));
+        when(service.setArchived(7L, true)).thenReturn(question);
+        mvc.perform(patch("/api/admin/questions/7/archived")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN")))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"archived\":true}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.archived").value(true));
+    }
+
+    @Test
+    void archivingWithoutAValueIsRejected() throws Exception {
+        mvc.perform(patch("/api/admin/questions/7/archived")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN")))
+                        .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(service);
     }
 
     @Test

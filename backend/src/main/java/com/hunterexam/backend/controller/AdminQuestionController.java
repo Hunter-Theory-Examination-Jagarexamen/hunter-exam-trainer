@@ -1,5 +1,6 @@
 package com.hunterexam.backend.controller;
 
+import com.hunterexam.backend.dto.QuestionArchivedRequest;
 import com.hunterexam.backend.dto.QuestionRequest;
 import com.hunterexam.backend.entity.Question;
 import com.hunterexam.backend.service.QuestionService;
@@ -7,6 +8,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -57,6 +59,12 @@ public class AdminQuestionController {
     @PutMapping("/{id}")
     public Question update(@PathVariable Long id, @Valid @RequestBody QuestionRequest request) {
         return questionService.update(id, request);
+    }
+
+    /** Archives a question, or restores it, and returns it. Unknown id gives 404. */
+    @PatchMapping("/{id}/archived")
+    public Question setArchived(@PathVariable Long id, @Valid @RequestBody QuestionArchivedRequest request) {
+        return questionService.setArchived(id, request.archived());
     }
 
     @DeleteMapping("/{id}")

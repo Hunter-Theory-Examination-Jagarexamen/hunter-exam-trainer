@@ -8,6 +8,7 @@ import com.hunterexam.backend.repository.SubjectRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -38,6 +39,23 @@ public class QuestionService {
     public Question update(Long id, QuestionRequest request) {
         Question question = findQuestion(id);
         applyRequest(question, request);
+        return questionRepository.save(question);
+    }
+
+    /**
+     * Archives a question (takes it out of use) or restores it.
+     * <p>
+     * Archiving an archived question changes nothing, so it keeps the date it
+     * was first archived.
+     *
+     * @throws NotFoundException if no question has this id
+     */
+    @Transactional
+    public Question setArchived(Long id, boolean archived) {
+        Question question = findQuestion(id);
+        if (question.isArchived() != archived) {
+            question.setArchivedAt(archived ? LocalDateTime.now() : null);
+        }
         return questionRepository.save(question);
     }
 
