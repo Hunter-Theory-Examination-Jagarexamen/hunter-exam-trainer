@@ -86,6 +86,24 @@ const QuestionBank = () => {
         if (editor === null) topButton.current?.focus();
     }, [editor, deletedId]);
 
+    // "Previous" and "Next" are below the list, so a new page starts from its top:
+    // scrolled there, and with the focus there for keyboard users. Not until the
+    // new questions have arrived, and not when a search or filter changes the page.
+    const list = useRef<HTMLDivElement>(null);
+    const toListTop = useRef(false);
+
+    function goToPage(newPage: number) {
+        toListTop.current = true;
+        setPage(newPage);
+    }
+
+    useEffect(() => {
+        if (!toListTop.current) return;
+        toListTop.current = false;
+        list.current?.focus({preventScroll: true});
+        list.current?.scrollIntoView?.({block: "start"});
+    }, [result.data, result.error]);
+
     // After every change: the list, and the subjects, which hold the question counts.
     function reload() {
         result.reload();
@@ -202,16 +220,16 @@ const QuestionBank = () => {
             {renderForms(allSubjects)}
             {result.error ? <p role="alert">{result.error}</p> : <>
                 {empty && <p>{empty}</p>}
-                <div className="question-bank-list" aria-busy={result.isLoading}>
+                <div ref={list} tabIndex={-1} className="question-bank-list" aria-busy={result.isLoading}>
                     {found.questions.map(renderCard)}
                 </div>
                 {/* found.page, not page: the backend answers with the last page when a later one is gone. */}
                 {found.totalPages > 1 && <nav className="question-bank-pagination" aria-label={t("questionBank.pagesAria")}>
                     <button type="button" className="btn btn-secondary" disabled={found.page === 0}
-                        onClick={() => setPage(found.page - 1)}>{t("questionBank.previous")}</button>
+                        onClick={() => goToPage(found.page - 1)}>{t("questionBank.previous")}</button>
                     <span>{t("questionBank.page", {current: found.page + 1, total: found.totalPages})}</span>
                     <button type="button" className="btn btn-primary" disabled={found.page + 1 >= found.totalPages}
-                        onClick={() => setPage(found.page + 1)}>{t("questionBank.next")}</button>
+                        onClick={() => goToPage(found.page + 1)}>{t("questionBank.next")}</button>
                 </nav>}
             </>}
         </>;

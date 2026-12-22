@@ -48,6 +48,20 @@ describe("Admin question bank", () => {
         expect(searches()).toEqual(["/api/admin/questions", "/api/admin/questions?page=1"]);
     });
 
+    it("starts at the top of the list on a new page, but not after a search", async () => {
+        const scrollIntoView = vi.fn();
+        Element.prototype.scrollIntoView = scrollIntoView; // jsdom has no scrolling
+        show();
+        await userEvent.click(await screen.findByRole("button", {name: "Nästa"}));
+        await screen.findByText("Sida 2 av 6");
+        await waitFor(() => expect(scrollIntoView).toHaveBeenCalledTimes(1));
+
+        await userEvent.type(screen.getByRole("searchbox"), "102");
+        await waitFor(() => expect(screen.getAllByRole("article")).toHaveLength(1));
+        expect(scrollIntoView).toHaveBeenCalledTimes(1);
+        expect(screen.getByRole("searchbox")).toHaveFocus();
+    });
+
     it("searches in every subject from page one, once the typing has stopped", async () => {
         show();
         await userEvent.click(await screen.findByRole("button", {name: "Nästa"}));

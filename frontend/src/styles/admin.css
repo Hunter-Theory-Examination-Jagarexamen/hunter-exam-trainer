@@ -30,6 +30,14 @@
 .question-bank-list {
     display: grid;
     gap: 1rem;
+    /* Scrolled to just below the pinned admin tabs (at least 52 px tall,
+       see .admin-tab) and, on a phone, the header above them. */
+    scroll-margin-top: calc(var(--sticky-top) + 52px + 1rem);
+}
+
+/* Gets the focus when a new page is shown, but isn't something to click */
+.question-bank-list:focus {
+    outline: none;
 }
 
 /* Cards in the admin lists: content from the top with even spacing,
