@@ -2,6 +2,7 @@ package com.hunterexam.backend.repository;
 
 import com.hunterexam.backend.entity.Question;
 import com.hunterexam.backend.entity.Subject;
+import com.hunterexam.backend.repository.projection.QuestionCounts;
 import com.hunterexam.backend.repository.projection.QuestionSubject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -131,6 +132,22 @@ class QuestionRepositoryTests {
                 ids(questions.search(hunting.getId(), "%räv%", true, firstPage)));
         assertEquals(List.of(stillActive.getId()),
                 ids(questions.search(hunting.getId(), "%räv%", false, firstPage)));
+    }
+
+    @Test
+    void searchCountsFollowTheSubjectAndTheText() {
+        Question fox = saveQuestion(saveSubject("Wildlife-test", true), LocalDateTime.now());
+        fox.setQuestionText("Räv");
+        questions.flush();
+
+        // Everything: the two questions from setUp and the fox.
+        QuestionCounts all = questions.countSearch(null, "%");
+        assertEquals(new QuestionCounts(3, 2), all);
+        assertEquals(1, all.active());
+
+        assertEquals(new QuestionCounts(2, 1), questions.countSearch(hunting.getId(), "%"));
+        assertEquals(new QuestionCounts(1, 1), questions.countSearch(null, "%räv%"));
+        assertEquals(new QuestionCounts(0, 0), questions.countSearch(hunting.getId(), "%räv%"));
     }
 
     @Test

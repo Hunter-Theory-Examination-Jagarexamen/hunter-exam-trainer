@@ -1,6 +1,7 @@
 package com.hunterexam.backend.repository;
 
 import com.hunterexam.backend.entity.Question;
+import com.hunterexam.backend.repository.projection.QuestionCounts;
 import com.hunterexam.backend.repository.projection.QuestionSubject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -32,6 +33,25 @@ public interface QuestionRepository extends JpaRepository<Question, Long> {
     String ANSWERED_QUESTION_ACTIVE = " q.question.archivedAt IS NULL ";
 
     /**
+     * Which questions the admin's search finds, as a JPQL condition, before the
+     * active/archived filter. The list and its counts both use it, so they
+     * can't drift apart.
+     * <p>
+     * The query must name the question {@code q} and have the parameters
+     * {@code subjectId} and {@code pattern}, see {@link #search}.
+     */
+    String MATCHES_SEARCH = """
+            (:subjectId IS NULL OR q.subject.id = :subjectId)
+              AND (CAST(q.id AS string) LIKE :pattern ESCAPE '!'
+                OR LOWER(q.questionText) LIKE :pattern ESCAPE '!'
+                OR LOWER(q.optionA) LIKE :pattern ESCAPE '!'
+                OR LOWER(q.optionB) LIKE :pattern ESCAPE '!'
+                OR LOWER(q.optionC) LIKE :pattern ESCAPE '!'
+                OR LOWER(q.optionD) LIKE :pattern ESCAPE '!'
+                OR LOWER(q.explanation) LIKE :pattern ESCAPE '!')
+            """;
+
+    /**
      * Every question in the subject, archived ones included, for the admin
      * pages. Newest first, so a question just added is easy to find again.
      */
@@ -52,14 +72,8 @@ public interface QuestionRepository extends JpaRepository<Question, Long> {
     @Query("""
             SELECT q FROM Question q
             JOIN FETCH q.subject
-            WHERE (:subjectId IS NULL OR q.subject.id = :subjectId)
-              AND (CAST(q.id AS string) LIKE :pattern ESCAPE '!'
-                OR LOWER(q.questionText) LIKE :pattern ESCAPE '!'
-                OR LOWER(q.optionA) LIKE :pattern ESCAPE '!'
-                OR LOWER(q.optionB) LIKE :pattern ESCAPE '!'
-                OR LOWER(q.optionC) LIKE :pattern ESCAPE '!'
-                OR LOWER(q.optionD) LIKE :pattern ESCAPE '!'
-                OR LOWER(q.explanation) LIKE :pattern ESCAPE '!')
+            WHERE
+            """ + MATCHES_SEARCH + """
               AND (:archived IS NULL
                 OR (:archived = TRUE AND q.archivedAt IS NOT NULL)
                 OR (:archived = FALSE AND""" + ACTIVE + """
@@ -72,6 +86,18 @@ public interface QuestionRepository extends JpaRepository<Question, Long> {
             @Param("archived") Boolean archived,
             Pageable pageable
     );
+
+    /**
+     * How many questions {@link #search} finds with this subject and pattern,
+     * on all pages together: in total, and how many of them are archived.
+     */
+    @Query("""
+            SELECT new com.hunterexam.backend.repository.projection.QuestionCounts(
+                COUNT(q), COUNT(q.archivedAt))
+            FROM Question q
+            WHERE
+            """ + MATCHES_SEARCH)
+    QuestionCounts countSearch(@Param("subjectId") Long subjectId, @Param("pattern") String pattern);
 
     /** The number of active questions ({@link #ACTIVE}) in the whole bank. */
     @Query("SELECT COUNT(q) FROM Question q WHERE" + ACTIVE)
