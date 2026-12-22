@@ -229,6 +229,7 @@
 
     .question-filter .btn {
         flex: 1 1 auto;
+        max-width: calc(50% - 0.1875rem);   /* half the row (minus half the gap): one on its own row isn't wider */
         padding-inline: 0.25rem;
         letter-spacing: 0;
     }
