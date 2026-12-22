@@ -1,0 +1,87 @@
+package com.hunterexam.backend.repository;
+
+import com.hunterexam.backend.entity.Question;
+import com.hunterexam.backend.entity.Subject;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.test.context.ActiveProfiles;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+/**
+ * Tests the queries that pick questions for participants against a real (H2)
+ * database: archived questions are left out of all of them.
+ */
+@DataJpaTest(showSql = false)
+@ActiveProfiles("test")
+class QuestionRepositoryTests {
+
+    @Autowired QuestionRepository questions;
+    @Autowired SubjectRepository subjects;
+
+    private Subject hunting;
+    private Question active;
+    private Question archived;
+
+    @BeforeEach
+    void setUp() {
+        hunting = saveSubject("Hunting-test", true);
+        active = saveQuestion(hunting, null);
+        archived = saveQuestion(hunting, LocalDateTime.now());
+    }
+
+    private Subject saveSubject(String name, boolean includedInMockExam) {
+        Subject subject = new Subject();
+        subject.setName(name);
+        subject.setDescription(name);
+        subject.setIncludedInMockExam(includedInMockExam);
+        return subjects.saveAndFlush(subject);
+    }
+
+    private Question saveQuestion(Subject subject, LocalDateTime archivedAt) {
+        Question question = new Question();
+        question.setQuestionText("Question");
+        question.setOptionA("A");
+        question.setOptionB("B");
+        question.setOptionC("C");
+        question.setOptionD("D");
+        question.setCorrectAnswer("A");
+        question.setSubject(subject);
+        question.setArchivedAt(archivedAt);
+        return questions.saveAndFlush(question);
+    }
+
+    private static List<Long> ids(List<Question> found) {
+        return found.stream().map(Question::getId).toList();
+    }
+
+    @Test
+    void subjectPracticeQueryLeavesOutArchivedQuestions() {
+        assertEquals(List.of(active.getId()), ids(questions.findActiveBySubjectId(hunting.getId())));
+    }
+
+    @Test
+    void randomPracticeQueryLeavesOutArchivedQuestions() {
+        assertEquals(List.of(active.getId()), ids(questions.findActiveWithSubject()));
+    }
+
+    @Test
+    void mockExamQueryLeavesOutArchivedQuestionsAndExcludedSubjects() {
+        saveQuestion(saveSubject("Introduction-test", false), null);
+
+        assertEquals(List.of(active.getId()), questions.findMockExamQuestionIds());
+    }
+
+    @Test
+    void restoredQuestionIsPickedAgain() {
+        archived.setArchivedAt(null);
+        questions.saveAndFlush(archived);
+
+        assertEquals(2, questions.findActiveBySubjectId(hunting.getId()).size());
+    }
+}
