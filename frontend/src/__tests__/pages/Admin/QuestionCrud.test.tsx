@@ -194,11 +194,11 @@ describe("Admin question CRUD", () => {
         expect(screen.getByRole("heading", {name: "Ta bort fråga #1?"})).toBeInTheDocument();
         expect(screen.getByText("Original question?")).toBeInTheDocument();
         expect(mutations()).toHaveLength(0);
-        await userEvent.click(screen.getByRole("button", {name: "Avbryt borttagning"}));
-        expect(screen.queryByRole("button", {name: "Bekräfta borttagning"})).not.toBeInTheDocument();
+        await userEvent.click(screen.getByRole("button", {name: "Avbryt"}));
+        expect(screen.queryByRole("button", {name: "Ta bort fråga"})).not.toBeInTheDocument();
         expect(mutations()).toHaveLength(0);
         await userEvent.click(screen.getByRole("button", {name: "Ta bort fråga 1"}));
-        await userEvent.click(screen.getByRole("button", {name: "Bekräfta borttagning"}));
+        await userEvent.click(screen.getByRole("button", {name: "Ta bort fråga"}));
         expect(apiClient).toHaveBeenCalledWith("/api/admin/questions/1", {method: "DELETE"});
         expect(await screen.findByText("Fråga #1 har tagits bort.")).toBeInTheDocument();
         expect(await screen.findByText("Det finns inga frågor ännu.")).toBeInTheDocument();
@@ -276,7 +276,7 @@ describe("Admin question CRUD", () => {
     it("points to archiving when a used question can't be deleted", async () => {
         await open("delete");
         vi.mocked(apiClient).mockRejectedValueOnce(Object.assign(new Error("{}"), {status: 409}));
-        await userEvent.click(screen.getByRole("button", {name: "Bekräfta borttagning"}));
+        await userEvent.click(screen.getByRole("button", {name: "Ta bort fråga"}));
         expect(await screen.findByRole("alert")).toHaveTextContent("Arkivera den i stället.");
         expect(screen.getByRole("heading", {name: "#1: Original question?"})).toBeInTheDocument();
     });
@@ -286,7 +286,7 @@ describe("Admin question CRUD", () => {
         if (mode === "create") await fillCreate();
         let reject!: (error: Error) => void;
         vi.mocked(apiClient).mockImplementationOnce(() => new Promise((_resolve, rejectRequest) => { reject = rejectRequest; }));
-        const button = screen.getByRole("button", {name: mode === "delete" ? "Bekräfta borttagning" : "Spara fråga"});
+        const button = screen.getByRole("button", {name: mode === "delete" ? "Ta bort fråga" : "Spara fråga"});
         fireEvent.click(button);
         fireEvent.click(button);
         if (mode !== "delete") fireEvent.submit(screen.getByRole("form"));
