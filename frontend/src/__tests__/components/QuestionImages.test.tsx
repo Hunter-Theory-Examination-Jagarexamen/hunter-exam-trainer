@@ -97,9 +97,13 @@ describe("Question images", () => {
 
 
     it("shows the image above the question heading in the admin question bank", async () => {
-        vi.mocked(apiClient)
-            .mockResolvedValueOnce([{id: 1, name: "Wildlife", description: "", questionCount: 1, includedInMockExam: true}])
-            .mockResolvedValueOnce([question]);
+        vi.mocked(apiClient).mockImplementation(async (endpoint: string) => {
+            if (endpoint === "/api/subjects") {
+                return [{id: 1, name: "Wildlife", description: "", questionCount: 1, includedInMockExam: true}];
+            }
+            if (endpoint === "/api/admin/questions?subjectId=1") return [question];
+            throw new Error(`Unexpected request ${endpoint}`);
+        });
         render(<RouterProvider router={createMemoryRouter(
             [{path: "/admin/questions", element: <QuestionBank />}], {initialEntries: ["/admin/questions"]})} />);
         const heading = await screen.findByRole("heading", {name: /Which animal\?/});

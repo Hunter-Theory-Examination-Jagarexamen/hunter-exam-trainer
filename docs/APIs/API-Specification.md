@@ -78,11 +78,13 @@ endpoints are added to this table, not duplicated elsewhere.
 | GET    | /api/admin/learners           | List all users (admins first, then students) | Required (ADMIN) |
 | GET    | /api/admin/learners/{userId}  | Get one user's progress (`404` if the id doesn't exist) | Required (ADMIN) |
 | GET    | /api/admin/stats              | Get question, subject and learner counts, and unhandled feedback | Required (ADMIN) |
-| GET    | /api/admin/questions?subjectId={id} | Get a subject's questions, including the correct answer (admin Question Bank) | Required (ADMIN) |
+| GET    | /api/admin/questions?subjectId={id} | Get a subject's questions, archived ones included, newest first, with the correct answer (admin Question Bank) | Required (ADMIN) |
+| GET    | /api/admin/questions/mock-exam-supply | Get how many questions a mock exam can pick from, and how many it needs | Required (ADMIN) |
 | GET    | /api/admin/questions/{id}     | Get one question, including the correct answer (`404` if unknown) | Required (ADMIN) |
 | POST   | /api/admin/questions          | Create a question (201, with `Location` header) | Required (ADMIN) |
 | PUT    | /api/admin/questions/{id}     | Replace a question (200)                        | Required (ADMIN) |
-| DELETE | /api/admin/questions/{id}     | Delete a question (204)                         | Required (ADMIN) |
+| PATCH  | /api/admin/questions/{id}/archived | Archive or restore a question (200)        | Required (ADMIN) |
+| DELETE | /api/admin/questions/{id}     | Delete a question never used in a round (204)   | Required (ADMIN) |
 | POST   | /api/feedback                 | Send feedback or report a question (201)        | Required         |
 | GET    | /api/admin/feedback?type=&handled= | List feedback, newest first (filters optional) | Required (ADMIN) |
 | PATCH  | /api/admin/feedback/{id}/handled | Mark feedback as handled or unhandled         | Required (ADMIN) |
@@ -143,6 +145,33 @@ clearing the explanation or image URL when omitted. Students receive
 `403 Forbidden` on these admin routes, and requests without a token
 `401 Unauthorized`.
 
+### Archived questions
+
+A question is **active** until an admin archives it. An archived question is
+never picked for a new practice round or mock exam, and counts in neither
+`mastered` nor `total` in the statistics. Rounds already started can be
+finished, and earlier results don't change. Restoring the question brings it,
+and the students' earlier answers to it, back.
+
+`PATCH /api/admin/questions/{id}/archived` accepts `{ "archived": true }` (or
+`false` to restore) and returns the question; without a value it answers `400`,
+for an unknown id `404`. The admin question responses carry `archived` and
+`archivedAt` (`null` while active). Creating or editing a question doesn't
+change them.
+
+`DELETE /api/admin/questions/{id}` only works for a question that has never been
+part of a practice round or mock exam, answered or not. Otherwise it answers
+`409`, and the question can be archived instead.
+
+`GET /api/admin/questions/mock-exam-supply` answers with the number of questions
+a mock exam can pick from now (active, and in a subject that is part of the mock
+exam) and the number it needs. No mock exam can start while `available` is lower
+than `required`:
+
+```json
+{ "available": 93, "required": 70 }
+```
+
 ## Subject management: request and response
 
 `POST /api/admin/subjects` and `PUT /api/admin/subjects/{id}` accept:
@@ -155,8 +184,9 @@ clearing the explanation or image URL when omitted. Students receive
 as `""`). Both are limited to 255 characters. `includedInMockExam` says whether
 the subject's questions can be picked for a mock exam; left out, it is `true`.
 `PUT` replaces all three fields. The subject responses (also from
-`GET /api/subjects`) carry `id`, `name`, `description`, `questionCount` and
-`includedInMockExam`. `POST` answers `201`,
+`GET /api/subjects`) carry `id`, `name`, `description`, `questionCount` (active
+questions), `archivedQuestionCount` and `includedInMockExam`.
+`GET /api/subjects` lists the subjects oldest first. `POST` answers `201`,
 `PUT` answers `200`, `DELETE /api/admin/subjects/{id}` answers `204`. A duplicate
 name or a subject still in use returns `409`, an unknown id `404`.
 
@@ -179,9 +209,9 @@ these were saved use the earlier fixed rules (70 questions, 60 correct,
 ### `POST /api/exam/start`
 
 No request body. Creates a mock exam for the logged-in user with the configured
-number of random questions, stored in the order shown, and returns them without
-the correct answers, together with the time limit in minutes. `409 Conflict` if
-there are fewer questions than that.
+number of random active questions, stored in the order shown, and returns them
+without the correct answers, together with the time limit in minutes.
+`409 Conflict` if there are fewer questions than that.
 
 Any mock exam of the same student that is still running (tab closed, abandoned
 through the menu, ...) is closed **without scoring it** first, so at most one
@@ -366,11 +396,12 @@ The statistics are calculated from the stored answers (`attempts`,
   scored mock exam's score they count as not correct).
 - **Per subject** (`/api/statistics/subjects`, `subjectPerformances` in
   `/api/admin/learners/{userId}`): `mastered` counts each question whose
-  latest counted answer is correct; `total` is every question currently in
+  latest counted answer is correct; `total` is every active question currently in
   that subject, including unanswered questions; `answered` is the number of
   questions in the subject answered at least once (a question answered three
   times counts once); `percentage` is mastered ÷ total, rounded (0 when the
-  subject has no questions). Subjects with no answers are included with zero
+  subject has no active questions). Archived questions are left out of all
+  three counts. Subjects with no answers are included with zero
   mastered. Student and admin values use the same calculation.
 
   ```json
@@ -381,8 +412,8 @@ The statistics are calculated from the stored answers (`attempts`,
   (default 4, values outside are clamped). Up to 4 weeks there is one point
   per calendar day; above that one point per week, dated the week's last day
   (the current week: today). Oldest first. `date` is the day, `mastered` is
-  the number mastered at that day's end, `total` is the current question bank
-  size, `percentage` is mastered ÷ total, rounded, and `practised` is `true`
+  the number mastered at that day's end, `total` is the current number of active
+  questions, `percentage` is mastered ÷ total, rounded, and `practised` is `true`
   when the student gave a counted answer that day (for a weekly point: that
   week). Days without answers keep the previous state. The denominator is
   current because the schema does not record historical bank sizes. A student
@@ -419,8 +450,9 @@ the client never gets the correct answers in advance and never sends its own sco
 { "subjectId": 2 }
 ```
 
-Starts a round with all questions of the subject, in random order. The order is
-shuffled once at start and stays the same for the whole round. Response (no `correctAnswer` or `explanation`):
+Starts a round with up to **20** of the subject's active questions, picked at
+random and in random order; a subject with fewer gives a shorter round. The order
+stays the same for the whole round. Response (no `correctAnswer` or `explanation`):
 
 ```json
 {
@@ -432,13 +464,13 @@ shuffled once at start and stays the same for the whole round. Response (no `cor
 }
 ```
 
-- `400` if `subjectId` is missing, `404` if the subject doesn't exist, `409` if it has no questions.
+- `400` if `subjectId` is missing, `404` if the subject doesn't exist, `409` if it has no active questions.
 - Starting a round (either start endpoint) closes the student's earlier unfinished practice round (one open practice round per student).
 
 ### `POST /api/practice/attempts/random`
 
 No request body. Starts a random practice round: the server picks up to
-**20 questions** at random from the whole question bank, across all subjects.
+**20 active questions** at random from the whole question bank, across all subjects.
 The questions are spread over as many subjects as the round size allows (a
 subject with many questions can't fill the round alone), each question appears
 at most once, and the order is random. When the round has room for a second
@@ -457,7 +489,7 @@ Response has the same shape as `/api/practice/attempts`, but `subjectName` is
 }
 ```
 
-- `409 Conflict` if the question bank is empty.
+- `409 Conflict` if the question bank has no active questions.
 - The round is answered and finished exactly like a subject round: `/answers`
   saves and checks each answer (attributed to that question's subject in the
   statistics), `/finish` returns the totals.
@@ -467,7 +499,8 @@ Response has the same shape as `/api/practice/attempts`, but `subjectName` is
 No request body. Starts a round with the student's **weak questions**: the
 questions whose latest counted answer is wrong (the opposite of mastered on
 the Statistics page, with the same rule for which answers count). Questions
-the student has never answered are not weak. The server picks up to **20**
+the student has never answered are not weak, and archived questions are left out.
+The server picks up to **20**
 of them at random, from all subjects, so a subject with many weak questions
 gets more of the round.
 

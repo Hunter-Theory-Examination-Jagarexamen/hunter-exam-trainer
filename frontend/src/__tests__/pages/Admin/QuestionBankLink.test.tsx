@@ -49,6 +49,21 @@ describe("Question Bank opened from a link", () => {
         expect(screen.queryByLabelText("Frågetext (obligatoriskt)")).not.toBeInTheDocument();
     });
 
+    it("shows a linked question that is archived, marked as archived", async () => {
+        const archived = {...linked, archived: true};
+        vi.mocked(apiClient).mockImplementation(async (endpoint: string) => {
+            if (endpoint === "/api/subjects") return subjects;
+            if (endpoint === "/api/admin/questions/40") return archived;
+            return questions.map(question => question.id === 40 ? archived : question);
+        });
+        renderAt("/admin/questions?question=40");
+
+        const card = (await screen.findByRole("heading", {name: "#40: Fråga nummer 40?"}, {timeout: 5000}))
+            .closest("article")!;
+        expect(card).toHaveClass("question-bank-linked");
+        expect(card).toHaveTextContent("Arkiverad.");
+    });
+
     it("says so when the linked question no longer exists, and shows the first subject", async () => {
         renderAt("/admin/questions?question=99");
 

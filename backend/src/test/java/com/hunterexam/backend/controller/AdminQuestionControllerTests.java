@@ -1,13 +1,17 @@
 package com.hunterexam.backend.controller;
 
+import com.hunterexam.backend.dto.MockExamSupplyResponse;
 import com.hunterexam.backend.exception.NotFoundException;
 import com.hunterexam.backend.entity.Question;
+import com.hunterexam.backend.service.ExamService;
 import com.hunterexam.backend.service.QuestionService;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+
+import java.time.LocalDateTime;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.eq;
@@ -17,6 +21,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -26,6 +31,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(controllers = AdminQuestionController.class)
 class AdminQuestionControllerTests extends ControllerTestBase {
     @MockitoBean QuestionService service;
+    @MockitoBean ExamService examService;
 
     private static final String BODY = """
         {"questionText":"Which option?","optionA":"One","optionB":"Two",
@@ -35,8 +41,10 @@ class AdminQuestionControllerTests extends ControllerTestBase {
     @Test
     void anonymousAndRegularUsersCannotManageQuestions() throws Exception {
         for (var request : java.util.List.of(get("/api/admin/questions?subjectId=1"),
+                get("/api/admin/questions/mock-exam-supply"),
                 post("/api/admin/questions"),
-                put("/api/admin/questions/1"), delete("/api/admin/questions/1"))) {
+                put("/api/admin/questions/1"), patch("/api/admin/questions/1/archived"),
+                delete("/api/admin/questions/1"))) {
             mvc.perform(request.contentType(MediaType.APPLICATION_JSON).content(BODY))
                     .andExpect(status().isUnauthorized());
             mvc.perform(request.with(jwt().authorities(new SimpleGrantedAuthority("ROLE_USER"))))
@@ -65,6 +73,28 @@ class AdminQuestionControllerTests extends ControllerTestBase {
     }
 
     @Test
+    void adminCanArchiveAndTheAnswerSaysSo() throws Exception {
+        Question question = new Question();
+        question.setId(7L);
+        question.setArchivedAt(LocalDateTime.of(2026, 12, 1, 10, 0));
+        when(service.setArchived(7L, true)).thenReturn(question);
+        mvc.perform(patch("/api/admin/questions/7/archived")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN")))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"archived\":true}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.archived").value(true));
+    }
+
+    @Test
+    void archivingWithoutAValueIsRejected() throws Exception {
+        mvc.perform(patch("/api/admin/questions/7/archived")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN")))
+                        .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(service);
+    }
+
+    @Test
     void adminGetsQuestionsWithCorrectAnswer() throws Exception {
         Question question = new Question();
         question.setId(7L);
@@ -75,6 +105,16 @@ class AdminQuestionControllerTests extends ControllerTestBase {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].id").value(7))
                 .andExpect(jsonPath("$[0].correctAnswer").value("A"));
+    }
+
+    @Test
+    void adminGetsTheMockExamSupply() throws Exception {
+        when(examService.getQuestionSupply()).thenReturn(new MockExamSupplyResponse(69, 70));
+        mvc.perform(get("/api/admin/questions/mock-exam-supply")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.available").value(69))
+                .andExpect(jsonPath("$.required").value(70));
     }
 
     @Test

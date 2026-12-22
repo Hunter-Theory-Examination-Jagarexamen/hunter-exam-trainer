@@ -5,6 +5,7 @@ import QuestionImage from "../common/QuestionImage";
 import { getQuestion } from "../../services/adminQuestionService";
 import { errorStatus } from "../../services/apiErrors";
 import type { Question } from "../../types/question";
+import "../../styles/admin.css";
 
 // The reported question as it is now, shown inside a feedback item on the admin
 // page, so the admin can judge the report without leaving the feedback list.
@@ -44,6 +45,8 @@ const ReportedQuestion = ({ questionId }: { questionId: number }) => {
                     {status === "failed" && <p role="alert">{t("feedback.admin.questionLoadFailed")}</p>}
                     {question && (
                         <>
+                            {question.archived && <p className="question-archived-notice">
+                                <strong>{t("questionBank.archivedLabel")}</strong> {t("questionBank.archivedHelp")}</p>}
                             <QuestionImage imageUrl={question.imageUrl} questionText={question.questionText} />
                             <h3>#{question.id}: {question.questionText}</h3>
                             <ol type="A">

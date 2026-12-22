@@ -24,6 +24,9 @@ const Statistics = () => {
         useApiData<ProgressPoint[]>(
             `/api/statistics/progress?weeks=${weeksRange}`, t("statistics.errorProgress"), []);
 
+    // A subject without active questions has nothing to master.
+    const subjectsWithQuestions = subjectPerformance.filter(subject => subject.total > 0);
+
     return (
         <div className="statistics">
             <PageTitle title={t("statistics.title")} />
@@ -102,15 +105,15 @@ const Statistics = () => {
 
                 {!isLoadingProgress &&
                     !progressError &&
-                    subjectPerformance.length === 0 && (
+                    subjectsWithQuestions.length === 0 && (
                         <p>{t("statistics.noSubjectPerformance")}</p>
                     )}
 
                 {!isLoadingProgress &&
                     !progressError &&
-                    subjectPerformance.length > 0 && (
+                    subjectsWithQuestions.length > 0 && (
                         <div className="subject-performance-grid">
-                            {subjectPerformance.map((subject) => (
+                            {subjectsWithQuestions.map((subject) => (
                                 <ProgressBar
                                     key={subject.subjectId}
                                     subject={subject.subjectName}

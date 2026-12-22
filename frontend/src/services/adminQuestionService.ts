@@ -21,11 +21,24 @@ const endpoint = "/api/admin/questions";
 export const getQuestion = (id: number): Promise<Question> =>
     apiClient(`/api/admin/questions/${id}`);
 
+// A mock exam can't start while `available` is lower than `required`.
+export interface MockExamSupply {
+    available: number;
+    required: number;
+}
+
+export const getMockExamSupply = (): Promise<MockExamSupply> =>
+    apiClient(`${endpoint}/mock-exam-supply`);
+
 export const createQuestion = (request: QuestionRequest): Promise<Question> =>
     apiClient(endpoint, {method: "POST", body: JSON.stringify(request)});
 
 export const updateQuestion = (id: number, request: QuestionRequest): Promise<Question> =>
     apiClient(`${endpoint}/${id}`, {method: "PUT", body: JSON.stringify(request)});
+
+// Archives the question (true) or restores it (false).
+export const setQuestionArchived = (id: number, archived: boolean): Promise<Question> =>
+    apiClient(`${endpoint}/${id}/archived`, {method: "PATCH", body: JSON.stringify({archived})});
 
 export const deleteQuestion = async (id: number): Promise<void> => {
     await apiClient(`${endpoint}/${id}`, {method: "DELETE"});

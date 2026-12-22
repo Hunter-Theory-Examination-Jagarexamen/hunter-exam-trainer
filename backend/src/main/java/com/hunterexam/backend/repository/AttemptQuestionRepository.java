@@ -40,6 +40,9 @@ public interface AttemptQuestionRepository extends JpaRepository<AttemptQuestion
     // Spring builds the query from the method name: WHERE attempt.id = ? AND question.id = ?
     Optional<AttemptQuestion> findByAttemptIdAndQuestionId(Long attemptId, Long questionId);
 
+    // True if the question has been part of any round, answered or not.
+    boolean existsByQuestionId(Long questionId);
+
     // All questions of a round, in the order they were given.
     List<AttemptQuestion> findByAttemptIdOrderByPosition(Long attemptId);
 
@@ -65,7 +68,8 @@ public interface AttemptQuestionRepository extends JpaRepository<AttemptQuestion
 
     /**
      * Every counted answer of the student ({@link #COUNTED_ANSWER}), oldest
-     * first; each stored answer appears at most once.
+     * first; each stored answer appears at most once. Answers to archived
+     * questions are left out, and come back if the question is restored.
      * <p>
      * All of history is returned (not only a time slice), because the latest
      * answer per question is what decides mastery, and answers from before a
@@ -81,7 +85,7 @@ public interface AttemptQuestionRepository extends JpaRepository<AttemptQuestion
                 q.question.id, q.question.subject.id, q.answeredAt, q.correct)
             FROM AttemptQuestion q JOIN q.attempt a
             WHERE a.user = :user
-              AND """ + COUNTED_ANSWER + """
+              AND """ + COUNTED_ANSWER + "AND" + QuestionRepository.ANSWERED_QUESTION_ACTIVE + """
             ORDER BY q.answeredAt, q.id
             """)
     List<CountedAnswer> findCountedAnswers(@Param("user") User user);

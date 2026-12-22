@@ -316,7 +316,7 @@ class AdminServiceTests {
 
     @Test
     void statsCountQuestionsSubjectsAndEveryStudent() {
-        when(questionRepository.count()).thenReturn(42L);
+        when(questionRepository.countActive()).thenReturn(42L);
         when(subjectRepository.count()).thenReturn(5L);
         when(userRepository.countByRole(Role.STUDENT)).thenReturn(17L);
         when(feedbackRepository.countByHandledFalse()).thenReturn(3L);
@@ -333,7 +333,7 @@ class AdminServiceTests {
 
     @Test
     void statsAreZeroWhenTheRepositoriesAreEmpty() {
-        when(questionRepository.count()).thenReturn(0L);
+        when(questionRepository.countActive()).thenReturn(0L);
         when(subjectRepository.count()).thenReturn(0L);
         when(userRepository.countByRole(Role.STUDENT)).thenReturn(0L);
 

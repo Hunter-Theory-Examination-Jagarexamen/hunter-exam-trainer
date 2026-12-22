@@ -41,6 +41,7 @@ erDiagram
         varchar correct_answer "A, B, C or D"
         varchar explanation 
         varchar image_url "optional, max 1000 characters"
+        datetime archived_at "null while active"
         bigint subject_id FK
     }
 

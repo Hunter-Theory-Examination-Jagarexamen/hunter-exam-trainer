@@ -12,6 +12,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.LocalDateTime;
+
 /**
  * Represents a single multiple-choice exam question.
  * <p>
@@ -56,5 +58,13 @@ public class Question {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "subject_id", nullable = false)
     private Subject subject;
+
+    // When an admin took the question out of use; null while it is active.
+    // Archived questions are kept for earlier results, but never picked for new rounds.
+    private LocalDateTime archivedAt;
+
+    public boolean isArchived() {
+        return archivedAt != null;
+    }
 
 }

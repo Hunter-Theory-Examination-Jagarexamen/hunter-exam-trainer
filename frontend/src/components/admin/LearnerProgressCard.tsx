@@ -10,7 +10,8 @@ const LearnerProgressCard = ({ learner }: { learner: LearnerProgress }) => {
     const { t } = useTranslation();
 
     const mockExams = learner.mockExams;
-    const subjectPerformances = learner.subjectPerformances;
+    // Subjects without active questions are left out, as on the participant's own Statistics page.
+    const subjectPerformances = learner.subjectPerformances?.filter(subject => subject.total > 0) ?? null;
     const nothingShared = mockExams === null && subjectPerformances === null;
     const partlyHidden = mockExams === null || subjectPerformances === null;
 
@@ -72,7 +73,7 @@ const LearnerProgressCard = ({ learner }: { learner: LearnerProgress }) => {
                         >
                             <div className="subject-performance-header">
                                 <span>{subject.subjectName}</span>
-                                <span>{subject.total === 0 ? t("statistics.noQuestions") : `${subject.percentage}%`}</span>
+                                <span>{subject.percentage}%</span>
                             </div>
                             <p>{t("statistics.masteredCount", { mastered: subject.mastered, total: subject.total })}</p>
                             <div className="progress-bar-track">

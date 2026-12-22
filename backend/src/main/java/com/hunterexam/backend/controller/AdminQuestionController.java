@@ -1,12 +1,16 @@
 package com.hunterexam.backend.controller;
 
+import com.hunterexam.backend.dto.MockExamSupplyResponse;
+import com.hunterexam.backend.dto.QuestionArchivedRequest;
 import com.hunterexam.backend.dto.QuestionRequest;
 import com.hunterexam.backend.entity.Question;
+import com.hunterexam.backend.service.ExamService;
 import com.hunterexam.backend.service.QuestionService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -23,9 +27,11 @@ import java.util.List;
 @RequestMapping("/api/admin/questions")
 public class AdminQuestionController {
     private final QuestionService questionService;
+    private final ExamService examService;
 
-    public AdminQuestionController(QuestionService questionService) {
+    public AdminQuestionController(QuestionService questionService, ExamService examService) {
         this.questionService = questionService;
+        this.examService = examService;
     }
 
     /**
@@ -47,6 +53,12 @@ public class AdminQuestionController {
         return questionService.findById(id);
     }
 
+    /** How many questions a mock exam can pick from now, and how many it needs. */
+    @GetMapping("/mock-exam-supply")
+    public MockExamSupplyResponse getMockExamSupply() {
+        return examService.getQuestionSupply();
+    }
+
     @PostMapping
     public ResponseEntity<Question> create(@Valid @RequestBody QuestionRequest request) {
         Question question = questionService.create(request);
@@ -59,6 +71,13 @@ public class AdminQuestionController {
         return questionService.update(id, request);
     }
 
+    /** Archives a question, or restores it, and returns it. Unknown id gives 404. */
+    @PatchMapping("/{id}/archived")
+    public Question setArchived(@PathVariable Long id, @Valid @RequestBody QuestionArchivedRequest request) {
+        return questionService.setArchived(id, request.archived());
+    }
+
+    /** Deletes a question that has never been used in a round; a used one gives 409. */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         questionService.delete(id);

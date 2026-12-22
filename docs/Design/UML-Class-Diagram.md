@@ -34,6 +34,9 @@ class Question {
     +String optionD
     +String correctAnswer
     +String explanation
+    +String imageUrl
+    +LocalDateTime archivedAt
+    +isArchived() boolean
 }
 
 class Attempt {

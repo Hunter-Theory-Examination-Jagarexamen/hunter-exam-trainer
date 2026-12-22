@@ -4,11 +4,11 @@ import com.hunterexam.backend.dto.ExamSubmitResponse;
 import com.hunterexam.backend.dto.QuestionResponse;
 import com.hunterexam.backend.dto.ExamStartResponse;
 import com.hunterexam.backend.dto.ExamSubmitRequest;
+import com.hunterexam.backend.dto.MockExamSupplyResponse;
 import com.hunterexam.backend.entity.Attempt;
 import com.hunterexam.backend.entity.AttemptQuestion;
 import com.hunterexam.backend.entity.AttemptType;
 import com.hunterexam.backend.entity.Question;
-import com.hunterexam.backend.entity.Subject;
 import com.hunterexam.backend.entity.MockExamTiming;
 import com.hunterexam.backend.entity.User;
 import com.hunterexam.backend.domain.ExamRules;
@@ -91,11 +91,24 @@ public class ExamService {
     }
 
     /**
+     * How many questions a mock exam can pick from, and how many it needs.
+     * Uses the same query as {@link #startExam}, so the admin's warning
+     * always agrees with whether an exam can start.
+     */
+    public MockExamSupplyResponse getQuestionSupply() {
+        return new MockExamSupplyResponse(
+                questionRepository.findMockExamQuestionIds().size(),
+                examRules.totalQuestions());
+    }
+
+    /**
      * Starts a new mock exam for the given user.
      * <p>
-     * Selects the configured number of questions ({@link ExamRules}) at random and stores them as a {@code MOCK_EXAM}
-     * attempt: one {@link AttemptQuestion} row per question, in the order
-     * given. Returns them without the correct answers.
+     * Selects the configured number of questions ({@link ExamRules}) at random
+     * from the active questions in the subjects that are part of the mock
+     * exam, and stores them as a {@code MOCK_EXAM} attempt: one
+     * {@link AttemptQuestion} row per question, in the order given. Returns
+     * them without the correct answers.
      * <p>
      * Any mock exam the student left running is closed first, without
      * scoring it, so there is never more than one open exam. Its
@@ -110,12 +123,15 @@ public class ExamService {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new NotFoundException("User not found"));
 
-        List<Question> questions = new ArrayList<>(
-            questionRepository.findAll().stream()
-                .filter(question -> !isExcludedFromMockExam(question.getSubject()))
-                .toList());
+        // Pick among the ids first, then load only the picked questions, so
+        // the whole bank is never loaded. Shuffled before it is cut to size,
+        // so every question can be picked and each exam is different.
+        List<Long> questionIds = new ArrayList<>(questionRepository.findMockExamQuestionIds());
+        Collections.shuffle(questionIds);
+        List<Question> chosen = questionRepository.findAllInOrder(
+                questionIds.stream().limit(examRules.totalQuestions()).toList());
 
-        if (questions.size() < examRules.totalQuestions()) {
+        if (chosen.size() < examRules.totalQuestions()) {
             throw new ConflictException(
                     "Not enough questions available to start the exam."
             );
@@ -131,11 +147,6 @@ public class ExamService {
                 user, Set.of(AttemptType.MOCK_EXAM))) {
             endWithoutScore(leftExam);
         }
-
-        // Randomize question order so each exam attempt is different.
-        Collections.shuffle(questions);
-
-        List<Question> chosen = questions.stream().limit(examRules.totalQuestions()).toList();
 
         // The attempt is the exam itself; its start time is what the
         // server's time limit is measured from.
@@ -223,16 +234,6 @@ public class ExamService {
             throw new ExamAlreadyEndedException(exam.isScored());
         }
         return exam;
-    }
-
-    /**
-     * True for subjects an admin has left out of the mock exam. Decided
-     * by the subject's own setting, so renaming a subject doesn't change
-     * it. Null-safe (a question with no subject
-     * is kept). Practice rounds use every subject.
-     */
-    private static boolean isExcludedFromMockExam(Subject subject) {
-        return subject != null && !subject.isIncludedInMockExam();
     }
 
     /**

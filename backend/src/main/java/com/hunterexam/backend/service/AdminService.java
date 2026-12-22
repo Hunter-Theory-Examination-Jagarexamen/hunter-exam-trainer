@@ -53,12 +53,12 @@ public class AdminService {
     }
 
     /**
-     * Counts for the overview cards. Students are counted by role only, so
+     * Counts for the overview cards. Archived questions are not counted. Students are counted by role only, so
      * accounts that cannot use password login are included.
      */
     public AdminStatsResponse getStats() {
         return new AdminStatsResponse(
-                questionRepository.count(),
+                questionRepository.countActive(),
                 subjectRepository.count(),
                 userRepository.countByRole(Role.STUDENT),
                 feedbackRepository.countByHandledFalse()

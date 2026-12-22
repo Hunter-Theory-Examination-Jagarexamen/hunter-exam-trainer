@@ -1,22 +1,97 @@
 package com.hunterexam.backend.repository;
 
 import com.hunterexam.backend.entity.Question;
+import com.hunterexam.backend.repository.projection.QuestionSubject;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 public interface QuestionRepository extends JpaRepository<Question, Long> {
 
-    List<Question> findBySubjectId(Long subjectId);
-
-    long countBySubjectId(Long subjectId);
+    /**
+     * The one rule for which questions are in use, as a JPQL condition: a
+     * question is active until an admin archives it. Every query that picks
+     * or counts questions for participants uses this condition, so practice,
+     * mock exams and statistics can't drift apart.
+     * <p>
+     * The query must name the question {@code q}. Starts and ends with a
+     * space, because a text block drops the space before its closing quotes.
+     */
+    String ACTIVE = " q.archivedAt IS NULL ";
 
     /**
-     * Every question with its subject loaded in the same query, for random
-     * practice, which groups the whole bank by subject. Without the
-     * {@code JOIN FETCH} each question would load its subject separately.
+     * The same rule as {@link #ACTIVE}, for queries over answers, where
+     * {@code q} is the answer and not the question.
      */
-    @Query("SELECT q FROM Question q JOIN FETCH q.subject")
-    List<Question> findAllWithSubject();
+    String ANSWERED_QUESTION_ACTIVE = " q.question.archivedAt IS NULL ";
+
+    /**
+     * Every question in the subject, archived ones included, for the admin
+     * pages. Newest first, so a question just added is easy to find again.
+     */
+    List<Question> findBySubjectIdOrderByIdDesc(Long subjectId);
+
+    /** The number of active questions ({@link #ACTIVE}) in the whole bank. */
+    @Query("SELECT COUNT(q) FROM Question q WHERE" + ACTIVE)
+    long countActive();
+
+    /** The number of active questions ({@link #ACTIVE}) in one subject. */
+    @Query("SELECT COUNT(q) FROM Question q WHERE q.subject.id = :subjectId AND" + ACTIVE)
+    long countActiveBySubjectId(@Param("subjectId") Long subjectId);
+
+    /** The number of archived questions in one subject, for the admin pages. */
+    long countBySubjectIdAndArchivedAtIsNotNull(Long subjectId);
+
+    /** The subject's active questions ({@link #ACTIVE}), for subject practice. */
+    @Query("""
+            SELECT q FROM Question q
+            WHERE q.subject.id = :subjectId
+              AND """ + ACTIVE)
+    List<Question> findActiveBySubjectId(@Param("subjectId") Long subjectId);
+
+    /**
+     * The id and subject id of every active question, for random practice,
+     * which picks evenly from the subjects. Only ids, so the whole bank isn't
+     * loaded to pick one round; see {@link #findAllInOrder}.
+     */
+    @Query("""
+            SELECT new com.hunterexam.backend.repository.projection.QuestionSubject(
+                q.id, q.subject.id)
+            FROM Question q
+            WHERE""" + ACTIVE)
+    List<QuestionSubject> findActiveQuestionSubjects();
+
+    /**
+     * The ids of every question a mock exam can pick: active, and in a
+     * subject that is part of the mock exam. Only ids, so the whole bank
+     * isn't loaded to pick one exam's questions; see {@link #findAllInOrder}.
+     */
+    @Query("""
+            SELECT q.id FROM Question q
+            WHERE q.subject.includedInMockExam = true
+              AND """ + ACTIVE)
+    List<Long> findMockExamQuestionIds();
+
+    /**
+     * Loads the questions with these ids, in the order of the ids: the second
+     * step after a round's ids have been picked. {@code findAllById} returns
+     * them in any order, which would undo a shuffle.
+     *
+     * @param ids the picked questions' ids, without duplicates
+     * @return the questions in the same order; an id that no longer exists is
+     * left out
+     */
+    default List<Question> findAllInOrder(List<Long> ids) {
+        Map<Long, Question> byId = findAllById(ids).stream()
+                .collect(Collectors.toMap(Question::getId, question -> question));
+        return ids.stream()
+                .map(byId::get)
+                .filter(Objects::nonNull)
+                .toList();
+    }
 }

@@ -24,7 +24,8 @@ const SubjectCards = () => {
                 setError("");
 
                 const data = await apiClient<Subject[]>("/api/subjects");
-                setSubjects(data);
+                // A subject without active questions has nothing to practise.
+                setSubjects(data.filter(subject => subject.questionCount > 0));
             }
             catch (error) {
 

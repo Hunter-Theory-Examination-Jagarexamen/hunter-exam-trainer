@@ -6,6 +6,7 @@ import com.hunterexam.backend.entity.Subject;
 import com.hunterexam.backend.exception.NotFoundException;
 import com.hunterexam.backend.repository.QuestionRepository;
 import com.hunterexam.backend.repository.SubjectRepository;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -33,23 +34,17 @@ public class SubjectService  {
 
 
     /**
-     * Fetches all subjects along with their question count.
+     * Fetches all subjects along with their number of active questions, in a
+     * fixed order: oldest first. Without a sort the database may return them
+     * in any order, and PostgreSQL moves an edited row last.
      *
      * @return list of subject responses (id, name, description and question count)
      */
     public List<SubjectResponse> findAllSubjects() {
 
-        return subjectRepository.findAll()
+        return subjectRepository.findAll(Sort.by("id"))
                 .stream()
-                .map(subject -> new SubjectResponse(
-                        subject.getId(),
-                        subject.getName(),
-                        subject.getDescription(),
-                        // Count questions for this subject separately, since Subject
-                        // doesn't hold a direct reference to its questions.
-                        questionRepository.countBySubjectId(subject.getId()),
-                        subject.isIncludedInMockExam()
-                ))
+                .map(this::mapToResponse)
                 .toList();
     }
 
@@ -105,7 +100,9 @@ public class SubjectService  {
 
     // Helper method to map a Subject entity to SubjectResponse DTO
     private SubjectResponse mapToResponse(Subject subject) {
-        long questionCount = questionRepository.countBySubjectId(subject.getId());
+        // Counted separately, since Subject doesn't hold a direct reference to its questions.
+        long questionCount = questionRepository.countActiveBySubjectId(subject.getId());
+        long archivedQuestionCount = questionRepository.countBySubjectIdAndArchivedAtIsNotNull(subject.getId());
 
         // Return populated DTO
         return new SubjectResponse(
@@ -113,6 +110,7 @@ public class SubjectService  {
                 subject.getName(),
                 subject.getDescription(),
                 questionCount,
+                archivedQuestionCount,
                 subject.isIncludedInMockExam()
         );
     }

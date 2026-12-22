@@ -720,7 +720,7 @@ looked up there. The frontend shows the code in its translated error text.
 **Course leaders and admins**
 
 - Admin area with tabs for students, feedback (students' reports about questions), questions (with images) and subjects
-- Adding, editing and categorising questions and subjects
+- Adding, editing, archiving and categorising questions, and managing subjects
 - Following students who share their results, including mock exams
 - Managing admin roles and deleting student accounts (with password confirmation)
 
@@ -897,7 +897,8 @@ The app is set up for a test period. Before real users rely on it, the owner sho
   the real exam changes, set `EXAM_TOTAL_QUESTIONS`, `EXAM_PASS_CORRECT_ANSWERS` and
   `EXAM_TIME_LIMIT_MINUTES` on the backend's host and restart it; no code change is needed.
   Exams already taken keep the result and deadline they had. The question bank needs at
-  least as many questions (in subjects that are part of the mock exam) as one exam uses.
+  least as many active questions (in subjects that are part of the mock exam) as one exam
+  uses; the admin's question bank page shows a warning when there are too few.
 - **Email addresses are not confirmed.** Registration accepts any well-formed address, so a
   typo or someone else's address works, and password reset then goes to that address.
 

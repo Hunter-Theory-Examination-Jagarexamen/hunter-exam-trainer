@@ -18,6 +18,7 @@ import com.hunterexam.backend.repository.QuestionRepository;
 import com.hunterexam.backend.repository.SubjectRepository;
 import com.hunterexam.backend.repository.UserRepository;
 import com.hunterexam.backend.repository.projection.CountedAnswer;
+import com.hunterexam.backend.repository.projection.QuestionSubject;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,16 +30,16 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 /**
  * Practice rounds stored per question: start a round, answer one
  * question at a time (checked on the server), finish the round.
  * <p>
- * A round covers one subject ({@link #start}) or, for random practice,
- * up to {@value #RANDOM_ROUND_SIZE} questions picked by the server from the
- * whole bank ({@link #startRandom}). Both kinds share the same lifecycle and
- * the same rules: one open round per student, and answers saved as they are
+ * A round has up to {@value #PRACTICE_ROUND_SIZE} active (not archived)
+ * questions, picked by the server: from one subject ({@link #start}), from
+ * the whole bank ({@link #startRandom}), or from the student's weak
+ * questions ({@link #startWeak}). All kinds share the same lifecycle and the
+ * same rules: one open round per student, and answers saved as they are
  * given.
  */
 @Service
@@ -50,17 +51,11 @@ public class PracticeAttemptService {
                     AttemptType.WEAK_PRACTICE);
 
     /**
-     * How many questions a random round has when the bank has that many:
-     * enough for a real round, few enough to finish in one sitting. A smaller
-     * bank gives a shorter round.
+     * The most questions a practice round has, whatever its type: enough for
+     * a real round, few enough to finish in one sitting. With fewer questions
+     * to pick from, the round is shorter.
      */
-    private static final int RANDOM_ROUND_SIZE = 20;
-
-    /**
-     * The most questions a weak-areas round has: the same size as a random
-     * round. A student with fewer weak questions gets a shorter round.
-     */
-    private static final int WEAK_ROUND_SIZE = RANDOM_ROUND_SIZE;
+    private static final int PRACTICE_ROUND_SIZE = 20;
 
     private final AttemptRepository attemptRepository;
     private final AttemptQuestionRepository attemptQuestionRepository;
@@ -83,8 +78,8 @@ public class PracticeAttemptService {
     }
 
     /**
-     * Starts a practice round with all questions of one subject, in random
-     * order.
+     * Starts a practice round with up to {@value #PRACTICE_ROUND_SIZE} of one
+     * subject's active questions, picked at random and in random order.
      * <p>
      * Creates the round and one {@link AttemptQuestion} row per question, then
      * returns the questions without their correct answers. The order is
@@ -104,19 +99,21 @@ public class PracticeAttemptService {
         Subject subject = subjectRepository.findById(subjectId)
                 .orElseThrow(() -> new NotFoundException("Subject not found with ID: " + subjectId));
 
-        List<Question> questions = new ArrayList<>(questionRepository.findBySubjectId(subjectId));
+        List<Question> questions = new ArrayList<>(questionRepository.findActiveBySubjectId(subjectId));
         if (questions.isEmpty()) {
             throw new ConflictException("This subject has no questions yet.");
         }
+        // Shuffled before it is cut to size, so every question can be picked.
         Collections.shuffle(questions);
+        List<Question> chosen = questions.stream().limit(PRACTICE_ROUND_SIZE).toList();
 
-        return openRound(user, AttemptType.SUBJECT_PRACTICE, questions, subject.getName());
+        return openRound(user, AttemptType.SUBJECT_PRACTICE, chosen, subject.getName());
     }
 
     /**
      * Starts a random practice round: questions from all subjects.
      * <p>
-     * The server picks the questions ({@link #selectRandomQuestions}), so the
+     * The server picks the questions ({@link #selectRandomQuestionIds}), so the
      * client never chooses them and never sees the correct answers. An empty
      * bank is a conflict, the same as a subject with no questions.
      *
@@ -130,7 +127,7 @@ public class PracticeAttemptService {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new NotFoundException("User not found"));
 
-        List<Question> questions = selectRandomQuestions();
+        List<Question> questions = questionRepository.findAllInOrder(selectRandomQuestionIds());
         if (questions.isEmpty()) {
             throw new ConflictException("There are no questions to practise yet.");
         }
@@ -158,14 +155,7 @@ public class PracticeAttemptService {
 
         List<Long> weakIds = selectWeakQuestionIds(attemptQuestionRepository.findCountedAnswers(user));
 
-        // findAllById returns the questions in any order: put them back in
-        // the picked (random) order.
-        Map<Long, Question> byId = questionRepository.findAllById(weakIds).stream()
-                .collect(Collectors.toMap(Question::getId, question -> question));
-        List<Question> questions = weakIds.stream()
-                .map(byId::get)
-                .filter(question -> question != null)
-                .toList();
+        List<Question> questions = questionRepository.findAllInOrder(weakIds);
 
         if (questions.isEmpty()) {
             throw new ConflictException("There are no weak questions to practise.");
@@ -215,7 +205,7 @@ public class PracticeAttemptService {
     }
 
     /**
-     * Picks up to {@value #RANDOM_ROUND_SIZE} questions at random from the
+     * Picks up to {@value #PRACTICE_ROUND_SIZE} questions at random from the
      * whole bank, without duplicates, in random order.
      * <p>
      * The questions of each subject are shuffled, and so is the order of the
@@ -225,32 +215,27 @@ public class PracticeAttemptService {
      * get the extra questions in every round. The picked questions are
      * shuffled once more, so the student sees them in a random order.
      *
-     * @return the chosen questions, or an empty list when the bank is empty
+     * @return the chosen questions' ids, or an empty list when the bank is empty
      */
-    private List<Question> selectRandomQuestions() {
+    private List<Long> selectRandomQuestionIds() {
 
-        List<Question> bank = questionRepository.findAllWithSubject();
-        if (bank.isEmpty()) {
-            return List.of();
+        Map<Long, List<Long>> bySubject = new LinkedHashMap<>();
+        for (QuestionSubject question : questionRepository.findActiveQuestionSubjects()) {
+            bySubject.computeIfAbsent(question.subjectId(), id -> new ArrayList<>())
+                    .add(question.questionId());
         }
-
-        Map<Long, List<Question>> bySubject = new LinkedHashMap<>();
-        for (Question question : bank) {
-            bySubject.computeIfAbsent(question.getSubject().getId(), id -> new ArrayList<>())
-                    .add(question);
-        }
-        List<List<Question>> subjects = new ArrayList<>(bySubject.values());
+        List<List<Long>> subjects = new ArrayList<>(bySubject.values());
         subjects.forEach(Collections::shuffle);
         Collections.shuffle(subjects);
 
-        List<Question> chosen = takeRoundRobin(subjects, RANDOM_ROUND_SIZE);
+        List<Long> chosen = takeRoundRobin(subjects, PRACTICE_ROUND_SIZE);
         Collections.shuffle(chosen);
         return chosen;
     }
 
     /**
      * Picks the questions for a weak-areas round: up to
-     * {@value #WEAK_ROUND_SIZE} of the student's weak questions, at random.
+     * {@value #PRACTICE_ROUND_SIZE} of the student's weak questions, at random.
      * <p>
      * A question is weak when the student's latest counted answer to it is
      * wrong: the opposite of mastered on the Statistics page, using the same
@@ -274,7 +259,7 @@ public class PracticeAttemptService {
         }
 
         Collections.shuffle(weak);
-        return weak.size() > WEAK_ROUND_SIZE ? new ArrayList<>(weak.subList(0, WEAK_ROUND_SIZE)) : weak;
+        return weak.size() > PRACTICE_ROUND_SIZE ? new ArrayList<>(weak.subList(0, PRACTICE_ROUND_SIZE)) : weak;
     }
 
     /**
@@ -288,16 +273,16 @@ public class PracticeAttemptService {
      * up part-way through a pass, the groups early in the list got one
      * question more. A group that runs out is skipped.
      *
-     * @param groups the questions, grouped (e.g. per subject)
+     * @param groups the questions' ids, grouped (e.g. per subject)
      * @param max    the most questions to take
-     * @return the taken questions, in the order they were taken
+     * @return the taken questions' ids, in the order they were taken
      */
-    private static List<Question> takeRoundRobin(List<List<Question>> groups, int max) {
+    private static List<Long> takeRoundRobin(List<List<Long>> groups, int max) {
 
-        List<Question> chosen = new ArrayList<>();
+        List<Long> chosen = new ArrayList<>();
         for (int position = 0; chosen.size() < max; position++) {
             boolean pickedAny = false;
-            for (List<Question> group : groups) {
+            for (List<Long> group : groups) {
                 if (position >= group.size()) {
                     continue;
                 }

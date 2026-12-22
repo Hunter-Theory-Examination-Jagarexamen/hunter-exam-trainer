@@ -207,6 +207,36 @@ class AttemptQuestionRepositoryTests {
     }
 
     @Test
+    void masteryAnswersLeaveOutArchivedQuestionsUntilTheyAreRestored() {
+        saveRound(student, AttemptType.SUBJECT_PRACTICE, now, false,
+                true, false, null, null);
+        Question archived = bank.get(1);
+
+        archived.setArchivedAt(now);
+        questions.saveAndFlush(archived);
+        assertEquals(List.of(bank.get(0).getId()), answeredQuestionIds());
+
+        archived.setArchivedAt(null);
+        questions.saveAndFlush(archived);
+        assertEquals(List.of(bank.get(0).getId(), archived.getId()), answeredQuestionIds());
+    }
+
+    @Test
+    void aQuestionInARoundIsUsedEvenIfItWasNeverAnswered() {
+        assertFalse(attemptQuestions.existsByQuestionId(bank.get(0).getId()));
+
+        saveRound(student, AttemptType.SUBJECT_PRACTICE, now, false,
+                null, null, null, null);
+
+        assertTrue(attemptQuestions.existsByQuestionId(bank.get(0).getId()));
+    }
+
+    private List<Long> answeredQuestionIds() {
+        return attemptQuestions.findCountedAnswers(student).stream()
+                .map(CountedAnswer::questionId).toList();
+    }
+
+    @Test
     void masteryAnswersComeBackOldestFirstForReplay() {
         // Arrange: two practice rounds, the second one's answers half an hour
         // after the first round's
