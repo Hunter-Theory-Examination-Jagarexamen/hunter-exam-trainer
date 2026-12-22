@@ -3,7 +3,9 @@ package com.hunterexam.backend.service;
 import com.hunterexam.backend.dto.QuestionRequest;
 import com.hunterexam.backend.entity.Question;
 import com.hunterexam.backend.entity.Subject;
+import com.hunterexam.backend.exception.ConflictException;
 import com.hunterexam.backend.exception.NotFoundException;
+import com.hunterexam.backend.repository.AttemptQuestionRepository;
 import com.hunterexam.backend.repository.QuestionRepository;
 import com.hunterexam.backend.repository.SubjectRepository;
 import org.junit.jupiter.api.Test;
@@ -29,6 +31,7 @@ import static org.mockito.Mockito.when;
 class QuestionServiceTests {
     @Mock QuestionRepository questions;
     @Mock SubjectRepository subjects;
+    @Mock AttemptQuestionRepository attemptQuestions;
 
     private QuestionRequest request(String answer) {
         return new QuestionRequest("Updated question", "One", "Two", "Three", "Four", answer, "Why", null, 2L);
@@ -36,7 +39,7 @@ class QuestionServiceTests {
 
     @Test
     void createsAndUpdatesAllFieldsWithoutReplacingId() {
-        var service = new QuestionService(questions, subjects);
+        var service = new QuestionService(questions, subjects, attemptQuestions);
         Subject subject = new Subject();
         subject.setId(2L);
         when(subjects.findById(2L)).thenReturn(Optional.of(subject));
@@ -64,7 +67,7 @@ class QuestionServiceTests {
 
     @Test
     void updateAndDeleteReturnNotFoundForMissingQuestion() {
-        var service = new QuestionService(questions, subjects);
+        var service = new QuestionService(questions, subjects, attemptQuestions);
         assertThrows(NotFoundException.class, () -> service.update(7L, request("One")));
         assertThrows(NotFoundException.class, () -> service.delete(7L));
         assertThrows(NotFoundException.class, () -> service.setArchived(7L, true));
@@ -73,7 +76,7 @@ class QuestionServiceTests {
 
     @Test
     void archivesAndRestoresAndKeepsTheFirstArchiveDate() {
-        var service = new QuestionService(questions, subjects);
+        var service = new QuestionService(questions, subjects, attemptQuestions);
         var question = new Question();
         when(questions.findById(7L)).thenReturn(Optional.of(question));
         when(questions.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
@@ -88,10 +91,21 @@ class QuestionServiceTests {
     }
 
     @Test
-    void deletesExistingQuestion() {
+    void refusesToDeleteAUsedQuestion() {
+        when(questions.findById(7L)).thenReturn(Optional.of(new Question()));
+        when(attemptQuestions.existsByQuestionId(7L)).thenReturn(true);
+        var service = new QuestionService(questions, subjects, attemptQuestions);
+
+        assertThrows(ConflictException.class, () -> service.delete(7L));
+
+        verify(questions, never()).delete(any());
+    }
+
+    @Test
+    void deletesAQuestionThatWasNeverUsed() {
         var question = new Question();
         when(questions.findById(7L)).thenReturn(Optional.of(question));
-        new QuestionService(questions, subjects).delete(7L);
+        new QuestionService(questions, subjects, attemptQuestions).delete(7L);
         verify(questions).delete(question);
     }
 }

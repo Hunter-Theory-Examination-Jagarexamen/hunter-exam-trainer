@@ -40,6 +40,9 @@ public interface AttemptQuestionRepository extends JpaRepository<AttemptQuestion
     // Spring builds the query from the method name: WHERE attempt.id = ? AND question.id = ?
     Optional<AttemptQuestion> findByAttemptIdAndQuestionId(Long attemptId, Long questionId);
 
+    // True if the question has been part of any round, answered or not.
+    boolean existsByQuestionId(Long questionId);
+
     // All questions of a round, in the order they were given.
     List<AttemptQuestion> findByAttemptIdOrderByPosition(Long attemptId);
 

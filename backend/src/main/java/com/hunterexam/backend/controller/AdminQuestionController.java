@@ -67,6 +67,7 @@ public class AdminQuestionController {
         return questionService.setArchived(id, request.archived());
     }
 
+    /** Deletes a question that has never been used in a round; a used one gives 409. */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         questionService.delete(id);

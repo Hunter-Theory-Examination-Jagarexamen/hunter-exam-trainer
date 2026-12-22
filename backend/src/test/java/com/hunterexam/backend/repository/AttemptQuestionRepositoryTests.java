@@ -221,6 +221,16 @@ class AttemptQuestionRepositoryTests {
         assertEquals(List.of(bank.get(0).getId(), archived.getId()), answeredQuestionIds());
     }
 
+    @Test
+    void aQuestionInARoundIsUsedEvenIfItWasNeverAnswered() {
+        assertFalse(attemptQuestions.existsByQuestionId(bank.get(0).getId()));
+
+        saveRound(student, AttemptType.SUBJECT_PRACTICE, now, false,
+                null, null, null, null);
+
+        assertTrue(attemptQuestions.existsByQuestionId(bank.get(0).getId()));
+    }
+
     private List<Long> answeredQuestionIds() {
         return attemptQuestions.findCountedAnswers(student).stream()
                 .map(CountedAnswer::questionId).toList();

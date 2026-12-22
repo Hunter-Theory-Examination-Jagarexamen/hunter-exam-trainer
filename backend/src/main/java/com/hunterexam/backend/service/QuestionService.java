@@ -2,7 +2,9 @@ package com.hunterexam.backend.service;
 
 import com.hunterexam.backend.dto.QuestionRequest;
 import com.hunterexam.backend.entity.Question;
+import com.hunterexam.backend.exception.ConflictException;
 import com.hunterexam.backend.exception.NotFoundException;
+import com.hunterexam.backend.repository.AttemptQuestionRepository;
 import com.hunterexam.backend.repository.QuestionRepository;
 import com.hunterexam.backend.repository.SubjectRepository;
 import org.springframework.stereotype.Service;
@@ -22,10 +24,16 @@ public class QuestionService {
 
     private final QuestionRepository questionRepository;
     private final SubjectRepository subjectRepository;
+    private final AttemptQuestionRepository attemptQuestionRepository;
 
-    public QuestionService(QuestionRepository questionRepository, SubjectRepository subjectRepository) {
+    public QuestionService(
+            QuestionRepository questionRepository,
+            SubjectRepository subjectRepository,
+            AttemptQuestionRepository attemptQuestionRepository
+    ) {
         this.questionRepository = questionRepository;
         this.subjectRepository = subjectRepository;
+        this.attemptQuestionRepository = attemptQuestionRepository;
     }
 
     @Transactional
@@ -59,9 +67,22 @@ public class QuestionService {
         return questionRepository.save(question);
     }
 
+    /**
+     * Deletes a question for good. Only possible while it has never been part
+     * of a practice round or mock exam: earlier results still need it, so a
+     * used question can only be archived ({@link #setArchived}).
+     *
+     * @throws NotFoundException if no question has this id
+     * @throws ConflictException if the question has been used in a round
+     */
     @Transactional
     public void delete(Long id) {
-        questionRepository.delete(findQuestion(id));
+        Question question = findQuestion(id);
+        if (attemptQuestionRepository.existsByQuestionId(id)) {
+            throw new ConflictException(
+                    "The question has been used in practice or a mock exam. Archive it instead.");
+        }
+        questionRepository.delete(question);
     }
 
     /**
