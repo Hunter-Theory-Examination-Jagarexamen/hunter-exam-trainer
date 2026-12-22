@@ -2,6 +2,7 @@ package com.hunterexam.backend.repository;
 
 import com.hunterexam.backend.entity.Question;
 import com.hunterexam.backend.repository.projection.QuestionSubject;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -35,6 +36,32 @@ public interface QuestionRepository extends JpaRepository<Question, Long> {
      * pages. Newest first, so a question just added is easy to find again.
      */
     List<Question> findBySubjectIdOrderByIdDesc(Long subjectId);
+
+    /**
+     * One page of the admin's question search, archived questions included,
+     * newest first. Looks in the question's number, text, options and
+     * explanation.
+     *
+     * @param subjectId the subject to search in, or {@code null} for all subjects
+     * @param pattern   a LIKE pattern in lower case, e.g. {@code %räv%}; {@code %}
+     *                  matches every question. A {@code %}, {@code _} or {@code !}
+     *                  from the user's own text needs a {@code !} in front of it.
+     * @param pageable  which page, and how many questions on it
+     */
+    @Query("""
+            SELECT q FROM Question q
+            JOIN FETCH q.subject
+            WHERE (:subjectId IS NULL OR q.subject.id = :subjectId)
+              AND (CAST(q.id AS string) LIKE :pattern ESCAPE '!'
+                OR LOWER(q.questionText) LIKE :pattern ESCAPE '!'
+                OR LOWER(q.optionA) LIKE :pattern ESCAPE '!'
+                OR LOWER(q.optionB) LIKE :pattern ESCAPE '!'
+                OR LOWER(q.optionC) LIKE :pattern ESCAPE '!'
+                OR LOWER(q.optionD) LIKE :pattern ESCAPE '!'
+                OR LOWER(q.explanation) LIKE :pattern ESCAPE '!')
+            ORDER BY q.id DESC
+            """)
+    List<Question> search(@Param("subjectId") Long subjectId, @Param("pattern") String pattern, Pageable pageable);
 
     /** The number of active questions ({@link #ACTIVE}) in the whole bank. */
     @Query("SELECT COUNT(q) FROM Question q WHERE" + ACTIVE)

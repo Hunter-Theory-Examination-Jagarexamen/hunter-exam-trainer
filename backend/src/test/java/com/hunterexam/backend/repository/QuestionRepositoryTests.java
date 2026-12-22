@@ -7,6 +7,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.test.context.ActiveProfiles;
 
 import java.time.LocalDateTime;
@@ -95,6 +96,32 @@ class QuestionRepositoryTests {
 
         assertEquals(List.of(third.getId(), archived.getId(), active.getId()),
                 ids(questions.findBySubjectIdOrderByIdDesc(hunting.getId())));
+    }
+
+    @Test
+    void searchFindsMatchesInEverySubjectOrOnlyInTheChosenOne() {
+        Question byText = saveQuestion(hunting, null);
+        byText.setQuestionText("Hur känner du igen en RÄV?");
+        Subject wildlife = saveSubject("Wildlife-test", true);
+        Question byOption = saveQuestion(wildlife, null);
+        byOption.setOptionC("Rävunge");
+        questions.flush();
+        PageRequest firstPage = PageRequest.of(0, 20);
+
+        assertEquals(List.of(byOption.getId(), byText.getId()),
+                ids(questions.search(null, "%räv%", firstPage)));
+        assertEquals(List.of(byText.getId()),
+                ids(questions.search(hunting.getId(), "%räv%", firstPage)));
+    }
+
+    @Test
+    void searchGivesOnePageAtATimeNewestFirst() {
+        Question third = saveQuestion(hunting, null);
+
+        assertEquals(List.of(third.getId(), archived.getId()),
+                ids(questions.search(null, "%", PageRequest.of(0, 2))));
+        assertEquals(List.of(active.getId()),
+                ids(questions.search(null, "%", PageRequest.of(1, 2))));
     }
 
     @Test
