@@ -421,6 +421,7 @@
     "cancel": "Cancel",
     "successCreated": "Question #{{id}} created in {{subject}}.",
     "successUpdated": "Question #{{id}} updated in {{subject}}.",
+    "successMoved": "Question #{{id}} moved to {{subject}}.",
     "successDeleted": "Question #{{id}} deleted.",
     "successArchived": "Question #{{id}} archived.",
     "successRestored": "Question #{{id}} restored.",

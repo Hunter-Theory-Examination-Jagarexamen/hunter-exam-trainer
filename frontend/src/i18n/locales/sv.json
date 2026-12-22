@@ -421,6 +421,7 @@
     "cancel": "Avbryt",
     "successCreated": "Fråga #{{id}} skapades i {{subject}}.",
     "successUpdated": "Fråga #{{id}} uppdaterades i {{subject}}.",
+    "successMoved": "Fråga #{{id}} flyttades till {{subject}}.",
     "successDeleted": "Fråga #{{id}} har tagits bort.",
     "successArchived": "Fråga #{{id}} har arkiverats.",
     "successRestored": "Fråga #{{id}} har återställts.",

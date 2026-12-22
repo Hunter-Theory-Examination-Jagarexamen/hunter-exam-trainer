@@ -47,6 +47,7 @@
 
 .confirm-actions {
     display: flex;
+    flex-wrap: wrap;       /* two long button texts don't fit side by side on a small phone */
     justify-content: flex-end;
     gap: 0.75rem;
 }

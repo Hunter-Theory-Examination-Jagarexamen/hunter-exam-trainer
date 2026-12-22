@@ -1,5 +1,5 @@
 import {useEffect, useRef, useState} from "react";
-import DeleteQuestionSection from "../../components/admin/DeleteQuestionSection";
+import DeleteQuestionDialog from "../../components/admin/DeleteQuestionDialog";
 import MockExamSupplyNotice from "../../components/admin/MockExamSupplyNotice";
 import QuestionCard from "../../components/admin/QuestionCard";
 import PageTitle from "../../components/common/PageTitle";
@@ -47,6 +47,7 @@ const QuestionBank = () => {
 
     const [editor, setEditor] = useState<Question | "create" | null>(null);
     const [deleting, setDeleting] = useState<Question | null>(null);
+    const [deletedId, setDeletedId] = useState<number | null>(null); // the latest one
     const [success, setSuccess] = useState("");
     // Shown on the question it is about, which may be far down the list.
     const [archiveError, setArchiveError] = useState<{id: number; text: string} | null>(null);
@@ -54,9 +55,11 @@ const QuestionBank = () => {
     const addButton = useRef<HTMLButtonElement>(null);
     const busy = editor !== null || deleting !== null;
 
+    // Back to the top of the list, where the message is, when the form closes or a
+    // question has been deleted. (A cancelled deletion stays where it was.)
     useEffect(() => {
-        if (!busy) addButton.current?.focus();
-    }, [busy]);
+        if (editor === null) addButton.current?.focus();
+    }, [editor, deletedId]);
 
     // After every change: the list, and the subjects, which hold the question counts.
     function reload() {
@@ -66,6 +69,7 @@ const QuestionBank = () => {
 
     function saved(question: Question) {
         const created = editor === "create";
+        const moved = editor !== null && editor !== "create" && editor.subject.id !== question.subject.id;
         if (created) {
             // Show the new question: it is the newest, so it comes first on page
             // one, as long as no search, filter or other subject hides it.
@@ -74,7 +78,8 @@ const QuestionBank = () => {
             if (filter === "archived") setFilter("all");
             if (subjectId !== null) setSubjectId(question.subject.id);
         }
-        setSuccess(t(created ? "questionBank.successCreated" : "questionBank.successUpdated",
+        setSuccess(t(created ? "questionBank.successCreated"
+            : moved ? "questionBank.successMoved" : "questionBank.successUpdated",
             {id: question.id, subject: question.subject.name}));
         setEditor(null);
         reload();
@@ -83,6 +88,7 @@ const QuestionBank = () => {
     function deleted(question: Question) {
         setSuccess(t("questionBank.successDeleted", {id: question.id}));
         setDeleting(null);
+        setDeletedId(question.id);
         reload();
     }
 
@@ -131,7 +137,7 @@ const QuestionBank = () => {
             {success && <p role="status">{success}</p>}
             {editor !== null && <QuestionForm question={editor === "create" ? undefined : editor}
                 subjectId={subjectId} subjects={allSubjects} onSaved={saved} onCancel={() => setEditor(null)} />}
-            {deleting && <DeleteQuestionSection question={deleting} onDeleted={() => deleted(deleting)}
+            {deleting && <DeleteQuestionDialog question={deleting} onDeleted={() => deleted(deleting)}
                 onCancel={() => setDeleting(null)} />}
             {result.error ? <p role="alert">{result.error}</p> : <>
                 {empty && <p>{empty}</p>}

@@ -170,7 +170,7 @@ describe("Admin question CRUD", () => {
         await open("edit");
         await userEvent.selectOptions(screen.getByLabelText("Frågans ämne (obligatoriskt)"), "2");
         await userEvent.click(screen.getByRole("button", {name: "Spara fråga"}));
-        expect(await screen.findByText("Fråga #1 uppdaterades i Wildlife.")).toBeInTheDocument();
+        expect(await screen.findByText("Fråga #1 flyttades till Wildlife.")).toBeInTheDocument();
         expect(await screen.findByRole("option", {name: "Wildlife (1 frågor)"})).toBeInTheDocument();
         expect(screen.getByRole("option", {name: "Safety (0 frågor)"})).toBeInTheDocument();
         expect(screen.getByRole("heading", {name: "#1: Original question?"})).toBeInTheDocument();
@@ -203,6 +203,15 @@ describe("Admin question CRUD", () => {
         expect(await screen.findByText("Fråga #1 har tagits bort.")).toBeInTheDocument();
         expect(await screen.findByText("Det finns inga frågor ännu.")).toBeInTheDocument();
         expect(screen.queryByRole("article")).not.toBeInTheDocument();
+    });
+
+    it("asks in a pop-up, which Escape closes, back at the same question", async () => {
+        await open("delete");
+        expect(screen.getByRole("dialog", {name: "Ta bort fråga #1?"})).toBeInTheDocument();
+        await userEvent.keyboard("{Escape}");
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+        expect(screen.getByRole("button", {name: "Ta bort fråga 1"})).toHaveFocus();
+        expect(mutations()).toHaveLength(0);
     });
 
     it("archives and restores a question, and shows how many are archived", async () => {
