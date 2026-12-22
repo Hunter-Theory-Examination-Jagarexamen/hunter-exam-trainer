@@ -1,13 +1,14 @@
 import {useEffect, useRef, useState} from "react";
 import apiClient from "../../api/apiClient";
+import DeleteQuestionSection from "../../components/admin/DeleteQuestionSection";
 import MockExamSupplyNotice from "../../components/admin/MockExamSupplyNotice";
+import QuestionCard from "../../components/admin/QuestionCard";
 import PageTitle from "../../components/common/PageTitle";
 import type {Subject} from "../../types/subject";
 import type {Question} from "../../types/question";
 import "../../styles/admin.css";
 import QuestionForm from "./QuestionForm";
-import QuestionImage from "../../components/common/QuestionImage";
-import {deleteQuestion, questionMutationError, setQuestionArchived} from "../../services/adminQuestionService";
+import {questionMutationError, setQuestionArchived} from "../../services/adminQuestionService";
 import {useTranslation} from "react-i18next";
 import {errorStatus} from "../../services/apiErrors";
 import {useSearchParams} from "react-router-dom";
@@ -37,10 +38,8 @@ const SubjectQuestions = ({subjectId, subjects, filter, onFilterChange, onCountC
     const [page, setPage] = useState(1);
     const [editor, setEditor] = useState<Question | "create" | null>(null);
     const [deleting, setDeleting] = useState<Question | null>(null);
-    const [deleteError, setDeleteError] = useState("");
     // Shown on the question it is about, which may be far down the list.
     const [archiveError, setArchiveError] = useState<{id: number; text: string} | null>(null);
-    const [submitting, setSubmitting] = useState(false);
     const [success, setSuccess] = useState("");
     const pending = useRef(false);
     const addButton = useRef<HTMLButtonElement>(null);
@@ -69,6 +68,11 @@ const SubjectQuestions = ({subjectId, subjects, filter, onFilterChange, onCountC
         onBusyChange(false);
     }
 
+    function closeDelete() {
+        setDeleting(null);
+        onBusyChange(false);
+    }
+
     function saved(question: Question) {
         const oldSubject = editor && editor !== "create" ? editor.subject.id : null;
         setQuestions(previous => {
@@ -94,25 +98,11 @@ const SubjectQuestions = ({subjectId, subjects, filter, onFilterChange, onCountC
         if (question.subject.id !== subjectId) onSavedElsewhere(question, editor === "create");
     }
 
-    async function confirmDelete() {
-        if (!deleting || pending.current) return;
-        pending.current = true;
-        setSubmitting(true);
-        setDeleteError("");
-        try {
-            await deleteQuestion(deleting.id);
-            setQuestions(previous => previous.filter(question => question.id !== deleting.id));
-            onCountChange(subjectId, -1, !!deleting.archived);
-            setSuccess(t("questionBank.successDeleted", {id: deleting.id}));
-            setDeleting(null);
-            onBusyChange(false);
-        } catch (error: unknown) {
-            // 409: the question has been used in a round, so it can only be archived.
-            setDeleteError(errorStatus(error) === 409 ? t("questionBank.errors.inUse") : questionMutationError(error));
-        } finally {
-            pending.current = false;
-            setSubmitting(false);
-        }
+    function deleted(question: Question) {
+        setQuestions(previous => previous.filter(item => item.id !== question.id));
+        onCountChange(subjectId, -1, !!question.archived);
+        setSuccess(t("questionBank.successDeleted", {id: question.id}));
+        closeDelete();
     }
 
     // No confirmation step: archiving loses nothing and is undone with the same button.
@@ -198,50 +188,17 @@ const SubjectQuestions = ({subjectId, subjects, filter, onFilterChange, onCountC
         {success && <p role="status">{success}</p>}
         {editor !== null && <QuestionForm question={editor === "create" ? undefined : editor}
             subjectId={subjectId} subjects={subjects} onSaved={saved} onCancel={closeEditor} />}
-        {deleting && <section className="card question-delete-confirmation" aria-labelledby="delete-question-title">
-            <h2 id="delete-question-title">{t("questionBank.deleteTitle", {id: deleting.id})}</h2>
-            <p>{deleting.questionText}</p>
-            <p>{t("questionBank.deleteWarning")}</p>
-            {deleteError && <p role="alert">{deleteError}</p>}
-            <div className="question-bank-actions">
-                <button autoFocus type="button" className="btn btn-secondary" disabled={submitting} onClick={() => {
-                    setDeleting(null); onBusyChange(false);
-                }}>{t("questionBank.cancelDeletion")}</button>
-                <button type="button" className="btn btn-danger" disabled={submitting} onClick={confirmDelete}>
-                    {submitting ? t("questionBank.deleting") : t("questionBank.confirmDeletion")}</button>
-            </div>
-        </section>}
+        {deleting && <DeleteQuestionSection question={deleting} onDeleted={() => deleted(deleting)} onCancel={closeDelete} />}
         {questions.length === 0 && <p>{t("questionBank.noQuestions")}</p>}
         {questions.length > 0 && filtered.length === 0 && <p>{t(term ? "questionBank.noMatch" : "questionBank.noneInFilter")}</p>}
         <div className="question-bank-list">
             {filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE).map(question => (
-                <article key={question.id} id={`question-${question.id}`} tabIndex={-1}
-                    className={`card${question.id === linkedId ? " question-bank-linked" : ""}`}>
-                    {question.archived && <p className="question-archived-notice"><strong>{t("questionBank.archivedLabel")}</strong> {t("questionBank.archivedHelp")}</p>}
-                    <QuestionImage imageUrl={question.imageUrl} questionText={question.questionText} />
-                    <h2 className="card-title">#{question.id}: {question.questionText}</h2>
-                    <ol type="A">
-                        {[question.optionA, question.optionB, question.optionC, question.optionD].map((option, index) => (
-                            <li key={index}>{option}</li>
-                        ))}
-                    </ol>
-                    <p><strong>{t("questionBank.correctAnswer")}</strong> {question.correctAnswer}</p>
-                    {question.explanation && <p><strong>{t("questionBank.explanation")}</strong> {question.explanation}</p>}
-                    <div className="question-bank-actions">
-                        <button type="button" className="btn btn-secondary" aria-label={t("questionBank.editAria", {id: question.id})} disabled={editor !== null || deleting !== null}
-                            onClick={() => { setSuccess(""); setEditor(question); onBusyChange(true); }}>{t("questionBank.edit")}</button>
-                        <button type="button" className="btn btn-secondary"
-                            aria-label={t(question.archived ? "questionBank.restoreAria" : "questionBank.archiveAria", {id: question.id})}
-                            disabled={editor !== null || deleting !== null} onClick={() => toggleArchived(question)}>
-                            {t(question.archived ? "questionBank.restore" : "questionBank.archive")}</button>
-                        <button type="button" className="btn btn-danger" aria-label={t("questionBank.deleteAria", {id: question.id})}
-                            disabled={editor !== null || deleting !== null} onClick={() => {
-                                setSuccess(""); setDeleteError(""); setDeleting(question);
-                                onBusyChange(true);
-                            }}>{t("questionBank.delete")}</button>
-                    </div>
-                    {archiveError?.id === question.id && <p role="alert">{archiveError.text}</p>}
-                </article>
+                <QuestionCard key={question.id} question={question} linked={question.id === linkedId}
+                    disabled={editor !== null || deleting !== null}
+                    error={archiveError?.id === question.id ? archiveError.text : ""}
+                    onEdit={() => { setSuccess(""); setEditor(question); onBusyChange(true); }}
+                    onToggleArchived={() => toggleArchived(question)}
+                    onDelete={() => { setSuccess(""); setDeleting(question); onBusyChange(true); }} />
             ))}
         </div>
         {pageCount > 1 && <nav className="question-bank-pagination" aria-label={t("questionBank.pagesAria")}>
