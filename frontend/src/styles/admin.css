@@ -155,6 +155,40 @@
     font-style: italic;
 }
 
+/* The subject menu above the list, with its label inside the bar: the box is
+   the field (edge, black background), and the menu itself has none of its own. */
+.question-subject-field {
+    flex-direction: row;
+    align-items: center;
+    gap: 0;
+    background: var(--color-lacquer-dark);
+    border: 1px solid var(--color-field-border);
+    border-radius: 8px;
+    box-shadow: var(--shadow-field);
+}
+
+.question-subject-field label {
+    padding-left: 0.75rem;
+    white-space: nowrap;
+    color: var(--color-text-muted);
+}
+
+.question-subject-field select {
+    flex: 1;
+    border: 0;
+    box-shadow: none;
+}
+
+/* Keyboard focus around the whole bar, not only the menu part */
+.question-subject-field:has(select:focus-visible) {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+.question-subject-field select:focus-visible {
+    outline: none;
+}
+
 /* The row above the question list: the filter to the left and "add" to the
    right. When they don't fit side by side (phones), "add" gets its own row, still
    to the right. */

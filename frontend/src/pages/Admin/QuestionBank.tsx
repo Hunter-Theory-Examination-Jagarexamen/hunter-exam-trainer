@@ -180,8 +180,7 @@ const SubjectQuestions = ({subjectId, subjects, filter, onFilterChange, onCountC
 
     return <>
         <div className="question-bank-field">
-            <label htmlFor="question-search">{t("questionBank.searchLabel")}</label>
-            <input id="question-search" type="search" value={search}
+            <input id="question-search" type="search" value={search} aria-label={t("questionBank.searchLabel")}
                 placeholder={t("questionBank.searchPlaceholder")}
                 onChange={event => { setSearch(event.target.value); setPage(1); }} />
         </div>
@@ -308,7 +307,7 @@ const QuestionBank = () => {
         {linkError && <p role="alert">{linkError}</p>}
         {isLoading ? <p role="status">{t("questionBank.loadingSubjects")}</p> : error ? <p role="alert">{error}</p> :
             subjects.length === 0 ? <p>{t("questionBank.noSubjects")}</p> : <>
-                <div className="question-bank-field">
+                <div className="question-bank-field question-subject-field">
                     <label htmlFor="question-subject">{t("questionBank.subjectLabel")}</label>
                     <select id="question-subject" value={subjectId ?? ""} disabled={busy}
                         onChange={event => { setSuccess(""); setSubjectId(Number(event.target.value)); }}>
