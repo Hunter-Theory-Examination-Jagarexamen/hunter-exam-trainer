@@ -231,6 +231,11 @@ const QuestionBank = () => {
         const total = subjects.data.reduce((sum, subject) => sum + questionCount(subject), 0);
 
         return <>
+            <div className="question-bank-field">
+                <input id="question-search" type="search" value={search} aria-label={t("questionBank.searchLabel")}
+                    placeholder={t("questionBank.searchPlaceholder")}
+                    onChange={event => { setSearch(event.target.value); setPage(0); }} />
+            </div>
             <div className="question-bank-field question-subject-field">
                 <label htmlFor="question-subject">{t("questionBank.subjectLabel")}</label>
                 <select id="question-subject" value={subjectId ?? ""} disabled={busy}
@@ -244,11 +249,6 @@ const QuestionBank = () => {
                         {subject.name} ({t("subjects.questionsCount", {count: questionCount(subject)})})
                     </option>)}
                 </select>
-            </div>
-            <div className="question-bank-field">
-                <input id="question-search" type="search" value={search} aria-label={t("questionBank.searchLabel")}
-                    placeholder={t("questionBank.searchPlaceholder")}
-                    onChange={event => { setSearch(event.target.value); setPage(0); }} />
             </div>
             {result.data ? renderList(subjects.data, result.data)
                 : result.error ? <p role="alert">{result.error}</p>
