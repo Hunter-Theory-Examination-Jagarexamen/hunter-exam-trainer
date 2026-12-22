@@ -218,6 +218,22 @@
     letter-spacing: 0.04em;
 }
 
+/* Phones held upright: the buttons share the whole row, like the fields above.
+   On wider screens that would make them oddly wide, so they keep their size.
+   Tighter here, so they stay on one row on small phones too. */
+@media (max-width: 480px) {
+    .question-filter {
+        flex: 1 1 100%;
+        gap: 0.375rem;
+    }
+
+    .question-filter .btn {
+        flex: 1 1 auto;
+        padding-inline: 0.25rem;
+        letter-spacing: 0;
+    }
+}
+
 /* The chosen filter is black like the fields, not brass like the "add" button,
    which does something else. */
 .question-filter .btn[aria-pressed="true"] {
