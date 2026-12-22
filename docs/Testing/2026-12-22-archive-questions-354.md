@@ -33,6 +33,8 @@ Manual, in the browser:
   report about it, on desktop and in the phone preview.
 - [x] An archived question doesn't appear in a new practice round for its
   subject, and the subject shows one question less to participants.
+- [x] After restoring the question, the subject shows the full number of
+  questions to participants again, and the question appears in a practice round.
 - [x] A question archived during a practice round can still be answered; the
   round can be finished and shows its result.
 - [x] Questions answered wrong and then archived don't appear in weak areas
