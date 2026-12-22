@@ -3,8 +3,8 @@
 | Field                | Value               |
 |----------------------|---------------------|
 | **Project Name**     | JägarQuizzen        |
-| **Document Version** | 1.4                 |
-| **Date**             | 19 December 2026    |
+| **Document Version** | 1.5                 |
+| **Date**             | 22 December 2026    |
 | **Status**           | Draft               |     
 
 ---
@@ -17,6 +17,7 @@
 | 1.2 | 7 November 2026 | Hans | — | — | Feedback (FR-049–FR-051), users list (FR-052), Swedish interface with translation files (NFR-023) |
 | 1.3 | 16 November 2026 | Hans, Fadi | — | — | App renamed JägarQuizzen, new menu and user names; result sharing (FR-053) |
 | 1.4 | 19 December 2026 | Hans | — | — | Subjects described in general terms; wording updated; clickable table of contents |
+| 1.5 | 22 December 2026 | Hans | — | — | Archive and restore questions (FR-055, AC-008); only unused questions can be deleted (FR-037) |
 
 ---
 
@@ -290,9 +291,10 @@ The system shall provide an administration interface that enables instructors to
 | FR-034 | The system shall provide a secure administrator login.                           | High    |
 | FR-035 | The system shall allow administrators to add new questions.                      | High    |
 | FR-036 | The system shall allow administrators to edit existing questions.                | High    |
-| FR-037 | The system shall allow administrators to delete questions.                       | High    |
+| FR-037 | The system shall allow administrators to delete questions that have never been used in practice or a mock exam. | High    |
 | FR-038 | The system shall allow administrators to assign questions to subject categories. | High    |
 | FR-039 | The system shall allow administrators to search and filter questions.            | Medium  |
+| FR-055 | The system shall allow administrators to archive a question, so participants no longer get it, and to restore it. Earlier results shall not change. | Medium  |
 | FR-040 | The system shall display learner performance statistics.                         | Medium  |
 | FR-041 | The system shall display the number of registered users.                         | Low     |
 | FR-048 | The system shall allow administrators to view each learner's progress across subjects. | Medium  |
@@ -584,6 +586,7 @@ Allows administrators to manage questions and monitor learner performance.
 - Add Question
 - Edit Question
 - Delete Question
+- Archive and Restore Question
 - User Statistics
 - Search Questions
 - Category Management
@@ -593,6 +596,7 @@ Allows administrators to manage questions and monitor learner performance.
 - Create questions
 - Update questions
 - Delete questions
+- Archive and restore questions
 - View learner statistics
 
 ## 5.11 Responsive Design
@@ -648,7 +652,7 @@ JägarQuizzen shall be considered complete when all mandatory functional and non
 | AC-004 | Users can complete a full exam simulation containing 70 questions.   |        |
 | AC-006 | The system calculates and displays the final exam score.             |        |
 | AC-007 | Users can view their quiz history and statistics.                    |        |
-| AC-008 | Administrators can add, edit, and delete questions.                  |        |
+| AC-008 | Administrators can add, edit, archive, restore, and delete questions. |        |
 | AC-009 | Administrators can organize questions by subject category.           |        |
 | AC-010 | The application is fully responsive on desktop and mobile devices.   |        |
 
