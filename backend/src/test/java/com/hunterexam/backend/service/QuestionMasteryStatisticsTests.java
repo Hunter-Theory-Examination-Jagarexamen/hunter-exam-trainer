@@ -159,6 +159,39 @@ class QuestionMasteryStatisticsTests {
     }
 
     @Test
+    void archivedQuestionsCountInNeitherMasteredNorTotalUntilRestored() {
+        answer(first, true, rightDay);
+        answer(second, true, rightDay);
+        long bankSize = questions.countActive();
+
+        first.setArchivedAt(LocalDateTime.now());
+        questions.saveAndFlush(first);
+
+        assertThat(studentRow().getMastered()).isEqualTo(1);
+        assertThat(studentRow().getTotal()).isEqualTo(3);
+        ProgressOverTimeResponse today = pointOn(
+                statisticsService.getProgressOverTime(EMAIL, 4), LocalDate.now());
+        assertThat(today.mastered()).isEqualTo(1);
+        assertThat(today.total()).isEqualTo(bankSize - 1);
+
+        first.setArchivedAt(null);
+        questions.saveAndFlush(first);
+
+        assertThat(studentRow().getMastered()).isEqualTo(2);
+        assertThat(studentRow().getTotal()).isEqualTo(4);
+    }
+
+    @Test
+    void aSubjectWithOnlyArchivedQuestionsIsKeptWithTotalZero() {
+        for (Question question : List.of(first, second, third, neverAnswered)) {
+            question.setArchivedAt(LocalDateTime.now());
+            questions.saveAndFlush(question);
+        }
+
+        assertThat(studentRow().getTotal()).isZero();
+    }
+
+    @Test
     void studentAndCourseLeaderSeeTheSameNumbers() {
         // Arrange: one question mastered, one answered wrong
         answer(first, true, rightDay);
@@ -193,7 +226,7 @@ class QuestionMasteryStatisticsTests {
         // Assert: 1 mastered → 0 → 1, as a share of the whole bank (not just
         // this subject), and days without answers hold the previous day's
         // value instead of disappearing.
-        long bankSize = questions.count();
+        long bankSize = questions.countActive();
         assertThat(pointOn(afterFirst, rightDay).mastered()).isEqualTo(1);
         assertThat(pointOn(afterFirst, rightDay).percentage())
                 .isEqualTo(Math.round(100.0 / bankSize));

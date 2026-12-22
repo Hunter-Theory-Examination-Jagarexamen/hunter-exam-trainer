@@ -1,14 +1,14 @@
 package com.hunterexam.backend.repository.projection;
 
 /**
- * A subject and how many questions it holds in the question bank.
+ * A subject and how many active (not archived) questions it holds.
  * <p>
  * The question count is the denominator of the per-subject mastery
- * percentage: the questions that exist now, whether or not the student has
+ * percentage: the questions in use now, whether or not the student has
  * answered them.
  *
  * @param subjectId     the subject
  * @param subjectName   its name
- * @param questionCount questions in the subject right now (0 for an empty subject)
+ * @param questionCount active questions in the subject right now (0 if it has none)
  */
 public record SubjectQuestionCount(Long subjectId, String subjectName, Long questionCount) {}

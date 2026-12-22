@@ -32,7 +32,13 @@ public interface QuestionRepository extends JpaRepository<Question, Long> {
 
     List<Question> findBySubjectId(Long subjectId);
 
-    long countBySubjectId(Long subjectId);
+    /** The number of active questions ({@link #ACTIVE}) in the whole bank. */
+    @Query("SELECT COUNT(q) FROM Question q WHERE" + ACTIVE)
+    long countActive();
+
+    /** The number of active questions ({@link #ACTIVE}) in one subject. */
+    @Query("SELECT COUNT(q) FROM Question q WHERE q.subject.id = :subjectId AND" + ACTIVE)
+    long countActiveBySubjectId(@Param("subjectId") Long subjectId);
 
     /** The subject's active questions ({@link #ACTIVE}), for subject practice. */
     @Query("""

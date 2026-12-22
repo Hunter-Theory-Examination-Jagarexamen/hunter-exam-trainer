@@ -185,7 +185,7 @@ public class StatisticsService {
 
         List<ProgressOverTimeResponse> days = masteryPerDay(
                 attemptQuestionRepository.findCountedAnswers(user),
-                questionRepository.count(),
+                questionRepository.countActive(),
                 from,
                 today);
 
