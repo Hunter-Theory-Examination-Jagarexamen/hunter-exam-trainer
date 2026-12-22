@@ -16,15 +16,15 @@ afterEach(() => localStorage.clear());
 
 describe("Subject synchronization on navigation", () => {
     it.each(["create", "edit", "delete"] as const)("refreshes question selectors and practice cards after %s", async mode => {
-        let subjects: Subject[] = [{id: 1, name: "Safety", description: "Safe hunting", questionCount: 0, includedInMockExam: true},
-            {id: 2, name: "Wildlife", description: "Animals", questionCount: 0, includedInMockExam: true}];
+        let subjects: Subject[] = [{id: 1, name: "Safety", description: "Safe hunting", questionCount: 1, includedInMockExam: true},
+            {id: 2, name: "Wildlife", description: "Animals", questionCount: 1, includedInMockExam: true}];
         vi.mocked(apiClient).mockImplementation(async (endpoint, options) => {
             if (endpoint === "/api/users/me") return {id: 1, fullName: "Admin", role: UserRole.ADMIN};
             if (options?.method === "POST" || options?.method === "PUT" || options?.method === "DELETE") {
                 const writeUrl = options.method === "POST" ? "/api/admin/subjects" : "/api/admin/subjects/1";
                 if (endpoint !== writeUrl) throw new Error(`Unexpected write endpoint ${endpoint}`);
                 if (options.method === "DELETE") { subjects = subjects.filter(item => item.id !== 1); return null; }
-                const saved = {...JSON.parse(options.body as string), id: options.method === "POST" ? 3 : 1, questionCount: 0};
+                const saved = {...JSON.parse(options.body as string), id: options.method === "POST" ? 3 : 1, questionCount: 1};
                 subjects = options.method === "POST" ? [...subjects, saved] : subjects.map(item => item.id === 1 ? saved : item);
                 return saved;
             }
@@ -45,8 +45,8 @@ describe("Subject synchronization on navigation", () => {
         }
         await screen.findByText(new RegExp(`Ämne .* ${mode === "create" ? "skapades" : mode === "edit" ? "uppdaterades" : "har tagits bort"}\\.`));
         await userEvent.click(screen.getByRole("link", {name: "Frågor"}));
-        await screen.findByRole("option", {name: `${mode === "delete" ? "Wildlife" : "New subject"} (0 frågor)`});
-        if (mode !== "create") expect(screen.queryByRole("option", {name: "Safety (0 frågor)"})).not.toBeInTheDocument();
+        await screen.findByRole("option", {name: `${mode === "delete" ? "Wildlife" : "New subject"} (1 frågor)`});
+        if (mode !== "create") expect(screen.queryByRole("option", {name: "Safety (1 frågor)"})).not.toBeInTheDocument();
         await userEvent.click(screen.getByRole("button", {name: "Lägg till fråga"}));
         expect(screen.getByLabelText("Frågans ämne (obligatoriskt)")).toHaveTextContent(mode === "delete" ? "Wildlife" : "New subject");
         await userEvent.click(screen.getByRole("link", {name: "Quiz"}));

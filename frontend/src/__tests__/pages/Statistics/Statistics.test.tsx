@@ -52,6 +52,18 @@ describe("Statistics summary", () => {
         expect(screen.queryByText("Svagaste ämne")).not.toBeInTheDocument();
     });
 
+    it("leaves out subjects without active questions", async () => {
+        mockApi([
+            { subjectId: 1, subjectName: "Vapen", mastered: 0, total: 4, answered: 0, percentage: 0 },
+            { subjectId: 2, subjectName: "Viltvård", mastered: 0, total: 0, answered: 0, percentage: 0 },
+        ]);
+
+        render(<MemoryRouter><Statistics /></MemoryRouter>);
+
+        expect(await screen.findByText("Vapen")).toBeInTheDocument();
+        expect(screen.queryByText("Viltvård")).not.toBeInTheDocument();
+    });
+
     it("shows the Kunskap card before the development chart", async () => {
         mockApi([
             { subjectId: 1, subjectName: "Vapen", mastered: 2, total: 4, answered: 3, percentage: 50 },
