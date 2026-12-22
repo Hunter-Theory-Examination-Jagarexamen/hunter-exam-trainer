@@ -1,5 +1,5 @@
 import {afterEach, describe, expect, it, vi} from "vitest";
-import {createQuestion, updateQuestion, deleteQuestion, type QuestionRequest} from "../../services/adminQuestionService";
+import {createQuestion, updateQuestion, deleteQuestion, questionSearchEndpoint, type QuestionRequest} from "../../services/adminQuestionService";
 
 const request: QuestionRequest = {questionText: "Which animal?", optionA: "Moose", optionB: "Deer",
     optionC: "Fox", optionD: "Bear", correctAnswer: "Fox", explanation: "", subjectId: 1};
@@ -31,5 +31,14 @@ describe("Admin question service HTTP contract", () => {
             expect(JSON.parse(options.body)).toEqual(request);
             expect(result).toEqual(response);
         }
+    });
+});
+
+describe("Question search address", () => {
+    it("holds only the filters that are set", () => {
+        expect(questionSearchEndpoint({})).toBe("/api/admin/questions");
+        expect(questionSearchEndpoint({search: "  ", page: 0})).toBe("/api/admin/questions");
+        expect(questionSearchEndpoint({subjectId: 3, search: " 50% räv ", archived: false, page: 2}))
+            .toBe("/api/admin/questions?subjectId=3&search=50%25+r%C3%A4v&archived=false&page=2");
     });
 });
