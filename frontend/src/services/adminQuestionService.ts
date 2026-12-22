@@ -21,6 +21,15 @@ const endpoint = "/api/admin/questions";
 export const getQuestion = (id: number): Promise<Question> =>
     apiClient(`/api/admin/questions/${id}`);
 
+// A mock exam can't start while `available` is lower than `required`.
+export interface MockExamSupply {
+    available: number;
+    required: number;
+}
+
+export const getMockExamSupply = (): Promise<MockExamSupply> =>
+    apiClient(`${endpoint}/mock-exam-supply`);
+
 export const createQuestion = (request: QuestionRequest): Promise<Question> =>
     apiClient(endpoint, {method: "POST", body: JSON.stringify(request)});
 

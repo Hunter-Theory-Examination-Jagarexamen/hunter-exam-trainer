@@ -395,6 +395,7 @@
     "edit": "Redigera",
     "archive": "Arkivera",
     "restore": "Återställ",
+    "tooFewForMockExam": "Deltagarna kan inte starta ett övningsprov: det finns {{available}} frågor att välja bland, men provet behöver {{required}}. Återställ frågor, lägg till frågor eller inkludera fler ämnen i övningsprovet.",
     "filterLabel": "Visa",
     "filter": {
       "all": "Alla ({{count}})",

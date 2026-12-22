@@ -1,5 +1,6 @@
 import {useEffect, useRef, useState} from "react";
 import apiClient from "../../api/apiClient";
+import MockExamSupplyNotice from "../../components/admin/MockExamSupplyNotice";
 import PageTitle from "../../components/common/PageTitle";
 import type {Subject} from "../../types/subject";
 import type {Question} from "../../types/question";
@@ -303,6 +304,8 @@ const QuestionBank = () => {
 
     return <div className="question-bank">
         <PageTitle title={t("questionBank.title")} subtitle={t("questionBank.subtitle")} />
+        {/* The subjects hold the question counts, so they change with every added, archived, moved or deleted question. */}
+        {subjects.length > 0 && <MockExamSupplyNotice changeKey={subjects} />}
         {success && <p role="status">{success}</p>}
         {linkError && <p role="alert">{linkError}</p>}
         {isLoading ? <p role="status">{t("questionBank.loadingSubjects")}</p> : error ? <p role="alert">{error}</p> :

@@ -395,6 +395,7 @@
     "edit": "Edit",
     "archive": "Archive",
     "restore": "Restore",
+    "tooFewForMockExam": "Participants can't start a mock exam: there are {{available}} questions to pick from, but the exam needs {{required}}. Restore questions, add questions or include more subjects in the mock exam.",
     "filterLabel": "Show",
     "filter": {
       "all": "All ({{count}})",

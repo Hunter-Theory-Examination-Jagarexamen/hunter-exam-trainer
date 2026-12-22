@@ -1,6 +1,6 @@
 import {MemoryRouter} from "react-router-dom";
 import {beforeEach, describe, expect, it, vi} from "vitest";
-import {act, fireEvent, render, screen, within} from "@testing-library/react";
+import {act, fireEvent, render, screen, waitFor, within} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import QuestionBank from "../../../pages/Admin/QuestionBank";
 import apiClient from "../../../api/apiClient";
@@ -174,8 +174,12 @@ describe("Admin question CRUD", () => {
     it("moves a question to another subject and keeps browsing consistent", async () => {
         await open("edit");
         await userEvent.selectOptions(screen.getByLabelText("Frågans ämne (obligatoriskt)"), "2");
-        vi.mocked(apiClient).mockResolvedValueOnce({...question, subject: subjects[1]})
-            .mockResolvedValueOnce([{...question, subject: subjects[1]}]);
+        const moved = {...question, subject: subjects[1]};
+        vi.mocked(apiClient).mockImplementation(async (endpoint, options) => {
+            if (options?.method === "PUT") return moved;
+            if (endpoint === "/api/admin/questions?subjectId=2") return [moved];
+            throw new Error("Unexpected request");
+        });
         await userEvent.click(screen.getByRole("button", {name: "Spara fråga"}));
         expect(await screen.findByText("Fråga #1 uppdaterades i Wildlife.")).toBeInTheDocument();
         expect(await screen.findByRole("heading", {name: "#1: Original question?"})).toBeInTheDocument();
@@ -247,6 +251,25 @@ describe("Admin question CRUD", () => {
         await userEvent.selectOptions(screen.getByLabelText("Ämne"), "2");
         await screen.findByText("Inga frågor tillgängliga för detta ämne.");
         expect(screen.getByRole("button", {name: "Arkiverade (0)"})).toHaveAttribute("aria-pressed", "true");
+    });
+
+    it("warns while a mock exam has too few questions, and stops when one is restored", async () => {
+        let archived = false;
+        vi.mocked(apiClient).mockImplementation(async (endpoint, options) => {
+            if (endpoint === "/api/subjects") return subjects;
+            if (endpoint === "/api/admin/questions/mock-exam-supply") return {available: archived ? 69 : 70, required: 70};
+            if (options?.method === "PATCH") {
+                archived = JSON.parse(options.body as string).archived;
+                return {...question, archived};
+            }
+            return [question];
+        });
+        render(<MemoryRouter><QuestionBank /></MemoryRouter>);
+        await userEvent.click(await screen.findByRole("button", {name: "Arkivera fråga 1"}));
+        expect(await screen.findByRole("alert")).toHaveTextContent("det finns 69 frågor att välja bland, men provet behöver 70");
+
+        await userEvent.click(screen.getByRole("button", {name: "Återställ fråga 1"}));
+        await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
     });
 
     it("points to archiving when a used question can't be deleted", async () => {
