@@ -29,7 +29,9 @@ describe("Subject synchronization on navigation", () => {
                 return saved;
             }
             if (endpoint === "/api/subjects") return subjects;
-            if (endpoint.startsWith("/api/admin/questions?")) return [];
+            if (endpoint === "/api/admin/questions") {
+                return {questions: [], page: 0, totalPages: 0, allCount: 0, activeCount: 0, archivedCount: 0};
+            }
             throw new Error(`Unexpected endpoint ${endpoint}`);
         });
         render(<AppRoutes />);
