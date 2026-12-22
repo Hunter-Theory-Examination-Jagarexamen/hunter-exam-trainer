@@ -3,6 +3,7 @@ package com.hunterexam.backend.controller;
 import com.hunterexam.backend.dto.MockExamSupplyResponse;
 import com.hunterexam.backend.dto.QuestionArchivedRequest;
 import com.hunterexam.backend.dto.QuestionRequest;
+import com.hunterexam.backend.dto.QuestionSearchResponse;
 import com.hunterexam.backend.entity.Question;
 import com.hunterexam.backend.service.ExamService;
 import com.hunterexam.backend.service.QuestionService;
@@ -20,7 +21,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.net.URI;
-import java.util.List;
 
 /** Question management, protected by the admin path security rule. */
 @RestController
@@ -35,13 +35,24 @@ public class AdminQuestionController {
     }
 
     /**
-     * Returns all questions in a subject, including the correct answer,
-     * for the admin Question Bank. Students get questions without the
-     * correct answer from the practice and mock exam endpoints.
+     * Searches the question bank, newest first, one page at a time. The
+     * questions include the correct answer; students get questions without it
+     * from the practice and mock exam endpoints.
+     *
+     * @param subjectId only this subject; left out, all subjects
+     * @param search    only questions containing this text; left out, every question
+     * @param archived  only archived ({@code true}) or active ({@code false})
+     *                  questions; left out, both
+     * @param page      the page number, starting at 0
      */
     @GetMapping
-    public List<Question> getBySubject(@RequestParam Long subjectId) {
-        return questionService.findBySubjectId(subjectId);
+    public QuestionSearchResponse search(
+            @RequestParam(required = false) Long subjectId,
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) Boolean archived,
+            @RequestParam(defaultValue = "0") int page
+    ) {
+        return questionService.search(subjectId, search, archived, page);
     }
 
     /**

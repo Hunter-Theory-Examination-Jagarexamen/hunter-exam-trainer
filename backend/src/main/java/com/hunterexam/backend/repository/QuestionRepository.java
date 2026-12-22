@@ -52,14 +52,9 @@ public interface QuestionRepository extends JpaRepository<Question, Long> {
             """;
 
     /**
-     * Every question in the subject, archived ones included, for the admin
-     * pages. Newest first, so a question just added is easy to find again.
-     */
-    List<Question> findBySubjectIdOrderByIdDesc(Long subjectId);
-
-    /**
-     * One page of the admin's question search, newest first. Looks in the
-     * question's number, text, options and explanation.
+     * One page of the admin's question search, newest first, so a question
+     * just added is easy to find again. Looks in the question's number, text,
+     * options and explanation.
      *
      * @param subjectId the subject to search in, or {@code null} for all subjects
      * @param pattern   a LIKE pattern in lower case, e.g. {@code %räv%}; {@code %}
