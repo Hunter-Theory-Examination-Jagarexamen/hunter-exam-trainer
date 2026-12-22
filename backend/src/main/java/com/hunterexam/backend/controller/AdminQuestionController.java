@@ -1,8 +1,10 @@
 package com.hunterexam.backend.controller;
 
+import com.hunterexam.backend.dto.MockExamSupplyResponse;
 import com.hunterexam.backend.dto.QuestionArchivedRequest;
 import com.hunterexam.backend.dto.QuestionRequest;
 import com.hunterexam.backend.entity.Question;
+import com.hunterexam.backend.service.ExamService;
 import com.hunterexam.backend.service.QuestionService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -25,9 +27,11 @@ import java.util.List;
 @RequestMapping("/api/admin/questions")
 public class AdminQuestionController {
     private final QuestionService questionService;
+    private final ExamService examService;
 
-    public AdminQuestionController(QuestionService questionService) {
+    public AdminQuestionController(QuestionService questionService, ExamService examService) {
         this.questionService = questionService;
+        this.examService = examService;
     }
 
     /**
@@ -47,6 +51,12 @@ public class AdminQuestionController {
     @GetMapping("/{id}")
     public Question getOne(@PathVariable Long id) {
         return questionService.findById(id);
+    }
+
+    /** How many questions a mock exam can pick from now, and how many it needs. */
+    @GetMapping("/mock-exam-supply")
+    public MockExamSupplyResponse getMockExamSupply() {
+        return examService.getQuestionSupply();
     }
 
     @PostMapping

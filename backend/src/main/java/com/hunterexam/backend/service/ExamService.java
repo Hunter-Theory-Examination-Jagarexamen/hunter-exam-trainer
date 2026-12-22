@@ -4,6 +4,7 @@ import com.hunterexam.backend.dto.ExamSubmitResponse;
 import com.hunterexam.backend.dto.QuestionResponse;
 import com.hunterexam.backend.dto.ExamStartResponse;
 import com.hunterexam.backend.dto.ExamSubmitRequest;
+import com.hunterexam.backend.dto.MockExamSupplyResponse;
 import com.hunterexam.backend.entity.Attempt;
 import com.hunterexam.backend.entity.AttemptQuestion;
 import com.hunterexam.backend.entity.AttemptType;
@@ -87,6 +88,17 @@ public class ExamService {
         this.attemptRepository = attemptRepository;
         this.attemptQuestionRepository = attemptQuestionRepository;
         this.examRules = examRules;
+    }
+
+    /**
+     * How many questions a mock exam can pick from, and how many it needs.
+     * Uses the same query as {@link #startExam}, so the admin's warning
+     * always agrees with whether an exam can start.
+     */
+    public MockExamSupplyResponse getQuestionSupply() {
+        return new MockExamSupplyResponse(
+                questionRepository.findMockExamQuestionIds().size(),
+                examRules.totalQuestions());
     }
 
     /**

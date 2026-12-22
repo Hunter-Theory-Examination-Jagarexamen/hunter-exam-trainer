@@ -4,6 +4,7 @@ import com.hunterexam.backend.domain.ExamRules;
 import com.hunterexam.backend.dto.ExamSubmitResponse;
 import com.hunterexam.backend.dto.ExamStartResponse;
 import com.hunterexam.backend.dto.ExamSubmitRequest;
+import com.hunterexam.backend.dto.MockExamSupplyResponse;
 import com.hunterexam.backend.entity.Attempt;
 import com.hunterexam.backend.entity.AttemptQuestion;
 import com.hunterexam.backend.entity.AttemptType;
@@ -581,6 +582,14 @@ class ExamServiceTests {
         assertThrows(ConflictException.class, () -> examService.startExam(EMAIL));
 
         verifyNoInteractions(attemptRepository, attemptQuestionRepository);
+    }
+
+    @Test
+    void questionSupplyComparesTheAvailableQuestionsWithTheExamRules() {
+        when(questionRepository.findMockExamQuestionIds())
+            .thenReturn(questionBank(69).stream().map(Question::getId).toList());
+
+        assertEquals(new MockExamSupplyResponse(69, 70), examService.getQuestionSupply());
     }
 
     @Test

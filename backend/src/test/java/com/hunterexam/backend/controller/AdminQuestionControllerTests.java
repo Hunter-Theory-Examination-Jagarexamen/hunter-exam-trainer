@@ -1,7 +1,9 @@
 package com.hunterexam.backend.controller;
 
+import com.hunterexam.backend.dto.MockExamSupplyResponse;
 import com.hunterexam.backend.exception.NotFoundException;
 import com.hunterexam.backend.entity.Question;
+import com.hunterexam.backend.service.ExamService;
 import com.hunterexam.backend.service.QuestionService;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -29,6 +31,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(controllers = AdminQuestionController.class)
 class AdminQuestionControllerTests extends ControllerTestBase {
     @MockitoBean QuestionService service;
+    @MockitoBean ExamService examService;
 
     private static final String BODY = """
         {"questionText":"Which option?","optionA":"One","optionB":"Two",
@@ -38,6 +41,7 @@ class AdminQuestionControllerTests extends ControllerTestBase {
     @Test
     void anonymousAndRegularUsersCannotManageQuestions() throws Exception {
         for (var request : java.util.List.of(get("/api/admin/questions?subjectId=1"),
+                get("/api/admin/questions/mock-exam-supply"),
                 post("/api/admin/questions"),
                 put("/api/admin/questions/1"), patch("/api/admin/questions/1/archived"),
                 delete("/api/admin/questions/1"))) {
@@ -101,6 +105,16 @@ class AdminQuestionControllerTests extends ControllerTestBase {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].id").value(7))
                 .andExpect(jsonPath("$[0].correctAnswer").value("A"));
+    }
+
+    @Test
+    void adminGetsTheMockExamSupply() throws Exception {
+        when(examService.getQuestionSupply()).thenReturn(new MockExamSupplyResponse(69, 70));
+        mvc.perform(get("/api/admin/questions/mock-exam-supply")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.available").value(69))
+                .andExpect(jsonPath("$.required").value(70));
     }
 
     @Test
