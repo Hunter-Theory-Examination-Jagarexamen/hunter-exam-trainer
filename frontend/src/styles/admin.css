@@ -336,6 +336,7 @@
 
 /* Confirmation on an admin page, e.g. after a role change or a deleted question */
 .success-banner {
+    width: fit-content;    /* as wide as the text, but never wider than the page */
     margin: 1rem 0;
     padding: 0.6rem 1rem;
     border: 1px solid var(--color-success);
