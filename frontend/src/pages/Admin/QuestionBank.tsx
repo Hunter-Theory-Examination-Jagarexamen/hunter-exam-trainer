@@ -134,7 +134,7 @@ const QuestionBank = () => {
                 <button ref={addButton} type="button" className="btn btn-primary" disabled={busy}
                     onClick={() => { setSuccess(""); setEditor("create"); }}>{t("questionBank.addQuestion")}</button>
             </div>
-            {success && <p role="status">{success}</p>}
+            {success && <p className="success-banner" role="status">{success}</p>}
             {editor !== null && <QuestionForm question={editor === "create" ? undefined : editor}
                 subjectId={subjectId} subjects={allSubjects} onSaved={saved} onCancel={() => setEditor(null)} />}
             {deleting && <DeleteQuestionDialog question={deleting} onDeleted={() => deleted(deleting)}

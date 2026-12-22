@@ -334,7 +334,7 @@
     font-size: 1.1rem;
 }
 
-/* Confirmation after a role change or account deletion */
+/* Confirmation on an admin page, e.g. after a role change or a deleted question */
 .success-banner {
     margin: 1rem 0;
     padding: 0.6rem 1rem;

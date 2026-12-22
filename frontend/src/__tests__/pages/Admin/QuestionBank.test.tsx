@@ -31,11 +31,13 @@ beforeEach(() => {
 });
 
 describe("Admin question bank", () => {
-    it("starts with all subjects, shows the correct answers, and loads one page at a time", async () => {
+    it("starts with all subjects, shows each question's subject and answer, and loads one page at a time", async () => {
         show();
 
-        expect(await screen.findByRole("heading", {name: "#102: Identify wildlife?"})).toBeInTheDocument();
-        expect(screen.getByRole("heading", {name: "#101: Safety question 101?"})).toBeInTheDocument();
+        const newest = await screen.findByRole("heading", {name: "#102: Identify wildlife?"});
+        expect(newest.closest("article")).toHaveTextContent("Ämne: Wildlife");
+        expect(screen.getByRole("heading", {name: "#101: Safety question 101?"}).closest("article"))
+            .toHaveTextContent("Ämne: Safety");
         expect(subjectSelect()).toHaveDisplayValue("Alla ämnen (102 frågor)");
         expect(screen.getAllByText("Rätt svar:")).toHaveLength(20);
         expect(screen.getAllByText("Keep a safe distance.", {exact: false})).toHaveLength(20);

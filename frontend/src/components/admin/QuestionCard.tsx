@@ -26,6 +26,7 @@ const QuestionCard = ({question, linked, disabled, error, onEdit, onToggleArchiv
         {question.archived && <p className="question-archived-notice"><strong>{t("questionBank.archivedLabel")}</strong> {t("questionBank.archivedHelp")}</p>}
         <QuestionImage imageUrl={question.imageUrl} questionText={question.questionText} />
         <h2 className="card-title">#{question.id}: {question.questionText}</h2>
+        <p><strong>{t("questionBank.subjectLabel")}:</strong> {question.subject.name}</p>
         <ol type="A">
             {[question.optionA, question.optionB, question.optionC, question.optionD].map((option, index) => (
                 <li key={index}>{option}</li>
