@@ -30,7 +30,11 @@ public interface QuestionRepository extends JpaRepository<Question, Long> {
      */
     String ANSWERED_QUESTION_ACTIVE = " q.question.archivedAt IS NULL ";
 
-    List<Question> findBySubjectId(Long subjectId);
+    /**
+     * Every question in the subject, archived ones included, for the admin
+     * pages. Newest first, so a question just added is easy to find again.
+     */
+    List<Question> findBySubjectIdOrderByIdDesc(Long subjectId);
 
     /** The number of active questions ({@link #ACTIVE}) in the whole bank. */
     @Query("SELECT COUNT(q) FROM Question q WHERE" + ACTIVE)

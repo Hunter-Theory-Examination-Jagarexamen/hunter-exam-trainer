@@ -39,6 +39,13 @@ describe("ReportedQuestion", () => {
             .toHaveAttribute("href", "/admin/questions?question=45");
     });
 
+    it("says when the question is archived", async () => {
+        apiClientMock.mockResolvedValue({ ...question, archived: true });
+        renderQuestion();
+        await userEvent.click(screen.getByRole("button", { name: "Visa frågan" }));
+        expect(await screen.findByText("Arkiverad.")).toBeInTheDocument();
+    });
+
     it("hides it again and doesn't reload it when reopened", async () => {
         apiClientMock.mockResolvedValue(question);
         renderQuestion();

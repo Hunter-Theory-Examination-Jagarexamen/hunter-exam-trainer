@@ -90,6 +90,14 @@ class QuestionRepositoryTests {
     }
 
     @Test
+    void adminQueryGivesNewestFirstWithArchivedQuestionsInTheirPlace() {
+        Question third = saveQuestion(hunting, null);
+
+        assertEquals(List.of(third.getId(), archived.getId(), active.getId()),
+                ids(questions.findBySubjectIdOrderByIdDesc(hunting.getId())));
+    }
+
+    @Test
     void countsActiveAndArchivedQuestionsSeparately() {
         saveQuestion(hunting, null);
 

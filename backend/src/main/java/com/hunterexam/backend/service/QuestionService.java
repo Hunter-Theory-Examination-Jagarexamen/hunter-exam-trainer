@@ -119,7 +119,7 @@ public class QuestionService {
 
 
     /**
-     * Fetches all questions belonging to a given subject.
+     * Fetches all questions belonging to a given subject, archived ones included, newest first.
      * <p>
      * The questions include the correct answer, so only admin endpoints may
      * return them (students get questions from the practice and mock exam endpoints).
@@ -134,6 +134,6 @@ public class QuestionService {
             throw new IllegalArgumentException("Subject id is required.");
         }
 
-        return questionRepository.findBySubjectId(subjectId);
+        return questionRepository.findBySubjectIdOrderByIdDesc(subjectId);
     }
 }
