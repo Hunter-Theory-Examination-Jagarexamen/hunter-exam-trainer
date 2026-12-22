@@ -18,6 +18,7 @@ import com.hunterexam.backend.repository.QuestionRepository;
 import com.hunterexam.backend.repository.SubjectRepository;
 import com.hunterexam.backend.repository.UserRepository;
 import com.hunterexam.backend.repository.projection.CountedAnswer;
+import com.hunterexam.backend.repository.projection.QuestionSubject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -295,7 +296,7 @@ class PracticeAttemptServiceTests {
         when(attemptQuestionRepository.findCountedAnswers(user)).thenReturn(List.of(
                 answer(100L, 0, false),                          // weak
                 answer(101L, 1, true)));                         // mastered
-        when(questionRepository.findAllById(List.of(100L))).thenReturn(List.of(question(100L)));
+        when(questionRepository.findAllInOrder(List.of(100L))).thenReturn(List.of(question(100L)));
         when(attemptRepository.save(any(Attempt.class))).thenAnswer(call -> {
             Attempt saved = call.getArgument(0);
             saved.setId(ATTEMPT_ID);
@@ -326,11 +327,23 @@ class PracticeAttemptServiceTests {
 
     // ---------- startRandom ----------
 
+    // The bank as the random round sees it: ids first, then the picked questions.
+    private void givenActiveBank(List<Question> bank) {
+        when(questionRepository.findActiveQuestionSubjects()).thenReturn(bank.stream()
+                .map(q -> new QuestionSubject(q.getId(), q.getSubject().getId())).toList());
+        when(questionRepository.findAllInOrder(anyList())).thenAnswer(call -> {
+            List<Long> ids = call.getArgument(0);
+            return ids.stream()
+                    .map(id -> bank.stream().filter(q -> q.getId().equals(id)).findFirst().orElseThrow())
+                    .toList();
+        });
+    }
+
     // Stubs what both random start tests need: the user, the bank, and a
     // round that gets an id when saved (like the database would give it).
     private void givenRandomBank(List<Question> bank) {
         when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
-        when(questionRepository.findActiveWithSubject()).thenReturn(bank);
+        givenActiveBank(bank);
         when(attemptRepository.save(any(Attempt.class))).thenAnswer(call -> {
             Attempt saved = call.getArgument(0);
             saved.setId(ATTEMPT_ID);
@@ -423,7 +436,7 @@ class PracticeAttemptServiceTests {
     @Test
     void startRandom_throwsConflict_whenQuestionBankIsEmpty() {
         when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
-        when(questionRepository.findActiveWithSubject()).thenReturn(List.of());
+        givenActiveBank(List.of());
 
         assertThrows(ConflictException.class, () -> service.startRandom(EMAIL));
 
@@ -440,7 +453,7 @@ class PracticeAttemptServiceTests {
         answered.recordAnswer("B", true, LocalDateTime.now());
 
         when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
-        when(questionRepository.findActiveWithSubject()).thenReturn(List.of(question(101L)));
+        givenActiveBank(List.of(question(101L)));
         when(attemptRepository.findByUserAndFinishedAtIsNullAndTypeIn(eq(user), any()))
                 .thenReturn(List.of(leftRound));
         when(attemptQuestionRepository.findByAttemptIdOrderByPosition(ATTEMPT_ID))

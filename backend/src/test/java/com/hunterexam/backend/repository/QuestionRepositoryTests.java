@@ -2,6 +2,7 @@ package com.hunterexam.backend.repository;
 
 import com.hunterexam.backend.entity.Question;
 import com.hunterexam.backend.entity.Subject;
+import com.hunterexam.backend.repository.projection.QuestionSubject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -67,7 +68,8 @@ class QuestionRepositoryTests {
 
     @Test
     void randomPracticeQueryLeavesOutArchivedQuestions() {
-        assertEquals(List.of(active.getId()), ids(questions.findActiveWithSubject()));
+        assertEquals(List.of(new QuestionSubject(active.getId(), hunting.getId())),
+                questions.findActiveQuestionSubjects());
     }
 
     @Test
@@ -75,6 +77,16 @@ class QuestionRepositoryTests {
         saveQuestion(saveSubject("Introduction-test", false), null);
 
         assertEquals(List.of(active.getId()), questions.findMockExamQuestionIds());
+    }
+
+    @Test
+    void findAllInOrderKeepsTheOrderOfTheIdsAndSkipsMissingOnes() {
+        Question third = saveQuestion(hunting, null);
+        long missing = third.getId() + 1000;
+
+        assertEquals(List.of(third.getId(), active.getId(), archived.getId()),
+                ids(questions.findAllInOrder(
+                        List.of(third.getId(), missing, active.getId(), archived.getId()))));
     }
 
     @Test

@@ -36,13 +36,13 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.lenient;
@@ -105,6 +105,21 @@ class ExamServiceTests {
         question.setCorrectAnswer("B");
         question.setSubject(subject);
         return question;
+    }
+
+    /**
+     * The questions a mock exam can pick from. Which ones the database gives
+     * (active, subject part of the exam) is tested in QuestionRepositoryTests.
+     */
+    private void givenMockExamBank(List<Question> bank) {
+        when(questionRepository.findMockExamQuestionIds())
+            .thenReturn(bank.stream().map(Question::getId).toList());
+        when(questionRepository.findAllInOrder(anyList())).thenAnswer(call -> {
+            List<Long> ids = call.getArgument(0);
+            return ids.stream()
+                .map(id -> bank.stream().filter(q -> q.getId().equals(id)).findFirst().orElseThrow())
+                .toList();
+        });
     }
 
     /** Fakes a running exam with the given answers already saved on its rows. */
@@ -403,7 +418,7 @@ class ExamServiceTests {
 
     @Test
     void startExamCreatesMockExamAttemptWith70QuestionsInOrder() {
-        when(questionRepository.findAll()).thenReturn(questionBank(100));
+        givenMockExamBank(questionBank(100));
         givenAttemptIsSavedWithId(42L);
 
         ExamStartResponse response = examService.startExam(EMAIL);
@@ -561,7 +576,7 @@ class ExamServiceTests {
 
     @Test
     void startExamWithFewerThan70QuestionsIsRejected() {
-        when(questionRepository.findAll()).thenReturn(questionBank(69));
+        givenMockExamBank(questionBank(69));
 
         assertThrows(ConflictException.class, () -> examService.startExam(EMAIL));
 
@@ -570,7 +585,7 @@ class ExamServiceTests {
 
     @Test
     void startExamGives70DifferentQuestionsAndTheAttemptId() {
-        when(questionRepository.findAll()).thenReturn(questionBank(100));
+        givenMockExamBank(questionBank(100));
         givenAttemptIsSavedWithId(42L);
 
         ExamStartResponse response = examService.startExam(EMAIL);
@@ -672,7 +687,7 @@ class ExamServiceTests {
 
     @Test
     void startExamClosesAnEarlierOpenExamWithoutScoringIt() {
-        when(questionRepository.findAll()).thenReturn(questionBank(100));
+        givenMockExamBank(questionBank(100));
         when(attemptRepository.save(any(Attempt.class))).thenAnswer(call -> call.getArgument(0));
         Attempt earlier = new Attempt(user, AttemptType.MOCK_EXAM,
             LocalDateTime.now().minusMinutes(10));
@@ -694,7 +709,7 @@ class ExamServiceTests {
         // Only MOCK_EXAM, never practice rounds: starting an exam must not
         // close a practice round, and vice versa (the practice service passes
         // its own types to the same query).
-        when(questionRepository.findAll()).thenReturn(questionBank(100));
+        givenMockExamBank(questionBank(100));
         givenAttemptIsSavedWithId(42L);
 
         examService.startExam(EMAIL);
@@ -739,74 +754,6 @@ class ExamServiceTests {
         assertEquals(70, result.getTotalQuestions());
         assertTrue(result.isPassed());
         assertEquals(Boolean.TRUE, exam.getPassed(), "the result is saved with the exam");
-    }
-
-    @Test
-    void startExamNeverPicksQuestionsFromASubjectLeftOutOfTheMockExam() {
-        // The bank has 7 questions from a left-out subject and 93 from another.
-        // The setting decides, not the subject's name.
-        Subject leftOut = new Subject();
-        leftOut.setId(99L);
-        leftOut.setName("Kursstart");
-        leftOut.setIncludedInMockExam(false);
-
-        Subject ekologi = new Subject();
-        ekologi.setId(7L);
-        ekologi.setName("Ekologi");
-
-        List<Question> bank = new ArrayList<>();
-        for (long id = 1; id <= 7; id++) {
-            Question q = question(id);
-            q.setSubject(leftOut);
-            bank.add(q);
-        }
-        for (long id = 8; id <= 100; id++) {
-            Question q = question(id);
-            q.setSubject(ekologi);
-            bank.add(q);
-        }
-        when(questionRepository.findAll()).thenReturn(bank);
-        givenAttemptIsSavedWithId(42L);
-
-        ExamStartResponse response = examService.startExam(EMAIL);
-
-        assertEquals(70, response.getQuestions().size(),
-            "the exam still has 70 questions after filtering");
-        // Every chosen question must be from "Ekologi", never the left-out subject.
-        response.getQuestions().forEach(q -> assertNotEquals(99L,
-            // Find the question in the bank to check its subject id.
-            bank.stream()
-                .filter(original -> original.getId().equals(q.getId()))
-                .findFirst().orElseThrow().getSubject().getId(),
-            "question " + q.getId() + " is from the left-out subject"));
-    }
-
-    @Test
-    void startExamFailsClearlyWhenTooFewQuestionsRemainAfterLeavingSubjectsOut() {
-        // 50 from a left-out subject + 50 "Ekologi" = 100 total.
-        // After filtering, only 50 questions remain — not enough for a 70-question exam.
-        Subject leftOut = new Subject();
-        leftOut.setId(99L);
-        leftOut.setName("Kursstart");
-        leftOut.setIncludedInMockExam(false);
-
-        List<Question> bank = new ArrayList<>();
-        for (long id = 1; id <= 50; id++) {
-            Question q = question(id);
-            q.setSubject(leftOut);
-            bank.add(q);
-        }
-        for (long id = 51; id <= 100; id++) {
-            Question q = question(id);
-            q.setSubject(subject); // the default "Ekologi" test subject
-            bank.add(q);
-        }
-        when(questionRepository.findAll()).thenReturn(bank);
-
-        assertThrows(ConflictException.class, () -> examService.startExam(EMAIL),
-            "should be 409: only 50 questions remain after leaving a subject out");
-
-        verifyNoInteractions(attemptRepository, attemptQuestionRepository);
     }
 
     // ----- endExpiredExams -----

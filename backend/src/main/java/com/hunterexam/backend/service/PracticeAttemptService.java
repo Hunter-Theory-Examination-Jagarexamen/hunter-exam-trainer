@@ -18,6 +18,7 @@ import com.hunterexam.backend.repository.QuestionRepository;
 import com.hunterexam.backend.repository.SubjectRepository;
 import com.hunterexam.backend.repository.UserRepository;
 import com.hunterexam.backend.repository.projection.CountedAnswer;
+import com.hunterexam.backend.repository.projection.QuestionSubject;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,7 +30,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 /**
  * Practice rounds stored per question: start a round, answer one
@@ -113,7 +113,7 @@ public class PracticeAttemptService {
     /**
      * Starts a random practice round: questions from all subjects.
      * <p>
-     * The server picks the questions ({@link #selectRandomQuestions}), so the
+     * The server picks the questions ({@link #selectRandomQuestionIds}), so the
      * client never chooses them and never sees the correct answers. An empty
      * bank is a conflict, the same as a subject with no questions.
      *
@@ -127,7 +127,7 @@ public class PracticeAttemptService {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new NotFoundException("User not found"));
 
-        List<Question> questions = selectRandomQuestions();
+        List<Question> questions = questionRepository.findAllInOrder(selectRandomQuestionIds());
         if (questions.isEmpty()) {
             throw new ConflictException("There are no questions to practise yet.");
         }
@@ -155,14 +155,7 @@ public class PracticeAttemptService {
 
         List<Long> weakIds = selectWeakQuestionIds(attemptQuestionRepository.findCountedAnswers(user));
 
-        // findAllById returns the questions in any order: put them back in
-        // the picked (random) order.
-        Map<Long, Question> byId = questionRepository.findAllById(weakIds).stream()
-                .collect(Collectors.toMap(Question::getId, question -> question));
-        List<Question> questions = weakIds.stream()
-                .map(byId::get)
-                .filter(question -> question != null)
-                .toList();
+        List<Question> questions = questionRepository.findAllInOrder(weakIds);
 
         if (questions.isEmpty()) {
             throw new ConflictException("There are no weak questions to practise.");
@@ -222,25 +215,20 @@ public class PracticeAttemptService {
      * get the extra questions in every round. The picked questions are
      * shuffled once more, so the student sees them in a random order.
      *
-     * @return the chosen questions, or an empty list when the bank is empty
+     * @return the chosen questions' ids, or an empty list when the bank is empty
      */
-    private List<Question> selectRandomQuestions() {
+    private List<Long> selectRandomQuestionIds() {
 
-        List<Question> bank = questionRepository.findActiveWithSubject();
-        if (bank.isEmpty()) {
-            return List.of();
+        Map<Long, List<Long>> bySubject = new LinkedHashMap<>();
+        for (QuestionSubject question : questionRepository.findActiveQuestionSubjects()) {
+            bySubject.computeIfAbsent(question.subjectId(), id -> new ArrayList<>())
+                    .add(question.questionId());
         }
-
-        Map<Long, List<Question>> bySubject = new LinkedHashMap<>();
-        for (Question question : bank) {
-            bySubject.computeIfAbsent(question.getSubject().getId(), id -> new ArrayList<>())
-                    .add(question);
-        }
-        List<List<Question>> subjects = new ArrayList<>(bySubject.values());
+        List<List<Long>> subjects = new ArrayList<>(bySubject.values());
         subjects.forEach(Collections::shuffle);
         Collections.shuffle(subjects);
 
-        List<Question> chosen = takeRoundRobin(subjects, PRACTICE_ROUND_SIZE);
+        List<Long> chosen = takeRoundRobin(subjects, PRACTICE_ROUND_SIZE);
         Collections.shuffle(chosen);
         return chosen;
     }
@@ -285,16 +273,16 @@ public class PracticeAttemptService {
      * up part-way through a pass, the groups early in the list got one
      * question more. A group that runs out is skipped.
      *
-     * @param groups the questions, grouped (e.g. per subject)
+     * @param groups the questions' ids, grouped (e.g. per subject)
      * @param max    the most questions to take
-     * @return the taken questions, in the order they were taken
+     * @return the taken questions' ids, in the order they were taken
      */
-    private static List<Question> takeRoundRobin(List<List<Question>> groups, int max) {
+    private static List<Long> takeRoundRobin(List<List<Long>> groups, int max) {
 
-        List<Question> chosen = new ArrayList<>();
+        List<Long> chosen = new ArrayList<>();
         for (int position = 0; chosen.size() < max; position++) {
             boolean pickedAny = false;
-            for (List<Question> group : groups) {
+            for (List<Long> group : groups) {
                 if (position >= group.size()) {
                     continue;
                 }
