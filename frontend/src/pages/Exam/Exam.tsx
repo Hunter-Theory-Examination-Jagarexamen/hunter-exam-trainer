@@ -66,7 +66,7 @@ const Exam = () => {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const submitRequest = useRef(false);
     const [overviewOpen, setOverviewOpen] = useState(false);
-    const { bookmarks, toggleBookmark, isBookmarked } = useExamBookmarks(attemptId);
+    const { bookmarks, toggleBookmark, isBookmarked } = useExamBookmarks();
 
     // Saving answers to the server, including keeping them while it can't
     // be reached and retrying.
