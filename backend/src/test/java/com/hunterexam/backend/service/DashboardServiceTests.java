@@ -32,7 +32,7 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class DashboardServiceTests {
 
-    private static final String EMAIL = "student@example.test";
+    private static final String EMAIL = "user@example.test";
 
     @Mock UserRepository userRepository;
     @Mock AttemptQuestionRepository attemptQuestionRepository;
@@ -73,7 +73,7 @@ class DashboardServiceTests {
     }
 
     @Test
-    void newStudentSeesZeroEverywhere() {
+    void newUserSeesZeroEverywhere() {
         when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
 
         DashboardResponse cards = dashboardService.getDashboard(EMAIL);

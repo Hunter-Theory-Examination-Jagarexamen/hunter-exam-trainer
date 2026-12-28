@@ -65,13 +65,13 @@ class ExamUnscoredStatisticsTests {
     @Autowired private PasswordEncoder passwordEncoder;
     @Autowired private EntityManager entityManager;
 
-    private User student;
+    private User participant;
     private Subject subject;
     private int questionNumber;
 
     @BeforeEach
     void setUp() {
-        student = newUser(EMAIL);
+        participant = newUser(EMAIL);
         subject = new Subject();
         subject.setName("Window-test");
         subject.setDescription("Window-test");
@@ -92,7 +92,7 @@ class ExamUnscoredStatisticsTests {
         user.setRole(Role.PARTICIPANT);
         user.setCreatedAt(LocalDateTime.now());
         // This class checks how results are counted, not whether they are
-        // shared, so the student shares both categories.
+        // shared, so the participant shares both categories.
         user.setShareSubjectStatistics(true);
         user.setShareMockExamResults(true);
         return users.saveAndFlush(user);
@@ -126,11 +126,11 @@ class ExamUnscoredStatisticsTests {
     }
 
     /**
-     * Saves a mock exam for the student with one row per given answer, and
+     * Saves a mock exam for the participant with one row per given answer, and
      * the per-subject totals row the real flow creates at start.
      */
     private Attempt openExam(LocalDateTime startedAt, GivenAnswer... given) {
-        Attempt exam = attempts.saveAndFlush(new Attempt(student, AttemptType.MOCK_EXAM, startedAt));
+        Attempt exam = attempts.saveAndFlush(new Attempt(participant, AttemptType.MOCK_EXAM, startedAt));
         int position = 0;
         for (GivenAnswer answer : given) {
             AttemptQuestion row = new AttemptQuestion(exam, newQuestion(), position++);
@@ -150,14 +150,14 @@ class ExamUnscoredStatisticsTests {
     }
 
     /**
-     * The student's counted answers, as the statistics read them, after
+     * The participant's counted answers, as the statistics read them, after
      * flushing pending writes and clearing the session so the query sees
      * what a later request would see.
      */
     private Totals totals() {
         entityManager.flush();
         entityManager.clear();
-        List<CountedAnswer> counted = attemptQuestions.findCountedAnswers(student);
+        List<CountedAnswer> counted = attemptQuestions.findCountedAnswers(participant);
         return new Totals(counted.size(),
                 counted.stream().filter(CountedAnswer::isCorrect).count());
     }
@@ -189,7 +189,7 @@ class ExamUnscoredStatisticsTests {
         Attempt reloaded = attempts.findById(exam.getId()).orElseThrow();
         assertThat(reloaded.getFinishedAt()).isNotNull();
         assertThat(reloaded.isScored()).isFalse();
-        assertThat(attemptQuestions.findScoredMockExams(List.of(student))).isEmpty();
+        assertThat(attemptQuestions.findScoredMockExams(List.of(participant))).isEmpty();
     }
 
     @Test
@@ -212,7 +212,7 @@ class ExamUnscoredStatisticsTests {
         assertThat(totals.answered()).isEqualTo(2);
         assertThat(totals.correct()).isEqualTo(2);
         assertThat(attempts.findById(exam.getId()).orElseThrow().isScored()).isFalse();
-        assertThat(attemptQuestions.findScoredMockExams(List.of(student))).isEmpty();
+        assertThat(attemptQuestions.findScoredMockExams(List.of(participant))).isEmpty();
     }
 
     // ----- Abandonment and automatic cleanup -----
@@ -232,7 +232,7 @@ class ExamUnscoredStatisticsTests {
         assertThat(totals.answered()).isEqualTo(2);
         assertThat(totals.correct()).isEqualTo(1);
 
-        // Visible in the student's per-subject Statistics: 1 of the subject's
+        // Visible in the participant's per-subject Statistics: 1 of the subject's
         // questions mastered (the right one, the wrong one is not).
         List<SubjectPerformanceResponse> rows = statisticsService.getSubjectPerformance(EMAIL);
         SubjectPerformanceResponse windowRow = rows.stream()
@@ -272,7 +272,7 @@ class ExamUnscoredStatisticsTests {
     // ----- The answers show up everywhere statistics are read -----
 
     @Test
-    void unscoredExamCountsInAdminLearnerProgressButNeverAsAResult() {
+    void unscoredExamCountsInAdminUserProgressButNeverAsAResult() {
         LocalDateTime startedAt = LocalDateTime.now().minusMinutes(30);
         Attempt exam = openExam(startedAt,
                 correctAt(startedAt.plusMinutes(5)),
@@ -285,10 +285,10 @@ class ExamUnscoredStatisticsTests {
         assertThat(totals.answered()).isEqualTo(2);
         assertThat(totals.correct()).isEqualTo(1);
 
-        UserProgressResponse progress = adminService.getUserProgress(student.getId());
+        UserProgressResponse progress = adminService.getUserProgress(participant.getId());
 
         // Per-subject performance: 1 of the subject's questions mastered, like
-        // any other counted answer — same numbers as the student's own page.
+        // any other counted answer — same numbers as the participant's own page.
         assertThat(progress.subjectPerformances()).isNotEmpty();
         SubjectPerformanceResponse windowRow = progress.subjectPerformances().stream()
                 .filter(row -> row.getSubjectId().equals(subject.getId()))
@@ -362,6 +362,6 @@ class ExamUnscoredStatisticsTests {
         assertThat(totals.answered()).isEqualTo(2);
         assertThat(totals.correct()).isEqualTo(1);
         assertThat(attempts.findById(exam.getId()).orElseThrow().isScored()).isTrue();
-        assertThat(attemptQuestions.findScoredMockExams(List.of(student))).hasSize(1);
+        assertThat(attemptQuestions.findScoredMockExams(List.of(participant))).hasSize(1);
     }
 }

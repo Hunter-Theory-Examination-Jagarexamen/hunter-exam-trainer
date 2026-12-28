@@ -55,18 +55,18 @@ class ExpiredExamCleanupPersistenceTests {
     @Autowired EntityManager entityManager;
 
     private final LocalDateTime now = LocalDateTime.now();
-    private User student;
+    private User participant;
     private final List<Question> bank = new ArrayList<>();
 
     @BeforeEach
     void setUp() {
-        student = new User();
-        student.setFullName("Student");
-        student.setEmail("student@example.test");
-        student.setPassword("irrelevant");
-        student.setRole(Role.PARTICIPANT);
-        student.setCreatedAt(now);
-        users.saveAndFlush(student);
+        participant = new User();
+        participant.setFullName("Participant");
+        participant.setEmail("participant@example.test");
+        participant.setPassword("irrelevant");
+        participant.setRole(Role.PARTICIPANT);
+        participant.setCreatedAt(now);
+        users.saveAndFlush(participant);
 
         Subject subject = new Subject();
         subject.setName("Cleanup-test");
@@ -92,7 +92,7 @@ class ExpiredExamCleanupPersistenceTests {
      */
     private Attempt saveOpenRound(AttemptType type, long minutesAgo, long... answeredAfter) {
         LocalDateTime startedAt = now.minusMinutes(minutesAgo);
-        Attempt attempt = attempts.saveAndFlush(new Attempt(student, type, startedAt));
+        Attempt attempt = attempts.saveAndFlush(new Attempt(participant, type, startedAt));
         for (int i = 0; i < answeredAfter.length; i++) {
             AttemptQuestion row = new AttemptQuestion(attempt, bank.get(i), i + 1);
             row.recordAnswer("A", true, startedAt.plusMinutes(answeredAfter[i]));
@@ -130,7 +130,7 @@ class ExpiredExamCleanupPersistenceTests {
 
         // ...and its three in-window answers now count, once each, next to
         // the practice answer (the running exam's answer doesn't count yet)
-        List<CountedAnswer> counted = attemptQuestions.findCountedAnswers(student);
+        List<CountedAnswer> counted = attemptQuestions.findCountedAnswers(participant);
         assertEquals(4, counted.size());
     }
 }

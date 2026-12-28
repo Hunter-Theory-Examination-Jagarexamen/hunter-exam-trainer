@@ -40,17 +40,17 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Student-controlled result sharing against the real endpoints and the
+ * Participant-controlled result sharing against the real endpoints and the
  * H2 test database: the preferences endpoints only ever touch the account the
- * token belongs to, and the admin's learner endpoint must not contain a result
- * the student has not shared — not as a value, not as a total, not as a
+ * token belongs to, and the admin's user endpoint must not contain a result
+ * the participant has not shared — not as a value, not as a total, not as a
  * timestamp.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 @Transactional
-class StudentResultSharingIntegrationTests {
+class ResultSharingIntegrationTests {
 
     private static final String SUBJECT_NAME = "Sharing-Test-Subject";
     private static final String ADMIN_EMAIL = "sharing-admin@example.test";
@@ -69,13 +69,13 @@ class StudentResultSharingIntegrationTests {
     void setUp() {
         subject = new Subject();
         subject.setName(SUBJECT_NAME);
-        subject.setDescription("Seeded by StudentResultSharingIntegrationTests");
+        subject.setDescription("Seeded by ResultSharingIntegrationTests");
         subjects.saveAndFlush(subject);
     }
 
     // ----- fixtures -----
 
-    private User newStudent(String email) {
+    private User newParticipant(String email) {
         User user = new User();
         user.setFullName("Sharing " + email);
         user.setEmail(email);
@@ -87,13 +87,13 @@ class StudentResultSharingIntegrationTests {
     }
 
     /**
-     * One subject with two questions: the student's latest answer to the first
+     * One subject with two questions: the participant's latest answer to the first
      * is correct (mastered), to the second wrong — 1 of 2 mastered (50 %) —
      * and one scored mock exam, 1 of 2 correct (50 %).
      */
-    private void giveResults(User student) {
+    private void giveResults(User participant) {
         LocalDateTime examTime = LocalDateTime.now().minusDays(2);
-        Attempt exam = new Attempt(student, AttemptType.MOCK_EXAM, examTime.minusMinutes(30));
+        Attempt exam = new Attempt(participant, AttemptType.MOCK_EXAM, examTime.minusMinutes(30));
         exam.setFinishedAt(examTime);
         exam.setScored(true);
         attempts.saveAndFlush(exam);
@@ -118,7 +118,7 @@ class StudentResultSharingIntegrationTests {
         return questions.saveAndFlush(question);
     }
 
-    private static RequestPostProcessor studentAuth(String email) {
+    private static RequestPostProcessor participantAuth(String email) {
         return jwt().jwt(token -> token.subject(email))
                 .authorities(new SimpleGrantedAuthority("ROLE_PARTICIPANT"));
     }
@@ -139,17 +139,17 @@ class StudentResultSharingIntegrationTests {
     // ----- the preferences endpoints -----
 
     @Test
-    void newStudentStartsPrivateAndKeepsItAcrossRequests() throws Exception {
-        User student = newStudent("private@example.test");
-        giveResults(student);
+    void newParticipantStartsPrivateAndKeepsItAcrossRequests() throws Exception {
+        User participant = newParticipant("private@example.test");
+        giveResults(participant);
 
-        mvc.perform(get("/api/users/me/result-sharing").with(studentAuth(student.getEmail())))
+        mvc.perform(get("/api/users/me/result-sharing").with(participantAuth(participant.getEmail())))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.shareSubjectStatistics").value(false))
                 .andExpect(jsonPath("$.shareMockExamResults").value(false));
 
         // Still private on a later, separate request.
-        mvc.perform(get("/api/users/me/result-sharing").with(studentAuth(student.getEmail())))
+        mvc.perform(get("/api/users/me/result-sharing").with(participantAuth(participant.getEmail())))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.shareSubjectStatistics").value(false))
                 .andExpect(jsonPath("$.shareMockExamResults").value(false));
@@ -157,20 +157,20 @@ class StudentResultSharingIntegrationTests {
 
     @Test
     void updatedPreferencesArePersistedAndReflectedImmediately() throws Exception {
-        User student = newStudent("persist@example.test");
-        giveResults(student);
+        User participant = newParticipant("persist@example.test");
+        giveResults(participant);
 
-        putSharing(studentAuth(student.getEmail()),
+        putSharing(participantAuth(participant.getEmail()),
                 "{\"shareSubjectStatistics\":true,\"shareMockExamResults\":false}");
 
-        mvc.perform(get("/api/users/me/result-sharing").with(studentAuth(student.getEmail())))
+        mvc.perform(get("/api/users/me/result-sharing").with(participantAuth(participant.getEmail())))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.shareSubjectStatistics").value(true))
                 .andExpect(jsonPath("$.shareMockExamResults").value(false));
 
         // The admin view reflects the saved choice in the very next request:
         // the shared subject shows its question mastery (1 of 2 mastered).
-        mvc.perform(get("/api/admin/users/" + student.getId()).with(adminAuth()))
+        mvc.perform(get("/api/admin/users/" + participant.getId()).with(adminAuth()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.subjectPerformances[?(@.subjectName == '"
                         + SUBJECT_NAME + "')].percentage", contains(50)))
@@ -179,35 +179,35 @@ class StudentResultSharingIntegrationTests {
 
     @Test
     void bothFlagsAreRequired() throws Exception {
-        newStudent("missing@example.test");
+        newParticipant("missing@example.test");
 
         mvc.perform(put("/api/users/me/result-sharing")
-                        .with(studentAuth("missing@example.test"))
+                        .with(participantAuth("missing@example.test"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
                 .andExpect(status().isBadRequest());
     }
 
     @Test
-    void studentCannotChangeAnotherStudentsPreferences() throws Exception {
-        User alice = newStudent("alice@example.test");
-        User bob = newStudent("bob@example.test");
+    void participantCannotChangeAnotherParticipantsPreferences() throws Exception {
+        User alice = newParticipant("alice@example.test");
+        User bob = newParticipant("bob@example.test");
         giveResults(bob);
 
         // Alice tries to write Bob's id into the body: the owner comes from
         // the token, so the extra field changes nothing but her own record.
         mvc.perform(put("/api/users/me/result-sharing")
-                        .with(studentAuth(alice.getEmail()))
+                        .with(participantAuth(alice.getEmail()))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"shareSubjectStatistics\":true,\"shareMockExamResults\":true,"
                                 + "\"userId\":" + bob.getId() + "}"))
                 .andExpect(status().isOk());
 
-        mvc.perform(get("/api/users/me/result-sharing").with(studentAuth(alice.getEmail())))
+        mvc.perform(get("/api/users/me/result-sharing").with(participantAuth(alice.getEmail())))
                 .andExpect(jsonPath("$.shareSubjectStatistics").value(true))
                 .andExpect(jsonPath("$.shareMockExamResults").value(true));
 
-        mvc.perform(get("/api/users/me/result-sharing").with(studentAuth(bob.getEmail())))
+        mvc.perform(get("/api/users/me/result-sharing").with(participantAuth(bob.getEmail())))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.shareSubjectStatistics").value(false))
                 .andExpect(jsonPath("$.shareMockExamResults").value(false));
@@ -222,10 +222,10 @@ class StudentResultSharingIntegrationTests {
 
     @Test
     void hiddenResultsAreAbsentFromTheAdminResponse() throws Exception {
-        User student = newStudent("hidden@example.test");
-        giveResults(student);
+        User participant = newParticipant("hidden@example.test");
+        giveResults(participant);
 
-        mvc.perform(get("/api/admin/users/" + student.getId()).with(adminAuth()))
+        mvc.perform(get("/api/admin/users/" + participant.getId()).with(adminAuth()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.subjectPerformances").value(nullValue()))
                 .andExpect(jsonPath("$.mockExams").value(nullValue()))
@@ -237,12 +237,12 @@ class StudentResultSharingIntegrationTests {
 
     @Test
     void sharedResultsAreReturned() throws Exception {
-        User student = newStudent("shared@example.test");
-        giveResults(student);
-        putSharing(studentAuth(student.getEmail()),
+        User participant = newParticipant("shared@example.test");
+        giveResults(participant);
+        putSharing(participantAuth(participant.getEmail()),
                 "{\"shareSubjectStatistics\":true,\"shareMockExamResults\":true}");
 
-        mvc.perform(get("/api/admin/users/" + student.getId()).with(adminAuth()))
+        mvc.perform(get("/api/admin/users/" + participant.getId()).with(adminAuth()))
                 .andExpect(status().isOk())
                 // Every subject of the bank is listed; this one shows its mastery.
                 .andExpect(jsonPath("$.subjectPerformances[?(@.subjectName == '"
@@ -259,22 +259,22 @@ class StudentResultSharingIntegrationTests {
 
     @Test
     void partiallySharedExposesOnlyThePermittedCategory() throws Exception {
-        User student = newStudent("partial@example.test");
-        giveResults(student);
+        User participant = newParticipant("partial@example.test");
+        giveResults(participant);
 
         // Subject statistics shared, mock exams hidden.
-        putSharing(studentAuth(student.getEmail()),
+        putSharing(participantAuth(participant.getEmail()),
                 "{\"shareSubjectStatistics\":true,\"shareMockExamResults\":false}");
-        mvc.perform(get("/api/admin/users/" + student.getId()).with(adminAuth()))
+        mvc.perform(get("/api/admin/users/" + participant.getId()).with(adminAuth()))
                 .andExpect(jsonPath("$.subjectPerformances[?(@.subjectName == '"
                         + SUBJECT_NAME + "')].percentage", contains(50)))
                 .andExpect(jsonPath("$.mockExams").value(nullValue()))
                 .andExpect(jsonPath("$.lastActivityAt").isNotEmpty());
 
         // The other way around: the exam summary shows, the subjects disappear.
-        putSharing(studentAuth(student.getEmail()),
+        putSharing(participantAuth(participant.getEmail()),
                 "{\"shareSubjectStatistics\":false,\"shareMockExamResults\":true}");
-        mvc.perform(get("/api/admin/users/" + student.getId()).with(adminAuth()))
+        mvc.perform(get("/api/admin/users/" + participant.getId()).with(adminAuth()))
                 .andExpect(jsonPath("$.subjectPerformances").value(nullValue()))
                 .andExpect(jsonPath("$.mockExams.count").value(1))
                 .andExpect(jsonPath("$.mockExams.latestScore").value(50))
@@ -282,14 +282,14 @@ class StudentResultSharingIntegrationTests {
                 .andExpect(content().string(not(containsString(SUBJECT_NAME))));
     }
 
-    // ----- students keep their own access -----
+    // ----- participants keep their own access -----
 
     @Test
-    void studentsStillSeeTheirOwnResultsWhileEverythingIsHidden() throws Exception {
-        User student = newStudent("own@example.test");
-        giveResults(student);
+    void participantsStillSeeTheirOwnResultsWhileEverythingIsHidden() throws Exception {
+        User participant = newParticipant("own@example.test");
+        giveResults(participant);
 
-        mvc.perform(get("/api/statistics/subjects").with(studentAuth(student.getEmail())))
+        mvc.perform(get("/api/statistics/subjects").with(participantAuth(participant.getEmail())))
                 .andExpect(status().isOk())
                 // One row per subject of the bank; the shared one shows its mastery.
                 .andExpect(jsonPath("$[?(@.subjectName == '"

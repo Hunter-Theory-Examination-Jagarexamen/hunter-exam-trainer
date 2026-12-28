@@ -37,7 +37,7 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class PasswordResetRateLimitingTests {
 
-    private static final String EMAIL = "student@example.test";
+    private static final String EMAIL = "user@example.test";
     private static final String UNKNOWN_EMAIL = "unknown@example.test";
     private static final long WINDOW_SECONDS = 60;
 

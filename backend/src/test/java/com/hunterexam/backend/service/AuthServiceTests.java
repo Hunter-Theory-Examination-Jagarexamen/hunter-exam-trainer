@@ -36,7 +36,7 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class AuthServiceTests {
 
-    private static final String EMAIL = "student@example.test";
+    private static final String EMAIL = "user@example.test";
     private static final String PASSWORD = "correct-password";
 
     @Mock UserRepository userRepository;
@@ -52,14 +52,14 @@ class AuthServiceTests {
 
     private RegisterRequest registration() {
         RegisterRequest request = new RegisterRequest();
-        request.setFullName("Student Name");
+        request.setFullName("User Name");
         request.setEmail(EMAIL);
         request.setPassword(PASSWORD);
         return request;
     }
 
-    /** A student already in the database, with the password stored as a BCrypt hash. */
-    private User existingStudent() {
+    /** A user already in the database, with the password stored as a BCrypt hash. */
+    private User existingUser() {
         User user = new User();
         user.setEmail(EMAIL);
         user.setPassword(passwordEncoder.encode(PASSWORD));
@@ -77,7 +77,7 @@ class AuthServiceTests {
     // ----- Register -----
 
     @Test
-    void registerSavesNewStudentWithHashedPassword() {
+    void registerSavesNewUserWithHashedPassword() {
         // Arrange: no user with this email exists yet, and save(...) hands
         // back the same object it was given (like a real save would)
         when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.empty());
@@ -88,7 +88,7 @@ class AuthServiceTests {
 
         // Assert
         assertEquals(EMAIL, created.getEmail());
-        assertEquals("Student Name", created.getFullName());
+        assertEquals("User Name", created.getFullName());
         assertEquals(Role.PARTICIPANT, created.getRole(), "new users must never get another role");
         assertNotNull(created.getCreatedAt());
 
@@ -115,7 +115,7 @@ class AuthServiceTests {
     @Test
     void loginWithTheRightPasswordReturnsAToken() {
         // Arrange: the user exists, and the fake JwtService hands out a known token
-        when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(existingStudent()));
+        when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(existingUser()));
         when(jwtService.generateToken(EMAIL)).thenReturn("fake-jwt");
 
         // Act
@@ -128,7 +128,7 @@ class AuthServiceTests {
     @Test
     void loginWithTheWrongPasswordIsRejected() {
         // Arrange: the user exists, but the typed password is wrong
-        when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(existingStudent()));
+        when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(existingUser()));
 
         // Act + Assert
         assertThrows(RuntimeException.class,
@@ -157,14 +157,14 @@ class AuthServiceTests {
 
     @Test
     void newGoogleAccountsAreMarkedButExistingPasswordAccountsStayEligible() {
-        User user = existingStudent();
+        User user = existingUser();
         when(userRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
         new AuthService(userRepository, passwordEncoder, jwtService).oAuthLogin("google@example.test", "Google User");
         ArgumentCaptor<User> created = ArgumentCaptor.forClass(User.class);
         verify(userRepository).save(created.capture());
         assertFalse(created.getValue().isPasswordLoginEnabled());
         when(userRepository.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
-        new AuthService(userRepository, passwordEncoder, jwtService).oAuthLogin(user.getEmail(), "Student");
+        new AuthService(userRepository, passwordEncoder, jwtService).oAuthLogin(user.getEmail(), "User");
         assertTrue(user.isPasswordLoginEnabled());
     }
 }

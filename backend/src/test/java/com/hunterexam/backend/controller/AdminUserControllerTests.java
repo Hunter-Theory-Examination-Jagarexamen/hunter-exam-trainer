@@ -106,7 +106,7 @@ class AdminUserControllerTests extends ControllerTestBase {
     }
 
     @Test
-    void anonymousAndStudentsCannotChangeRoles() throws Exception {
+    void anonymousAndParticipantsCannotChangeRoles() throws Exception {
         mvc.perform(put("/api/admin/users/7/role")
                         .contentType(MediaType.APPLICATION_JSON).content(PROMOTE))
                 .andExpect(status().isUnauthorized());
@@ -120,7 +120,7 @@ class AdminUserControllerTests extends ControllerTestBase {
     }
 
     @Test
-    void adminPromotesAStudentAndReceivesTheNewRole() throws Exception {
+    void adminPromotesAParticipantAndReceivesTheNewRole() throws Exception {
         when(userRoleService.changeRole(eq(7L), eq(Role.ADMIN), any(), any()))
                 .thenReturn(new UserSummaryResponse(7L, "Anna Andersson", Role.ADMIN));
 
@@ -171,7 +171,7 @@ class AdminUserControllerTests extends ControllerTestBase {
     }
 
     @Test
-    void deletingAStudentStillWorks() throws Exception {
+    void deletingAParticipantStillWorks() throws Exception {
         mvc.perform(delete("/api/admin/users/7").with(jwt().jwt(token -> token.subject("admin@example.test")).authorities(ADMIN))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"password\":\"secret123\"}"))
@@ -180,7 +180,7 @@ class AdminUserControllerTests extends ControllerTestBase {
     }
 
     @Test
-    void deletingAStudentRequiresANonBlankPasswordAndAdminAuthentication() throws Exception {
+    void deletingAParticipantRequiresANonBlankPasswordAndAdminAuthentication() throws Exception {
         mvc.perform(delete("/api/admin/users/7").with(jwt().authorities(ADMIN)))
                 .andExpect(status().isBadRequest());
         mvc.perform(delete("/api/admin/users/7").with(jwt().authorities(ADMIN))
@@ -193,7 +193,7 @@ class AdminUserControllerTests extends ControllerTestBase {
     }
 
     @Test
-    void anonymousAndStudentsCannotCreateResetLinks() throws Exception {
+    void anonymousAndParticipantsCannotCreateResetLinks() throws Exception {
         mvc.perform(post("/api/admin/users/7/password-reset-link"))
                 .andExpect(status().isUnauthorized());
 

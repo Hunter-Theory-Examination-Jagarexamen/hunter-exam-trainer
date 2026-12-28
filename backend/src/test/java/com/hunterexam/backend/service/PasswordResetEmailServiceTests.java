@@ -16,11 +16,11 @@ class PasswordResetEmailServiceTests {
     void sendsConfiguredFrontendLinkAndExpiryWithoutExternalEmail() {
         JavaMailSender sender = mock(JavaMailSender.class);
         new PasswordResetEmailService(sender, "no-reply@example.test", "https://frontend.example.test/")
-                .sendPasswordReset("student@example.test", "test-token");
+                .sendPasswordReset("user@example.test", "test-token");
         ArgumentCaptor<SimpleMailMessage> message = ArgumentCaptor.forClass(SimpleMailMessage.class);
         verify(sender).send(message.capture());
         assertEquals("no-reply@example.test", message.getValue().getFrom());
-        assertArrayEquals(new String[]{"student@example.test"}, message.getValue().getTo());
+        assertArrayEquals(new String[]{"user@example.test"}, message.getValue().getTo());
         assertTrue(message.getValue().getText().contains("https://frontend.example.test/reset-password#token=test-token"));
         assertTrue(message.getValue().getText().contains("30 minuter"));
         assertTrue(message.getValue().getText().contains("kan bara användas en gång"));

@@ -53,7 +53,7 @@ class JwtServiceRefreshTests {
         Instant iat = NOW.minusSeconds(seconds);
         return Jwt.withTokenValue("dummy")
             .header("alg", "HS256")
-            .subject("student@example.test")
+            .subject("user@example.test")
             .issuedAt(iat)
             .expiresAt(iat.plusMillis(JwtService.TOKEN_LIFETIME_MILLIS))
             .build();
@@ -77,7 +77,7 @@ class JwtServiceRefreshTests {
         assertThat(claims.getIssuedAt().toInstant()).isEqualTo(NOW);
         assertThat(claims.getExpiration().toInstant())
             .isEqualTo(NOW.plusMillis(JwtService.TOKEN_LIFETIME_MILLIS));
-        assertThat(claims.getSubject()).isEqualTo("student@example.test");
+        assertThat(claims.getSubject()).isEqualTo("user@example.test");
     }
 
     @Test
@@ -105,7 +105,7 @@ class JwtServiceRefreshTests {
     void tokenWithoutIatIsNotRefreshed() {
         Jwt noIat = Jwt.withTokenValue("dummy")
             .header("alg", "HS256")
-            .subject("student@example.test")
+            .subject("user@example.test")
             .build();
         assertThat(jwtService.refreshIfStale(noIat)).isEmpty();
     }

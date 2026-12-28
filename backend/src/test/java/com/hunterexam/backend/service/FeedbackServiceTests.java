@@ -36,26 +36,26 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class FeedbackServiceTests {
 
-    private static final String EMAIL = "student@example.test";
+    private static final String EMAIL = "participant@example.test";
 
     @Mock FeedbackRepository feedbackRepository;
     @Mock UserRepository userRepository;
     @Mock QuestionRepository questionRepository;
 
     private FeedbackService service;
-    private User student;
+    private User participant;
 
     @BeforeEach
     void setUp() {
         service = new FeedbackService(feedbackRepository, userRepository, questionRepository);
-        student = new User();
-        student.setId(1L);
-        student.setEmail(EMAIL);
+        participant = new User();
+        participant.setId(1L);
+        participant.setEmail(EMAIL);
     }
 
-    /** For the send() tests: the logged-in student exists. */
-    private void studentExists() {
-        when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(student));
+    /** For the send() tests: the logged-in participant exists. */
+    private void participantExists() {
+        when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(participant));
     }
 
     private FeedbackRequest request(FeedbackType type, String text, Long questionId) {
@@ -74,11 +74,11 @@ class FeedbackServiceTests {
 
     @Test
     void generalFeedbackIsSavedWithSenderAndNoQuestion() {
-        studentExists();
+        participantExists();
         service.send(EMAIL, request(FeedbackType.APP, "  Bra app  ", null));
 
         Feedback saved = savedFeedback();
-        assertSame(student, saved.getSender());
+        assertSame(participant, saved.getSender());
         assertEquals(FeedbackType.APP, saved.getType());
         assertEquals("Bra app", saved.getText());   // spaces around the text are removed
         assertNull(saved.getQuestion());
@@ -87,7 +87,7 @@ class FeedbackServiceTests {
 
     @Test
     void questionReportLinksTheQuestionAndCopiesItsText() {
-        studentExists();
+        participantExists();
         Question question = new Question();
         question.setId(12L);
         question.setQuestionText("Vilket djur?");
@@ -102,8 +102,8 @@ class FeedbackServiceTests {
 
     @Test
     void twentiethItemInADayIsStillAllowed() {
-        studentExists();
-        when(feedbackRepository.countBySenderAndCreatedAtAfter(eq(student), any())).thenReturn(19L);
+        participantExists();
+        when(feedbackRepository.countBySenderAndCreatedAtAfter(eq(participant), any())).thenReturn(19L);
 
         service.send(EMAIL, request(FeedbackType.APP, "Hej", null));
 
@@ -112,8 +112,8 @@ class FeedbackServiceTests {
 
     @Test
     void twentyFirstItemInADayIsRefused() {
-        studentExists();
-        when(feedbackRepository.countBySenderAndCreatedAtAfter(eq(student), any())).thenReturn(20L);
+        participantExists();
+        when(feedbackRepository.countBySenderAndCreatedAtAfter(eq(participant), any())).thenReturn(20L);
 
         assertThrows(TooManyRequestsException.class,
                 () -> service.send(EMAIL, request(FeedbackType.APP, "Hej", null)));
@@ -122,7 +122,7 @@ class FeedbackServiceTests {
 
     @Test
     void unknownQuestionGivesNotFound() {
-        studentExists();
+        participantExists();
         when(questionRepository.findById(99L)).thenReturn(Optional.empty());
 
         assertThrows(NotFoundException.class,
@@ -132,7 +132,7 @@ class FeedbackServiceTests {
 
     @Test
     void questionIdWithAnotherTypeIsRefused() {
-        studentExists();
+        participantExists();
         assertThrows(IllegalArgumentException.class,
                 () -> service.send(EMAIL, request(FeedbackType.APP, "Hej", 12L)));
         verify(feedbackRepository, never()).save(any());
@@ -143,8 +143,8 @@ class FeedbackServiceTests {
         Question question = new Question();
         question.setId(12L);
         question.setQuestionText("Vilket djur?");
-        Feedback linked = new Feedback(student, FeedbackType.QUESTION, "Fel", question, LocalDateTime.now());
-        Feedback deleted = new Feedback(student, FeedbackType.QUESTION, "Fel", question, LocalDateTime.now());
+        Feedback linked = new Feedback(participant, FeedbackType.QUESTION, "Fel", question, LocalDateTime.now());
+        Feedback deleted = new Feedback(participant, FeedbackType.QUESTION, "Fel", question, LocalDateTime.now());
         deleted.setQuestion(null);   // what the database does when the question is deleted
         when(feedbackRepository.findForAdmin(null, null)).thenReturn(List.of(linked, deleted));
 
@@ -157,7 +157,7 @@ class FeedbackServiceTests {
 
     @Test
     void setHandledChangesTheFlag() {
-        Feedback item = new Feedback(student, FeedbackType.APP, "Hej", null, LocalDateTime.now());
+        Feedback item = new Feedback(participant, FeedbackType.APP, "Hej", null, LocalDateTime.now());
         when(feedbackRepository.findById(3L)).thenReturn(Optional.of(item));
 
         FeedbackResponse result = service.setHandled(3L, true);

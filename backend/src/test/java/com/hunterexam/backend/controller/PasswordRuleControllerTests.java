@@ -25,7 +25,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class PasswordRuleControllerTests extends ControllerTestBase {
 
     private static final SimpleGrantedAuthority PARTICIPANT = new SimpleGrantedAuthority("ROLE_PARTICIPANT");
-    private static final String EMAIL = "student@example.test";
+    private static final String EMAIL = "user@example.test";
 
     @MockitoBean AuthService auth;
     @MockitoBean PasswordResetService resets;
@@ -56,7 +56,7 @@ class PasswordRuleControllerTests extends ControllerTestBase {
 
     @Test
     void registerRejectsPasswordOver72Bytes() throws Exception {
-        String body = "{\"fullName\":\"Test Student\",\"email\":\"" + EMAIL + "\",\"password\":\"" + "a".repeat(73) + "\"}";
+        String body = "{\"fullName\":\"Test User\",\"email\":\"" + EMAIL + "\",\"password\":\"" + "a".repeat(73) + "\"}";
         mvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(auth);

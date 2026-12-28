@@ -25,7 +25,7 @@ class PasswordResetRateLimiterTests {
     private static final long WINDOW_SECONDS = 60;
     private static final int MAX_PER_DAY = 3;
     private static final long DAY_SECONDS = 24 * 60 * 60;
-    private static final String EMAIL = "student@example.test";
+    private static final String EMAIL = "user@example.test";
 
     private final MutableClock clock = new MutableClock();
 
@@ -61,8 +61,8 @@ class PasswordResetRateLimiterTests {
         PasswordResetRateLimiter limiter = limiter(100);
         limiter.tryAcquire(EMAIL);
 
-        for (String variant : new String[]{"Student@Example.TEST", "STUDENT@EXAMPLE.TEST",
-                "  student@example.test  ", "\tstudent@example.test"}) {
+        for (String variant : new String[]{"User@Example.TEST", "USER@EXAMPLE.TEST",
+                "  user@example.test  ", "\tuser@example.test"}) {
             assertFalse(limiter.tryAcquire(variant), variant);
         }
         assertEquals(1, limiter.trackedEmailCount());
@@ -112,7 +112,7 @@ class PasswordResetRateLimiterTests {
         PasswordResetRateLimiter limiter = limiter(3);
 
         for (int i = 0; i < 200; i++) {
-            String address = "student" + i + "@example.test";
+            String address = "user" + i + "@example.test";
             assertTrue(limiter.tryAcquire(address));
             assertTrue(limiter.trackedEmailCount() <= 3,
                     "tracked addresses must stay bounded, was " + limiter.trackedEmailCount());

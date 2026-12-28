@@ -48,12 +48,12 @@ class JwtServiceTests {
     @Test
     void tokenContainsOnlyTheEmailAndExpiresAfter14Days() {
         // Act
-        String token = jwtService.generateToken("student@example.test");
+        String token = jwtService.generateToken("user@example.test");
 
         // Assert: read the token back with the same secret and look inside
         Claims claims = readToken(token, SECRET);
 
-        assertEquals("student@example.test", claims.getSubject());
+        assertEquals("user@example.test", claims.getSubject());
         assertNull(claims.get("role"), "access comes from the database, not from the token");
 
         long lifetimeMillis = claims.getExpiration().getTime() - claims.getIssuedAt().getTime();
@@ -63,7 +63,7 @@ class JwtServiceTests {
     @Test
     void tokenCannotBeVerifiedWithAnotherSecret() {
         // Arrange: a real token, and a secret that is NOT the server's
-        String token = jwtService.generateToken("student@example.test");
+        String token = jwtService.generateToken("user@example.test");
         String otherSecret =
                 "9876543210987654321098765432109876543210987654321098765432109876";
 

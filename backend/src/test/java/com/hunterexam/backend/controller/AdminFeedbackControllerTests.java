@@ -36,7 +36,7 @@ class AdminFeedbackControllerTests extends ControllerTestBase {
             3L, FeedbackType.QUESTION, "Fel svar", LocalDateTime.now(), false, 12L, "Vilket djur?");
 
     @Test
-    void anonymousAndStudentsCannotReadOrHandleFeedback() throws Exception {
+    void anonymousAndParticipantsCannotReadOrHandleFeedback() throws Exception {
         mvc.perform(get("/api/admin/feedback"))
                 .andExpect(status().isUnauthorized());
         mvc.perform(get("/api/admin/feedback").with(jwt().authorities(PARTICIPANT)))

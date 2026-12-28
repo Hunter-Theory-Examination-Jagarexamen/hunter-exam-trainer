@@ -81,7 +81,7 @@ class UserRoleConcurrencyTests {
 
     @Test
     void theLastTwoAdministratorsSteppingDownAtOnceLeaveOne() throws Exception {
-        // Other administrators are made students, so the two created ones are the last two.
+        // Other administrators are made participants, so the two created ones are the last two.
         currentAdmins().forEach(admin -> {
             admin.setRole(Role.PARTICIPANT);
             userRepository.save(admin);

@@ -42,29 +42,29 @@ class AdminServiceTests {
     @Mock StatisticsService statisticsService;
 
     private AdminService adminService;
-    private User learner;
+    private User participant;
 
     @BeforeEach
     void setUp() {
         adminService = new AdminService(userRepository, attemptQuestionRepository,
                 feedbackRepository, statisticsService, new ExamRules(70, 60, 60));
-        learner = new User();
-        learner.setId(1L);
-        learner.setFullName("Test Learner");
-        learner.setEmail("learner@test.com");
-        learner.setRole(Role.PARTICIPANT);
-        learner.setCreatedAt(LocalDateTime.now().minusDays(30));
-        // These tests are about aggregation, so the learner shares everything;
+        participant = new User();
+        participant.setId(1L);
+        participant.setFullName("Test Participant");
+        participant.setEmail("participant@test.com");
+        participant.setRole(Role.PARTICIPANT);
+        participant.setCreatedAt(LocalDateTime.now().minusDays(30));
+        // These tests are about aggregation, so the participant shares everything;
         // the private-by-default behaviour and the filtering itself are
         // covered by the tests at the bottom of this class and by
-        // StudentResultSharingIntegrationTests.
-        learner.setShareSubjectStatistics(true);
-        learner.setShareMockExamResults(true);
+        // ResultSharingIntegrationTests.
+        participant.setShareSubjectStatistics(true);
+        participant.setShareMockExamResults(true);
     }
 
-    /** One scored mock exam of the learner, as the grouped query returns it. */
+    /** One scored mock exam of the participant, as the grouped query returns it. */
     private MockExamScore exam(long correct, long total, LocalDateTime at) {
-        return new MockExamScore(100L, learner.getId(), at, null, total, correct);
+        return new MockExamScore(100L, participant.getId(), at, null, total, correct);
     }
 
     /** One subject's question-mastery row, as the shared calculation returns it. */
@@ -74,9 +74,9 @@ class AdminServiceTests {
                 mastered, mastered * 100 / Math.max(total, 1));
     }
 
-    /** The learner's latest counted answer, as the grouped query returns it. */
+    /** The participant's latest counted answer, as the grouped query returns it. */
     private List<LastAnswer> lastAnswer(LocalDateTime at) {
-        return List.of(new LastAnswer(learner.getId(), at));
+        return List.of(new LastAnswer(participant.getId(), at));
     }
 
     private User user(long id, String fullName, Role role) {
@@ -88,8 +88,8 @@ class AdminServiceTests {
     }
 
     @Test
-    void learnerWithNoResultsShowsEmptyState() {
-        when(userRepository.findById(1L)).thenReturn(Optional.of(learner));
+    void participantWithNoResultsShowsEmptyState() {
+        when(userRepository.findById(1L)).thenReturn(Optional.of(participant));
 
         UserProgressResponse lr = adminService.getUserProgress(1L);
         assertEquals(0, lr.mockExams().count());
@@ -101,10 +101,10 @@ class AdminServiceTests {
     }
 
     @Test
-    void learnerWithOnlyMockExamsShowsExamsAndLastActivity() {
+    void participantWithOnlyMockExamsShowsExamsAndLastActivity() {
         LocalDateTime examTime = LocalDateTime.now().minusDays(2);
-        when(userRepository.findById(1L)).thenReturn(Optional.of(learner));
-        when(attemptQuestionRepository.findScoredMockExams(List.of(learner)))
+        when(userRepository.findById(1L)).thenReturn(Optional.of(participant));
+        when(attemptQuestionRepository.findScoredMockExams(List.of(participant)))
                 .thenReturn(List.of(
                         exam(62, 70, examTime),
                         exam(55, 70, examTime.minusDays(5))
@@ -122,12 +122,12 @@ class AdminServiceTests {
     }
 
     @Test
-    void learnerWithOnlyPracticeShowsPracticeAndLastActivity() {
+    void participantWithOnlyPracticeShowsPracticeAndLastActivity() {
         LocalDateTime practiceTime = LocalDateTime.now().minusDays(1);
-        when(userRepository.findById(1L)).thenReturn(Optional.of(learner));
-        when(attemptQuestionRepository.findLastCountedAnswers(List.of(learner)))
+        when(userRepository.findById(1L)).thenReturn(Optional.of(participant));
+        when(attemptQuestionRepository.findLastCountedAnswers(List.of(participant)))
                 .thenReturn(lastAnswer(practiceTime));
-        when(statisticsService.subjectMasteryFor(learner))
+        when(statisticsService.subjectMasteryFor(participant))
                 .thenReturn(List.of(mastery(3L, "Ekologi", 8, 10)));
 
         UserProgressResponse lr = adminService.getUserProgress(1L);
@@ -143,15 +143,15 @@ class AdminServiceTests {
     }
 
     @Test
-    void learnerWithBothShowsLatestActivity() {
+    void participantWithBothShowsLatestActivity() {
         LocalDateTime practiceTime = LocalDateTime.now().minusDays(5);
         LocalDateTime examTime = LocalDateTime.now().minusDays(1);  // more recent
-        when(userRepository.findById(1L)).thenReturn(Optional.of(learner));
-        when(attemptQuestionRepository.findScoredMockExams(List.of(learner)))
+        when(userRepository.findById(1L)).thenReturn(Optional.of(participant));
+        when(attemptQuestionRepository.findScoredMockExams(List.of(participant)))
                 .thenReturn(List.of(exam(62, 70, examTime)));
-        when(attemptQuestionRepository.findLastCountedAnswers(List.of(learner)))
+        when(attemptQuestionRepository.findLastCountedAnswers(List.of(participant)))
                 .thenReturn(lastAnswer(practiceTime));
-        when(statisticsService.subjectMasteryFor(learner))
+        when(statisticsService.subjectMasteryFor(participant))
                 .thenReturn(List.of(mastery(3L, "Ekologi", 7, 10)));
 
         UserProgressResponse lr = adminService.getUserProgress(1L);
@@ -165,8 +165,8 @@ class AdminServiceTests {
     @Test
     void latestExamBelowPassThresholdFails() {
         LocalDateTime examTime = LocalDateTime.now();
-        when(userRepository.findById(1L)).thenReturn(Optional.of(learner));
-        when(attemptQuestionRepository.findScoredMockExams(List.of(learner)))
+        when(userRepository.findById(1L)).thenReturn(Optional.of(participant));
+        when(attemptQuestionRepository.findScoredMockExams(List.of(participant)))
                 .thenReturn(List.of(exam(59, 70, examTime)));  // 59/70 = 84%
 
         UserProgressResponse lr = adminService.getUserProgress(1L);
@@ -176,8 +176,8 @@ class AdminServiceTests {
 
     @Test
     void subjectsAreSortedWeakestFirstWithQuestionlessSubjectsLast() {
-        when(userRepository.findById(1L)).thenReturn(Optional.of(learner));
-        when(statisticsService.subjectMasteryFor(learner)).thenReturn(List.of(
+        when(userRepository.findById(1L)).thenReturn(Optional.of(participant));
+        when(statisticsService.subjectMasteryFor(participant)).thenReturn(List.of(
                 mastery(3L, "Ekologi", 18, 20),    // 90 %
                 mastery(4L, "Vapen", 4, 10),       // 40 %
                 mastery(5L, "Ny", 0, 0)));         // nothing to master yet
@@ -197,8 +197,8 @@ class AdminServiceTests {
     void latestAndBestMockExamCanDiffer() {
         // The query returns exams newest first
         LocalDateTime now = LocalDateTime.now();
-        when(userRepository.findById(1L)).thenReturn(Optional.of(learner));
-        when(attemptQuestionRepository.findScoredMockExams(List.of(learner))).thenReturn(List.of(
+        when(userRepository.findById(1L)).thenReturn(Optional.of(participant));
+        when(attemptQuestionRepository.findScoredMockExams(List.of(participant))).thenReturn(List.of(
                 exam(50, 70, now.minusDays(1)),    // latest: 71 %
                 exam(63, 70, now.minusDays(3))));  // best: 90 %
 
@@ -214,8 +214,8 @@ class AdminServiceTests {
 
     @Test
     void hiddenSubjectStatisticsAreNotReturnedNorQueried() {
-        learner.setShareSubjectStatistics(false);
-        when(userRepository.findById(1L)).thenReturn(Optional.of(learner));
+        participant.setShareSubjectStatistics(false);
+        when(userRepository.findById(1L)).thenReturn(Optional.of(participant));
 
         UserProgressResponse lr = adminService.getUserProgress(1L);
 
@@ -228,8 +228,8 @@ class AdminServiceTests {
 
     @Test
     void hiddenMockExamsAreNotReturnedNorQueried() {
-        learner.setShareMockExamResults(false);
-        when(userRepository.findById(1L)).thenReturn(Optional.of(learner));
+        participant.setShareMockExamResults(false);
+        when(userRepository.findById(1L)).thenReturn(Optional.of(participant));
 
         UserProgressResponse lr = adminService.getUserProgress(1L);
 
@@ -239,12 +239,12 @@ class AdminServiceTests {
 
     @Test
     void partiallySharedProgressShowsOnlyTheSharedCategory() {
-        learner.setShareMockExamResults(false);
+        participant.setShareMockExamResults(false);
         LocalDateTime practiceTime = LocalDateTime.now().minusDays(1);
-        when(userRepository.findById(1L)).thenReturn(Optional.of(learner));
-        when(attemptQuestionRepository.findLastCountedAnswers(List.of(learner)))
+        when(userRepository.findById(1L)).thenReturn(Optional.of(participant));
+        when(attemptQuestionRepository.findLastCountedAnswers(List.of(participant)))
                 .thenReturn(lastAnswer(practiceTime));
-        when(statisticsService.subjectMasteryFor(learner))
+        when(statisticsService.subjectMasteryFor(participant))
                 .thenReturn(List.of(mastery(3L, "Ekologi", 8, 10)));
 
         UserProgressResponse lr = adminService.getUserProgress(1L);
@@ -258,9 +258,9 @@ class AdminServiceTests {
 
     @Test
     void nothingSharedMeansNoResultsAndNoLastActivity() {
-        learner.setShareSubjectStatistics(false);
-        learner.setShareMockExamResults(false);
-        when(userRepository.findById(1L)).thenReturn(Optional.of(learner));
+        participant.setShareSubjectStatistics(false);
+        participant.setShareMockExamResults(false);
+        when(userRepository.findById(1L)).thenReturn(Optional.of(participant));
 
         UserProgressResponse lr = adminService.getUserProgress(1L);
 
@@ -287,22 +287,22 @@ class AdminServiceTests {
     }
 
     @Test
-    void learnersListShowsAdminsFirstThenStudentsByName() {
+    void userListShowsAdminsFirstThenParticipantsByName() {
         User admin = user(5L, "Zara Admin", Role.ADMIN);
-        User bertil = user(2L, "bertil Student", Role.PARTICIPANT);   // lower case: sorting ignores case
-        when(userRepository.findAll()).thenReturn(List.of(learner, admin, bertil));
+        User bertil = user(2L, "bertil Participant", Role.PARTICIPANT);   // lower case: sorting ignores case
+        when(userRepository.findAll()).thenReturn(List.of(participant, admin, bertil));
 
         List<UserSummaryResponse> result = adminService.getUsers();
 
         assertEquals(List.of(
                 new UserSummaryResponse(5L, "Zara Admin", Role.ADMIN),
-                new UserSummaryResponse(2L, "bertil Student", Role.PARTICIPANT),
-                new UserSummaryResponse(1L, "Test Learner", Role.PARTICIPANT)
+                new UserSummaryResponse(2L, "bertil Participant", Role.PARTICIPANT),
+                new UserSummaryResponse(1L, "Test Participant", Role.PARTICIPANT)
         ), result);
     }
 
     @Test
-    void learnersListIsEmptyWithNoUsers() {
+    void userListIsEmptyWithNoUsers() {
         when(userRepository.findAll()).thenReturn(List.of());
 
         assertTrue(adminService.getUsers().isEmpty());

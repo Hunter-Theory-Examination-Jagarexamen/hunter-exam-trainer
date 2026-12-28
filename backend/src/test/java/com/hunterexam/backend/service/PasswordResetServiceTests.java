@@ -61,7 +61,7 @@ class PasswordResetServiceTests {
         lenient().when(rateLimiter.tryAcquire(anyString())).thenReturn(true);
         lenient().when(emailBudget.tryAcquire()).thenReturn(true);
         user = new User();
-        user.setEmail("student@example.test");
+        user.setEmail("user@example.test");
         user.setRole(Role.PARTICIPANT);
         user.setPassword(encoder.encode("old-password"));
     }

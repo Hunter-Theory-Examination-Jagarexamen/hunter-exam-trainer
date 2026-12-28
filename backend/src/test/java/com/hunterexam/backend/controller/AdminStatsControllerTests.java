@@ -20,7 +20,7 @@ class AdminStatsControllerTests extends ControllerTestBase {
     @MockitoBean AdminService service;
 
     @Test
-    void anonymousAndStudentsCannotReadStats() throws Exception {
+    void anonymousAndParticipantsCannotReadStats() throws Exception {
         mvc.perform(get("/api/admin/stats"))
                 .andExpect(status().isUnauthorized());
         mvc.perform(get("/api/admin/stats")

@@ -44,12 +44,12 @@ class AttemptQuestionRepositoryTests {
     @Autowired UserRepository users;
 
     private final LocalDateTime now = LocalDateTime.now();
-    private User student;
+    private User participant;
     private List<Question> bank;
 
     @BeforeEach
     void setUp() {
-        student = saveUser("student@example.test");
+        participant = saveUser("participant@example.test");
         Subject subject = new Subject();
         subject.setName("Weapons-test");
         subject.setDescription("Weapons-test");
@@ -117,13 +117,13 @@ class AttemptQuestionRepositoryTests {
     @Test
     void countsEachScoredMockExamFromItsRowsNewestFirst() {
         // Arrange: two scored exams (3 of 4 and 1 of 4, one question unanswered)
-        Attempt older = saveRound(student, AttemptType.MOCK_EXAM, now.minusDays(2), true,
+        Attempt older = saveRound(participant, AttemptType.MOCK_EXAM, now.minusDays(2), true,
                 true, true, true, false);
-        Attempt newer = saveRound(student, AttemptType.MOCK_EXAM, now.minusDays(1), true,
+        Attempt newer = saveRound(participant, AttemptType.MOCK_EXAM, now.minusDays(1), true,
                 true, false, false, null);
 
         // Act
-        List<MockExamScore> scores = attemptQuestions.findScoredMockExams(List.of(student));
+        List<MockExamScore> scores = attemptQuestions.findScoredMockExams(List.of(participant));
 
         // Assert: one row per exam, newest first, unanswered counts as not correct
         assertEquals(2, scores.size());
@@ -133,26 +133,26 @@ class AttemptQuestionRepositoryTests {
         assertEquals(25, scores.get(0).score());
         assertEquals(older.getId(), scores.get(1).attemptId());
         assertEquals(3L, scores.get(1).correct());
-        assertEquals(student.getId(), scores.get(1).userId());
+        assertEquals(participant.getId(), scores.get(1).userId());
     }
 
     @Test
-    void leavesOutOpenLateAndPracticeRoundsAndOtherStudents() {
+    void leavesOutOpenLateAndPracticeRoundsAndOtherParticipants() {
         // Arrange: only the first round should count
         User other = saveUser("other@example.test");
-        Attempt scored = saveRound(student, AttemptType.MOCK_EXAM, now, true,
+        Attempt scored = saveRound(participant, AttemptType.MOCK_EXAM, now, true,
                 true, true, true, true);
-        saveRound(student, AttemptType.MOCK_EXAM, null, false,              // still open
+        saveRound(participant, AttemptType.MOCK_EXAM, null, false,          // still open
                 true, true, null, null);
-        saveRound(student, AttemptType.MOCK_EXAM, now, false,               // late submit: closed, not scored
+        saveRound(participant, AttemptType.MOCK_EXAM, now, false,           // late submit: closed, not scored
                 true, true, true, true);
-        saveRound(student, AttemptType.SUBJECT_PRACTICE, now, false,        // practice round
+        saveRound(participant, AttemptType.SUBJECT_PRACTICE, now, false,    // practice round
                 true, true, true, true);
-        saveRound(other, AttemptType.MOCK_EXAM, now, true,                  // another student
+        saveRound(other, AttemptType.MOCK_EXAM, now, true,                  // another participant
                 true, true, true, true);
 
         // Act
-        List<MockExamScore> scores = attemptQuestions.findScoredMockExams(List.of(student));
+        List<MockExamScore> scores = attemptQuestions.findScoredMockExams(List.of(participant));
 
         // Assert
         assertEquals(1, scores.size());
@@ -164,22 +164,22 @@ class AttemptQuestionRepositoryTests {
         // Arrange: saveRound gives every answer 1 hour after the 2-hour-old
         // start, i.e. inside the answer window
         User other = saveUser("other@example.test");
-        saveRound(student, AttemptType.SUBJECT_PRACTICE, null, false,       // practice, still open: counts
+        saveRound(participant, AttemptType.SUBJECT_PRACTICE, null, false,   // practice, still open: counts
                 true, false, null, null);
-        saveRound(student, AttemptType.MOCK_EXAM, now, true,                // scored exam: counts
+        saveRound(participant, AttemptType.MOCK_EXAM, now, true,            // scored exam: counts
                 true, true, true, null);
-        saveRound(student, AttemptType.MOCK_EXAM, null, false,              // open exam: doesn't
+        saveRound(participant, AttemptType.MOCK_EXAM, null, false,          // open exam: doesn't
                 true, true, true, true);
-        saveRound(student, AttemptType.MOCK_EXAM, now, false,               // ended without a result: counts
+        saveRound(participant, AttemptType.MOCK_EXAM, now, false,           // ended without a result: counts
                 true, true, true, true);
-        saveRound(other, AttemptType.SUBJECT_PRACTICE, now, false,          // another student: doesn't
+        saveRound(other, AttemptType.SUBJECT_PRACTICE, now, false,          // another participant: doesn't
                 true, true, true, true);
 
         // Act
-        List<CountedAnswer> answers = attemptQuestions.findCountedAnswers(student);
+        List<CountedAnswer> answers = attemptQuestions.findCountedAnswers(participant);
 
         // Assert: 2 practice + 3 scored + 4 ended-exam answers; unanswered
-        // rows left out, open exams and other students too
+        // rows left out, open exams and other participants too
         assertEquals(9, answers.size());
         assertEquals(8, answers.stream().filter(CountedAnswer::isCorrect).count());
     }
@@ -188,18 +188,18 @@ class AttemptQuestionRepositoryTests {
     void masteryAnswersLeaveOutAnswersAfterTheExamWindow() {
         // Arrange: three mock exams ended without a result. The answer
         // window is start + 60 minutes limit + 2 minutes grace.
-        saveRound(student, AttemptType.MOCK_EXAM,
+        saveRound(participant, AttemptType.MOCK_EXAM,
                 now.minusHours(3), now.minusHours(3).plusMinutes(10), now, false,
                 true, null, null, null);                                   // start + 10 min: counts
-        saveRound(student, AttemptType.MOCK_EXAM,
+        saveRound(participant, AttemptType.MOCK_EXAM,
                 now.minusHours(2), now.minusHours(2).plusMinutes(62), now, false,
                 true, null, null, null);                                   // exactly the deadline: counts
-        saveRound(student, AttemptType.MOCK_EXAM,
+        saveRound(participant, AttemptType.MOCK_EXAM,
                 now.minusHours(3), now.minusHours(3).plusMinutes(90), now, false,
                 true, null, null, null);                                   // start + 90 min: doesn't
 
         // Act
-        List<CountedAnswer> answers = attemptQuestions.findCountedAnswers(student);
+        List<CountedAnswer> answers = attemptQuestions.findCountedAnswers(participant);
 
         // Assert: the in-window answers (including the one exactly on the
         // deadline), not the one given after it
@@ -208,7 +208,7 @@ class AttemptQuestionRepositoryTests {
 
     @Test
     void masteryAnswersLeaveOutArchivedQuestionsUntilTheyAreRestored() {
-        saveRound(student, AttemptType.SUBJECT_PRACTICE, now, false,
+        saveRound(participant, AttemptType.SUBJECT_PRACTICE, now, false,
                 true, false, null, null);
         Question archived = bank.get(1);
 
@@ -225,14 +225,14 @@ class AttemptQuestionRepositoryTests {
     void aQuestionInARoundIsUsedEvenIfItWasNeverAnswered() {
         assertFalse(attemptQuestions.existsByQuestionId(bank.get(0).getId()));
 
-        saveRound(student, AttemptType.SUBJECT_PRACTICE, now, false,
+        saveRound(participant, AttemptType.SUBJECT_PRACTICE, now, false,
                 null, null, null, null);
 
         assertTrue(attemptQuestions.existsByQuestionId(bank.get(0).getId()));
     }
 
     private List<Long> answeredQuestionIds() {
-        return attemptQuestions.findCountedAnswers(student).stream()
+        return attemptQuestions.findCountedAnswers(participant).stream()
                 .map(CountedAnswer::questionId).toList();
     }
 
@@ -240,13 +240,13 @@ class AttemptQuestionRepositoryTests {
     void masteryAnswersComeBackOldestFirstForReplay() {
         // Arrange: two practice rounds, the second one's answers half an hour
         // after the first round's
-        saveRound(student, AttemptType.SUBJECT_PRACTICE, now, false,
+        saveRound(participant, AttemptType.SUBJECT_PRACTICE, now, false,
                 true, false, true, false);
-        saveRound(student, AttemptType.SUBJECT_PRACTICE, now.minusHours(2), now.minusMinutes(30),
+        saveRound(participant, AttemptType.SUBJECT_PRACTICE, now.minusHours(2), now.minusMinutes(30),
                 now, false, true, true, true, true);
 
         // Act
-        List<CountedAnswer> answers = attemptQuestions.findCountedAnswers(student);
+        List<CountedAnswer> answers = attemptQuestions.findCountedAnswers(participant);
 
         // Assert: all 8 answers, ordered by when they were given — the order
         // the mastery replay walks them in
@@ -262,12 +262,12 @@ class AttemptQuestionRepositoryTests {
         // Arrange: an abandoned exam is closed and never scored, even
         // though its answers are saved on its rows — but those answers now
         // count toward the statistics.
-        saveRound(student, AttemptType.MOCK_EXAM, now, false,
+        saveRound(participant, AttemptType.MOCK_EXAM, now, false,
                 true, true, false, true);
 
         // Act
-        List<MockExamScore> scores = attemptQuestions.findScoredMockExams(List.of(student));
-        List<CountedAnswer> answers = attemptQuestions.findCountedAnswers(student);
+        List<MockExamScore> scores = attemptQuestions.findScoredMockExams(List.of(participant));
+        List<CountedAnswer> answers = attemptQuestions.findCountedAnswers(participant);
 
         // Assert: no result, but its four in-window answers count (3 right)
         assertTrue(scores.isEmpty());
@@ -276,19 +276,19 @@ class AttemptQuestionRepositoryTests {
     }
 
     @Test
-    void lastCountedAnswerPerStudentLeavesOutAnswersThatDontCount() {
+    void lastCountedAnswerPerParticipantLeavesOutAnswersThatDontCount() {
         // Arrange: whole seconds, so the times compare equal after the
         // database round trip
         LocalDateTime t = now.truncatedTo(ChronoUnit.SECONDS);
         User other = saveUser("other@example.test");
         User idle = saveUser("idle@example.test");
-        saveRound(student, AttemptType.SUBJECT_PRACTICE,
+        saveRound(participant, AttemptType.SUBJECT_PRACTICE,
                 t.minusHours(3), t.minusHours(2), t, false,
                 true, null, null, null);                                   // counts: 2 hours ago
-        saveRound(student, AttemptType.MOCK_EXAM,
+        saveRound(participant, AttemptType.MOCK_EXAM,
                 t.minusHours(2), t.minusMinutes(30), t, false,
                 true, null, null, null);                                   // 90 min after start: doesn't
-        saveRound(student, AttemptType.MOCK_EXAM,
+        saveRound(participant, AttemptType.MOCK_EXAM,
                 t.minusMinutes(20), t.minusMinutes(10), null, false,
                 true, null, null, null);                                   // open exam: doesn't
         saveRound(other, AttemptType.SUBJECT_PRACTICE,
@@ -297,12 +297,12 @@ class AttemptQuestionRepositoryTests {
 
         // Act
         Map<Long, LocalDateTime> last = attemptQuestions
-                .findLastCountedAnswers(List.of(student, other, idle)).stream()
+                .findLastCountedAnswers(List.of(participant, other, idle)).stream()
                 .collect(Collectors.toMap(LastAnswer::userId, LastAnswer::answeredAt));
 
-        // Assert: one row per student with a counted answer; none for idle
+        // Assert: one row per participant with a counted answer; none for idle
         assertEquals(Map.of(
-                student.getId(), t.minusHours(2),
+                participant.getId(), t.minusHours(2),
                 other.getId(), t.minusMinutes(5)), last);
     }
 
@@ -311,17 +311,17 @@ class AttemptQuestionRepositoryTests {
         // Arrange: practice on questions 1 and 2, then a scored mock exam that
         // answers 1, 2 and 3 again later: question 1 and 2 are answered twice
         LocalDateTime t = now.truncatedTo(ChronoUnit.SECONDS);
-        saveRound(student, AttemptType.SUBJECT_PRACTICE,
+        saveRound(participant, AttemptType.SUBJECT_PRACTICE,
                 t.minusDays(1), t.minusDays(1), t.minusDays(1), false,
                 true, false, null, null);
-        saveRound(student, AttemptType.MOCK_EXAM,
+        saveRound(participant, AttemptType.MOCK_EXAM,
                 t.minusHours(1), t.minusMinutes(30), t.minusMinutes(20), true,
                 true, true, false, null);
 
         // Act
-        List<LastAnswer> last = attemptQuestions.findLastCountedAnswers(List.of(student));
+        List<LastAnswer> last = attemptQuestions.findLastCountedAnswers(List.of(participant));
 
         // Assert: last activity is the exam's answer time
-        assertEquals(List.of(new LastAnswer(student.getId(), t.minusMinutes(30))), last);
+        assertEquals(List.of(new LastAnswer(participant.getId(), t.minusMinutes(30))), last);
     }
 }

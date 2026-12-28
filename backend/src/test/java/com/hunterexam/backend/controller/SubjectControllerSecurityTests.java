@@ -34,28 +34,28 @@ class SubjectControllerSecurityTests extends ControllerTestBase {
             """;
 
     @Test
-    void studentCanReadSubjects() throws Exception {
+    void participantCanReadSubjects() throws Exception {
         when(service.findAllSubjects()).thenReturn(List.of());
         when(service.findSubjectById(1L)).thenReturn(new SubjectResponse(1L, "Test", "Desc", 0, 0, true));
 
-        var student = jwt().authorities(new SimpleGrantedAuthority("ROLE_PARTICIPANT"));
+        var participant = jwt().authorities(new SimpleGrantedAuthority("ROLE_PARTICIPANT"));
 
-        mvc.perform(get("/api/subjects").with(student))
+        mvc.perform(get("/api/subjects").with(participant))
                 .andExpect(status().isOk());
 
-        mvc.perform(get("/api/subjects/1").with(student))
+        mvc.perform(get("/api/subjects/1").with(participant))
                 .andExpect(status().isOk());
     }
 
     @Test
-    void oldWriteRoutesAreNotWritableByStudents() throws Exception {
-        var student = jwt().authorities(new SimpleGrantedAuthority("ROLE_PARTICIPANT"));
+    void oldWriteRoutesAreNotWritableByParticipants() throws Exception {
+        var participant = jwt().authorities(new SimpleGrantedAuthority("ROLE_PARTICIPANT"));
 
         for (var request : List.of(
                 post("/api/subjects"),
                 put("/api/subjects/1"),
                 delete("/api/subjects/1"))) {
-            mvc.perform(request.with(student)
+            mvc.perform(request.with(participant)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(BODY))
                     .andExpect(status().isForbidden());

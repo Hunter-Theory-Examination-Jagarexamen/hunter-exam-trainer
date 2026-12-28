@@ -28,7 +28,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(ExamController.class)
 class ExamControllerTests extends ControllerTestBase {
 
-    private static final String EMAIL = "student@example.test";
+    private static final String EMAIL = "participant@example.test";
 
     @MockitoBean ExamService examService;
 
@@ -43,8 +43,8 @@ class ExamControllerTests extends ControllerTestBase {
     }
 
     @Test
-    void loggedInStudentCanStartAnExam() throws Exception {
-        // Act + Assert: jwt() fakes a request with a valid token for a student,
+    void loggedInParticipantCanStartAnExam() throws Exception {
+        // Act + Assert: jwt() fakes a request with a valid token for a participant,
         // so we don't need JwtService or the real secret here
         mvc.perform(post("/api/exam/start")
                         .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_PARTICIPANT"))))
@@ -63,7 +63,7 @@ class ExamControllerTests extends ControllerTestBase {
     }
 
     @Test
-    void studentCanAbandonTheirExam() throws Exception {
+    void participantCanAbandonTheirExam() throws Exception {
         // The email comes from the token; there is no body to trust.
         mvc.perform(post("/api/exam/7/abandon")
                         .with(jwt().jwt(token -> token.subject(EMAIL))))
