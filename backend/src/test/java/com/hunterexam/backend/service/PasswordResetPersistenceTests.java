@@ -65,9 +65,9 @@ class PasswordResetPersistenceTests {
         when(emailBudget.tryAcquire()).thenReturn(true);
         users.deleteAll();
         User user = new User();
-        user.setEmail("student@example.test");
-        user.setFullName("Student");
-        user.setRole(Role.STUDENT);
+        user.setEmail("user@example.test");
+        user.setFullName("User");
+        user.setRole(Role.PARTICIPANT);
         user.setCreatedAt(LocalDateTime.now());
         user.setPassword(encoder.encode("old-password"));
         user.setPasswordResetTokenHash(PasswordResetService.hashToken(token));
@@ -114,8 +114,8 @@ class PasswordResetPersistenceTests {
             sentTokens.add(invocation.getArgument(1));
             return null;
         }).when(emails).sendPasswordReset(anyString(), anyString());
-        service.requestReset("student@example.test");
-        service.requestReset("student@example.test");
+        service.requestReset("user@example.test");
+        service.requestReset("user@example.test");
         assertEquals(2, sentTokens.size());
         User saved = users.findById(userId).orElseThrow();
         assertEquals(PasswordResetService.hashToken(sentTokens.get(1)), saved.getPasswordResetTokenHash());

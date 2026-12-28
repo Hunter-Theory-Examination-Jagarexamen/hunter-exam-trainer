@@ -36,14 +36,14 @@ class AdminSubjectControllerTests extends ControllerTestBase {
             """;
 
     @Test
-    void studentsCannotManageSubjects() throws Exception {
-        var student = jwt().authorities(new SimpleGrantedAuthority("ROLE_STUDENT"));
+    void participantsCannotManageSubjects() throws Exception {
+        var participant = jwt().authorities(new SimpleGrantedAuthority("ROLE_PARTICIPANT"));
 
         for (var request : List.of(
                 post("/api/admin/subjects"),
                 put("/api/admin/subjects/1"),
                 delete("/api/admin/subjects/1"))) {
-            mvc.perform(request.with(student)
+            mvc.perform(request.with(participant)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(BODY))
                     .andExpect(status().isForbidden());

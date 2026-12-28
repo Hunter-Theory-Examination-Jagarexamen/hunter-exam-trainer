@@ -2,9 +2,11 @@ package com.hunterexam.backend.controller;
 
 import com.hunterexam.backend.dto.AdminResetLinkResponse;
 import com.hunterexam.backend.dto.DeleteAccountRequest;
-import com.hunterexam.backend.dto.LearnerSummaryResponse;
 import com.hunterexam.backend.dto.UpdateUserRoleRequest;
+import com.hunterexam.backend.dto.UserProgressResponse;
+import com.hunterexam.backend.dto.UserSummaryResponse;
 import com.hunterexam.backend.service.AccountDeletionService;
+import com.hunterexam.backend.service.AdminService;
 import com.hunterexam.backend.service.PasswordResetService;
 import com.hunterexam.backend.service.UserRoleService;
 import jakarta.validation.Valid;
@@ -12,6 +14,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -20,41 +23,64 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
 /**
- * Admin user management. The {@code /api/admin/**} rule in SecurityConfig
+ * The admin pages for users: the list, one user's progress, and changes to
+ * their accounts. The {@code /api/admin/**} rule in SecurityConfig
  * already restricts this to admins; no extra annotation needed.
  */
 @RestController
 @RequestMapping("/api/admin/users")
 public class AdminUserController {
 
+    private final AdminService adminService;
     private final AccountDeletionService accountDeletionService;
     private final UserRoleService userRoleService;
     private final PasswordResetService passwordResetService;
 
-    public AdminUserController(AccountDeletionService accountDeletionService,
+    public AdminUserController(AdminService adminService,
+                               AccountDeletionService accountDeletionService,
                                UserRoleService userRoleService,
                                PasswordResetService passwordResetService) {
+        this.adminService = adminService;
         this.accountDeletionService = accountDeletionService;
         this.userRoleService = userRoleService;
         this.passwordResetService = passwordResetService;
     }
 
+    /** Returns every user (admins first, then participants) as a light list of names. */
+    @GetMapping
+    public ResponseEntity<List<UserSummaryResponse>> getUsers() {
+        return ResponseEntity.ok(adminService.getUsers());
+    }
+
     /**
-     * Deletes a student account. Admin accounts cannot be deleted here
+     * Returns progress for one user (participant or admin). Unknown id
+     * answers 404.
+     *
+     * @param id id of the user to show
+     */
+    @GetMapping("/{id}")
+    public ResponseEntity<UserProgressResponse> getUserProgress(@PathVariable Long id) {
+        return ResponseEntity.ok(adminService.getUserProgress(id));
+    }
+
+    /**
+     * Deletes a participant account. Admin accounts cannot be deleted here
      * (403 {@code AccessDeniedException}); they must delete themselves.
      */
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteStudent(@PathVariable Long id,
-                              Authentication authentication,
-                              @Valid @RequestBody DeleteAccountRequest request) {
-        accountDeletionService.deleteStudentAsAdmin(id, authentication.getName(), request.password());
+    public void deleteParticipant(@PathVariable Long id,
+                                  Authentication authentication,
+                                  @Valid @RequestBody DeleteAccountRequest request) {
+        accountDeletionService.deleteParticipantAsAdmin(id, authentication.getName(), request.password());
     }
 
     /**
-     * Promotes a student to administrator or demotes an administrator to
-     * student. Unknown id answers 404, a wrong password when demoting
+     * Promotes a participant to administrator or demotes an administrator to
+     * participant. Unknown id answers 404, a wrong password when demoting
      * yourself 400, a change that is not allowed (last administrator, role
      * already the requested one) 409.
      * <p>
@@ -63,12 +89,12 @@ public class AdminUserController {
      *
      * @param id             id of the user to change
      * @param authentication the logged-in administrator
-     * @param request        the wanted role ({@code ADMIN} or {@code STUDENT}),
+     * @param request        the wanted role ({@code ADMIN} or {@code PARTICIPANT}),
      *                       plus the caller's password when demoting themselves
      * @return the user's name and new role
      */
     @PutMapping("/{id}/role")
-    public ResponseEntity<LearnerSummaryResponse> updateUserRole(
+    public ResponseEntity<UserSummaryResponse> updateUserRole(
             @PathVariable Long id,
             Authentication authentication,
             @Valid @RequestBody UpdateUserRoleRequest request) {

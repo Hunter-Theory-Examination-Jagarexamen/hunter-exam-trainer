@@ -14,7 +14,7 @@ import org.springframework.test.web.servlet.MockMvc;
  * Shared setup for the {@code @WebMvcTest} controller tests.
  *
  * <p>The tests load our real {@link SecurityConfig}, so they check the real
- * access rules (e.g. a student gets 403 on admin endpoints). A {@code @WebMvcTest}
+ * access rules (e.g. a participant gets 403 on admin endpoints). A {@code @WebMvcTest}
  * only starts the web layer, without services or repositories, so everything
  * {@code SecurityConfig} needs is mocked here, once. When {@code SecurityConfig}
  * gets a new dependency, add its mock here instead of in every test class.

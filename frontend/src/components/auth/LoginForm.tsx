@@ -76,7 +76,7 @@ const LoginForm = ({ notice }: LoginFormProps) => {
 
             localStorage.setItem("token", response.token);
 
-            navigate("/dashboard");
+            navigate("/home");
 
         } catch (error) {
             console.error("Login/API error:", error);

@@ -16,7 +16,7 @@ export const startPracticeRound = (subjectId: number): Promise<PracticeStartResp
 export const startRandomPracticeRound = (): Promise<PracticeStartResponse> =>
     apiClient(`${endpoint}/random`, {method: "POST"});
 
-// Starts a weak-areas round: the server picks the questions the student last answered wrong.
+// Starts a weak-areas round: the server picks the questions the user last answered wrong.
 export const startWeakPracticeRound = (): Promise<PracticeStartResponse> =>
     apiClient(`${endpoint}/weak`, {method: "POST"});
 

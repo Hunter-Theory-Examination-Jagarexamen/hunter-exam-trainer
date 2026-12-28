@@ -31,7 +31,7 @@ const Sidebar = ({ user, isOpen, onClose }: SidebarProps) => {
     const [isGivingFeedback, setIsGivingFeedback] = useState(false);
 
     // The /logout page forgets the login. Going there as a navigation lets
-    // the mock exam ask first, without logging out a student who stays.
+    // the mock exam ask first, without logging out a user who stays.
     const handleLogout = () => {
         onClose();
         navigate("/logout");
@@ -40,16 +40,16 @@ const Sidebar = ({ user, isOpen, onClose }: SidebarProps) => {
     const sidebarClass = `sidebar${isOpen ? " open" : ""}`;
     const isAdminPage = isAdminPath(location.pathname);
 
-    // Section headers ("Dashboard", "Admin") get their own class, plus "active" on their own page.
+    // Section headers ("Hem", "Admin") get their own class, plus "active" on their own page.
     const headerClass = ({ isActive }: { isActive: boolean }) =>
         `sidebar-section-header${isActive ? " active" : ""}`;
 
     return (
         <aside className={sidebarClass}>
             <nav className="sidebar-nav">
-                <NavLink to="/dashboard" onClick={onClose} className={headerClass}>
+                <NavLink to="/home" onClick={onClose} className={headerClass}>
                     <LayoutDashboard size={20} />
-                    {t("layout.navDashboard")}
+                    {t("layout.navHome")}
                 </NavLink>
 
                 <NavLink to="/practice" onClick={onClose}>

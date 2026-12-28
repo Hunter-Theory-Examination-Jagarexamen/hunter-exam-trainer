@@ -92,7 +92,7 @@ public class GlobalExceptionHandler {
         return error(HttpStatus.UNAUTHORIZED, "Invalid email or password");
     }
 
-    // 403: logged in, but not allowed (e.g. a student calling an admin-only method)
+    // 403: logged in, but not allowed (e.g. a participant calling an admin-only method)
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<Map<String, String>> handleAccessDenied(AccessDeniedException ex) {
         return error(HttpStatus.FORBIDDEN, "You do not have permission to do this");

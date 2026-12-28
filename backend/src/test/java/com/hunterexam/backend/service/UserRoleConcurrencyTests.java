@@ -71,7 +71,7 @@ class UserRoleConcurrencyTests {
         for (int i = 0; i < admins.size(); i++) {
             User actingAdmin = admins.get(i);
             User target = admins.get((i + 1) % admins.size());
-            requests.add(() -> userRoleService.changeRole(target.getId(), Role.STUDENT, actingAdmin.getEmail(), null));
+            requests.add(() -> userRoleService.changeRole(target.getId(), Role.PARTICIPANT, actingAdmin.getEmail(), null));
         }
         runAtTheSameTime(requests);
 
@@ -81,9 +81,9 @@ class UserRoleConcurrencyTests {
 
     @Test
     void theLastTwoAdministratorsSteppingDownAtOnceLeaveOne() throws Exception {
-        // Other administrators are made students, so the two created ones are the last two.
+        // Other administrators are made participants, so the two created ones are the last two.
         currentAdmins().forEach(admin -> {
-            admin.setRole(Role.STUDENT);
+            admin.setRole(Role.PARTICIPANT);
             userRepository.save(admin);
         });
         created.add(saveAdmin("step-down-a@example.com"));
@@ -91,7 +91,7 @@ class UserRoleConcurrencyTests {
         assertEquals(2, userRepository.countByRole(Role.ADMIN), "the test needs exactly two administrators");
 
         runAtTheSameTime(created.stream()
-                .<Runnable>map(admin -> () -> userRoleService.changeRole(admin.getId(), Role.STUDENT, admin.getEmail(), "secret"))
+                .<Runnable>map(admin -> () -> userRoleService.changeRole(admin.getId(), Role.PARTICIPANT, admin.getEmail(), "secret"))
                 .toList());
 
         assertEquals(1, userRepository.countByRole(Role.ADMIN),

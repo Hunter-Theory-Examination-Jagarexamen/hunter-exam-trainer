@@ -82,7 +82,7 @@ public class UserController {
 
     /**
      * Returns which of the authenticated user's results are shared with course
-     * leaders. The owner comes from the JWT, so a student can only ever
+     * leaders. The owner comes from the JWT, so a user can only ever
      * read their own choices.
      *
      * @param authentication authentication information from Spring Security
@@ -97,7 +97,7 @@ public class UserController {
     /**
      * Replaces the authenticated user's result sharing choices. Both flags are
      * required in the body; the owner is taken from the JWT and never from the
-     * request, so no student can change another student's preferences.
+     * request, so no user can change another user's preferences.
      *
      * @param authentication authentication information from Spring Security
      * @param request         the new sharing preferences

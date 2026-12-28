@@ -57,8 +57,8 @@ class AccountDeletionServiceTest {
         entityManager.flush();
     }
 
-    private User newStudent(String email) {
-        return newUser(email, Role.STUDENT);
+    private User newParticipant(String email) {
+        return newUser(email, Role.PARTICIPANT);
     }
 
     private User newAdmin(String email) {
@@ -115,7 +115,7 @@ class AccountDeletionServiceTest {
 
     @Test
     void deleteOwnAccount_withWrongPassword_deletesNothing() {
-        User user = newStudent("wrong@x.se");
+        User user = newParticipant("wrong@x.se");
         seedPersonalData(user);
         entityManager.flush();
         entityManager.clear();
@@ -137,7 +137,7 @@ class AccountDeletionServiceTest {
 
     @Test
     void deleteOwnAccount_withCorrectPassword_deletesAllPersonalData() {
-        User user = newStudent("own@x.se");
+        User user = newParticipant("own@x.se");
         seedPersonalData(user);
         entityManager.flush();
         entityManager.clear();
@@ -158,7 +158,7 @@ class AccountDeletionServiceTest {
      */
     @Test
     void deleteOwnAccount_alsoDeletesTheUsersAttemptQuestions() {
-        User user = newStudent("answers@x.se");
+        User user = newParticipant("answers@x.se");
         seedPersonalData(user);
 
         long aqBefore = attemptQuestionRepository.count();
@@ -173,7 +173,7 @@ class AccountDeletionServiceTest {
 
     @Test
     void deleteOwnAccount_keepsFeedbackButRemovesSenderLink() {
-        User user = newStudent("fb@x.se");
+        User user = newParticipant("fb@x.se");
         seedPersonalData(user);
         entityManager.flush();
         entityManager.clear();
@@ -228,98 +228,98 @@ class AccountDeletionServiceTest {
     // and deleteOwnAccount_whenLastAdmin_isRejected covers the guard.
 
     @Test
-    void deleteStudentAsAdmin_deletesStudent() {
+    void deleteParticipantAsAdmin_deletesParticipant() {
         User admin = newAdmin("acting-admin@x.se");
-        User student = newStudent("victim@x.se");
-        seedPersonalData(student);
+        User participant = newParticipant("victim@x.se");
+        seedPersonalData(participant);
         entityManager.flush();
         entityManager.clear();
-        Long studentId = student.getId();
+        Long participantId = participant.getId();
 
-        accountDeletionService.deleteStudentAsAdmin(studentId, admin.getEmail(), PASSWORD);
+        accountDeletionService.deleteParticipantAsAdmin(participantId, admin.getEmail(), PASSWORD);
         entityManager.flush();
         entityManager.clear();
 
-        assertThat(userRepository.findById(studentId)).isEmpty();
+        assertThat(userRepository.findById(participantId)).isEmpty();
     }
 
     @Test
-    void deleteStudentAsAdmin_whenTargetIsAdmin_isRejected() {
+    void deleteParticipantAsAdmin_whenTargetIsAdmin_isRejected() {
         User actingAdmin = newAdmin("acting-admin@x.se");
         User admin = newAdmin("target-admin@x.se");
         entityManager.flush();
         entityManager.clear();
 
         assertThatThrownBy(() ->
-            accountDeletionService.deleteStudentAsAdmin(admin.getId(), actingAdmin.getEmail(), PASSWORD))
+            accountDeletionService.deleteParticipantAsAdmin(admin.getId(), actingAdmin.getEmail(), PASSWORD))
             .isInstanceOf(AccessDeniedException.class);
 
         assertThat(userRepository.findById(admin.getId())).isPresent();
     }
 
     @Test
-    void deleteStudentAsAdmin_whenTargetMissing_isRejected() {
+    void deleteParticipantAsAdmin_whenTargetMissing_isRejected() {
         User actingAdmin = newAdmin("acting-admin@x.se");
         assertThatThrownBy(() ->
-            accountDeletionService.deleteStudentAsAdmin(999_999_999L, actingAdmin.getEmail(), PASSWORD))
+            accountDeletionService.deleteParticipantAsAdmin(999_999_999L, actingAdmin.getEmail(), PASSWORD))
             .isInstanceOf(NotFoundException.class);
     }
 
     @Test
-    void deleteStudentAsAdmin_withWrongPassword_preservesParticipantAndPersonalData() {
+    void deleteParticipantAsAdmin_withWrongPassword_preservesParticipantAndPersonalData() {
         User admin = newAdmin("acting-admin@x.se");
-        User student = newStudent("victim@x.se");
-        seedPersonalData(student);
-        Long studentId = student.getId();
+        User participant = newParticipant("victim@x.se");
+        seedPersonalData(participant);
+        Long participantId = participant.getId();
         entityManager.clear();
 
-        assertThatThrownBy(() -> accountDeletionService.deleteStudentAsAdmin(studentId, admin.getEmail(), "wrong"))
+        assertThatThrownBy(() -> accountDeletionService.deleteParticipantAsAdmin(participantId, admin.getEmail(), "wrong"))
             .isInstanceOf(WrongPasswordException.class);
 
         entityManager.clear();
-        assertThat(userRepository.findById(studentId)).isPresent();
-        assertThat(attemptRepository.findIdsByUser(studentId)).hasSize(1);
+        assertThat(userRepository.findById(participantId)).isPresent();
+        assertThat(attemptRepository.findIdsByUser(participantId)).hasSize(1);
         assertThat(attemptQuestionRepository.findAll()).hasSize(1);
     }
 
     @Test
-    void deleteStudentAsAdmin_withMissingPasswordPreservesParticipant() {
+    void deleteParticipantAsAdmin_withMissingPasswordPreservesParticipant() {
         User admin = newAdmin("acting-admin@x.se");
-        User student = newStudent("victim@x.se");
+        User participant = newParticipant("victim@x.se");
         entityManager.flush();
         entityManager.clear();
 
-        assertThatThrownBy(() -> accountDeletionService.deleteStudentAsAdmin(student.getId(), admin.getEmail(), " "))
+        assertThatThrownBy(() -> accountDeletionService.deleteParticipantAsAdmin(participant.getId(), admin.getEmail(), " "))
             .isInstanceOf(WrongPasswordException.class);
 
-        assertThat(userRepository.findById(student.getId())).isPresent();
+        assertThat(userRepository.findById(participant.getId())).isPresent();
     }
 
     @Test
-    void deleteStudentAsAdmin_whenAdminHasNoLocalPassword_isRejected() {
+    void deleteParticipantAsAdmin_whenAdminHasNoLocalPassword_isRejected() {
         User admin = newAdmin("acting-admin@x.se");
         admin.setPasswordLoginEnabled(false);
-        User student = newStudent("victim@x.se");
+        User participant = newParticipant("victim@x.se");
         entityManager.flush();
         entityManager.clear();
 
-        assertThatThrownBy(() -> accountDeletionService.deleteStudentAsAdmin(student.getId(), admin.getEmail(), PASSWORD))
+        assertThatThrownBy(() -> accountDeletionService.deleteParticipantAsAdmin(participant.getId(), admin.getEmail(), PASSWORD))
             .isInstanceOf(WrongPasswordException.class);
 
-        assertThat(userRepository.findById(student.getId())).isPresent();
+        assertThat(userRepository.findById(participant.getId())).isPresent();
     }
 
     @Test
-    void deleteStudentAsAdmin_rejectsParticipantsPassword() {
+    void deleteParticipantAsAdmin_rejectsParticipantsPassword() {
         User admin = newAdmin("acting-admin@x.se");
-        User student = newStudent("victim@x.se");
-        student.setPassword(passwordEncoder.encode("participant-password"));
+        User participant = newParticipant("victim@x.se");
+        participant.setPassword(passwordEncoder.encode("participant-password"));
         entityManager.flush();
         entityManager.clear();
 
-        assertThatThrownBy(() -> accountDeletionService.deleteStudentAsAdmin(student.getId(), admin.getEmail(), "participant-password"))
+        assertThatThrownBy(() -> accountDeletionService.deleteParticipantAsAdmin(participant.getId(), admin.getEmail(), "participant-password"))
             .isInstanceOf(WrongPasswordException.class);
 
-        assertThat(userRepository.findById(student.getId())).isPresent();
+        assertThat(userRepository.findById(participant.getId())).isPresent();
     }
 }

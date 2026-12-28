@@ -7,7 +7,7 @@ package com.hunterexam.backend.exception;
  * Extends {@link ConflictException}, so it is an HTTP 409. Its {@code code}
  * tells the frontend whether the exam has a result: it was submitted and
  * scored, or it ended without a score (abandoned, out of time, or closed
- * because the student started a new exam).
+ * because the user started a new exam).
  */
 public class ExamAlreadyEndedException extends ConflictException {
 

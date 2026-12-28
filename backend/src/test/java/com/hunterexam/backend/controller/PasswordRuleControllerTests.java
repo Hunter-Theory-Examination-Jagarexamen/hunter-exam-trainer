@@ -24,8 +24,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(controllers = {AuthController.class, UserController.class})
 class PasswordRuleControllerTests extends ControllerTestBase {
 
-    private static final SimpleGrantedAuthority STUDENT = new SimpleGrantedAuthority("ROLE_STUDENT");
-    private static final String EMAIL = "student@example.test";
+    private static final SimpleGrantedAuthority PARTICIPANT = new SimpleGrantedAuthority("ROLE_PARTICIPANT");
+    private static final String EMAIL = "user@example.test";
 
     @MockitoBean AuthService auth;
     @MockitoBean PasswordResetService resets;
@@ -39,7 +39,7 @@ class PasswordRuleControllerTests extends ControllerTestBase {
     @Test
     void changePasswordRejectsTooShortAndBlankPasswords() throws Exception {
         for (String bad : new String[]{"a".repeat(7), " ".repeat(8)}) {
-            mvc.perform(put("/api/users/me/password").with(jwt().jwt(j -> j.subject(EMAIL)).authorities(STUDENT))
+            mvc.perform(put("/api/users/me/password").with(jwt().jwt(j -> j.subject(EMAIL)).authorities(PARTICIPANT))
                             .contentType(MediaType.APPLICATION_JSON).content(changeBody(bad)))
                     .andExpect(status().isBadRequest());
         }
@@ -48,7 +48,7 @@ class PasswordRuleControllerTests extends ControllerTestBase {
 
     @Test
     void changePasswordAcceptsValidPassword() throws Exception {
-        mvc.perform(put("/api/users/me/password").with(jwt().jwt(j -> j.subject(EMAIL)).authorities(STUDENT))
+        mvc.perform(put("/api/users/me/password").with(jwt().jwt(j -> j.subject(EMAIL)).authorities(PARTICIPANT))
                         .contentType(MediaType.APPLICATION_JSON).content(changeBody("new-password")))
                 .andExpect(status().isOk());
         verify(users).changePassword(EMAIL, "old-password", "new-password");
@@ -56,7 +56,7 @@ class PasswordRuleControllerTests extends ControllerTestBase {
 
     @Test
     void registerRejectsPasswordOver72Bytes() throws Exception {
-        String body = "{\"fullName\":\"Test Student\",\"email\":\"" + EMAIL + "\",\"password\":\"" + "a".repeat(73) + "\"}";
+        String body = "{\"fullName\":\"Test User\",\"email\":\"" + EMAIL + "\",\"password\":\"" + "a".repeat(73) + "\"}";
         mvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(auth);

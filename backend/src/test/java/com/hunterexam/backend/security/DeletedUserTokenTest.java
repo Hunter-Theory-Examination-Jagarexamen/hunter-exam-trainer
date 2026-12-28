@@ -43,7 +43,7 @@ class DeletedUserTokenTest {
         user.setEmail("gone@x.se");
         user.setFullName("Gone User");
         user.setPassword(passwordEncoder.encode("x"));
-        user.setRole(Role.STUDENT);
+        user.setRole(Role.PARTICIPANT);
         user.setCreatedAt(LocalDateTime.now());
         userRepository.save(user);
 

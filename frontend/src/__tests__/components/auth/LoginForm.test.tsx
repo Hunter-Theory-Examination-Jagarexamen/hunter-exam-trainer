@@ -16,14 +16,14 @@ vi.mock("../../../services/authService.ts", () => ({
     loginUser: vi.fn(),
 }));
 
-// Draw the form inside a test router. The fake /dashboard page lets us
+// Draw the form inside a test router. The fake /home page lets us
 // see whether a successful login navigates there.
 function renderLoginForm() {
     render(
         <MemoryRouter initialEntries={["/login"]}>
             <Routes>
                 <Route path="/login" element={<LoginForm />} />
-                <Route path="/dashboard" element={<p>Dashboard page</p>} />
+                <Route path="/home" element={<p>Home page</p>} />
             </Routes>
         </MemoryRouter>
     );
@@ -105,7 +105,7 @@ describe("LoginForm", () => {
         expect(loginUser).not.toHaveBeenCalled();
     });
 
-    it("saves the token and goes to the dashboard after a successful login", async () => {
+    it("saves the token and goes to Hem after a successful login", async () => {
         // Arrange: the fake backend accepts the login and returns a token
         vi.mocked(loginUser).mockResolvedValue({ token: "test-token", tokenType: "Bearer" });
         renderLoginForm();
@@ -115,9 +115,9 @@ describe("LoginForm", () => {
         await userEvent.type(screen.getByLabelText("Lösenord"), "secret123");
         await userEvent.click(screen.getByRole("button", { name: "Logga in" }));
 
-        // Assert: the backend got what was typed, the token is saved, and the dashboard shows
+        // Assert: the backend got what was typed, the token is saved, and Hem shows
         expect(loginUser).toHaveBeenCalledWith({ email: "anna@example.com", password: "secret123" });
-        expect(await screen.findByText("Dashboard page")).toBeInTheDocument();
+        expect(await screen.findByText("Home page")).toBeInTheDocument();
         expect(localStorage.getItem("token")).toBe("test-token");
     });
 

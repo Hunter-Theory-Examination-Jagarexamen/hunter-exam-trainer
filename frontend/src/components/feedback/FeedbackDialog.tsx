@@ -8,7 +8,7 @@ interface FeedbackDialogProps {
     onClose: () => void;
     // Preset type; "QUESTION" when opened from a question.
     initialType?: FeedbackType;
-    // Set when reporting a specific question, so the student doesn't have to describe which.
+    // Set when reporting a specific question, so the user doesn't have to describe which.
     questionId?: number;
 }
 

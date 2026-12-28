@@ -1,58 +1,18 @@
-import { useCallback, useEffect, useState } from "react";
-
-const STORAGE_KEY_PREFIX = "exam-bookmarks-";
-
-/** The bookmarks saved for this exam, or an empty set (no exam yet, nothing saved, or unreadable). */
-const readBookmarks = (storageKey: string | null): Set<number> => {
-    if (!storageKey) return new Set();
-    try {
-        const raw = localStorage.getItem(storageKey);
-        if (!raw) return new Set();
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) {
-            return new Set(parsed.filter((n): n is number => typeof n === "number"));
-        }
-    } catch (err) {
-        console.warn("Failed to load exam bookmarks:", err);
-    }
-    return new Set();
-};
+import { useCallback, useState } from "react";
 
 /**
- * Persists per-exam bookmarks in localStorage.
+ * The questions the user has bookmarked in the running mock exam.
  *
  * <p>
- * Bookmarks are scoped per attempt (attemptId). They survive a page
- * reload but are cleared when a new exam starts. They are NOT sent to
- * the server they only affect the UI (jumping to a question).
+ * Kept only while the exam page is open: every visit to the page starts a
+ * new exam. Not sent to the server; bookmarks only affect the UI (the
+ * overview and the list on the result page).
  *
- * @param attemptId the current exam attempt, or null while loading
- * @returns the current bookmark set and helpers to toggle / query
+ * @returns the bookmarked question ids and helpers to toggle / query
  */
-export const useExamBookmarks = (attemptId: string | null) => {
+export const useExamBookmarks = () => {
 
-    const storageKey = attemptId ? `${STORAGE_KEY_PREFIX}${attemptId}` : null;
-
-    const [bookmarks, setBookmarks] = useState<Set<number>>(() => readBookmarks(storageKey));
-    const [loadedKey, setLoadedKey] = useState(storageKey);
-
-    // The exam id arrives after the first render (the page starts with null):
-    // load that exam's bookmarks right away, during this render, so the save
-    // below never sees the new exam with the old (empty) set.
-    if (storageKey !== loadedKey) {
-        setLoadedKey(storageKey);
-        setBookmarks(readBookmarks(storageKey));
-    }
-
-    // Persist on change
-    useEffect(() => {
-        if (!storageKey) return;
-        try {
-            localStorage.setItem(storageKey, JSON.stringify([...bookmarks]));
-        } catch (err) {
-            console.warn("Failed to save exam bookmarks:", err);
-        }
-    }, [bookmarks, storageKey]);
+    const [bookmarks, setBookmarks] = useState<Set<number>>(new Set());
 
     const toggleBookmark = useCallback((questionId: number) => {
         setBookmarks((previous) => {

@@ -75,11 +75,11 @@ public class AccountDeletionService {
     }
 
     /**
-     * Admin endpoint: deletes a student account. Admin accounts cannot be
+     * Admin endpoint: deletes a participant account. Admin accounts cannot be
      * deleted through this endpoint.
      */
     @Transactional
-    public void deleteStudentAsAdmin(Long targetId, String actingAdminEmail, String password) {
+    public void deleteParticipantAsAdmin(Long targetId, String actingAdminEmail, String password) {
         User actingAdmin = userRepository.findByEmail(actingAdminEmail)
             .orElseThrow(() -> new NotFoundException("User not found"));
         if (actingAdmin.getRole() != Role.ADMIN) {
@@ -89,7 +89,7 @@ public class AccountDeletionService {
 
         User target = userRepository.findByIdForUpdate(targetId)
             .orElseThrow(() -> new NotFoundException("User not found"));
-        if (target.getRole() != Role.STUDENT) {
+        if (target.getRole() != Role.PARTICIPANT) {
             throw new AccessDeniedException("Admin accounts cannot be deleted through this endpoint.");
         }
         performDeletion(target);

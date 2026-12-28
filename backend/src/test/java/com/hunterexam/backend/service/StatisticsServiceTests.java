@@ -128,7 +128,7 @@ class StatisticsServiceTests {
 
     @Test
     void noAnswersStillGiveOneRowPerSubject() {
-        // Act: a brand-new student
+        // Act: a brand-new user
         List<SubjectPerformanceResponse> rows = StatisticsService.toSubjectMastery(
                 List.of(),
                 List.of(subject(1, "Weapons", 4), subject(2, "Wildlife", 5)));

@@ -10,8 +10,7 @@ import { getAdminStats } from "../../../services/adminStatsService";
 
 vi.mock("../../../services/adminStatsService", () => ({ getAdminStats: vi.fn() }));
 
-const stats = (unhandledFeedbackCount: number) =>
-    ({ questionCount: 1, subjectCount: 1, studentCount: 1, unhandledFeedbackCount });
+const stats = (unhandledFeedbackCount: number) => ({ unhandledFeedbackCount });
 
 const renderTabs = (path: string) => render(
     <MemoryRouter initialEntries={[path]}>
@@ -24,11 +23,11 @@ describe("AdminTabs", () => {
 
     it("links to the four admin pages in order and marks the current one", async () => {
         vi.mocked(getAdminStats).mockResolvedValue(stats(0));
-        renderTabs("/admin/learners/5");
+        renderTabs("/admin/users/5");
 
         const links = within(screen.getByRole("navigation")).getAllByRole("link");
         expect(links.map(link => link.getAttribute("href")))
-            .toEqual(["/admin/learners", "/admin/feedback", "/admin/questions", "/admin/subjects"]);
+            .toEqual(["/admin/users", "/admin/feedback", "/admin/questions", "/admin/subjects"]);
         // A participant's page belongs to Deltagare.
         expect(links[0]).toHaveAttribute("aria-current", "page");
         expect(links[1]).not.toHaveAttribute("aria-current");
@@ -36,14 +35,14 @@ describe("AdminTabs", () => {
 
     it("shows the number of unhandled feedback messages on the Feedback tab", async () => {
         vi.mocked(getAdminStats).mockResolvedValue(stats(3));
-        renderTabs("/admin/learners");
+        renderTabs("/admin/users");
 
         expect(await screen.findByText("3")).toBeInTheDocument();
     });
 
     it("shows an arrow only on the sides that have more tabs to scroll to", () => {
         vi.mocked(getAdminStats).mockResolvedValue(stats(0));
-        const { container } = renderTabs("/admin/learners");
+        const { container } = renderTabs("/admin/users");
         const strip = container.querySelector(".admin-tabs-strip")!;
         const arrows = () => [
             container.querySelector(".admin-tabs-more--before") !== null,

@@ -1,6 +1,6 @@
 package com.hunterexam.backend.service;
 
-import com.hunterexam.backend.dto.LearnerSummaryResponse;
+import com.hunterexam.backend.dto.UserSummaryResponse;
 import com.hunterexam.backend.entity.Role;
 import com.hunterexam.backend.entity.User;
 import com.hunterexam.backend.exception.ConflictException;
@@ -36,14 +36,14 @@ class UserRoleServiceTests {
     private UserRoleService userRoleService;
 
     private User actingAdmin;
-    private User student;
+    private User participant;
 
     @BeforeEach
     void setUp() {
         userRoleService = new UserRoleService(userRepository, passwordConfirmation);
 
         actingAdmin = user(1L, "Zara Admin", Role.ADMIN);
-        student = user(7L, "Anna Andersson", Role.STUDENT);
+        participant = user(7L, "Anna Andersson", Role.PARTICIPANT);
     }
 
     private User user(long id, String fullName, Role role) {
@@ -61,28 +61,28 @@ class UserRoleServiceTests {
     }
 
     @Test
-    void promotingAStudentMakesThemAnAdministrator() {
+    void promotingAParticipantMakesThemAnAdministrator() {
         actingAs(actingAdmin);
-        when(userRepository.findByIdForUpdate(7L)).thenReturn(Optional.of(student));
+        when(userRepository.findByIdForUpdate(7L)).thenReturn(Optional.of(participant));
 
-        LearnerSummaryResponse result = userRoleService.changeRole(7L, Role.ADMIN, actingAdmin.getEmail(), null);
+        UserSummaryResponse result = userRoleService.changeRole(7L, Role.ADMIN, actingAdmin.getEmail(), null);
 
-        assertEquals(Role.ADMIN, student.getRole());
-        assertEquals(new LearnerSummaryResponse(7L, "Anna Andersson", Role.ADMIN), result);
-        verify(userRepository).save(student);
+        assertEquals(Role.ADMIN, participant.getRole());
+        assertEquals(new UserSummaryResponse(7L, "Anna Andersson", Role.ADMIN), result);
+        verify(userRepository).save(participant);
     }
 
     @Test
-    void demotingAnAdministratorMakesThemAStudent() {
+    void demotingAnAdministratorMakesThemAParticipant() {
         User other = user(5L, "Bertil Berg", Role.ADMIN);
         actingAs(actingAdmin);
         when(userRepository.findById(5L)).thenReturn(Optional.of(other));
         when(userRepository.findByRoleForUpdate(Role.ADMIN)).thenReturn(List.of(actingAdmin, other));
 
-        LearnerSummaryResponse result = userRoleService.changeRole(5L, Role.STUDENT, actingAdmin.getEmail(), null);
+        UserSummaryResponse result = userRoleService.changeRole(5L, Role.PARTICIPANT, actingAdmin.getEmail(), null);
 
-        assertEquals(Role.STUDENT, other.getRole());
-        assertEquals(new LearnerSummaryResponse(5L, "Bertil Berg", Role.STUDENT), result);
+        assertEquals(Role.PARTICIPANT, other.getRole());
+        assertEquals(new UserSummaryResponse(5L, "Bertil Berg", Role.PARTICIPANT), result);
         verify(userRepository).save(other);
         verifyNoInteractions(passwordConfirmation);
     }
@@ -94,11 +94,11 @@ class UserRoleServiceTests {
         when(userRepository.findById(1L)).thenReturn(Optional.of(actingAdmin));
         when(userRepository.findByRoleForUpdate(Role.ADMIN)).thenReturn(List.of(actingAdmin, other));
 
-        LearnerSummaryResponse result = userRoleService.changeRole(1L, Role.STUDENT, actingAdmin.getEmail(), "secret");
+        UserSummaryResponse result = userRoleService.changeRole(1L, Role.PARTICIPANT, actingAdmin.getEmail(), "secret");
 
         verify(passwordConfirmation).require(actingAdmin, "secret");
-        assertEquals(Role.STUDENT, actingAdmin.getRole());
-        assertEquals(new LearnerSummaryResponse(1L, "Zara Admin", Role.STUDENT), result);
+        assertEquals(Role.PARTICIPANT, actingAdmin.getRole());
+        assertEquals(new UserSummaryResponse(1L, "Zara Admin", Role.PARTICIPANT), result);
         verify(userRepository).save(actingAdmin);
     }
 
@@ -109,7 +109,7 @@ class UserRoleServiceTests {
         when(userRepository.findByRoleForUpdate(Role.ADMIN)).thenReturn(List.of(actingAdmin));
 
         LastAdminException failure = assertThrows(LastAdminException.class,
-                () -> userRoleService.changeRole(1L, Role.STUDENT, actingAdmin.getEmail(), "secret"));
+                () -> userRoleService.changeRole(1L, Role.PARTICIPANT, actingAdmin.getEmail(), "secret"));
 
         assertEquals("The last administrator cannot be demoted.", failure.getMessage());
         assertEquals(Role.ADMIN, actingAdmin.getRole());
@@ -122,7 +122,7 @@ class UserRoleServiceTests {
         doThrow(new WrongPasswordException()).when(passwordConfirmation).require(actingAdmin, "wrong");
 
         assertThrows(WrongPasswordException.class,
-                () -> userRoleService.changeRole(1L, Role.STUDENT, actingAdmin.getEmail(), "wrong"));
+                () -> userRoleService.changeRole(1L, Role.PARTICIPANT, actingAdmin.getEmail(), "wrong"));
 
         assertEquals(Role.ADMIN, actingAdmin.getRole());
         verify(userRepository, never()).findByRoleForUpdate(any());
@@ -130,15 +130,15 @@ class UserRoleServiceTests {
     }
 
     @Test
-    void demotingAStudentIsRejected() {
+    void demotingAParticipantIsRejected() {
         actingAs(actingAdmin);
-        when(userRepository.findById(7L)).thenReturn(Optional.of(student));
+        when(userRepository.findById(7L)).thenReturn(Optional.of(participant));
         when(userRepository.findByRoleForUpdate(Role.ADMIN)).thenReturn(List.of(actingAdmin));
 
         ConflictException failure = assertThrows(ConflictException.class,
-                () -> userRoleService.changeRole(7L, Role.STUDENT, actingAdmin.getEmail(), null));
+                () -> userRoleService.changeRole(7L, Role.PARTICIPANT, actingAdmin.getEmail(), null));
 
-        assertEquals("This user is already a student.", failure.getMessage());
+        assertEquals("This user is already a participant.", failure.getMessage());
     }
 
     @Test
@@ -161,15 +161,15 @@ class UserRoleServiceTests {
         assertThrows(NotFoundException.class,
                 () -> userRoleService.changeRole(99L, Role.ADMIN, actingAdmin.getEmail(), null));
         assertThrows(NotFoundException.class,
-                () -> userRoleService.changeRole(99L, Role.STUDENT, actingAdmin.getEmail(), null));
+                () -> userRoleService.changeRole(99L, Role.PARTICIPANT, actingAdmin.getEmail(), null));
     }
 
     @Test
     void onlyAdministratorsCanChangeRoles() {
-        when(userRepository.findByEmail(student.getEmail())).thenReturn(Optional.of(student));
+        when(userRepository.findByEmail(participant.getEmail())).thenReturn(Optional.of(participant));
 
         assertThrows(AccessDeniedException.class,
-                () -> userRoleService.changeRole(7L, Role.ADMIN, student.getEmail(), null));
+                () -> userRoleService.changeRole(7L, Role.ADMIN, participant.getEmail(), null));
 
         verify(userRepository, never()).findByIdForUpdate(any());
         verify(userRepository, never()).findByRoleForUpdate(any());

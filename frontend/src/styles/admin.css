@@ -1,20 +1,20 @@
 @import "./card.css";
 
-.question-bank {
+.admin-page {
     width: 100%;
     overflow-wrap: anywhere;
 }
 
-.question-bank-field {
+.admin-field {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
     margin: 1rem 0;
 }
 
-.question-bank-field input:not([type="radio"]),
-.question-bank-field textarea,
-.question-bank-field select {
+.admin-field input:not([type="radio"]),
+.admin-field textarea,
+.admin-field select {
     box-sizing: border-box;
     width: 100%;
     min-width: 0;
@@ -27,7 +27,7 @@
     font: inherit;
 }
 
-.question-bank-list {
+.admin-list {
     display: grid;
     gap: 1rem;
     /* Scrolled to just below the pinned admin tabs (at least 52 px tall,
@@ -36,27 +36,27 @@
 }
 
 /* Gets the focus when a new page is shown, but isn't something to click */
-.question-bank-list:focus {
+.admin-list:focus {
     outline: none;
 }
 
 /* Cards in the admin lists: content from the top with even spacing,
    instead of spread out over the card's minimum height */
-.question-bank-list .card {
+.admin-list .card {
     justify-content: flex-start;
     gap: 0.5rem;
     min-height: 0;
 }
 
-.question-bank-list .card p {
+.admin-list .card p {
     margin: 0;
 }
 
-.question-bank-list .card ol {
+.admin-list .card ol {
     margin-block: 0;       /* the card's gap separates the answers */
 }
 
-.question-bank-list .card .question-bank-actions {
+.admin-list .card .admin-actions {
     margin: 0.5rem 0 0;
 }
 
@@ -86,11 +86,11 @@
     white-space: nowrap;
 }
 
-.question-bank-list ol {
+.admin-list ol {
     padding-left: 1.5rem;
 }
 
-.question-bank-list li {
+.admin-list li {
     margin: 0.5rem 0;
 }
 
@@ -121,18 +121,18 @@
     }
 }
 
-.question-bank-actions {
+.admin-actions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem;
     margin: 1rem 0;
 }
 
-.question-editor, .question-delete-confirmation {
+.admin-editor, .admin-confirmation {
     margin: 1rem 0;
 }
 
-.question-editor fieldset {
+.admin-editor fieldset {
     min-width: 0;
     margin: 0;             /* the browser's own 2 px would shift the fields sideways */
     border: 0;
@@ -140,16 +140,16 @@
 }
 
 /* The form's heading has its own space below */
-.question-editor > fieldset > .question-bank-field:first-child {
+.admin-editor > fieldset > .admin-field:first-child {
     margin-top: 0;
 }
 
 /* "Ta bort bild": keep its own width instead of stretching across the field */
-.question-bank-field .btn {
+.admin-field .btn {
     align-self: flex-start;
 }
 
-.question-bank-field textarea {
+.admin-field textarea {
     min-height: 5rem;
     resize: vertical;
 }
@@ -279,8 +279,8 @@
     color: var(--color-text);
 }
 
-/* /admin/learners: names in two groups (admins, students) */
-.learner-group {
+/* /admin/users: names in two groups (admins, participants) */
+.user-group {
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: 12px;
@@ -288,12 +288,12 @@
     margin-bottom: var(--space-3);
 }
 
-.learner-group h2 {
+.user-group h2 {
     margin: 0 0 0.5rem;
     font-size: 1.1rem;
 }
 
-.learner-list {
+.user-list {
     list-style: none;
     margin: 0;
     padding: 0;
@@ -303,7 +303,7 @@
 }
 
 /* Each name is a framed row, big enough to tap on a phone */
-.learner-list a {
+.user-list a {
     display: flex;
     align-items: center;
     min-height: 44px;
@@ -316,13 +316,13 @@
     text-decoration: none;
 }
 
-.learner-list a:hover,
-.learner-list a:focus-visible {
+.user-list a:hover,
+.user-list a:focus-visible {
     border-color: var(--color-accent);
     color: var(--color-link-hover);
 }
 
-/* Learner detail: promote / demote a participant's role */
+/* User detail page: promote / demote a participant's role */
 .role-change {
     margin-top: var(--space-5);
     padding: 1.5rem;
@@ -369,7 +369,7 @@
    ========================= */
 
 /* Card headings on a black name plate, so they stand out from the green card */
-.main-content[data-section="admin"] :is(.card-title, .learner-group h2, .role-change h2),
+.main-content[data-section="admin"] :is(.card-title, .user-group h2, .role-change h2),
 .admin-feedback-meta {
     margin: 0 0 0.5rem;
     padding: 0.6rem 1rem;
@@ -397,7 +397,7 @@
 /* A participant's page starts with the link back to the list; below the title,
    the first card has only the title's own space above it */
 .main-content[data-section="admin"] .statistics > p:first-child,
-.main-content[data-section="admin"] .page-title + .dashboard-section,
+.main-content[data-section="admin"] .page-title + .page-section,
 .main-content[data-section="admin"] .statistics-card > p:first-child {
     margin-top: 0;
 }
@@ -407,7 +407,7 @@
     margin-bottom: 0;
 }
 
-/* The learner's e-mail under the name: brass, so it doesn't fade into the page */
+/* The user's e-mail under the name: brass, so it doesn't fade into the page */
 .main-content[data-section="admin"] .statistics h1 + p {
     color: var(--color-label);
     font-size: 1.1rem;

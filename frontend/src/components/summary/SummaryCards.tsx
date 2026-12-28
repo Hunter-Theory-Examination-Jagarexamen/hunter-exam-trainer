@@ -4,7 +4,7 @@ import {type ReactNode, useEffect, useState} from "react";
 import {useTranslation} from "react-i18next";
 import PassMark from "../statistics/PassMark.tsx";
 import apiClient from "../../api/apiClient.ts";
-import type {DashboardInfo, RecentActivity} from "../../types/dashboardInfo.ts";
+import type {StatisticsSummary, RecentExam} from "../../types/mockExamStatistics.ts";
 import type {SubjectPerformance} from "../../types/subjectPerformance.ts";
 import {summarizeSubjects} from "../../utils/subjectSummary.ts";
 
@@ -12,7 +12,7 @@ interface SummaryCardsProps {
     /** The page's subject list; null while it loads or when it failed. */
     subjects: SubjectPerformance[] | null;
     /** The newest scored mock exam, if any. */
-    latestExam: RecentActivity | null;
+    latestExam: RecentExam | null;
 }
 
 /** Share of the whole question bank mastered, rounded; null when the bank is empty. */
@@ -40,28 +40,28 @@ const SummaryCards = ({subjects, latestExam}: SummaryCardsProps) => {
     const {t} = useTranslation();
     const correctOfTotal = (correct: number, total: number) =>
         t("statistics.correctOfTotal", {correct, total});
-    const [data, setData] = useState<DashboardInfo | null>(null);
+    const [data, setData] = useState<StatisticsSummary | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState("");
 
     useEffect(() => {
-        const fetchDashboardInfo = async () => {
+        const fetchSummary = async () => {
             try {
                 setIsLoading(true);
                 setError("");
 
-                const dashboardData: DashboardInfo = await apiClient("/api/dashboard");
-                setData(dashboardData);
+                const summaryData: StatisticsSummary = await apiClient("/api/statistics/summary");
+                setData(summaryData);
             }
             catch (error) {
-                console.error("Failed to load dashboard details:", error);
+                console.error("Failed to load the statistics summary:", error);
                 setError(t("summary.detailsError"));
             }
             finally {
                 setIsLoading(false);
             }
         };
-        void fetchDashboardInfo();
+        void fetchSummary();
     }, [t]);
 
     if (isLoading) {

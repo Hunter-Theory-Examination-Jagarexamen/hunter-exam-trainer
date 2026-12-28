@@ -1,0 +1,70 @@
+import { useEffect, useState } from "react";
+import { Link, useParams, useOutletContext } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import PageTitle from "../../components/common/PageTitle";
+import UserProgressCard from "../../components/admin/UserProgressCard";
+import RoleChangeSection from "../../components/admin/RoleChangeSection";
+import PasswordResetLinkSection from "../../components/admin/PasswordResetLinkSection";
+import { getUserProgress } from "../../services/adminUserService";
+import { errorStatus } from "../../services/apiErrors";
+import type { CurrentUserContext } from "../../types/user";
+import type { UserProgress } from "../../types/userProgress";
+import DeleteParticipantSection from "../../components/admin/DeleteParticipantSection.tsx";
+
+const UserDetailPage = () => {
+    const { t } = useTranslation();
+    const { userId } = useParams();
+    const { user: currentUser, setUser } = useOutletContext<CurrentUserContext>();
+    const [progress, setProgress] = useState<UserProgress | null>(null);
+    const [error, setError] = useState("");
+
+    useEffect(() => {
+        let active = true;
+        getUserProgress(Number(userId))
+            .then(data => { if (active) setProgress(data); })
+            .catch((failure: unknown) => {
+                if (active) setError(t(errorStatus(failure) === 404
+                    ? "adminUsers.notFound" : "adminUsers.loadFailed"));
+            });
+        return () => { active = false; };
+    }, [userId, t]);
+
+    const isSelf = progress !== null && currentUser?.id === progress.userId;
+
+    const handleRoleChanged = (role: UserProgress["role"]) => {
+        setProgress(previous => previous ? { ...previous, role } : previous);
+        // Stepped down: with the new role, AdminRoute sends the user to Hem.
+        if (isSelf && currentUser) setUser({ ...currentUser, role });
+    };
+
+    return (
+        <div className="statistics">
+            <p><Link to="/admin/users">{t("adminUsers.backToList")}</Link></p>
+
+            {!progress && !error && <p role="status">{t("adminUsers.loadingOne")}</p>}
+            {error && <p role="alert">{error}</p>}
+
+            {progress && <>
+                <PageTitle title={progress.fullName} subtitle={progress.email} />
+                <UserProgressCard progress={progress} />
+                <RoleChangeSection
+                    userId={progress.userId}
+                    userName={progress.fullName}
+                    role={progress.role}
+                    isSelf={isSelf}
+                    onRoleChanged={handleRoleChanged}
+                />
+                <PasswordResetLinkSection
+                    userId={progress.userId}
+                    userName={progress.fullName}
+                    email={progress.email}
+                />
+                {progress.role === "PARTICIPANT" && (
+                    <DeleteParticipantSection userId={progress.userId} userName={progress.fullName} />
+                )}
+            </>}
+        </div>
+    );
+};
+
+export default UserDetailPage;

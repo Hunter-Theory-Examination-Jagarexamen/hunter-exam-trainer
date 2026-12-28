@@ -17,7 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/** Students' feedback and question reports to the course leaders. */
+/** Users' feedback and question reports to the course leaders. */
 @Service
 public class FeedbackService {
 

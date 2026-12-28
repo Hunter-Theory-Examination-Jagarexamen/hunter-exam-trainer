@@ -1,23 +1,23 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { updateUserRole } from "../../services/adminLearnerService";
+import { updateUserRole } from "../../services/adminUserService";
 import { backendCode, errorStatus } from "../../services/apiErrors";
 import "../../styles/admin.css";
 import "../../styles/feedback.css";
 
-type Role = "STUDENT" | "ADMIN";
+type Role = "PARTICIPANT" | "ADMIN";
 
 // Our own text for a refused role change, so the message follows the app
 // language: by the backend's code first, then by HTTP status.
 const roleChangeErrorKey = (failure: unknown): string => {
     const code = backendCode(failure);
     if (code === "WRONG_PASSWORD") return "errors.WRONG_PASSWORD";
-    if (code === "LAST_ADMIN") return "learnerProgress.detail.roleChangeLastAdmin";
+    if (code === "LAST_ADMIN") return "adminUsers.detail.roleChangeLastAdmin";
     const status = errorStatus(failure);
-    if (status === 404) return "learnerProgress.detail.roleChangeNotFound";
+    if (status === 404) return "adminUsers.detail.roleChangeNotFound";
     // The other 409: the user already has the requested role (changed elsewhere).
-    if (status === 409) return "learnerProgress.detail.roleChangeAlreadyDone";
-    return "learnerProgress.detail.roleChangeFailed";
+    if (status === 409) return "adminUsers.detail.roleChangeAlreadyDone";
+    return "adminUsers.detail.roleChangeFailed";
 };
 
 interface RoleChangeSectionProps {
@@ -30,7 +30,7 @@ interface RoleChangeSectionProps {
 }
 
 /**
- * "Make admin" / "Make student" on the participant detail page.
+ * "Make admin" / "Make participant" on the participant detail page.
  * <p>
  * The action always asks for confirmation first (the dialog explains that
  * administrators can see participants' information and results), and the
@@ -49,7 +49,7 @@ const RoleChangeSection = ({
     onRoleChanged,
 }: RoleChangeSectionProps) => {
     const { t } = useTranslation();
-    const promoting = role === "STUDENT";
+    const promoting = role === "PARTICIPANT";
     const steppingDown = isSelf && !promoting;
 
     const [isConfirming, setIsConfirming] = useState(false);
@@ -76,7 +76,7 @@ const RoleChangeSection = ({
         setPassword("");
     };
 
-    // Escape closes the confirmation (matches FeedbackDialog / DeleteStudentSection).
+    // Escape closes the confirmation (matches FeedbackDialog / DeleteParticipantSection).
     useEffect(() => {
         if (!isConfirming) return;
         const onKeyDown = (event: KeyboardEvent) => {
@@ -91,13 +91,13 @@ const RoleChangeSection = ({
         setError(null);
         setIsSaving(true);
         try {
-            const nextRole: Role = promoting ? "ADMIN" : "STUDENT";
+            const nextRole: Role = promoting ? "ADMIN" : "PARTICIPANT";
             await updateUserRole(userId, nextRole, steppingDown ? password : undefined);
             setPassword("");
             if (!steppingDown) setSuccess(t(
                 promoting
-                    ? "learnerProgress.detail.promoteSuccess"
-                    : "learnerProgress.detail.demoteSuccess",
+                    ? "adminUsers.detail.promoteSuccess"
+                    : "adminUsers.detail.demoteSuccess",
                 { name: userName }
             ));
             setIsConfirming(false);
@@ -113,7 +113,7 @@ const RoleChangeSection = ({
 
     return (
         <section className="role-change">
-            <h2>{t("learnerProgress.detail.roleChangeTitle")}</h2>
+            <h2>{t("adminUsers.detail.roleChangeTitle")}</h2>
 
             {success && <p className="success-banner" role="status">{success}</p>}
 
@@ -125,10 +125,10 @@ const RoleChangeSection = ({
                 disabled={isSaving}
             >
                 {t(promoting
-                    ? "learnerProgress.detail.promoteButton"
+                    ? "adminUsers.detail.promoteButton"
                     : steppingDown
-                        ? "learnerProgress.detail.stepDownButton"
-                        : "learnerProgress.detail.demoteButton")}
+                        ? "adminUsers.detail.stepDownButton"
+                        : "adminUsers.detail.demoteButton")}
             </button>
 
             {isConfirming && (
@@ -142,27 +142,27 @@ const RoleChangeSection = ({
                         <h2 id="role-change-title">
                             {t(
                                 promoting
-                                    ? "learnerProgress.detail.promoteConfirmTitle"
+                                    ? "adminUsers.detail.promoteConfirmTitle"
                                     : steppingDown
-                                        ? "learnerProgress.detail.stepDownConfirmTitle"
-                                        : "learnerProgress.detail.demoteConfirmTitle",
+                                        ? "adminUsers.detail.stepDownConfirmTitle"
+                                        : "adminUsers.detail.demoteConfirmTitle",
                                 { name: userName }
                             )}
                         </h2>
                         <p>
                             {t(
                                 promoting
-                                    ? "learnerProgress.detail.promoteConfirmText"
+                                    ? "adminUsers.detail.promoteConfirmText"
                                     : steppingDown
-                                        ? "learnerProgress.detail.stepDownConfirmText"
-                                        : "learnerProgress.detail.demoteConfirmText",
+                                        ? "adminUsers.detail.stepDownConfirmText"
+                                        : "adminUsers.detail.demoteConfirmText",
                                 { name: userName }
                             )}
                         </p>
                         {steppingDown && (
                             <div className="role-change-password">
                                 <label htmlFor="step-down-password">
-                                    {t("learnerProgress.detail.stepDownPasswordLabel")}
+                                    {t("adminUsers.detail.stepDownPasswordLabel")}
                                 </label>
                                 <input
                                     id="step-down-password"
@@ -186,7 +186,7 @@ const RoleChangeSection = ({
                                 onClick={closeDialog}
                                 disabled={isSaving}
                             >
-                                {t("learnerProgress.detail.roleConfirmCancel")}
+                                {t("adminUsers.detail.roleConfirmCancel")}
                             </button>
                             <button
                                 type="button"
@@ -195,13 +195,13 @@ const RoleChangeSection = ({
                                 disabled={isSaving || (steppingDown && !password.trim())}
                             >
                                 {isSaving
-                                    ? t("learnerProgress.detail.roleSaving")
+                                    ? t("adminUsers.detail.roleSaving")
                                     : t(
                                         promoting
-                                            ? "learnerProgress.detail.promoteConfirmButton"
+                                            ? "adminUsers.detail.promoteConfirmButton"
                                             : steppingDown
-                                                ? "learnerProgress.detail.stepDownConfirmButton"
-                                                : "learnerProgress.detail.demoteConfirmButton"
+                                                ? "adminUsers.detail.stepDownConfirmButton"
+                                                : "adminUsers.detail.demoteConfirmButton"
                                     )}
                             </button>
                         </div>

@@ -42,7 +42,7 @@ class AccountDeletionConcurrencyTests {
     @Test
     void lastTwoAdminsDeletingThemselvesAtOnceLeaveOneAdmin() throws Exception {
         // The shared test database holds the seeded admin and users from other
-        // tests: other admins are made students for the test and put back after.
+        // tests: other admins are made participants for the test and put back after.
         Map<Long, Role> originalRoles = new HashMap<>();
         List<User> created = new ArrayList<>();
         ExecutorService pool = null;
@@ -52,7 +52,7 @@ class AccountDeletionConcurrencyTests {
             userRepository.findAll().stream()
                     .filter(user -> user.getRole() == Role.ADMIN)
                     .forEach(user -> {
-                        user.setRole(Role.STUDENT);
+                        user.setRole(Role.PARTICIPANT);
                         userRepository.save(user);
                     });
 

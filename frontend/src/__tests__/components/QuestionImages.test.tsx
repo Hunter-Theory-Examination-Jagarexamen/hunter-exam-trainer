@@ -3,9 +3,9 @@ import {fireEvent, render, screen} from "@testing-library/react";
 import {createMemoryRouter, RouterProvider} from "react-router-dom";
 import QuestionImage from "../../components/common/QuestionImage";
 import QuestionPanel from "../../components/exam/QuestionPanel";
-import PracticeQuestions from "../../pages/Practice/PracticeQuestions";
-import QuestionBank from "../../pages/Admin/QuestionBank";
-import QuestionForm from "../../pages/Admin/QuestionForm";
+import PracticeQuestionsPage from "../../pages/Practice/PracticeQuestionsPage";
+import QuestionBankPage from "../../pages/Admin/QuestionBankPage";
+import QuestionForm from "../../components/admin/QuestionForm";
 import apiClient from "../../api/apiClient";
 import type {Question} from "../../types/question";
 import imageStyles from "../../styles/question-image.css?inline";
@@ -59,7 +59,7 @@ describe("Question images", () => {
         vi.mocked(apiClient).mockResolvedValueOnce({attemptId: 10, subjectName: "Wildlife",
             questions: [{id, questionText, optionA, optionB, optionC, optionD, imageUrl}]});
         render(<RouterProvider router={createMemoryRouter(
-            [{path: "/practice/:subject", element: <PracticeQuestions />}], {initialEntries: ["/practice/1"]})} />);
+            [{path: "/practice/:subject", element: <PracticeQuestionsPage />}], {initialEntries: ["/practice/1"]})} />);
         await screen.findByRole("heading", {name: question.questionText});
         if (imageUrl) {
             expect(screen.getByRole("img", {name: "Bild för fråga: Which animal?"})).toHaveAttribute("src", imageUrl);
@@ -75,7 +75,7 @@ describe("Question images", () => {
         vi.mocked(apiClient).mockResolvedValueOnce({attemptId: 10, subjectName: "Wildlife",
             questions: [{id, questionText, optionA, optionB, optionC, optionD, imageUrl}]});
         render(<RouterProvider router={createMemoryRouter(
-            [{path: "/practice/:subject", element: <PracticeQuestions />}], {initialEntries: ["/practice/1"]})} />);
+            [{path: "/practice/:subject", element: <PracticeQuestionsPage />}], {initialEntries: ["/practice/1"]})} />);
         const heading = await screen.findByRole("heading", {name: question.questionText});
         const image = screen.getByRole("img");
         expect(image.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -107,7 +107,7 @@ describe("Question images", () => {
             throw new Error(`Unexpected request ${endpoint}`);
         });
         render(<RouterProvider router={createMemoryRouter(
-            [{path: "/admin/questions", element: <QuestionBank />}], {initialEntries: ["/admin/questions"]})} />);
+            [{path: "/admin/questions", element: <QuestionBankPage />}], {initialEntries: ["/admin/questions"]})} />);
         const heading = await screen.findByRole("heading", {name: /Which animal\?/});
         const image = screen.getByRole("img");
         expect(image.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

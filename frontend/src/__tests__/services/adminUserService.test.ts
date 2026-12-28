@@ -1,0 +1,65 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import apiClient from "../../api/apiClient";
+import { createPasswordResetLink, deleteParticipant, getUserProgress, getUsers, updateUserRole } from "../../services/adminUserService";
+
+vi.mock("../../api/apiClient", () => ({ default: vi.fn() }));
+const apiClientMock = vi.mocked(apiClient);
+
+beforeEach(() => vi.resetAllMocks());
+
+describe("Admin user service", () => {
+    it("gets the list of users", async () => {
+        const list = [{ userId: 5, fullName: "Zara Admin", role: "ADMIN" }];
+        apiClientMock.mockResolvedValue(list);
+        expect(await getUsers()).toEqual(list);
+        expect(apiClientMock).toHaveBeenCalledWith("/api/admin/users");
+    });
+
+    it("gets one user's progress by id", async () => {
+        apiClientMock.mockResolvedValue({ userId: 7, fullName: "Anna" });
+        expect(await getUserProgress(7)).toEqual({ userId: 7, fullName: "Anna" });
+        expect(apiClientMock).toHaveBeenCalledWith("/api/admin/users/7");
+    });
+
+    it("sends the administrator password in the participant deletion request body", async () => {
+        apiClientMock.mockResolvedValue(null);
+        await deleteParticipant(7, "admin-secret");
+        expect(apiClientMock).toHaveBeenCalledWith("/api/admin/users/7", {
+            method: "DELETE",
+            body: JSON.stringify({ password: "admin-secret" }),
+        });
+    });
+
+    it("changes a user's role with the requested role as the body", async () => {
+        const summary = { userId: 7, fullName: "Anna", role: "ADMIN" };
+        apiClientMock.mockResolvedValue(summary);
+
+        expect(await updateUserRole(7, "ADMIN")).toEqual(summary);
+        expect(apiClientMock).toHaveBeenCalledWith("/api/admin/users/7/role", {
+            method: "PUT",
+            body: JSON.stringify({ role: "ADMIN" }),
+        });
+    });
+
+    it("sends the demotion the same way", async () => {
+        apiClientMock.mockResolvedValue({ userId: 9, fullName: "Bo", role: "PARTICIPANT" });
+
+        await updateUserRole(9, "PARTICIPANT");
+        expect(apiClientMock).toHaveBeenCalledWith("/api/admin/users/9/role", {
+            method: "PUT",
+            body: JSON.stringify({ role: "PARTICIPANT" }),
+        });
+    });
+
+    it("lets backend rejections through (409 last admin, 404 unknown user)", async () => {
+        apiClientMock.mockRejectedValue(new Error(JSON.stringify({ message: "The last administrator cannot be demoted." })));
+        await expect(updateUserRole(2, "PARTICIPANT")).rejects.toThrow("The last administrator cannot be demoted.");
+    });
+
+    it("asks for a password reset link with POST", async () => {
+        const reset = { link: "https://app.test/reset-password#token=abc", expiresAt: "2026-12-08T13:00:00Z" };
+        apiClientMock.mockResolvedValue(reset);
+        expect(await createPasswordResetLink(7)).toEqual(reset);
+        expect(apiClientMock).toHaveBeenCalledWith("/api/admin/users/7/password-reset-link", { method: "POST" });
+    });
+});

@@ -37,7 +37,7 @@
 /* Except where black reads better: the type filter and the type and date
    plate on feedback items, the group headings on Deltagare, and the question
    bank's subject list and search field */
-.main-content[data-section="admin"] :is(.admin-feedback-meta, #feedback-type-filter, .learner-group h2, #question-subject, #question-search) {
+.main-content[data-section="admin"] :is(.admin-feedback-meta, #feedback-type-filter, .user-group h2, #question-subject, #question-search) {
     background: var(--color-lacquer-dark);
 }
 
@@ -49,7 +49,7 @@
 
 /* Every page is one column, centred in the area beside the sidebar. A page
    that needs another width than the default sets --page-width on its own
-   outermost element, e.g. .dashboard. The admin tabs keep the full width. */
+   outermost element, e.g. .home. The admin tabs keep the full width. */
 .main-content > :not(.admin-tabs) {
     max-width: var(--page-width, var(--content-max-width));
     margin-inline: auto;

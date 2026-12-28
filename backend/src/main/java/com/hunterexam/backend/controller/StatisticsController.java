@@ -1,7 +1,10 @@
 package com.hunterexam.backend.controller;
 
 import com.hunterexam.backend.dto.ProgressOverTimeResponse;
+import com.hunterexam.backend.dto.RecentExamResponse;
+import com.hunterexam.backend.dto.StatisticsSummaryResponse;
 import com.hunterexam.backend.dto.SubjectPerformanceResponse;
+import com.hunterexam.backend.service.MockExamStatisticsService;
 import com.hunterexam.backend.service.StatisticsService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -16,18 +19,43 @@ import java.util.List;
  * REST controller for user statistics.
  * <p>
  * Provides endpoints for retrieving the authenticated user's
- * learning and practice performance.
+ * question mastery and mock exam results.
  */
 @RestController
 @RequestMapping("/api/statistics")
 public class StatisticsController {
 
     private final StatisticsService statisticsService;
+    private final MockExamStatisticsService mockExamStatisticsService;
 
-    public StatisticsController(StatisticsService statisticsService) {
+    public StatisticsController(StatisticsService statisticsService,
+                                MockExamStatisticsService mockExamStatisticsService) {
         this.statisticsService = statisticsService;
+        this.mockExamStatisticsService = mockExamStatisticsService;
     }
 
+    /**
+     * Returns how many scored mock exams the authenticated user has, and the
+     * best one.
+     *
+     * @param authentication authentication information from Spring Security
+     * @return the mock exam summary; all zero without exams
+     */
+    @GetMapping("/summary")
+    public ResponseEntity<StatisticsSummaryResponse> getSummary(Authentication authentication) {
+        return ResponseEntity.ok(mockExamStatisticsService.getSummary(authentication.getName()));
+    }
+
+    /**
+     * Returns the authenticated user's five most recent scored mock exams.
+     *
+     * @param authentication authentication information from Spring Security
+     * @return the exams, newest first
+     */
+    @GetMapping("/recent-exams")
+    public ResponseEntity<List<RecentExamResponse>> getRecentExams(Authentication authentication) {
+        return ResponseEntity.ok(mockExamStatisticsService.getRecentExams(authentication.getName()));
+    }
 
     /**
      * Returns the authenticated user's question mastery for every subject in

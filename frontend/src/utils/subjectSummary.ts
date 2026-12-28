@@ -10,9 +10,9 @@ export interface SubjectSummary {
  * The strongest and the weakest subject by question mastery, for the
  * Statistics page's summary.
  *
- * Only subjects that have questions and that the student has started count:
+ * Only subjects that have questions and that the user has started count:
  * an empty subject has nothing to master, and an unstarted one says nothing
- * about the student yet. Ties keep the first subject (the bank's order).
+ * about the user yet. Ties keep the first subject (the bank's order).
  *
  * @returns null when no subject is started, so the page can say "no results yet"
  */

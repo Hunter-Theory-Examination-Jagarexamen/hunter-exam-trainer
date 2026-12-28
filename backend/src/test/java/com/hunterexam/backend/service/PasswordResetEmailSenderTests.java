@@ -24,7 +24,7 @@ class PasswordResetEmailSenderTests {
 
     private static final String TOKEN = "a".repeat(43);
     private static final PasswordResetEmailRequested EVENT =
-            new PasswordResetEmailRequested(7L, "student@example.test", TOKEN, " Student@Example.test ");
+            new PasswordResetEmailRequested(7L, "user@example.test", TOKEN, " User@Example.test ");
 
     @Mock PasswordResetEmailService emails;
     @Mock UserRepository users;
@@ -36,7 +36,7 @@ class PasswordResetEmailSenderTests {
     void sentEmailKeepsTheSlotsAndTheToken() {
         sender.onEmailRequested(EVENT);
 
-        verify(emails).sendPasswordReset("student@example.test", TOKEN);
+        verify(emails).sendPasswordReset("user@example.test", TOKEN);
         verify(rateLimiter, never()).release(anyString());
         verify(emailBudget, never()).release();
         verify(users, never()).clearPasswordResetToken(anyLong(), anyString());
@@ -50,7 +50,7 @@ class PasswordResetEmailSenderTests {
         assertDoesNotThrow(() -> sender.onEmailRequested(EVENT));
 
         // The address as the client typed it, so the limiter finds the same slot.
-        verify(rateLimiter).release(" Student@Example.test ");
+        verify(rateLimiter).release(" User@Example.test ");
         verify(emailBudget).release();
         verify(users).clearPasswordResetToken(7L, PasswordResetService.hashToken(TOKEN));
     }
@@ -60,6 +60,6 @@ class PasswordResetEmailSenderTests {
         String text = EVENT.toString();
 
         assertFalse(text.contains(TOKEN));
-        assertFalse(text.toLowerCase().contains("student@example.test"));
+        assertFalse(text.toLowerCase().contains("user@example.test"));
     }
 }

@@ -7,7 +7,7 @@
     --page-width: var(--chart-card-width);
 }
 
-.dashboard-section:not(:first-child) {
+.page-section:not(:first-child) {
     margin-top: var(--space-5);
 }
 
@@ -47,7 +47,7 @@
 }
 
 /* Subject name in capitals, like the headings (game-like look, easier to
-   scan): Statistics (.subject-header) and Learner Progress
+   scan): Statistics (.subject-header) and the admin's page
    (.subject-performance-header) */
 .subject-header span:first-child,
 .subject-performance-header span:first-child {

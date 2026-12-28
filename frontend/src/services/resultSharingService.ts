@@ -1,7 +1,7 @@
 import apiClient from "../api/apiClient";
 import type { ResultSharingPreferences } from "../types/resultSharing";
 
-// The logged-in student's sharing choices (see the API spec,
+// The logged-in user's sharing choices (see the API spec,
 // /api/users/me/result-sharing). The owner always comes from the token,
 // so there is no id to pass around.
 const endpoint = "/api/users/me/result-sharing";

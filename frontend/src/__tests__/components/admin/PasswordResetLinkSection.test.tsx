@@ -5,9 +5,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import PasswordResetLinkSection from "../../../components/admin/PasswordResetLinkSection";
-import { createPasswordResetLink } from "../../../services/adminLearnerService";
+import { createPasswordResetLink } from "../../../services/adminUserService";
 
-vi.mock("../../../services/adminLearnerService", () => ({
+vi.mock("../../../services/adminUserService", () => ({
     createPasswordResetLink: vi.fn(),
 }));
 const createLinkMock = vi.mocked(createPasswordResetLink);

@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Overview counts for the admin start page, protected by the admin path security rule. */
+/** Counts for the admin pages' navigation, protected by the admin path security rule. */
 @RestController
 @RequestMapping("/api/admin/stats")
 public class AdminStatsController {
@@ -19,11 +19,11 @@ public class AdminStatsController {
     }
 
     /**
-     * Returns the question, subject and student counts for the overview.
+     * Returns the number of unhandled feedback items, shown on the feedback tab.
      * Protected by the /api/admin/** ADMIN rule in SecurityConfig, so an
-     * authenticated student receives 403 and an anonymous request 401.
+     * authenticated participant receives 403 and an anonymous request 401.
      *
-     * @return the overview counts
+     * @return the admin counts
      */
     @GetMapping
     public ResponseEntity<AdminStatsResponse> getStats() {

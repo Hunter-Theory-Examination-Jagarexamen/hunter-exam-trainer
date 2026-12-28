@@ -6,7 +6,7 @@ import {render, screen, waitFor} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {MemoryRouter} from "react-router-dom";
 import apiClient from "../../../api/apiClient";
-import QuestionBank from "../../../pages/Admin/QuestionBank";
+import QuestionBankPage from "../../../pages/Admin/QuestionBankPage";
 import type {Question} from "../../../types/question";
 import {fakeQuestionBank} from "../../fakeQuestionBank";
 
@@ -19,7 +19,7 @@ const questions: Question[] = Array.from({length: 25}, (_, i) => ({
     optionC: "Räv", optionD: "Björn", correctAnswer: "B", explanation: "", subject: subjects[1]}));
 
 const renderAt = (url: string) =>
-    render(<MemoryRouter initialEntries={[url]}><QuestionBank /></MemoryRouter>);
+    render(<MemoryRouter initialEntries={[url]}><QuestionBankPage /></MemoryRouter>);
 
 beforeEach(() => {
     vi.resetAllMocks();

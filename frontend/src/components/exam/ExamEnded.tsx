@@ -21,8 +21,8 @@ const ExamEnded = ({ reason }: ExamEndedProps) => {
             <section className="exam-ended">
                 <p role="alert">{t(`exam.ended.${reason}`)}</p>
                 <div className="exam-ended-actions">
-                    <Link to="/dashboard" className="btn btn-secondary">
-                        {t("notFound.dashboardButton")}
+                    <Link to="/home" className="btn btn-secondary">
+                        {t("notFound.homeButton")}
                     </Link>
                     <Link to="/mockexam" className="btn btn-primary">
                         {t("exam.ended.mockExamButton")}

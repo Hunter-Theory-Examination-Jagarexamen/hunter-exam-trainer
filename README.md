@@ -343,7 +343,7 @@ deployment does this with `frontend/vercel.json`).
 
 Both endpoints are public and accept JSON:
 
-- `POST /api/auth/forgot-password`: `{"email":"student@example.com"}`.
+- `POST /api/auth/forgot-password`: `{"email":"user@example.com"}`.
   All valid addresses receive HTTP 200 with
   `{"message":"If an eligible account exists for that email, a password reset link has been sent."}`.
   This includes unknown addresses, Google-only accounts and mail delivery failures.
@@ -661,7 +661,7 @@ Logging out removes the JWT token from local storage and redirects the user to t
 
 ### Session expiry
 
-A login token is valid for 14 days (see `JwtService`). While the student is active, the backend sends a new token in the `X-Refreshed-Token` response header once the current one is a few hours old, and the frontend stores it. A student is therefore logged out only after about 14 days without using the app.
+A login token is valid for 14 days (see `JwtService`). While the user is active, the backend sends a new token in the `X-Refreshed-Token` response header once the current one is a few hours old, and the frontend stores it. A user is therefore logged out only after about 14 days without using the app.
 
 When a token has expired:
 
@@ -689,7 +689,7 @@ shows its own translated texts, chosen by status and `code`.
 |--------|------|-----------|
 | 400 | Invalid input or request body | `IllegalArgumentException`, `@Valid` failures |
 | 401 | Not logged in, or wrong email/password | `BadCredentialsException` |
-| 403 | Logged in but not allowed (e.g. a student calling an admin endpoint) | `AccessDeniedException` |
+| 403 | Logged in but not allowed (e.g. a participant calling an admin endpoint) | `AccessDeniedException` |
 | 404 | The user, subject, question or mock exam does not exist | `NotFoundException` |
 | 409 | Clashes with existing data (e.g. email already registered, too few questions for a mock exam), or the database refused the change (e.g. duplicate subject name, deleting a subject in use) | `ConflictException`, `DataIntegrityViolationException` |
 | 429 | Too many requests in a short time (e.g. more than 20 feedback items in 24 hours) | `TooManyRequestsException` |
@@ -702,7 +702,7 @@ looked up there. The frontend shows the code in its translated error text.
 
 ## Current Features
 
-**Students**
+**Participants**
 
 - Registration, login (stays valid for 14 days after the last visit), logout, password change and password reset by email
 - Staying logged in while active; clear notice when the session has expired or the server cannot be reached
@@ -719,10 +719,10 @@ looked up there. The frontend shows the code in its translated error text.
 
 **Course leaders and admins**
 
-- Admin area with tabs for students, feedback (students' reports about questions), questions (with images) and subjects
+- Admin area with tabs for participants, feedback (participants' reports about questions), questions (with images) and subjects
 - Adding, editing, archiving and categorising questions, and managing subjects
-- Following students who share their results, including mock exams
-- Managing admin roles and deleting student accounts (with password confirmation)
+- Following participants who share their results, including mock exams
+- Managing admin roles and deleting participant accounts (with password confirmation)
 
 **General**
 

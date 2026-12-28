@@ -35,14 +35,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(PracticeAttemptController.class)
 class PracticeAttemptControllerTests extends ControllerTestBase {
 
-    private static final String EMAIL = "student@example.test";
+    private static final String EMAIL = "participant@example.test";
 
     @MockitoBean PracticeAttemptService practiceAttemptService;
 
-    // A fake valid token for a student; its subject becomes authentication.getName().
-    private static RequestPostProcessor student() {
+    // A fake valid token for a participant; its subject becomes authentication.getName().
+    private static RequestPostProcessor participant() {
         return jwt().jwt(token -> token.subject(EMAIL))
-                .authorities(new SimpleGrantedAuthority("ROLE_STUDENT"));
+                .authorities(new SimpleGrantedAuthority("ROLE_PARTICIPANT"));
     }
 
     // ---------- start ----------
@@ -64,7 +64,7 @@ class PracticeAttemptControllerTests extends ControllerTestBase {
         when(practiceAttemptService.start(5L, EMAIL))
                 .thenReturn(new PracticeStartResponse(10L, "Viltvård", List.of(question)));
 
-        mvc.perform(post("/api/practice/attempts").with(student())
+        mvc.perform(post("/api/practice/attempts").with(participant())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"subjectId\": 5}"))
                 .andExpect(status().isOk())
@@ -79,7 +79,7 @@ class PracticeAttemptControllerTests extends ControllerTestBase {
 
     @Test
     void start_withoutSubjectId_returns400() throws Exception {
-        mvc.perform(post("/api/practice/attempts").with(student())
+        mvc.perform(post("/api/practice/attempts").with(participant())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
                 .andExpect(status().isBadRequest());
@@ -92,7 +92,7 @@ class PracticeAttemptControllerTests extends ControllerTestBase {
     void start_unknownSubject_returns404() throws Exception {
         when(practiceAttemptService.start(99L, EMAIL)).thenThrow(new NotFoundException("Subject not found"));
 
-        mvc.perform(post("/api/practice/attempts").with(student())
+        mvc.perform(post("/api/practice/attempts").with(participant())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"subjectId\": 99}"))
                 .andExpect(status().isNotFound());
@@ -116,7 +116,7 @@ class PracticeAttemptControllerTests extends ControllerTestBase {
         when(practiceAttemptService.startRandom(EMAIL))
                 .thenReturn(new PracticeStartResponse(11L, null, List.of(question)));
 
-        mvc.perform(post("/api/practice/attempts/random").with(student())
+        mvc.perform(post("/api/practice/attempts/random").with(participant())
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.attemptId").value(11))
@@ -136,7 +136,7 @@ class PracticeAttemptControllerTests extends ControllerTestBase {
         when(practiceAttemptService.answer(10L, 100L, "C", EMAIL))
                 .thenReturn(new PracticeAnswerResponse(false, "B", "Because two."));
 
-        mvc.perform(post("/api/practice/attempts/10/answers").with(student())
+        mvc.perform(post("/api/practice/attempts/10/answers").with(participant())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"questionId\": 100, \"chosenOption\": \"C\"}"))
                 .andExpect(status().isOk())
@@ -150,7 +150,7 @@ class PracticeAttemptControllerTests extends ControllerTestBase {
 
     @Test
     void answer_withOptionOutsideAToD_returns400() throws Exception {
-        mvc.perform(post("/api/practice/attempts/10/answers").with(student())
+        mvc.perform(post("/api/practice/attempts/10/answers").with(participant())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"questionId\": 100, \"chosenOption\": \"E\"}"))
                 .andExpect(status().isBadRequest());
@@ -160,7 +160,7 @@ class PracticeAttemptControllerTests extends ControllerTestBase {
 
     @Test
     void answer_withoutQuestionId_returns400() throws Exception {
-        mvc.perform(post("/api/practice/attempts/10/answers").with(student())
+        mvc.perform(post("/api/practice/attempts/10/answers").with(participant())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"chosenOption\": \"A\"}"))
                 .andExpect(status().isBadRequest());
@@ -173,7 +173,7 @@ class PracticeAttemptControllerTests extends ControllerTestBase {
         when(practiceAttemptService.answer(any(), any(), any(), any()))
                 .thenThrow(new AccessDeniedException("You do not own this practice round."));
 
-        mvc.perform(post("/api/practice/attempts/10/answers").with(student())
+        mvc.perform(post("/api/practice/attempts/10/answers").with(participant())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"questionId\": 100, \"chosenOption\": \"A\"}"))
                 .andExpect(status().isForbidden());
@@ -184,7 +184,7 @@ class PracticeAttemptControllerTests extends ControllerTestBase {
         when(practiceAttemptService.answer(any(), any(), any(), any()))
                 .thenThrow(new ConflictException("This question has already been answered."));
 
-        mvc.perform(post("/api/practice/attempts/10/answers").with(student())
+        mvc.perform(post("/api/practice/attempts/10/answers").with(participant())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"questionId\": 100, \"chosenOption\": \"A\"}"))
                 .andExpect(status().isConflict());
@@ -196,7 +196,7 @@ class PracticeAttemptControllerTests extends ControllerTestBase {
     void finish_returnsServerCountedTotals() throws Exception {
         when(practiceAttemptService.finish(10L, EMAIL)).thenReturn(new PracticeFinishResponse(2, 3, 4));
 
-        mvc.perform(post("/api/practice/attempts/10/finish").with(student()))
+        mvc.perform(post("/api/practice/attempts/10/finish").with(participant()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.correctAnswers").value(2))
                 .andExpect(jsonPath("$.answeredQuestions").value(3))

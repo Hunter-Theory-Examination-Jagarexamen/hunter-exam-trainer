@@ -29,19 +29,19 @@ class FeedbackRepositoryTests {
     @Autowired SubjectRepository subjects;
     @Autowired EntityManager em;
 
-    private User student;
+    private User participant;
     private Question question;
     private final LocalDateTime now = LocalDateTime.now();
 
     @BeforeEach
     void setUp() {
-        student = new User();
-        student.setFullName("Test Student");
-        student.setEmail("feedback-student@example.test");
-        student.setPassword("irrelevant");
-        student.setRole(Role.STUDENT);
-        student.setCreatedAt(now);
-        users.saveAndFlush(student);
+        participant = new User();
+        participant.setFullName("Test Participant");
+        participant.setEmail("feedback-participant@example.test");
+        participant.setPassword("irrelevant");
+        participant.setRole(Role.PARTICIPANT);
+        participant.setCreatedAt(now);
+        users.saveAndFlush(participant);
 
         Subject subject = new Subject();
         subject.setName("Feedback test subject");
@@ -69,7 +69,7 @@ class FeedbackRepositoryTests {
     @Test
     void questionReportKeepsACopyOfTheQuestionText() {
         Feedback saved = feedback.saveAndFlush(
-                new Feedback(student, FeedbackType.QUESTION, "Fel svar", question, now));
+                new Feedback(participant, FeedbackType.QUESTION, "Fel svar", question, now));
 
         question.setQuestionText("Edited question text?");
         questions.saveAndFlush(question);
@@ -82,7 +82,7 @@ class FeedbackRepositoryTests {
     @Test
     void deletingTheQuestionKeepsTheReportWithoutALink() {
         Long id = feedback.saveAndFlush(
-                new Feedback(student, FeedbackType.QUESTION, "Fel svar", question, now)).getId();
+                new Feedback(participant, FeedbackType.QUESTION, "Fel svar", question, now)).getId();
         em.clear();
 
         questions.deleteById(question.getId());
@@ -97,10 +97,10 @@ class FeedbackRepositoryTests {
     @Test
     void deletingTheSenderKeepsTheFeedbackWithoutASender() {
         Long id = feedback.saveAndFlush(
-                new Feedback(student, FeedbackType.APP, "Bra app", null, now)).getId();
+                new Feedback(participant, FeedbackType.APP, "Bra app", null, now)).getId();
         em.clear();
 
-        users.deleteById(student.getId());
+        users.deleteById(participant.getId());
         users.flush();
         em.clear();
 
@@ -109,28 +109,28 @@ class FeedbackRepositoryTests {
 
     @Test
     void countsOnlyTheSendersItemsSinceTheGivenTime() {
-        feedback.saveAndFlush(new Feedback(student, FeedbackType.APP, "Old", null, now.minusDays(2)));
-        feedback.saveAndFlush(new Feedback(student, FeedbackType.APP, "New 1", null, now.minusHours(2)));
-        feedback.saveAndFlush(new Feedback(student, FeedbackType.OTHER, "New 2", null, now.minusMinutes(5)));
+        feedback.saveAndFlush(new Feedback(participant, FeedbackType.APP, "Old", null, now.minusDays(2)));
+        feedback.saveAndFlush(new Feedback(participant, FeedbackType.APP, "New 1", null, now.minusHours(2)));
+        feedback.saveAndFlush(new Feedback(participant, FeedbackType.OTHER, "New 2", null, now.minusMinutes(5)));
 
-        assertEquals(2, feedback.countBySenderAndCreatedAtAfter(student, now.minusDays(1)));
+        assertEquals(2, feedback.countBySenderAndCreatedAtAfter(participant, now.minusDays(1)));
     }
 
     @Test
     void countsUnhandledItems() {
-        Feedback handled = new Feedback(student, FeedbackType.APP, "Done", null, now);
+        Feedback handled = new Feedback(participant, FeedbackType.APP, "Done", null, now);
         handled.setHandled(true);
         feedback.saveAndFlush(handled);
-        saveAndReload(new Feedback(student, FeedbackType.APP, "Open", null, now));
+        saveAndReload(new Feedback(participant, FeedbackType.APP, "Open", null, now));
 
         assertEquals(1, feedback.countByHandledFalse());
     }
 
     @Test
     void adminListFiltersByTypeAndHandledNewestFirst() {
-        Feedback oldReport = new Feedback(student, FeedbackType.QUESTION, "Old report", question, now.minusDays(1));
-        Feedback newReport = new Feedback(student, FeedbackType.QUESTION, "New report", question, now);
-        Feedback handledApp = new Feedback(student, FeedbackType.APP, "Handled app", null, now.minusHours(1));
+        Feedback oldReport = new Feedback(participant, FeedbackType.QUESTION, "Old report", question, now.minusDays(1));
+        Feedback newReport = new Feedback(participant, FeedbackType.QUESTION, "New report", question, now);
+        Feedback handledApp = new Feedback(participant, FeedbackType.APP, "Handled app", null, now.minusHours(1));
         handledApp.setHandled(true);
         feedback.saveAllAndFlush(List.of(oldReport, newReport, handledApp));
 

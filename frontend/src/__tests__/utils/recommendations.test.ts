@@ -52,7 +52,7 @@ describe("pickRecommendations", () => {
             .not.toContainEqual(expect.objectContaining({ kind: "mockExam" }));
     });
 
-    it("gives a new learner a first subject and a first mock exam", () => {
+    it("gives a new user a first subject and a first mock exam", () => {
         const cards = pickRecommendations([subject(1, "Introduktion", 0, 0), subject(2, "Vapen", 0, 0)], undefined, NOW);
 
         expect(cards).toEqual([

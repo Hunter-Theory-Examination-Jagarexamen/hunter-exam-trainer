@@ -2,7 +2,7 @@
 export type DayPart = "morning" | "afternoon" | "evening";
 
 /**
- * Morning 05–09, afternoon 10–17, evening 18–04 (by the learner's own clock).
+ * Morning 05–09, afternoon 10–17, evening 18–04 (by the user's own clock).
  * Night counts as evening: "God natt" sounds like going to bed.
  */
 export const dayPart = (hour: number): DayPart => {

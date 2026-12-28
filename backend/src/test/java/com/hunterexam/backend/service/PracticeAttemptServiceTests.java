@@ -57,7 +57,7 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class PracticeAttemptServiceTests {
 
-    private static final String EMAIL = "student@example.test";
+    private static final String EMAIL = "user@example.test";
     private static final Long ATTEMPT_ID = 10L;
 
     @Mock AttemptRepository attemptRepository;
@@ -271,7 +271,7 @@ class PracticeAttemptServiceTests {
     }
 
     @Test
-    void selectWeakQuestionIds_returnsNothing_whenTheStudentHasNoResults() {
+    void selectWeakQuestionIds_returnsNothing_whenTheUserHasNoResults() {
         assertTrue(PracticeAttemptService.selectWeakQuestionIds(List.of()).isEmpty());
     }
 
@@ -315,7 +315,7 @@ class PracticeAttemptServiceTests {
     }
 
     @Test
-    void startWeak_throwsConflict_whenTheStudentHasNoResults() {
+    void startWeak_throwsConflict_whenTheUserHasNoResults() {
         when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
         when(attemptQuestionRepository.findCountedAnswers(user)).thenReturn(List.of());
 
@@ -462,7 +462,7 @@ class PracticeAttemptServiceTests {
 
         service.startRandom(EMAIL);
 
-        // One open practice round per student, whatever kind of round it was.
+        // One open practice round per user, whatever kind of round it was.
         assertTrue(leftRound.isFinished());
     }
 

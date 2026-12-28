@@ -25,7 +25,7 @@ public class JwtService {
      * 1/60 of the lifetime (about 5.6 hours for a 14-day token).
      * <p>
      * A refreshed token is valid for a full lifetime from that request, so a
-     * student is logged out between "lifetime - refresh age" and "lifetime"
+     * user is logged out between "lifetime - refresh age" and "lifetime"
      * after their last request: about 13 days 18 hours to 14 days, so about
      * 14 days. Written as a share of the lifetime so a shortened lifetime
      * (e.g. for a manual test) keeps the same behaviour.

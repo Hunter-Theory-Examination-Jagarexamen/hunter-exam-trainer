@@ -1,8 +1,8 @@
 package com.hunterexam.backend.service;
 
-import com.hunterexam.backend.dto.LearnerProgressResponse;
 import com.hunterexam.backend.dto.ProgressOverTimeResponse;
 import com.hunterexam.backend.dto.SubjectPerformanceResponse;
+import com.hunterexam.backend.dto.UserProgressResponse;
 import com.hunterexam.backend.entity.Attempt;
 import com.hunterexam.backend.entity.AttemptQuestion;
 import com.hunterexam.backend.entity.AttemptType;
@@ -32,8 +32,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Question mastery as a whole, against the real database: the latest
- * answer per question decides, the same numbers come out of the student's
- * Statistics and the admin's Learner Progress, the progress series follows
+ * answer per question decides, the same numbers come out of the participant's
+ * Statistics and the admin's page for one user, the progress series follows
  * the latest answer over time (right → wrong → right dips and rises again
  * instead of only going up), and long ranges get one point per week. The
  * calculations themselves are unit-tested in {@link StatisticsServiceTests}.
@@ -54,7 +54,7 @@ class QuestionMasteryStatisticsTests {
     @Autowired private AttemptQuestionRepository attemptQuestions;
     @Autowired private PasswordEncoder passwordEncoder;
 
-    private User student;
+    private User participant;
     private Subject subject;
     private Question first;
     private Question second;
@@ -68,15 +68,15 @@ class QuestionMasteryStatisticsTests {
 
     @BeforeEach
     void setUp() {
-        student = new User();
-        student.setEmail(EMAIL);
-        student.setFullName("Mastery Stats");
-        student.setPassword(passwordEncoder.encode("secret123"));
-        student.setRole(Role.STUDENT);
-        student.setCreatedAt(LocalDateTime.now());
-        student.setShareSubjectStatistics(true);
-        student.setShareMockExamResults(true);
-        student = users.saveAndFlush(student);
+        participant = new User();
+        participant.setEmail(EMAIL);
+        participant.setFullName("Mastery Stats");
+        participant.setPassword(passwordEncoder.encode("secret123"));
+        participant.setRole(Role.PARTICIPANT);
+        participant.setCreatedAt(LocalDateTime.now());
+        participant.setShareSubjectStatistics(true);
+        participant.setShareMockExamResults(true);
+        participant = users.saveAndFlush(participant);
 
         subject = new Subject();
         subject.setName("Mastery-test");
@@ -101,10 +101,10 @@ class QuestionMasteryStatisticsTests {
         return questions.saveAndFlush(question);
     }
 
-    /** One practice answer of the student to one question, given on {@code day}. */
+    /** One practice answer of the participant to one question, given on {@code day}. */
     private void answer(Question question, boolean correct, LocalDate day) {
         LocalDateTime at = day.atTime(12, 0);
-        Attempt round = new Attempt(student, AttemptType.SUBJECT_PRACTICE, at.minusMinutes(10));
+        Attempt round = new Attempt(participant, AttemptType.SUBJECT_PRACTICE, at.minusMinutes(10));
         round.setFinishedAt(at);
         round.setScored(false);
         attempts.saveAndFlush(round);
@@ -114,7 +114,7 @@ class QuestionMasteryStatisticsTests {
         attemptQuestions.saveAndFlush(row);
     }
 
-    private SubjectPerformanceResponse studentRow() {
+    private SubjectPerformanceResponse participantRow() {
         return statisticsService.getSubjectPerformance(EMAIL).stream()
                 .filter(row -> row.getSubjectId().equals(subject.getId()))
                 .findFirst()
@@ -122,7 +122,7 @@ class QuestionMasteryStatisticsTests {
     }
 
     private SubjectPerformanceResponse adminRow() {
-        LearnerProgressResponse progress = adminService.getLearnerProgress(student.getId());
+        UserProgressResponse progress = adminService.getUserProgress(participant.getId());
         return progress.subjectPerformances().stream()
                 .filter(row -> row.getSubjectId().equals(subject.getId()))
                 .findFirst()
@@ -148,7 +148,7 @@ class QuestionMasteryStatisticsTests {
         answer(first, true, rightAgainDay);
 
         // Act
-        SubjectPerformanceResponse row = studentRow();
+        SubjectPerformanceResponse row = participantRow();
 
         // Assert: 2 of the subject's 4 questions mastered (first and second),
         // 3 questions answered (6 answers), 50 %.
@@ -167,8 +167,8 @@ class QuestionMasteryStatisticsTests {
         first.setArchivedAt(LocalDateTime.now());
         questions.saveAndFlush(first);
 
-        assertThat(studentRow().getMastered()).isEqualTo(1);
-        assertThat(studentRow().getTotal()).isEqualTo(3);
+        assertThat(participantRow().getMastered()).isEqualTo(1);
+        assertThat(participantRow().getTotal()).isEqualTo(3);
         ProgressOverTimeResponse today = pointOn(
                 statisticsService.getProgressOverTime(EMAIL, 4), LocalDate.now());
         assertThat(today.mastered()).isEqualTo(1);
@@ -177,8 +177,8 @@ class QuestionMasteryStatisticsTests {
         first.setArchivedAt(null);
         questions.saveAndFlush(first);
 
-        assertThat(studentRow().getMastered()).isEqualTo(2);
-        assertThat(studentRow().getTotal()).isEqualTo(4);
+        assertThat(participantRow().getMastered()).isEqualTo(2);
+        assertThat(participantRow().getTotal()).isEqualTo(4);
     }
 
     @Test
@@ -188,24 +188,24 @@ class QuestionMasteryStatisticsTests {
             questions.saveAndFlush(question);
         }
 
-        assertThat(studentRow().getTotal()).isZero();
+        assertThat(participantRow().getTotal()).isZero();
     }
 
     @Test
-    void studentAndCourseLeaderSeeTheSameNumbers() {
+    void participantAndCourseLeaderSeeTheSameNumbers() {
         // Arrange: one question mastered, one answered wrong
         answer(first, true, rightDay);
         answer(second, false, rightDay);
 
         // Act
-        SubjectPerformanceResponse student = studentRow();
+        SubjectPerformanceResponse participant = participantRow();
         SubjectPerformanceResponse admin = adminRow();
 
-        // Assert: Statistics and Learner Progress share one calculation
-        assertThat(admin.getMastered()).isEqualTo(student.getMastered()).isEqualTo(1);
-        assertThat(admin.getTotal()).isEqualTo(student.getTotal());
-        assertThat(admin.getAnswered()).isEqualTo(student.getAnswered());
-        assertThat(admin.getPercentage()).isEqualTo(student.getPercentage());
+        // Assert: Statistics and the admin's page share one calculation
+        assertThat(admin.getMastered()).isEqualTo(participant.getMastered()).isEqualTo(1);
+        assertThat(admin.getTotal()).isEqualTo(participant.getTotal());
+        assertThat(admin.getAnswered()).isEqualTo(participant.getAnswered());
+        assertThat(admin.getPercentage()).isEqualTo(participant.getPercentage());
     }
 
     @Test
@@ -265,13 +265,13 @@ class QuestionMasteryStatisticsTests {
 
     @Test
     void noAnswersShowZeroMastery() {
-        SubjectPerformanceResponse student = studentRow();
+        SubjectPerformanceResponse participant = participantRow();
         SubjectPerformanceResponse admin = adminRow();
 
-        assertThat(student.getMastered()).isZero();
-        assertThat(student.getTotal()).isEqualTo(4);
-        assertThat(student.getAnswered()).isZero();
-        assertThat(student.getPercentage()).isZero();
+        assertThat(participant.getMastered()).isZero();
+        assertThat(participant.getTotal()).isEqualTo(4);
+        assertThat(participant.getAnswered()).isZero();
+        assertThat(participant.getPercentage()).isZero();
         assertThat(admin.getMastered()).isZero();
         assertThat(admin.getTotal()).isEqualTo(4);
         assertThat(admin.getPercentage()).isZero();

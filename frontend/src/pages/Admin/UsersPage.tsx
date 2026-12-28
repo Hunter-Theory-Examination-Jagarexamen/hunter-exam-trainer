@@ -1,0 +1,78 @@
+import { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import PageTitle from "../../components/common/PageTitle";
+import { getUsers } from "../../services/adminUserService";
+import type { UserSummary } from "../../types/userProgress";
+import "../../styles/admin.css";
+
+const UsersPage = () => {
+    const { t } = useTranslation();
+    const location = useLocation();
+    const navigate = useNavigate();
+    const [users, setUsers] = useState<UserSummary[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
+    const [loadFailed, setLoadFailed] = useState(false);
+
+    // Name of the participant we just deleted, passed via navigate(..., { state })
+    // from DeleteParticipantSection. Read once on mount; the state is cleared right after
+    // so a refresh doesn't re-show the banner.
+    const [deletedName] = useState<string | null>(
+        (location.state as { deleted?: string } | null)?.deleted ?? null
+    );
+
+    useEffect(() => {
+        if (deletedName) {
+            navigate(location.pathname, { replace: true, state: {} });
+        }
+    }, [deletedName, navigate, location.pathname]);
+
+    useEffect(() => {
+        let active = true;
+        getUsers()
+            .then(data => { if (active) setUsers(data); })
+            .catch(() => { if (active) setLoadFailed(true); })
+            .finally(() => { if (active) setIsLoading(false); });
+        return () => { active = false; };
+    }, []);
+
+    const admins = users.filter(user => user.role === "ADMIN");
+    const participants = users.filter(user => user.role === "PARTICIPANT");
+
+    const group = (id: string, heading: string, people: UserSummary[]) => (
+        <section className="user-group" aria-labelledby={id}>
+            <h2 id={id}>{heading} ({people.length})</h2>
+            <ul className="user-list">
+                {people.map(person => (
+                    <li key={person.userId}>
+                        <Link to={`/admin/users/${person.userId}`}>{person.fullName}</Link>
+                    </li>
+                ))}
+            </ul>
+        </section>
+    );
+
+    return (
+        <div className="user-overview">
+            <PageTitle title={t("adminUsers.title")} subtitle={t("adminUsers.listSubtitle")} />
+
+            {deletedName && (
+                <p className="success-banner" role="status">
+                    {t("adminUsers.list.deleteSuccess", { name: deletedName })}
+                </p>
+            )}
+
+            {isLoading && <p role="status">{t("adminUsers.loading")}</p>}
+            {!isLoading && loadFailed && <p role="alert">{t("adminUsers.loadFailed")}</p>}
+
+            {!isLoading && !loadFailed && <>
+                {group("user-group-admins", t("adminUsers.admins"), admins)}
+                {participants.length > 0
+                    ? group("user-group-participants", t("adminUsers.participants"), participants)
+                    : <p>{t("adminUsers.noParticipants")}</p>}
+            </>}
+        </div>
+    );
+};
+
+export default UsersPage;

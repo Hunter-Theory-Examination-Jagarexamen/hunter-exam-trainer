@@ -30,7 +30,7 @@ const QuestionCard = ({question, disabled, error, onEdit, onToggleArchived, onDe
         </ol>
         <p><strong>{t("questionBank.correctAnswer")}</strong> {question.correctAnswer}</p>
         {question.explanation && <p><strong>{t("questionBank.explanation")}</strong> {question.explanation}</p>}
-        <div className="question-bank-actions">
+        <div className="admin-actions">
             <button type="button" className="btn btn-secondary" disabled={disabled}
                 aria-label={t("questionBank.editAria", {id: question.id})}
                 onClick={onEdit}>{t("questionBank.edit")}</button>

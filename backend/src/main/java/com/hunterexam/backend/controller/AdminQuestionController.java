@@ -36,7 +36,7 @@ public class AdminQuestionController {
 
     /**
      * Searches the question bank, newest first, one page at a time. The
-     * questions include the correct answer; students get questions without it
+     * questions include the correct answer; participants get questions without it
      * from the practice and mock exam endpoints.
      *
      * @param subjectId only this subject; left out, all subjects

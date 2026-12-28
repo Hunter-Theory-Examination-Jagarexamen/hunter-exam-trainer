@@ -41,7 +41,7 @@ class ActiveSessionRefreshIntegrationTest {
         user.setEmail("old-token-test@example.test");
         user.setFullName("Old Token");
         user.setPassword("x");
-        user.setRole(Role.STUDENT);
+        user.setRole(Role.PARTICIPANT);
         user.setCreatedAt(LocalDateTime.now());
         userRepository.save(user);
 

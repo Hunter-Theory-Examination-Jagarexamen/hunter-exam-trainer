@@ -12,7 +12,7 @@
   "notFound": {
     "title": "404 - Sidan hittades inte",
     "message": "Sidan du letar efter finns inte eller har flyttats.",
-    "dashboardButton": "Gå till Hem",
+    "homeButton": "Gå till Hem",
     "loginButton": "Gå till inloggningen"
   },
   "routeError": {
@@ -82,7 +82,7 @@
     "passwordMismatch": "Lösenorden matchar inte.",
     "defaultError": "Kunde inte återställa lösenordet. Försök igen."
   },
-  "dashboard": {
+  "home": {
     "title": "Hem",
     "tilesLabel": "Genvägar",
     "greeting": {
@@ -245,7 +245,7 @@
     "menuAria": "Växla navigeringsmeny",
     "appTitle": "JägarQuizzen",
     "userLoadError": "Kunde inte ladda användardetaljer. Försök igen.",
-    "navDashboard": "Hem",
+    "navHome": "Hem",
     "navPractice": "Quiz",
     "navMockExam": "Övningsprov",
     "navStatistics": "Statistik",
@@ -253,7 +253,7 @@
     "navAdmin": "Admin",
     "navQuestions": "Frågor",
     "navSubjects": "Ämnen",
-    "navLearners": "Deltagare",
+    "navUsers": "Deltagare",
     "navFeedback": "Feedback",
     "giveFeedback": "Ge feedback",
     "logout": "Logga ut"
@@ -293,11 +293,9 @@
     "stillDown": "Fortfarande ingen kontakt.",
     "tryAgain": "Försök igen"
   },
-  "learnerProgress": {
+  "adminUsers": {
     "title": "Deltagarnas framsteg",
-    "subtitle": "Följ deltagarnas utveckling.",
     "loading": "Laddar deltagare...",
-    "noLearners": "Inga deltagare ännu.",
     "lastActivity": "Senaste aktivitet:",
     "never": "Aldrig",
     "noMockExams": "Inga övningsprov ännu.",
@@ -316,8 +314,8 @@
     "loadingOne": "Laddar...",
     "notFound": "Användaren finns inte.",
     "admins": "Administratörer",
-    "students": "Deltagare",
-    "noStudents": "Inga deltagare ännu.",
+    "participants": "Deltagare",
+    "noParticipants": "Inga deltagare ännu.",
     "listSubtitle": "Välj en person för att se framstegen.",
     "detail": {
       "dangerZoneTitle": "Riskzon",
@@ -332,7 +330,7 @@
       "deletePasswordHelp": "Ange ditt eget lösenord för att ta bort deltagarens konto.",
       "deleteFailed": "Kunde inte ta bort kontot. Försök igen.",
       "deleteNotFound": "Kontot finns inte längre. Ladda om listan med deltagare.",
-      "deleteNotStudent": "Kontot är inte längre ett deltagarkonto och kan inte tas bort här. Ladda om sidan.",
+      "deleteNotParticipant": "Kontot är inte längre ett deltagarkonto och kan inte tas bort här. Ladda om sidan.",
       "roleChangeTitle": "Behörighet",
       "promoteButton": "Gör till administratör",
       "demoteButton": "Gör till deltagare",

@@ -1,6 +1,6 @@
 package com.hunterexam.backend.service;
 
-import com.hunterexam.backend.dto.LearnerSummaryResponse;
+import com.hunterexam.backend.dto.UserSummaryResponse;
 import com.hunterexam.backend.entity.Role;
 import com.hunterexam.backend.entity.User;
 import com.hunterexam.backend.exception.ConflictException;
@@ -15,10 +15,10 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 /**
- * Promotes students to administrators and demotes administrators to students.
+ * Promotes participants to administrators and demotes administrators to participants.
  * <p>
  * Three rules are enforced here, on top of the {@code /api/admin/**} rule in
- * SecurityConfig that already keeps students out:
+ * SecurityConfig that already keeps participants out:
  * <ul>
  *   <li>the last administrator cannot be demoted, not even by themselves;</li>
  *   <li>an administrator who demotes themselves (steps down) must confirm
@@ -47,12 +47,12 @@ public class UserRoleService {
      * Sets a user's role to the requested value.
      *
      * @param targetId         id of the user to change
-     * @param requestedRole    ADMIN (promote) or STUDENT (demote)
+     * @param requestedRole    ADMIN (promote) or PARTICIPANT (demote)
      * @param actingAdminEmail email of the administrator making the change,
      *                         taken from the JWT, never from the request
      * @param password         the acting administrator's password; only
      *                         checked when they demote themselves
-     * @return the user's new name and role, as the learner list shows it
+     * @return the user's new name and role, as the user list shows it
      * @throws NotFoundException    if no user has this id
      * @throws AccessDeniedException if the caller is not an administrator
      * @throws WrongPasswordException if a self-demotion isn't confirmed
@@ -61,7 +61,7 @@ public class UserRoleService {
      *                              requested one)
      */
     @Transactional
-    public LearnerSummaryResponse changeRole(Long targetId, Role requestedRole, String actingAdminEmail,
+    public UserSummaryResponse changeRole(Long targetId, Role requestedRole, String actingAdminEmail,
                                              String password) {
 
         User actingAdmin = userRepository.findByEmail(actingAdminEmail)
@@ -73,13 +73,13 @@ public class UserRoleService {
             throw new AccessDeniedException("Only administrators can change roles.");
         }
 
-        return requestedRole == Role.STUDENT
+        return requestedRole == Role.PARTICIPANT
                 ? demote(targetId, actingAdmin, password)
                 : promote(targetId);
     }
 
-    /** Student → administrator. Locks the target row so the change is atomic. */
-    private LearnerSummaryResponse promote(Long targetId) {
+    /** Participant → administrator. Locks the target row so the change is atomic. */
+    private UserSummaryResponse promote(Long targetId) {
         User target = userRepository.findByIdForUpdate(targetId)
                 .orElseThrow(() -> new NotFoundException("User not found"));
 
@@ -94,7 +94,7 @@ public class UserRoleService {
     }
 
     /**
-     * Administrator → student.
+     * Administrator → participant.
      * <p>
      * The target row is locked through the administrator list: demoting an
      * administrator only ever touches administrator rows, and holding all of
@@ -102,7 +102,7 @@ public class UserRoleService {
      * check safe against concurrent requests. Stepping down (target is the
      * caller) goes through the same locked check, after the password.
      */
-    private LearnerSummaryResponse demote(Long targetId, User actingAdmin, String password) {
+    private UserSummaryResponse demote(Long targetId, User actingAdmin, String password) {
 
         if (targetId.equals(actingAdmin.getId())) {
             passwordConfirmation.require(actingAdmin, password);
@@ -118,19 +118,19 @@ public class UserRoleService {
                 .filter(admin -> admin.getId().equals(targetId))
                 .findFirst()
                 // Lost the race: someone else already demoted this user.
-                .orElseThrow(() -> new ConflictException("This user is already a student."));
+                .orElseThrow(() -> new ConflictException("This user is already a participant."));
 
         if (admins.size() <= 1) {
             throw new LastAdminException("The last administrator cannot be demoted.");
         }
 
-        target.setRole(Role.STUDENT);
+        target.setRole(Role.PARTICIPANT);
         userRepository.save(target);
 
         return toSummary(target);
     }
 
-    private static LearnerSummaryResponse toSummary(User user) {
-        return new LearnerSummaryResponse(user.getId(), user.getFullName(), user.getRole());
+    private static UserSummaryResponse toSummary(User user) {
+        return new UserSummaryResponse(user.getId(), user.getFullName(), user.getRole());
     }
 }

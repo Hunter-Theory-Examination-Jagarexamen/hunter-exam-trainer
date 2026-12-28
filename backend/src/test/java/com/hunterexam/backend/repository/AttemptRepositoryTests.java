@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
  * Tests the queries that close exams left running: only the given
  * user's open attempts of the given types come back, so starting a new exam
  * can never touch a scored exam, a finished exam, a practice round, or
- * another student's attempts — and {@code finishIfOpen}, the atomic close
+ * another participant's attempts — and {@code finishIfOpen}, the atomic close
  * an exam-ending must win to count its answers, closes an exam
  * exactly once.
  */
@@ -36,11 +36,11 @@ class AttemptRepositoryTests {
     @Autowired EntityManager entityManager;
 
     private final LocalDateTime now = LocalDateTime.now();
-    private User student;
+    private User participant;
 
     @BeforeEach
     void setUp() {
-        student = saveUser("student@example.test");
+        participant = saveUser("participant@example.test");
     }
 
     private User saveUser(String email) {
@@ -48,7 +48,7 @@ class AttemptRepositoryTests {
         user.setFullName(email);
         user.setEmail(email);
         user.setPassword("irrelevant");
-        user.setRole(Role.STUDENT);
+        user.setRole(Role.PARTICIPANT);
         user.setCreatedAt(now);
         return users.saveAndFlush(user);
     }
@@ -63,15 +63,15 @@ class AttemptRepositoryTests {
     @Test
     void onlyTheUsersOpenExamsOfTheGivenTypesComeBack() {
         // Arrange: only the first attempt should come back
-        Attempt open = save(student, AttemptType.MOCK_EXAM, null, false);
-        save(student, AttemptType.MOCK_EXAM, now, true);            // scored: finished
-        save(student, AttemptType.MOCK_EXAM, now, false);           // abandoned: finished
-        save(student, AttemptType.SUBJECT_PRACTICE, null, false);   // open, but another type
-        save(saveUser("other@example.test"), AttemptType.MOCK_EXAM, null, false); // another student
+        Attempt open = save(participant, AttemptType.MOCK_EXAM, null, false);
+        save(participant, AttemptType.MOCK_EXAM, now, true);            // scored: finished
+        save(participant, AttemptType.MOCK_EXAM, now, false);           // abandoned: finished
+        save(participant, AttemptType.SUBJECT_PRACTICE, null, false);   // open, but another type
+        save(saveUser("other@example.test"), AttemptType.MOCK_EXAM, null, false); // another participant
 
         // Act
         List<Attempt> openExams = attempts.findByUserAndFinishedAtIsNullAndTypeIn(
-                student, Set.of(AttemptType.MOCK_EXAM));
+                participant, Set.of(AttemptType.MOCK_EXAM));
 
         // Assert
         assertEquals(List.of(open), openExams);
@@ -84,7 +84,7 @@ class AttemptRepositoryTests {
     }
 
     private Attempt saveWithDeadline(LocalDateTime startedAt, LocalDateTime answerDeadline) {
-        Attempt attempt = new Attempt(student, AttemptType.MOCK_EXAM, startedAt);
+        Attempt attempt = new Attempt(participant, AttemptType.MOCK_EXAM, startedAt);
         attempt.setAnswerDeadline(answerDeadline);
         return attempts.saveAndFlush(attempt);
     }
@@ -92,24 +92,24 @@ class AttemptRepositoryTests {
     @Test
     void onlyOpenExamsPastTheirDeadlineComeBackForEveryUser() {
         // Arrange: exams without a saved deadline use the old 62-minute window
-        Attempt expired = saveStarted(student, AttemptType.MOCK_EXAM, now.minusMinutes(63), null);
-        Attempt otherStudents = saveStarted(saveUser("other@example.test"), AttemptType.MOCK_EXAM, now.minusHours(5), null);
+        Attempt expired = saveStarted(participant, AttemptType.MOCK_EXAM, now.minusMinutes(63), null);
+        Attempt otherParticipants = saveStarted(saveUser("other@example.test"), AttemptType.MOCK_EXAM, now.minusHours(5), null);
         Attempt pastSavedDeadline = saveWithDeadline(now.minusMinutes(40), now.minusMinutes(1));
         saveWithDeadline(now.minusMinutes(80), now.plusMinutes(10));                     // longer limit, still running
-        saveStarted(student, AttemptType.MOCK_EXAM, now.minusMinutes(30), null);         // still within its time
-        saveStarted(student, AttemptType.MOCK_EXAM, now.minusHours(2), now);             // already ended
-        saveStarted(student, AttemptType.RANDOM_PRACTICE, now.minusHours(2), null);      // open, but practice
+        saveStarted(participant, AttemptType.MOCK_EXAM, now.minusMinutes(30), null);     // still within its time
+        saveStarted(participant, AttemptType.MOCK_EXAM, now.minusHours(2), now);         // already ended
+        saveStarted(participant, AttemptType.RANDOM_PRACTICE, now.minusHours(2), null);  // open, but practice
 
         // Act
         List<Attempt> found = attempts.findOpenMockExamsPastDeadline(now);
 
         // Assert
-        assertEquals(Set.of(expired, otherStudents, pastSavedDeadline), Set.copyOf(found));
+        assertEquals(Set.of(expired, otherParticipants, pastSavedDeadline), Set.copyOf(found));
     }
 
     @Test
     void finishIfOpenClosesAnOpenExamExactlyOnce() {
-        Attempt open = save(student, AttemptType.MOCK_EXAM, null, false);
+        Attempt open = save(participant, AttemptType.MOCK_EXAM, null, false);
         // Databases store timestamps with microsecond precision.
         LocalDateTime closedAt = now.truncatedTo(ChronoUnit.MICROS);
 

@@ -62,7 +62,7 @@ import static org.mockito.Mockito.when;
 class ExamServiceTests {
 
     private static final Long ATTEMPT_ID = 1L;
-    private static final String EMAIL = "student@example.test";
+    private static final String EMAIL = "user@example.test";
 
     @Mock QuestionRepository questionRepository;
     @Mock UserRepository userRepository;
@@ -496,7 +496,7 @@ class ExamServiceTests {
 
     @Test
     void examThatEndedWithoutAResultCannotBeSubmitted() {
-        // E.g. closed because the student started a new exam in another tab.
+        // E.g. closed because the user started a new exam in another tab.
         Attempt exam = givenAttempt(AttemptType.MOCK_EXAM);
         exam.setFinishedAt(LocalDateTime.now());
 
@@ -810,8 +810,8 @@ class ExamServiceTests {
     }
 
     @Test
-    void endExpiredExamsDoesNotCountAnExamTheStudentEndedAtTheSameMoment() {
-        // Arrange: the student ended exam 2 just before the cleanup's update
+    void endExpiredExamsDoesNotCountAnExamTheUserEndedAtTheSameMoment() {
+        // Arrange: the user ended exam 2 just before the cleanup's update
         Attempt first = expiredExam(1L);
         Attempt second = expiredExam(2L);
         when(attemptRepository.findOpenMockExamsPastDeadline(any()))

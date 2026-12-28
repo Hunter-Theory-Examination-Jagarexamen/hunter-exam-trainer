@@ -12,7 +12,7 @@ import lombok.Setter;
 /**
  * Request body for sending feedback: {@code POST /api/feedback}.
  * <p>
- * {@code questionId} is only sent when a student reports a specific question.
+ * {@code questionId} is only sent when a user reports a specific question.
  */
 @Getter
 @Setter

@@ -23,7 +23,7 @@ class PasswordResetControllerTests extends ControllerTestBase {
 
     @Test
     void everyValidEmailReceivesIdenticalGenericResponseWithoutAuthentication() throws Exception {
-        for (String email : new String[]{"student@example.test", "unknown@example.test", "google@example.test"}) {
+        for (String email : new String[]{"user@example.test", "unknown@example.test", "google@example.test"}) {
             mvc.perform(post("/api/auth/forgot-password").contentType(MediaType.APPLICATION_JSON)
                             .content("{\"email\":\"" + email + "\"}"))
                     .andExpect(status().isOk())

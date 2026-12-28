@@ -47,9 +47,9 @@ public interface AttemptQuestionRepository extends JpaRepository<AttemptQuestion
     List<AttemptQuestion> findByAttemptIdOrderByPosition(Long attemptId);
 
     /**
-     * Every scored mock exam of the given students, newest first, with its
+     * Every scored mock exam of the given users, newest first, with its
      * score counted in the database: one row per exam ({@code GROUP BY}),
-     * so the page needs one query for all students. Open and late (unscored)
+     * so the page needs one query for all users. Open and late (unscored)
      * exams are left out by {@code a.scored = true}.
      */
     @Query("""
@@ -67,7 +67,7 @@ public interface AttemptQuestionRepository extends JpaRepository<AttemptQuestion
     List<MockExamScore> findScoredMockExams(@Param("users") Collection<User> users);
 
     /**
-     * Every counted answer of the student ({@link #COUNTED_ANSWER}), oldest
+     * Every counted answer of the user ({@link #COUNTED_ANSWER}), oldest
      * first; each stored answer appears at most once. Answers to archived
      * questions are left out, and come back if the question is restored.
      * <p>
@@ -77,7 +77,7 @@ public interface AttemptQuestionRepository extends JpaRepository<AttemptQuestion
      * ordered by the persisted answer id, so the "latest" answer is stable
      * even when two answers share a timestamp.
      *
-     * @param user the student
+     * @param user whose answers to find
      * @return their counted answers, ordered by when they were given
      */
     @Query("""
@@ -91,8 +91,8 @@ public interface AttemptQuestionRepository extends JpaRepository<AttemptQuestion
     List<CountedAnswer> findCountedAnswers(@Param("user") User user);
 
     /**
-     * When each of the given students last gave a counted answer: one row
-     * per student who has any, so a page needs one query for all students.
+     * When each of the given users last gave a counted answer: one row
+     * per user who has any, so a page needs one query for all users.
      */
     @Query("""
             SELECT new com.hunterexam.backend.repository.projection.LastAnswer(

@@ -59,7 +59,7 @@ public class PracticeAttemptController {
 
     /**
      * Starts a weak-areas round: the server picks up to 20 of the questions
-     * the student last answered wrong. 409 when the student has none.
+     * the user last answered wrong. 409 when the user has none.
      *
      * @param authentication authentication info from Spring Security
      * @return the round's id and its questions, without correct answers

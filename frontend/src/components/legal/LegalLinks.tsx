@@ -7,7 +7,7 @@ import "../../styles/legal.css";
 
 // Two small links, "Användarvillkor · Integritetspolicy", that open the texts
 // in pop-ups. Used at the bottom of the Profile page, so logged-in
-// students can read them again without a new menu item.
+// users can read them again without a new menu item.
 const LegalLinks = () => {
     const { t } = useTranslation("legal");
     const [open, setOpen] = useState<"terms" | "privacy" | null>(null);

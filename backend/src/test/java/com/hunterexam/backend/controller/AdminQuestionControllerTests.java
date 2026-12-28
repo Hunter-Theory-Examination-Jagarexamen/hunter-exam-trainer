@@ -148,7 +148,7 @@ class AdminQuestionControllerTests extends ControllerTestBase {
     @Test
     void oneQuestionIsAdminOnlyAndUnknownIdGives404() throws Exception {
         mvc.perform(get("/api/admin/questions/12")
-                        .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_STUDENT"))))
+                        .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_PARTICIPANT"))))
                 .andExpect(status().isForbidden());
 
         when(service.findById(99L)).thenThrow(new NotFoundException("Question not found"));

@@ -1,11 +1,11 @@
-// Tests for ForgotPassword and ResetPassword pages
+// Tests for ForgotPasswordPage and ResetPasswordPage
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
-import ForgotPassword from "../../../pages/ForgotPassword/ForgotPassword";
-import ResetPassword from "../../../pages/ResetPassword/ResetPassword";
+import ForgotPasswordPage from "../../../pages/ForgotPassword/ForgotPasswordPage";
+import ResetPasswordPage from "../../../pages/ResetPassword/ResetPasswordPage";
 import { checkResetToken, forgotPassword, resetPassword } from "../../../services/authService";
 import { ServerUnreachableError } from "../../../api/apiClient";
 import { setServerStatus } from "../../../api/serverStatus";
@@ -26,7 +26,7 @@ function renderForgotPassword() {
     render(
         <MemoryRouter initialEntries={["/forgot-password"]}>
             <Routes>
-                <Route path="/forgot-password" element={<ForgotPassword />} />
+                <Route path="/forgot-password" element={<ForgotPasswordPage />} />
                 <Route path="/login" element={<p>Login page</p>} />
             </Routes>
         </MemoryRouter>
@@ -43,7 +43,7 @@ function renderResetPassword(hashToken = `#token=${VALID_TOKEN}`) {
     render (
         <MemoryRouter initialEntries={["/reset-password"]}>
             <Routes>
-                <Route path="/reset-password" element={<ResetPassword />} />
+                <Route path="/reset-password" element={<ResetPasswordPage />} />
                 <Route path="/login" element={<p>Login page</p>} />
             </Routes>
         </MemoryRouter>
@@ -67,7 +67,7 @@ describe("Password Recovery Pages", () => {
         vi.restoreAllMocks();
     });
 
-    describe("ForgotPassword Page", () => {
+    describe("ForgotPasswordPage", () => {
         it("shows no error message on initial load", () => {
             renderForgotPassword();
             expect(screen.queryByRole("alert")).not.toBeInTheDocument();
@@ -115,7 +115,7 @@ describe("Password Recovery Pages", () => {
         });
     });
 
-    describe("ResetPassword Page", () => {
+    describe("ResetPasswordPage", () => {
         it("shows error when reset token is missing from URL hash", async () => {
             renderResetPassword("");
 

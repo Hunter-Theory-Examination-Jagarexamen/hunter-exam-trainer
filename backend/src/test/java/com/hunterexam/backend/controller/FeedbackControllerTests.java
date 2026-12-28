@@ -27,14 +27,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(controllers = FeedbackController.class)
 class FeedbackControllerTests extends ControllerTestBase {
 
-    private static final String EMAIL = "student@example.test";
+    private static final String EMAIL = "participant@example.test";
 
     @MockitoBean FeedbackService service;
 
-    private MockHttpServletRequestBuilder postAsStudent(String body) {
+    private MockHttpServletRequestBuilder postAsParticipant(String body) {
         return post("/api/feedback")
                 .with(jwt().jwt(token -> token.subject(EMAIL))
-                        .authorities(new SimpleGrantedAuthority("ROLE_STUDENT")))
+                        .authorities(new SimpleGrantedAuthority("ROLE_PARTICIPANT")))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(body);
     }
@@ -49,8 +49,8 @@ class FeedbackControllerTests extends ControllerTestBase {
     }
 
     @Test
-    void studentSendsAQuestionReport() throws Exception {
-        mvc.perform(postAsStudent("{\"type\": \"QUESTION\", \"text\": \"Fel svar\", \"questionId\": 12}"))
+    void participantSendsAQuestionReport() throws Exception {
+        mvc.perform(postAsParticipant("{\"type\": \"QUESTION\", \"text\": \"Fel svar\", \"questionId\": 12}"))
                 .andExpect(status().isCreated())
                 .andExpect(content().string(""));
 
@@ -63,10 +63,10 @@ class FeedbackControllerTests extends ControllerTestBase {
 
     @Test
     void missingTypeOrBlankTextGives400() throws Exception {
-        mvc.perform(postAsStudent("{\"text\": \"Hej\"}"))
+        mvc.perform(postAsParticipant("{\"text\": \"Hej\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Feedback type is required"));
-        mvc.perform(postAsStudent("{\"type\": \"APP\", \"text\": \"   \"}"))
+        mvc.perform(postAsParticipant("{\"type\": \"APP\", \"text\": \"   \"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Feedback text is required"));
         verifyNoInteractions(service);
@@ -75,7 +75,7 @@ class FeedbackControllerTests extends ControllerTestBase {
     @Test
     void textOverTheMaxLengthGives400() throws Exception {
         String tooLong = "a".repeat(2001);
-        mvc.perform(postAsStudent("{\"type\": \"APP\", \"text\": \"" + tooLong + "\"}"))
+        mvc.perform(postAsParticipant("{\"type\": \"APP\", \"text\": \"" + tooLong + "\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Feedback text can be at most 2000 characters"));
         verifyNoInteractions(service);
@@ -86,7 +86,7 @@ class FeedbackControllerTests extends ControllerTestBase {
         doThrow(new TooManyRequestsException("Too much feedback sent today. Please try again tomorrow."))
                 .when(service).send(eq(EMAIL), any());
 
-        mvc.perform(postAsStudent("{\"type\": \"APP\", \"text\": \"Hej\"}"))
+        mvc.perform(postAsParticipant("{\"type\": \"APP\", \"text\": \"Hej\"}"))
                 .andExpect(status().isTooManyRequests());
     }
 }

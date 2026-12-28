@@ -51,15 +51,15 @@ public class User {
 
     private Instant passwordResetExpiresAt;
 
-    // STUDENT or ADMIN. New users are registered as STUDENT (see AuthService).
+    // PARTICIPANT or ADMIN. New users are registered as PARTICIPANT (see AuthService).
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Role role;
 
-    // Student-controlled sharing with course leaders. Both default to
+    // User-controlled sharing with course leaders. Both default to
     // false (private by default): the columnDefinition makes ddl-auto=update
     // fill existing rows with false, and the field initialiser does the same
-    // for new accounts, so old and new students behave identically.
+    // for new accounts, so old and new users behave identically.
     @Column(nullable = false, columnDefinition = "boolean default false")
     private boolean shareSubjectStatistics = false;
 

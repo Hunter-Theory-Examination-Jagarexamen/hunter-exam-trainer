@@ -15,7 +15,7 @@ describe("apiClient — session expiry handling", () => {
         originalLocation = window.location;
         Object.defineProperty(window, "location", {
             configurable: true,
-            value: { ...originalLocation, href: "", pathname: "/dashboard" },
+            value: { ...originalLocation, href: "", pathname: "/home" },
         });
     });
 
@@ -86,7 +86,7 @@ describe("apiClient — session expiry handling", () => {
 
     it("does NOT clear token or redirect on 403", async () => {
         // 403 = logged in but not authorized — not a session expiry
-        localStorage.setItem("token", "valid-student-token");
+        localStorage.setItem("token", "valid-user-token");
 
         vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
             ok: false,
@@ -94,9 +94,9 @@ describe("apiClient — session expiry handling", () => {
             text: async () => "Forbidden",
         }));
 
-        await expect(apiClient("/api/admin/learners")).rejects.toThrow(ApiError);
+        await expect(apiClient("/api/admin/users")).rejects.toThrow(ApiError);
 
-        expect(localStorage.getItem("token")).toBe("valid-student-token");
+        expect(localStorage.getItem("token")).toBe("valid-user-token");
         expect(window.location.href).toBe("");
     });
 
@@ -213,7 +213,7 @@ describe("apiClient — slow backend (\"server is starting\")", () => {
 
     it("does not set \"starting\" when another request got an answer meanwhile", async () => {
         const answer = slowFetch();
-        const slowRequest = apiClient("/api/dashboard");
+        const slowRequest = apiClient("/api/statistics/summary");
         const fastRequest = apiClient("/api/users/me");
 
         answer(1);
