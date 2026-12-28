@@ -64,7 +64,7 @@ public class AuthService {
         // Store a BCrypt-hashed password instead of the original password.
         user.setPassword(passwordEncoder.encode(request.getPassword()));
 
-        // New users are registered as students by default.
+        // New users are registered as participants by default.
         user.setRole(Role.PARTICIPANT);
         user.setCreatedAt(LocalDateTime.now());
 

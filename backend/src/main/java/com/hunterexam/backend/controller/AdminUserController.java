@@ -67,20 +67,20 @@ public class AdminUserController {
     }
 
     /**
-     * Deletes a student account. Admin accounts cannot be deleted here
+     * Deletes a participant account. Admin accounts cannot be deleted here
      * (403 {@code AccessDeniedException}); they must delete themselves.
      */
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteStudent(@PathVariable Long id,
-                              Authentication authentication,
-                              @Valid @RequestBody DeleteAccountRequest request) {
-        accountDeletionService.deleteStudentAsAdmin(id, authentication.getName(), request.password());
+    public void deleteParticipant(@PathVariable Long id,
+                                  Authentication authentication,
+                                  @Valid @RequestBody DeleteAccountRequest request) {
+        accountDeletionService.deleteParticipantAsAdmin(id, authentication.getName(), request.password());
     }
 
     /**
-     * Promotes a student to administrator or demotes an administrator to
-     * student. Unknown id answers 404, a wrong password when demoting
+     * Promotes a participant to administrator or demotes an administrator to
+     * participant. Unknown id answers 404, a wrong password when demoting
      * yourself 400, a change that is not allowed (last administrator, role
      * already the requested one) 409.
      * <p>

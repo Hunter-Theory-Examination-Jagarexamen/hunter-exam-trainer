@@ -176,7 +176,7 @@ class AdminUserControllerTests extends ControllerTestBase {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"password\":\"secret123\"}"))
                 .andExpect(status().isNoContent());
-        verify(accountDeletionService).deleteStudentAsAdmin(7L, "admin@example.test", "secret123");
+        verify(accountDeletionService).deleteParticipantAsAdmin(7L, "admin@example.test", "secret123");
     }
 
     @Test

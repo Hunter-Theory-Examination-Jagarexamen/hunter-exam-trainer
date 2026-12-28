@@ -9,7 +9,7 @@ import java.util.List;
  * One user's progress for the admin's detail view.
  * <p>
  * Sharing: {@code subjectPerformances} and {@code mockExams} are
- * {@code null} when the student has not shared that category — never an empty
+ * {@code null} when the user has not shared that category — never an empty
  * or zero-filled stand-in — and {@code lastActivityAt} is derived only from
  * shared categories ({@code null} when nothing shared has activity).
  */

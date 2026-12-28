@@ -50,7 +50,7 @@ public class AdminService {
     }
 
     /**
-     * Every user for the admin's list: admins first, then students, each group by name.
+     * Every user for the admin's list: admins first, then participants, each group by name.
      */
     public List<UserSummaryResponse> getUsers() {
         return userRepository.findAll().stream()
@@ -63,12 +63,12 @@ public class AdminService {
     }
 
     /**
-     * Progress for one user (student or admin), for the admin's detail view.
+     * Progress for one user (participant or admin), for the admin's detail view.
      * <p>
-     * Respects the student's sharing choices: a category the student
+     * Respects the user's sharing choices: a category the user
      * has not shared is {@code null} in the response and is never even read
      * from the database, so hidden results cannot leak through the response,
-     * its totals or its timestamps. Students always see their own results
+     * its totals or its timestamps. Users always see their own results
      * through their own endpoints — only these admin reads are filtered.
      *
      * @throws NotFoundException if no user has this id
@@ -110,11 +110,11 @@ public class AdminService {
             boolean shareMockExamResults
     ) {
 
-        // null means "not shared by this student" — deliberately different
+        // null means "not shared by this user" — deliberately different
         // from an empty list or MockExamSummary.empty(), which mean "shared,
         // but there is no data yet", so hidden results are never shown as
         // zero performance.
-        // Same numbers as the student's own Statistics page, weakest mastery
+        // Same numbers as the user's own Statistics page, weakest mastery
         // first; subjects without questions come last (nothing to master yet).
         List<SubjectPerformanceResponse> perSubject = subjectMastery == null
                 ? null
@@ -129,7 +129,7 @@ public class AdminService {
                 : null;
 
         // Last activity is derived from the same answers, so it is only
-        // computed from categories the student actually shares; with nothing
+        // computed from categories the user actually shares; with nothing
         // shared there is no activity to report.
         LocalDateTime lastActivity = computeLastActivity(lastAnswers, examScores);
 
@@ -146,7 +146,7 @@ public class AdminService {
     }
 
     /**
-     * Count, latest, best and pass/fail from the student's scored mock exams.
+     * Count, latest, best and pass/fail from the user's scored mock exams.
      *
      * @param examScores scored mock exams, newest first (as the query returns them)
      */
@@ -175,10 +175,10 @@ public class AdminService {
     }
 
     /**
-     * The student's latest counted answer (practice or mock exam) or latest
+     * The user's latest counted answer (practice or mock exam) or latest
      * mock exam submit, whichever is newest. An exam's answers are given
      * before it is submitted, so its {@code finishedAt} is usually the later
-     * one. Callers pass only the categories the student shares, so hidden
+     * one. Callers pass only the categories the user shares, so hidden
      * activity never shows up here.
      *
      * @return null when the given categories have no answers and no exams

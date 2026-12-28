@@ -3,7 +3,7 @@ package com.hunterexam.backend.dto;
 import jakarta.validation.constraints.NotNull;
 
 /**
- * Replaces the authenticated student's sharing choices. Both fields are
+ * Replaces the authenticated user's sharing choices. Both fields are
  * required; the owner is taken from the security context, never from the body.
  */
 public record UpdateResultSharingPreferencesRequest(

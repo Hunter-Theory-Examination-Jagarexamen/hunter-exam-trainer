@@ -37,9 +37,9 @@ import java.util.Set;
  * <p>
  * A round has up to {@value #PRACTICE_ROUND_SIZE} active (not archived)
  * questions, picked by the server: from one subject ({@link #start}), from
- * the whole bank ({@link #startRandom}), or from the student's weak
+ * the whole bank ({@link #startRandom}), or from the user's weak
  * questions ({@link #startWeak}). All kinds share the same lifecycle and the
- * same rules: one open round per student, and answers saved as they are
+ * same rules: one open round per user, and answers saved as they are
  * given.
  */
 @Service
@@ -136,10 +136,10 @@ public class PracticeAttemptService {
     }
 
     /**
-     * Starts a weak-areas round: the questions the student last answered
+     * Starts a weak-areas round: the questions the user last answered
      * wrong ({@link #selectWeakQuestionIds}), from all subjects.
      * <p>
-     * A student with no weak questions (no results yet, or every answered
+     * A user with no weak questions (no results yet, or every answered
      * question mastered) gets a conflict, the same as an empty bank, so the
      * page can show a message instead of an empty round.
      *
@@ -165,7 +165,7 @@ public class PracticeAttemptService {
     }
 
     /**
-     * Opens a round: closes any earlier practice round the student left
+     * Opens a round: closes any earlier practice round the user left
      * running, saves the new round with one {@link AttemptQuestion} row per
      * question (in the order they are given), and returns the questions
      * without their correct answers.
@@ -173,7 +173,7 @@ public class PracticeAttemptService {
      * The caller has already checked that there is at least one question, so
      * a round is never opened (and no earlier round closed) for an empty bank.
      *
-     * @param user        the student
+     * @param user        who practises
      * @param type        SUBJECT_PRACTICE, RANDOM_PRACTICE or WEAK_PRACTICE
      * @param questions   the round's questions, in the order to show them
      * @param subjectName the subject's name, or null for a mixed round
@@ -182,7 +182,7 @@ public class PracticeAttemptService {
     private PracticeStartResponse openRound(User user, AttemptType type,
                                             List<Question> questions, String subjectName) {
 
-        // One open practice round per student: close any earlier round that
+        // One open practice round per user: close any earlier round that
         // was left without finishing (tab closed, lost connection, ...).
         // No timer needed: starting a new round is what closes the old one.
         for (Attempt leftRound : attemptRepository.findByUserAndFinishedAtIsNullAndTypeIn(user, PRACTICE_TYPES)) {
@@ -213,7 +213,7 @@ public class PracticeAttemptService {
      * subjects matters: the slots left after one question per subject go to
      * the first subjects in the list, so without it the same subjects would
      * get the extra questions in every round. The picked questions are
-     * shuffled once more, so the student sees them in a random order.
+     * shuffled once more, so the user sees them in a random order.
      *
      * @return the chosen questions' ids, or an empty list when the bank is empty
      */
@@ -235,19 +235,19 @@ public class PracticeAttemptService {
 
     /**
      * Picks the questions for a weak-areas round: up to
-     * {@value #PRACTICE_ROUND_SIZE} of the student's weak questions, at random.
+     * {@value #PRACTICE_ROUND_SIZE} of the user's weak questions, at random.
      * <p>
-     * A question is weak when the student's latest counted answer to it is
+     * A question is weak when the user's latest counted answer to it is
      * wrong: the opposite of mastered on the Statistics page, using the same
-     * answers and the same "latest answer" rule. Questions the student has
+     * answers and the same "latest answer" rule. Questions the user has
      * never answered are not weak, because nothing is known about them yet.
      * <p>
      * The weak questions are shuffled before the round is cut to size, so a
      * subject with many weak questions gets more of the round.
      *
-     * @param answers the student's counted answers, oldest first
+     * @param answers the user's counted answers, oldest first
      * @return the weak questions' ids in random order, or an empty list when
-     * the student has none
+     * the user has none
      */
     static List<Long> selectWeakQuestionIds(List<CountedAnswer> answers) {
 

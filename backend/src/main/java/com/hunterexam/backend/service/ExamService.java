@@ -45,9 +45,9 @@ import java.util.Set;
  * both store their rounds in the same tables ({@code Attempt} +
  * {@code AttemptQuestion}), but the rules for answering are different.
  * <ul>
- *   <li><b>Practice:</b> each answer is checked right away, the student
+ *   <li><b>Practice:</b> each answer is checked right away, the user
  *       sees whether it was correct, and the answer can't be changed.</li>
- *   <li><b>Mock exam (this class):</b> like the real exam, the student can
+ *   <li><b>Mock exam (this class):</b> like the real exam, the user can
  *       change an answer as often as they like until they submit, and sees
  *       nothing about correctness before that. There is also a time
  *       limit.</li>
@@ -57,7 +57,7 @@ import java.util.Set;
  * not here.
  * One shared service would need "if practice … else exam" checks in most
  * methods. Two services keep each set of rules in one readable place;
- * the cost is a little repeated code, such as looking up the student's
+ * the cost is a little repeated code, such as looking up the user's
  * own running attempt.
  */
 @Service
@@ -110,7 +110,7 @@ public class ExamService {
      * {@link AttemptQuestion} row per question, in the order given. Returns
      * them without the correct answers.
      * <p>
-     * Any mock exam the student left running is closed first, without
+     * Any mock exam the user left running is closed first, without
      * scoring it, so there is never more than one open exam. Its
      * answers given within the time limit still count.
      *
@@ -137,7 +137,7 @@ public class ExamService {
             );
         }
 
-        // One open mock exam per student: an earlier exam left running (tab
+        // One open mock exam per user: an earlier exam left running (tab
         // closed, abandoned through the menu, ...) is closed without scoring
         // it — its in-window answers are counted once, through the same
         // ending as abandonment — so at most one exam can be running.
@@ -159,8 +159,8 @@ public class ExamService {
                 .plusMinutes(SUBMIT_GRACE_MINUTES));
         Attempt attempt = attemptRepository.save(exam);
 
-        // One row per question, in the order the student sees them.
-        // The answer fields stay empty until the student answers.
+        // One row per question, in the order the user sees them.
+        // The answer fields stay empty until the user answers.
         List<AttemptQuestion> rows = new ArrayList<>();
         for (int position = 0; position < chosen.size(); position++) {
             rows.add(new AttemptQuestion(attempt, chosen.get(position), position));
@@ -189,7 +189,7 @@ public class ExamService {
      * The exam must belong to the current user and not be submitted yet,
      * and the question must be part of it. Unlike practice, the same
      * question can be answered again: the new answer replaces the old one.
-     * Whether it is correct is stored too, but never sent to the student
+     * Whether it is correct is stored too, but never sent to the user
      * before submit.
      *
      * @param attemptId  the exam (its attempt id)
@@ -240,7 +240,7 @@ public class ExamService {
      * Ends a running mock exam without scoring it. The answers it holds
      * within the answer window still count toward the statistics.
      * <p>
-     * Called when the student confirms leaving through the menu or the
+     * Called when the user confirms leaving through the menu or the
      * browser's back button. The exam is closed ({@code finishedAt} set,
      * {@code scored} stays false), so it can't be answered or submitted
      * again and never appears as a result or in scored-exam statistics —
@@ -265,11 +265,11 @@ public class ExamService {
      * ({@link Attempt#answerDeadlineOrLegacy()}),
      * without a result, through {@link #endWithoutScore} like any other
      * ending: its answers within the window count once, and it gets no
-     * score. These are exams the student never ended (tab closed,
+     * score. These are exams the user never ended (tab closed,
      * connection lost) and that no new exam has closed. Practice rounds and
      * exams still within their time are not touched.
      *
-     * @return how many exams this call ended (an exam the student ended at
+     * @return how many exams this call ended (an exam the user ended at
      *         the same moment is not counted here)
      */
     @Transactional

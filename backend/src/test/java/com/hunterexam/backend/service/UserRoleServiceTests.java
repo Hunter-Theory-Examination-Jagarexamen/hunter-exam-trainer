@@ -138,7 +138,7 @@ class UserRoleServiceTests {
         ConflictException failure = assertThrows(ConflictException.class,
                 () -> userRoleService.changeRole(7L, Role.PARTICIPANT, actingAdmin.getEmail(), null));
 
-        assertEquals("This user is already a student.", failure.getMessage());
+        assertEquals("This user is already a participant.", failure.getMessage());
     }
 
     @Test

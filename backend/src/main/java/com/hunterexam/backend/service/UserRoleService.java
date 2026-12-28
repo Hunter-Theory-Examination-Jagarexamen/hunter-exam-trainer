@@ -15,10 +15,10 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 /**
- * Promotes students to administrators and demotes administrators to students.
+ * Promotes participants to administrators and demotes administrators to participants.
  * <p>
  * Three rules are enforced here, on top of the {@code /api/admin/**} rule in
- * SecurityConfig that already keeps students out:
+ * SecurityConfig that already keeps participants out:
  * <ul>
  *   <li>the last administrator cannot be demoted, not even by themselves;</li>
  *   <li>an administrator who demotes themselves (steps down) must confirm
@@ -52,7 +52,7 @@ public class UserRoleService {
      *                         taken from the JWT, never from the request
      * @param password         the acting administrator's password; only
      *                         checked when they demote themselves
-     * @return the user's new name and role, as the learner list shows it
+     * @return the user's new name and role, as the user list shows it
      * @throws NotFoundException    if no user has this id
      * @throws AccessDeniedException if the caller is not an administrator
      * @throws WrongPasswordException if a self-demotion isn't confirmed
@@ -78,7 +78,7 @@ public class UserRoleService {
                 : promote(targetId);
     }
 
-    /** Student → administrator. Locks the target row so the change is atomic. */
+    /** Participant → administrator. Locks the target row so the change is atomic. */
     private UserSummaryResponse promote(Long targetId) {
         User target = userRepository.findByIdForUpdate(targetId)
                 .orElseThrow(() -> new NotFoundException("User not found"));
@@ -94,7 +94,7 @@ public class UserRoleService {
     }
 
     /**
-     * Administrator → student.
+     * Administrator → participant.
      * <p>
      * The target row is locked through the administrator list: demoting an
      * administrator only ever touches administrator rows, and holding all of
@@ -118,7 +118,7 @@ public class UserRoleService {
                 .filter(admin -> admin.getId().equals(targetId))
                 .findFirst()
                 // Lost the race: someone else already demoted this user.
-                .orElseThrow(() -> new ConflictException("This user is already a student."));
+                .orElseThrow(() -> new ConflictException("This user is already a participant."));
 
         if (admins.size() <= 1) {
             throw new LastAdminException("The last administrator cannot be demoted.");

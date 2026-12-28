@@ -21,7 +21,7 @@ public class AdminStatsController {
     /**
      * Returns the number of unhandled feedback items, shown on the feedback tab.
      * Protected by the /api/admin/** ADMIN rule in SecurityConfig, so an
-     * authenticated student receives 403 and an anonymous request 401.
+     * authenticated participant receives 403 and an anonymous request 401.
      *
      * @return the admin counts
      */

@@ -3,7 +3,7 @@ package com.hunterexam.backend.repository.projection;
 import java.time.LocalDateTime;
 
 /**
- * One answer that counts toward the student's statistics: given in practice,
+ * One answer that counts toward the user's statistics: given in practice,
  * in a scored mock exam, or within the time limit of a mock exam that ended
  * without a result. "Counted" means counted in, not a number.
  * <p>

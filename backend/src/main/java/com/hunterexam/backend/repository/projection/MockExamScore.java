@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
  * {@code dto/} holds what the API sends and receives.
  *
  * @param attemptId  the exam's attempt
- * @param userId     the student
+ * @param userId     the user's id
  * @param finishedAt when it was submitted
  * @param passed     pass/fail saved when it was scored; null for exams
  *                   scored before the result was saved

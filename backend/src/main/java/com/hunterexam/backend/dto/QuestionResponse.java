@@ -3,7 +3,7 @@ package com.hunterexam.backend.dto;
 import lombok.Getter;
 
 /**
- * A question as sent to the student, in a mock exam or a practice round.
+ * A question as sent to the user, in a mock exam or a practice round.
  * <p>
  * The correct answer is intentionally not included, so the client
  * can't see it before the server has checked the answer.

@@ -3,9 +3,9 @@ package com.hunterexam.backend.dto;
 import lombok.Getter;
 
 /**
- * One subject's question mastery for a student.
+ * One subject's question mastery for a user.
  * <p>
- * The percentage is the share of the subject's questions the student has
+ * The percentage is the share of the subject's questions the user has
  * <em>mastered</em> — whose latest counted answer is correct — not the share
  * of historically correct answers. The denominator is the subject's questions
  * in the bank right now, so unanswered questions count against mastery and the
@@ -26,7 +26,7 @@ public class SubjectPerformanceResponse {
     private long total;
 
     /**
-     * Questions in the subject the student has answered at least once (a
+     * Questions in the subject the user has answered at least once (a
      * question answered three times counts once; 0 = not started). Not part
      * of the percentage; it tells "not started" apart from "nothing mastered
      * yet"

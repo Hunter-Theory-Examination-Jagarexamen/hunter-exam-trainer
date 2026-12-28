@@ -19,7 +19,7 @@ import org.hibernate.annotations.OnDeleteAction;
 import java.time.LocalDateTime;
 
 /**
- * A message from a student to the course leaders: a problem with a question,
+ * A message from a user to the course leaders: a problem with a question,
  * or general feedback about the app.
  * <p>
  * The sender is stored (for the daily limit) but never shown to admins.

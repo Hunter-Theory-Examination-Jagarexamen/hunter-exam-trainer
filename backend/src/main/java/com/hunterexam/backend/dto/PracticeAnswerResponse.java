@@ -3,7 +3,7 @@ package com.hunterexam.backend.dto;
 import lombok.Getter;
 
 /**
- * The server's verdict on one practice answer. Sent only after the student
+ * The server's verdict on one practice answer. Sent only after the user
  * has answered, so the correct option is never known in advance.
  */
 @Getter

@@ -24,11 +24,11 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
- * Question-mastery statistics, shared by the student's Statistics page and the
- * admin's Learner Progress, so both always show the same numbers.
+ * Question-mastery statistics, shared by the user's Statistics page and the
+ * admin's page for one user, so both always show the same numbers.
  *
  * <h2>What counts as mastered</h2>
- * A question is mastered when the student's <b>latest counted answer</b> to it
+ * A question is mastered when the user's <b>latest counted answer</b> to it
  * is correct: a first correct answer masters it, a later wrong answer un-
  * masters it, a later correct answer masters it again, and an unanswered
  * question is never mastered. Repeated correct answers never count twice —
@@ -46,7 +46,7 @@ import java.util.stream.Collectors;
  *
  * <h2>Denominators</h2>
  * Per subject: the subject's questions in the bank <b>right now</b>, whether or
- * not the student has answered them, so a subject with no answers reads
+ * not the user has answered them, so a subject with no answers reads
  * "0 mastered of N" and a subject with no questions has no percentage (0 %,
  * shown as unavailable by the pages). Progress over time: the size of the
  * whole bank right now. The schema stores no question creation dates, so
@@ -80,7 +80,7 @@ public class StatisticsService {
     }
 
     /**
-     * The logged-in student's question mastery per subject, for the Statistics
+     * The logged-in user's question mastery per subject, for the Statistics
      * page.
      *
      * @param email user's email id
@@ -98,12 +98,12 @@ public class StatisticsService {
      * Question mastery per subject: mastered questions ÷ questions in the
      * subject, for every subject in the bank.
      * <p>
-     * Shared by the Statistics page and the admin's Learner Progress, so a
-     * student and a course leader always see the same numbers. Subjects the
-     * student has not answered are included with 0 mastered; subjects without
+     * Shared by the Statistics page and the admin's page for one user, so
+     * a participant and a course leader always see the same numbers. Subjects the
+     * user has not answered are included with 0 mastered; subjects without
      * questions are included with a total of 0 (no percentage).
      *
-     * @param user the student
+     * @param user whose answers to count
      * @return one row per subject, ordered by subject id
      */
     public List<SubjectPerformanceResponse> subjectMasteryFor(User user) {
@@ -116,7 +116,7 @@ public class StatisticsService {
      * The calculation behind {@link #subjectMasteryFor}: no database, so a
      * test can call it directly with answers it made up.
      *
-     * @param answers  the student's counted answers, oldest first
+     * @param answers  the user's counted answers, oldest first
      * @param subjects every subject with its number of questions
      * @return one row per subject, in the order of {@code subjects}
      */
@@ -162,7 +162,7 @@ public class StatisticsService {
     static final int MAX_WEEKS_WITH_DAILY_POINTS = 4;
 
     /**
-     * The share of the whole question bank the student had mastered over the
+     * The share of the whole question bank the user had mastered over the
      * last {@code weeks} weeks, oldest first: one point per calendar day for
      * up to {@link #MAX_WEEKS_WITH_DAILY_POINTS} weeks, otherwise one point
      * per week (its last day).
@@ -170,7 +170,7 @@ public class StatisticsService {
      * @param email user's email
      * @param weeks number of calendar weeks (Monday–Sunday) to show, the
      *              current week included
-     * @return the points, oldest first; empty when the student has answered
+     * @return the points, oldest first; empty when the user has answered
      *         nothing or the bank is empty
      */
     public List<ProgressOverTimeResponse> getProgressOverTime(String email, int weeks) {
@@ -201,7 +201,7 @@ public class StatisticsService {
      * given before {@code from} decide the first day's state. Days without
      * answers keep the previous day's value and have {@code practised} false.
      *
-     * @param answers the student's counted answers, oldest first
+     * @param answers the user's counted answers, oldest first
      * @param total   questions in the bank now
      * @param from    first day (inclusive)
      * @param to      last day (inclusive)

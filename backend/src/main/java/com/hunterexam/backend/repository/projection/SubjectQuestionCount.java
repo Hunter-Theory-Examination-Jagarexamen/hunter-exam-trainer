@@ -4,7 +4,7 @@ package com.hunterexam.backend.repository.projection;
  * A subject and how many active (not archived) questions it holds.
  * <p>
  * The question count is the denominator of the per-subject mastery
- * percentage: the questions in use now, whether or not the student has
+ * percentage: the questions in use now, whether or not the user has
  * answered them.
  *
  * @param subjectId     the subject

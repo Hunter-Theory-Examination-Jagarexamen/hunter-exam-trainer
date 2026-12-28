@@ -17,10 +17,10 @@ import lombok.Setter;
 import java.time.LocalDateTime;
 
 /**
- * One question in an {@link Attempt}, and the student's answer to it.
+ * One question in an {@link Attempt}, and the user's answer to it.
  * <p>
  * All rows of a round are created when the round starts, with the answer
- * fields empty. They are filled in when the student answers, so skipped
+ * fields empty. They are filled in when the user answers, so skipped
  * questions stay visible (useful for reviewing old quizzes). The subject comes
  * from the question, so mixed rounds need nothing special.
  */
@@ -78,7 +78,7 @@ public class AttemptQuestion {
      * Fills in the answer, replacing an earlier one if there is any.
      * <p>
      * Practice checks first that the question isn't answered already;
-     * a mock exam lets the student change the answer until submit.
+     * a mock exam lets the user change the answer until submit.
      */
     public void recordAnswer(String chosenOption, boolean correct, LocalDateTime answeredAt) {
         this.chosenOption = chosenOption;
