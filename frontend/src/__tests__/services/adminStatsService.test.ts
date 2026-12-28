@@ -9,7 +9,7 @@ afterEach(() => {
 describe("Admin stats service HTTP contract", () => {
     it("requests the admin stats endpoint with the authenticated client", async () => {
         localStorage.setItem("token", "admin-token");
-        const response = {questionCount: 42, subjectCount: 5, studentCount: 17};
+        const response = {unhandledFeedbackCount: 3};
         const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify(response),
             {status: 200, headers: {"Content-Type": "application/json"}}));
         vi.stubGlobal("fetch", fetchMock);

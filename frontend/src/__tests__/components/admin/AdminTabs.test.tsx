@@ -10,8 +10,7 @@ import { getAdminStats } from "../../../services/adminStatsService";
 
 vi.mock("../../../services/adminStatsService", () => ({ getAdminStats: vi.fn() }));
 
-const stats = (unhandledFeedbackCount: number) =>
-    ({ questionCount: 1, subjectCount: 1, studentCount: 1, unhandledFeedbackCount });
+const stats = (unhandledFeedbackCount: number) => ({ unhandledFeedbackCount });
 
 const renderTabs = (path: string) => render(
     <MemoryRouter initialEntries={[path]}>

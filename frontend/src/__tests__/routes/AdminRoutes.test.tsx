@@ -25,7 +25,7 @@ function mockUser(role: typeof UserRole[keyof typeof UserRole]) {
         if (endpoint === "/api/users/me") return {id: 1, fullName: "Test User", email: "test@example.com", role, createdAt: "2026-10-05"};
         if (endpoint === "/api/subjects") return [];
         if (endpoint === "/api/admin/learners") return [];
-        if (endpoint === "/api/admin/stats") return {questionCount: 42, subjectCount: 5, studentCount: 17};
+        if (endpoint === "/api/admin/stats") return {unhandledFeedbackCount: 0};
         throw new Error(`Unexpected endpoint: ${endpoint}`);
     });
 }

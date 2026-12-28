@@ -11,8 +11,6 @@ import com.hunterexam.backend.entity.User;
 import com.hunterexam.backend.exception.NotFoundException;
 import com.hunterexam.backend.repository.AttemptQuestionRepository;
 import com.hunterexam.backend.repository.FeedbackRepository;
-import com.hunterexam.backend.repository.QuestionRepository;
-import com.hunterexam.backend.repository.SubjectRepository;
 import com.hunterexam.backend.repository.UserRepository;
 import com.hunterexam.backend.repository.projection.LastAnswer;
 import com.hunterexam.backend.repository.projection.MockExamScore;
@@ -28,8 +26,6 @@ public class AdminService {
 
     private final UserRepository userRepository;
     private final AttemptQuestionRepository attemptQuestionRepository;
-    private final QuestionRepository questionRepository;
-    private final SubjectRepository subjectRepository;
     private final FeedbackRepository feedbackRepository;
     private final StatisticsService statisticsService;
     private final ExamRules examRules;
@@ -37,32 +33,20 @@ public class AdminService {
     public AdminService(
             UserRepository userRepository,
             AttemptQuestionRepository attemptQuestionRepository,
-            QuestionRepository questionRepository,
-            SubjectRepository subjectRepository,
             FeedbackRepository feedbackRepository,
             StatisticsService statisticsService,
             ExamRules examRules
     ) {
         this.userRepository = userRepository;
         this.attemptQuestionRepository = attemptQuestionRepository;
-        this.questionRepository = questionRepository;
-        this.subjectRepository = subjectRepository;
         this.feedbackRepository = feedbackRepository;
         this.statisticsService = statisticsService;
         this.examRules = examRules;
     }
 
-    /**
-     * Counts for the overview cards. Archived questions are not counted. Students are counted by role only, so
-     * accounts that cannot use password login are included.
-     */
+    /** Counts for the admin pages' navigation: feedback not yet marked as handled. */
     public AdminStatsResponse getStats() {
-        return new AdminStatsResponse(
-                questionRepository.countActive(),
-                subjectRepository.count(),
-                userRepository.countByRole(Role.STUDENT),
-                feedbackRepository.countByHandledFalse()
-        );
+        return new AdminStatsResponse(feedbackRepository.countByHandledFalse());
     }
 
     /**

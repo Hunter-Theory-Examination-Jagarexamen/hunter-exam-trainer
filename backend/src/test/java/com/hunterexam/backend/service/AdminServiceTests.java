@@ -1,7 +1,6 @@
 package com.hunterexam.backend.service;
 
 import com.hunterexam.backend.domain.ExamRules;
-import com.hunterexam.backend.dto.AdminStatsResponse;
 import com.hunterexam.backend.dto.LearnerProgressResponse;
 import com.hunterexam.backend.dto.LearnerSummaryResponse;
 import com.hunterexam.backend.dto.SubjectPerformanceResponse;
@@ -10,8 +9,6 @@ import com.hunterexam.backend.entity.User;
 import com.hunterexam.backend.exception.NotFoundException;
 import com.hunterexam.backend.repository.AttemptQuestionRepository;
 import com.hunterexam.backend.repository.FeedbackRepository;
-import com.hunterexam.backend.repository.QuestionRepository;
-import com.hunterexam.backend.repository.SubjectRepository;
 import com.hunterexam.backend.repository.UserRepository;
 import com.hunterexam.backend.repository.projection.LastAnswer;
 import com.hunterexam.backend.repository.projection.MockExamScore;
@@ -41,8 +38,6 @@ class AdminServiceTests {
 
     @Mock UserRepository userRepository;
     @Mock AttemptQuestionRepository attemptQuestionRepository;
-    @Mock QuestionRepository questionRepository;
-    @Mock SubjectRepository subjectRepository;
     @Mock FeedbackRepository feedbackRepository;
     @Mock StatisticsService statisticsService;
 
@@ -52,7 +47,6 @@ class AdminServiceTests {
     @BeforeEach
     void setUp() {
         adminService = new AdminService(userRepository, attemptQuestionRepository,
-                questionRepository, subjectRepository,
                 feedbackRepository, statisticsService, new ExamRules(70, 60, 60));
         learner = new User();
         learner.setId(1L);
@@ -315,33 +309,9 @@ class AdminServiceTests {
     }
 
     @Test
-    void statsCountQuestionsSubjectsAndEveryStudent() {
-        when(questionRepository.countActive()).thenReturn(42L);
-        when(subjectRepository.count()).thenReturn(5L);
-        when(userRepository.countByRole(Role.STUDENT)).thenReturn(17L);
+    void statsCountUnhandledFeedback() {
         when(feedbackRepository.countByHandledFalse()).thenReturn(3L);
 
-        AdminStatsResponse stats = adminService.getStats();
-
-        assertEquals(42L, stats.questionCount());
-        assertEquals(5L, stats.subjectCount());
-        assertEquals(17L, stats.studentCount());
-        assertEquals(3L, stats.unhandledFeedbackCount());
-        // Students are counted by role alone, so inactive accounts stay included.
-        verify(userRepository).countByRole(Role.STUDENT);
-    }
-
-    @Test
-    void statsAreZeroWhenTheRepositoriesAreEmpty() {
-        when(questionRepository.countActive()).thenReturn(0L);
-        when(subjectRepository.count()).thenReturn(0L);
-        when(userRepository.countByRole(Role.STUDENT)).thenReturn(0L);
-
-        AdminStatsResponse stats = adminService.getStats();
-
-        assertEquals(0L, stats.questionCount());
-        assertEquals(0L, stats.subjectCount());
-        assertEquals(0L, stats.studentCount());
-        assertEquals(0L, stats.unhandledFeedbackCount());
+        assertEquals(3L, adminService.getStats().unhandledFeedbackCount());
     }
 }
