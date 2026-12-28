@@ -54,22 +54,22 @@ const UsersPage = () => {
 
     return (
         <div className="user-overview">
-            <PageTitle title={t("learnerProgress.title")} subtitle={t("learnerProgress.listSubtitle")} />
+            <PageTitle title={t("adminUsers.title")} subtitle={t("adminUsers.listSubtitle")} />
 
             {deletedName && (
                 <p className="success-banner" role="status">
-                    {t("learnerProgress.list.deleteSuccess", { name: deletedName })}
+                    {t("adminUsers.list.deleteSuccess", { name: deletedName })}
                 </p>
             )}
 
-            {isLoading && <p role="status">{t("learnerProgress.loading")}</p>}
-            {!isLoading && loadFailed && <p role="alert">{t("learnerProgress.loadFailed")}</p>}
+            {isLoading && <p role="status">{t("adminUsers.loading")}</p>}
+            {!isLoading && loadFailed && <p role="alert">{t("adminUsers.loadFailed")}</p>}
 
             {!isLoading && !loadFailed && <>
-                {group("user-group-admins", t("learnerProgress.admins"), admins)}
+                {group("user-group-admins", t("adminUsers.admins"), admins)}
                 {participants.length > 0
-                    ? group("user-group-participants", t("learnerProgress.students"), participants)
-                    : <p>{t("learnerProgress.noStudents")}</p>}
+                    ? group("user-group-participants", t("adminUsers.participants"), participants)
+                    : <p>{t("adminUsers.noParticipants")}</p>}
             </>}
         </div>
     );

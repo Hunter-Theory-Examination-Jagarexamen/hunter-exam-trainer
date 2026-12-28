@@ -24,7 +24,7 @@ const UserDetailPage = () => {
             .then(data => { if (active) setProgress(data); })
             .catch((failure: unknown) => {
                 if (active) setError(t(errorStatus(failure) === 404
-                    ? "learnerProgress.notFound" : "learnerProgress.loadFailed"));
+                    ? "adminUsers.notFound" : "adminUsers.loadFailed"));
             });
         return () => { active = false; };
     }, [userId, t]);
@@ -39,9 +39,9 @@ const UserDetailPage = () => {
 
     return (
         <div className="statistics">
-            <p><Link to="/admin/users">{t("learnerProgress.backToList")}</Link></p>
+            <p><Link to="/admin/users">{t("adminUsers.backToList")}</Link></p>
 
-            {!progress && !error && <p role="status">{t("learnerProgress.loadingOne")}</p>}
+            {!progress && !error && <p role="status">{t("adminUsers.loadingOne")}</p>}
             {error && <p role="alert">{error}</p>}
 
             {progress && <>

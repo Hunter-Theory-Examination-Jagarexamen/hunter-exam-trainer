@@ -253,7 +253,7 @@
     "navAdmin": "Admin",
     "navQuestions": "Questions",
     "navSubjects": "Subjects",
-    "navLearners": "Participants",
+    "navUsers": "Participants",
     "navFeedback": "Feedback",
     "giveFeedback": "Give feedback",
     "logout": "Log out"
@@ -293,11 +293,9 @@
     "stillDown": "Still no contact.",
     "tryAgain": "Try again"
   },
-  "learnerProgress": {
+  "adminUsers": {
     "title": "Participant Progress",
-    "subtitle": "Follow the participants' progress.",
     "loading": "Loading participants...",
-    "noLearners": "No participants yet.",
     "lastActivity": "Last activity:",
     "never": "Never",
     "noMockExams": "No mock exams yet.",
@@ -316,8 +314,8 @@
     "loadingOne": "Loading...",
     "notFound": "The user doesn't exist.",
     "admins": "Administrators",
-    "students": "Participants",
-    "noStudents": "No participants yet.",
+    "participants": "Participants",
+    "noParticipants": "No participants yet.",
     "listSubtitle": "Choose a person to see their progress.",
     "detail": {
       "dangerZoneTitle": "Danger zone",
@@ -332,7 +330,7 @@
       "deletePasswordHelp": "Enter your own password to delete the participant's account.",
       "deleteFailed": "Could not delete the account. Please try again.",
       "deleteNotFound": "The account no longer exists. Reload the participant list.",
-      "deleteNotStudent": "The account is no longer a participant account and can't be deleted here. Reload the page.",
+      "deleteNotParticipant": "The account is no longer a participant account and can't be deleted here. Reload the page.",
       "roleChangeTitle": "Role",
       "promoteButton": "Make administrator",
       "demoteButton": "Make participant",

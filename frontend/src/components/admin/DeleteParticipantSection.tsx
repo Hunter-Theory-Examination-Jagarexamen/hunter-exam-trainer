@@ -10,10 +10,10 @@ import "../../styles/admin-delete.css";
 const deleteErrorKey = (failure: unknown): string => {
     if (backendCode(failure) === "WRONG_PASSWORD") return "errors.WRONG_PASSWORD";
     const status = errorStatus(failure);
-    if (status === 404) return "learnerProgress.detail.deleteNotFound";
+    if (status === 404) return "adminUsers.detail.deleteNotFound";
     // 403: the account is an administrator now (promoted elsewhere).
-    if (status === 403) return "learnerProgress.detail.deleteNotStudent";
-    return "learnerProgress.detail.deleteFailed";
+    if (status === 403) return "adminUsers.detail.deleteNotParticipant";
+    return "adminUsers.detail.deleteFailed";
 };
 
 interface DeleteParticipantSectionProps {
@@ -76,14 +76,14 @@ const DeleteParticipantSection = ({ userId, userName }: DeleteParticipantSection
 
     return (
         <section className="admin-delete-zone">
-            <h2>{t("learnerProgress.detail.dangerZoneTitle")}</h2>
-            <p>{t("learnerProgress.detail.dangerZoneText")}</p>
+            <h2>{t("adminUsers.detail.dangerZoneTitle")}</h2>
+            <p>{t("adminUsers.detail.dangerZoneText")}</p>
             <button
                 type="button"
                 className="btn btn-danger"
                 onClick={() => { setPassword(""); setError(null); setIsConfirming(true); }}
             >
-                {t("learnerProgress.detail.deleteButton")}
+                {t("adminUsers.detail.deleteButton")}
             </button>
 
             {isConfirming && (
@@ -95,16 +95,16 @@ const DeleteParticipantSection = ({ userId, userName }: DeleteParticipantSection
                         aria-labelledby="delete-participant-title"
                     >
                         <h2 id="delete-participant-title">
-                            {t("learnerProgress.detail.deleteConfirmTitle", { name: genitiveName })}
+                            {t("adminUsers.detail.deleteConfirmTitle", { name: genitiveName })}
                         </h2>
                         <form onSubmit={event => { event.preventDefault(); void handleConfirm(); }}>
                             <p>
-                                {t("learnerProgress.detail.deleteConfirmText", { name: genitiveName })}
+                                {t("adminUsers.detail.deleteConfirmText", { name: genitiveName })}
                             </p>
                             <label htmlFor="admin-delete-password">
-                                {t("learnerProgress.detail.deletePasswordLabel")}
+                                {t("adminUsers.detail.deletePasswordLabel")}
                             </label>
-                            <p className="admin-delete-help">{t("learnerProgress.detail.deletePasswordHelp")}</p>
+                            <p className="admin-delete-help">{t("adminUsers.detail.deletePasswordHelp")}</p>
                             <input
                                 id="admin-delete-password"
                                 type="password"
@@ -122,7 +122,7 @@ const DeleteParticipantSection = ({ userId, userName }: DeleteParticipantSection
                                     onClick={closeDialog}
                                     disabled={isDeleting}
                                 >
-                                    {t("learnerProgress.detail.deleteConfirmCancel")}
+                                    {t("adminUsers.detail.deleteConfirmCancel")}
                                 </button>
                                 <button
                                     type="submit"
@@ -130,8 +130,8 @@ const DeleteParticipantSection = ({ userId, userName }: DeleteParticipantSection
                                     disabled={isDeleting || !password.trim()}
                                 >
                                     {isDeleting
-                                        ? t("learnerProgress.detail.deleteConfirmDeleting")
-                                        : t("learnerProgress.detail.deleteConfirmButton")}
+                                        ? t("adminUsers.detail.deleteConfirmDeleting")
+                                        : t("adminUsers.detail.deleteConfirmButton")}
                                 </button>
                             </div>
                         </form>

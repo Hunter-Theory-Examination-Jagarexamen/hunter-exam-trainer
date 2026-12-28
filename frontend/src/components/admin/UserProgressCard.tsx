@@ -18,7 +18,7 @@ const UserProgressCard = ({ progress }: { progress: UserProgress }) => {
     if (nothingShared) {
         return (
             <section className="dashboard-section statistics-card">
-                <p>{t("learnerProgress.nothingShared")}</p>
+                <p>{t("adminUsers.nothingShared")}</p>
             </section>
         );
     }
@@ -26,34 +26,34 @@ const UserProgressCard = ({ progress }: { progress: UserProgress }) => {
     return (
         <section className="dashboard-section statistics-card">
             <p>
-                <strong>{t("learnerProgress.lastActivity")}</strong>{" "}
+                <strong>{t("adminUsers.lastActivity")}</strong>{" "}
                 {progress.lastActivityAt
                     ? new Date(progress.lastActivityAt).toLocaleDateString("sv-SE")
                     : partlyHidden
-                        ? t("learnerProgress.noSharedActivity")
-                        : t("learnerProgress.never")}
+                        ? t("adminUsers.noSharedActivity")
+                        : t("adminUsers.never")}
             </p>
 
             {/* Mock exam summary */}
             <div className="mock-exam-summary">
                 {mockExams === null ? (
-                    <p className="mock-exam-empty">{t("learnerProgress.notShared")}</p>
+                    <p className="mock-exam-empty">{t("adminUsers.notShared")}</p>
                 ) : mockExams.count === 0 ? (
-                    <p className="mock-exam-empty">{t("learnerProgress.noMockExams")}</p>
+                    <p className="mock-exam-empty">{t("adminUsers.noMockExams")}</p>
                 ) : (
                     <>
                         <p className="mock-exam-line">
-                            <strong>{t("learnerProgress.mockExamsCount")}</strong> {mockExams.count} {t("learnerProgress.taken")}
+                            <strong>{t("adminUsers.mockExamsCount")}</strong> {mockExams.count} {t("adminUsers.taken")}
                         </p>
                         <p className="mock-exam-line">
-                            <strong>{t("learnerProgress.latest")}</strong> {mockExams.latestScore}%{" "}
+                            <strong>{t("adminUsers.latest")}</strong> {mockExams.latestScore}%{" "}
                             ({new Date(mockExams.latestAt!).toLocaleDateString("sv-SE")})
                             {mockExams.latestPassed
-                                ? <span className="mock-exam-pass">{t("learnerProgress.passed")}</span>
-                                : <span className="mock-exam-fail">{t("learnerProgress.notPassed")}</span>}
+                                ? <span className="mock-exam-pass">{t("adminUsers.passed")}</span>
+                                : <span className="mock-exam-fail">{t("adminUsers.notPassed")}</span>}
                         </p>
                         <p className="mock-exam-line">
-                            <strong>{t("learnerProgress.best")}</strong> {mockExams.bestScore}%
+                            <strong>{t("adminUsers.best")}</strong> {mockExams.bestScore}%
                         </p>
                     </>
                 )}
@@ -61,9 +61,9 @@ const UserProgressCard = ({ progress }: { progress: UserProgress }) => {
 
             {/* Practice subjects */}
             {subjectPerformances === null ? (
-                <p>{t("learnerProgress.notShared")}</p>
+                <p>{t("adminUsers.notShared")}</p>
             ) : subjectPerformances.length === 0 ? (
-                <p>{t("learnerProgress.noAnswers")}</p>
+                <p>{t("adminUsers.noAnswers")}</p>
             ) : (
                 <div className="subject-performance-grid">
                     {subjectPerformances.map((subject) => (

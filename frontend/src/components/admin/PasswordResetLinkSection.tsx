@@ -50,10 +50,10 @@ const PasswordResetLinkSection = ({ userName, userId, email }: PasswordResetLink
             // Our own texts by status, so the message follows the app language.
             const status = errorStatus(failure);
             setError(t(status === 404
-                ? "learnerProgress.detail.resetLinkNotFound"
+                ? "adminUsers.detail.resetLinkNotFound"
                 : status === 400
-                    ? "learnerProgress.detail.resetLinkNoPasswordLogin"
-                    : "learnerProgress.detail.resetLinkFailed"));
+                    ? "adminUsers.detail.resetLinkNoPasswordLogin"
+                    : "adminUsers.detail.resetLinkFailed"));
         } finally {
             setIsCreating(false);
         }
@@ -74,19 +74,19 @@ const PasswordResetLinkSection = ({ userName, userId, email }: PasswordResetLink
         .toLocaleTimeString(i18n.language, { hour: "2-digit", minute: "2-digit" });
 
     const mailtoHref = resetLink && `mailto:${email}`
-        + `?subject=${encodeURIComponent(t("learnerProgress.detail.resetLinkMailSubject"))}`
-        + `&body=${encodeURIComponent(t("learnerProgress.detail.resetLinkMailBody",
+        + `?subject=${encodeURIComponent(t("adminUsers.detail.resetLinkMailSubject"))}`
+        + `&body=${encodeURIComponent(t("adminUsers.detail.resetLinkMailBody",
             { name: userName, link: resetLink.link, time: expiresAt }))}`;
 
     return (
         <section className="role-change">
-            <h2>{t("learnerProgress.detail.resetLinkTitle")}</h2>
-            <p>{t("learnerProgress.detail.resetLinkText")}</p>
+            <h2>{t("adminUsers.detail.resetLinkTitle")}</h2>
+            <p>{t("adminUsers.detail.resetLinkText")}</p>
 
             {resetLink && (
                 <div className="reset-link-box">
                     <label htmlFor="reset-link">
-                        {t("learnerProgress.detail.resetLinkLabel", { time: expiresAt })}
+                        {t("adminUsers.detail.resetLinkLabel", { time: expiresAt })}
                     </label>
                     <input
                         id="reset-link"
@@ -99,11 +99,11 @@ const PasswordResetLinkSection = ({ userName, userId, email }: PasswordResetLink
                     <div className="feedback-actions">
                         <button type="button" className="btn btn-secondary" onClick={handleCopy}>
                             {copied
-                                ? t("learnerProgress.detail.resetLinkCopied")
-                                : t("learnerProgress.detail.resetLinkCopy")}
+                                ? t("adminUsers.detail.resetLinkCopied")
+                                : t("adminUsers.detail.resetLinkCopy")}
                         </button>
                         <a className="btn btn-primary" href={mailtoHref ?? undefined}>
-                            {t("learnerProgress.detail.resetLinkEmail")}
+                            {t("adminUsers.detail.resetLinkEmail")}
                         </a>
                     </div>
                 </div>
@@ -116,8 +116,8 @@ const PasswordResetLinkSection = ({ userName, userId, email }: PasswordResetLink
                 disabled={isCreating}
             >
                 {t(resetLink
-                    ? "learnerProgress.detail.resetLinkNewButton"
-                    : "learnerProgress.detail.resetLinkButton")}
+                    ? "adminUsers.detail.resetLinkNewButton"
+                    : "adminUsers.detail.resetLinkButton")}
             </button>
 
             {isConfirming && (
@@ -129,9 +129,9 @@ const PasswordResetLinkSection = ({ userName, userId, email }: PasswordResetLink
                         aria-labelledby="reset-link-title"
                     >
                         <h2 id="reset-link-title">
-                            {t("learnerProgress.detail.resetLinkConfirmTitle", { name: userName })}
+                            {t("adminUsers.detail.resetLinkConfirmTitle", { name: userName })}
                         </h2>
-                        <p>{t("learnerProgress.detail.resetLinkConfirmText", { name: userName })}</p>
+                        <p>{t("adminUsers.detail.resetLinkConfirmText", { name: userName })}</p>
                         {error && <p className="feedback-error" role="alert">{error}</p>}
                         <div className="feedback-actions">
                             <button
@@ -141,7 +141,7 @@ const PasswordResetLinkSection = ({ userName, userId, email }: PasswordResetLink
                                 onClick={() => setIsConfirming(false)}
                                 disabled={isCreating}
                             >
-                                {t("learnerProgress.detail.resetLinkCancel")}
+                                {t("adminUsers.detail.resetLinkCancel")}
                             </button>
                             <button
                                 type="button"
@@ -150,8 +150,8 @@ const PasswordResetLinkSection = ({ userName, userId, email }: PasswordResetLink
                                 disabled={isCreating}
                             >
                                 {isCreating
-                                    ? t("learnerProgress.detail.resetLinkCreating")
-                                    : t("learnerProgress.detail.resetLinkConfirmButton")}
+                                    ? t("adminUsers.detail.resetLinkCreating")
+                                    : t("adminUsers.detail.resetLinkConfirmButton")}
                             </button>
                         </div>
                     </div>
