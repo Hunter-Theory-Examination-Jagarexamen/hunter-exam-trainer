@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { updateUserRole } from "../../services/adminLearnerService";
+import { updateUserRole } from "../../services/adminUserService";
 import { backendCode, errorStatus } from "../../services/apiErrors";
 import "../../styles/admin.css";
 import "../../styles/feedback.css";
@@ -30,7 +30,7 @@ interface RoleChangeSectionProps {
 }
 
 /**
- * "Make admin" / "Make student" on the participant detail page.
+ * "Make admin" / "Make participant" on the participant detail page.
  * <p>
  * The action always asks for confirmation first (the dialog explains that
  * administrators can see participants' information and results), and the
@@ -76,7 +76,7 @@ const RoleChangeSection = ({
         setPassword("");
     };
 
-    // Escape closes the confirmation (matches FeedbackDialog / DeleteStudentSection).
+    // Escape closes the confirmation (matches FeedbackDialog / DeleteParticipantSection).
     useEffect(() => {
         if (!isConfirming) return;
         const onKeyDown = (event: KeyboardEvent) => {

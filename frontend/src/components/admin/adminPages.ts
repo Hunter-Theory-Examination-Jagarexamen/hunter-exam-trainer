@@ -10,7 +10,7 @@ export interface AdminPage {
 }
 
 export const ADMIN_PAGES: AdminPage[] = [
-    { path: "/admin/learners", labelKey: "layout.navLearners", icon: Users },
+    { path: "/admin/users", labelKey: "layout.navLearners", icon: Users },
     { path: "/admin/feedback", labelKey: "layout.navFeedback", icon: Inbox },
     { path: "/admin/questions", labelKey: "layout.navQuestions", icon: ListChecks },
     { path: "/admin/subjects", labelKey: "layout.navSubjects", icon: BookOpen },

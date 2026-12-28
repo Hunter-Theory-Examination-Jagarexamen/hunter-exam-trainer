@@ -17,7 +17,7 @@ const renderResult = (state?: object) =>
 beforeEach(() => vi.resetAllMocks());
 
 describe("Result page feedback", () => {
-    it("lets the student send feedback about the exam, without a question", async () => {
+    it("lets the user send feedback about the exam, without a question", async () => {
         vi.mocked(apiClient).mockResolvedValue("");
         renderResult(result);
 

@@ -24,7 +24,7 @@ interface ExamStartResponse {
 }
 
 // How long a hand-in waits for unsaved answers to be saved.
-// Clicking Submit: a short wait, then the student is told and can try again.
+// Clicking Submit: a short wait, then the user is told and can try again.
 const SUBMIT_WAIT_MS = 2_000;
 // Time running out: the exam is handed in anyway after this wait, and any
 // answer still unsaved counts as unanswered. Shorter than the server's
@@ -52,7 +52,7 @@ const Exam = () => {
     const { t } = useTranslation();
 
     const [showConfirmModal, setShowConfirmModal] = useState(false);
-    // Shown on the page when submitting fails, so the student can read it
+    // Shown on the page when submitting fails, so the user can read it
     // and try again.
     const [submitError, setSubmitError] = useState<string | null>(null);
     // Set when the server says the exam is over: the page then shows why,
@@ -81,7 +81,7 @@ const Exam = () => {
 
     // The start request, shared by every run of the load effect. React's
     // StrictMode (development only) runs effects twice; without this, the page
-    // would start two exams, and since a student has one open exam at a time,
+    // would start two exams, and since a user has one open exam at a time,
     // the second start would close the first while the page might still be
     // using it. A ref keeps its value between the runs and, unlike state,
     // changing it doesn't redraw the page.
@@ -143,7 +143,7 @@ const Exam = () => {
             }
 
             if (leaveFailed) {
-                // "Leave anyway": the student has seen the error and chose to go.
+                // "Leave anyway": the user has seen the error and chose to go.
                 examActiveRef.current = false;
                 blocker.proceed?.();
                 return;
@@ -342,7 +342,7 @@ const Exam = () => {
     useQuestionScroll(currentQuestion?.id, questionTopRef, answersRef, bottomBarRef);
 
     const handleAnswerChange = (answerId: string) => {
-        // Skip if the student re-clicked the same option.
+        // Skip if the user re-clicked the same option.
         if (answers[String(currentQuestion.id)] === answerId) return;
         recordAnswer(currentQuestion.id, answerId);
         setAnswerSaveError(null);

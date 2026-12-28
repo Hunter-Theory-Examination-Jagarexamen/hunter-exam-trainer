@@ -27,7 +27,7 @@ import {
 interface PracticeQuestionsProps {
     // Which round to start: "subject" (default) takes the subject from the URL,
     // "random" asks the server for questions from all subjects, and "weak" for
-    // the questions the student last answered wrong.
+    // the questions the user last answered wrong.
     mode?: "subject" | "random" | "weak";
 }
 
@@ -97,7 +97,7 @@ const PracticeQuestions = ({ mode = "subject" }: PracticeQuestionsProps) => {
     };
 
     // The start request for this page visit. Starting a round changes data on the
-    // server (it closes the student's other open round), so it must be sent only
+    // server (it closes the user's other open round), so it must be sent only
     // once. React's StrictMode runs the effect below twice in development; the
     // second run reuses this request instead of starting a second round.
     // A new visit (leaving and coming back) is a new component, so a new round.

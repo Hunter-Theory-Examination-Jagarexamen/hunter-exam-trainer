@@ -18,7 +18,7 @@ const sectionRoutes: { path: string; section: PageSection }[] = [
 ];
 
 // A path matches its own route and every route below it:
-// "/admin" matches "/admin" and "/admin/learners/5", but not "/administration".
+// "/admin" matches "/admin" and "/admin/users/5", but not "/administration".
 export function sectionForPath(pathname: string): PageSection | undefined {
     const match = sectionRoutes.find(
         ({ path }) => pathname === path || pathname.startsWith(path + "/"),

@@ -21,7 +21,7 @@ const Profile = () => {
             />
             <UserInformation />
             <AccountSettings />
-            {/* Sharing results with course leaders only concerns students. */}
+            {/* Sharing results with course leaders only concerns participants. */}
             {user?.role === UserRole.PARTICIPANT && <ResultSharingSettings />}
             <DangerZone />
             <LegalLinks />

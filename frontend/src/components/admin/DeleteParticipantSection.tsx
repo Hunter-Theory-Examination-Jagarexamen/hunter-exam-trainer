@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { deleteStudent } from "../../services/adminLearnerService";
+import { deleteParticipant } from "../../services/adminUserService";
 import { backendCode, errorStatus } from "../../services/apiErrors";
 import { getGenitive } from "../../utils/swedishGenitive";
 import "../../styles/admin-delete.css";
@@ -16,7 +16,7 @@ const deleteErrorKey = (failure: unknown): string => {
     return "learnerProgress.detail.deleteFailed";
 };
 
-interface DeleteStudentSectionProps {
+interface DeleteParticipantSectionProps {
     userId: number;
     userName: string;
 }
@@ -27,7 +27,7 @@ interface DeleteStudentSectionProps {
  * results are deleted and the page goes back to the list, which shows whose
  * account was deleted (the name in the genitive, see getGenitive).
  */
-const DeleteStudentSection = ({ userId, userName }: DeleteStudentSectionProps) => {
+const DeleteParticipantSection = ({ userId, userName }: DeleteParticipantSectionProps) => {
     const { t, i18n } = useTranslation();
     const navigate = useNavigate();
     const [isConfirming, setIsConfirming] = useState(false);
@@ -60,9 +60,9 @@ const DeleteStudentSection = ({ userId, userName }: DeleteStudentSectionProps) =
         setError(null);
         setIsDeleting(true);
         try {
-            await deleteStudent(userId, password);
+            await deleteParticipant(userId, password);
             setPassword("");
-            navigate("/admin/learners", {
+            navigate("/admin/users", {
                 replace: true,
                 state: { deleted: genitiveName },
             });
@@ -92,9 +92,9 @@ const DeleteStudentSection = ({ userId, userName }: DeleteStudentSectionProps) =
                         className="admin-delete-dialog"
                         role="dialog"
                         aria-modal="true"
-                        aria-labelledby="delete-student-title"
+                        aria-labelledby="delete-participant-title"
                     >
-                        <h2 id="delete-student-title">
+                        <h2 id="delete-participant-title">
                             {t("learnerProgress.detail.deleteConfirmTitle", { name: genitiveName })}
                         </h2>
                         <form onSubmit={event => { event.preventDefault(); void handleConfirm(); }}>
@@ -142,4 +142,4 @@ const DeleteStudentSection = ({ userId, userName }: DeleteStudentSectionProps) =
     );
 };
 
-export default DeleteStudentSection;
+export default DeleteParticipantSection;

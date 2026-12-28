@@ -17,7 +17,7 @@ describe("sectionForPath", () => {
 
     it("maps routes below a section to the same section", () => {
         expect(sectionForPath("/practice/subjects/3")).toBe("quiz");
-        expect(sectionForPath("/admin/learners/5")).toBe("admin");
+        expect(sectionForPath("/admin/users/5")).toBe("admin");
     });
 
     it("gives no section to pages that keep the green cards", () => {

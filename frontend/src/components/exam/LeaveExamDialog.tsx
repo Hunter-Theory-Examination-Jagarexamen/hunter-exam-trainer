@@ -5,7 +5,7 @@ interface LeaveExamDialogProps {
     onCancel: () => void;
     // True while the exam is being ended on the server.
     isLeaving?: boolean;
-    // Set when ending the exam failed; shown so the student can retry or stay.
+    // Set when ending the exam failed; shown so the user can retry or stay.
     error?: string | null;
     // After a failed try: the confirm button becomes "Leave anyway".
     leaveAnyway?: boolean;

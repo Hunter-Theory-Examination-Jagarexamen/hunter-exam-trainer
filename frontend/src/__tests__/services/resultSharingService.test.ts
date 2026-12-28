@@ -8,7 +8,7 @@ const apiClientMock = vi.mocked(apiClient);
 beforeEach(() => vi.resetAllMocks());
 
 describe("Result sharing service", () => {
-    it("reads the student's own preferences", async () => {
+    it("reads the user's own preferences", async () => {
         const preferences = { shareSubjectStatistics: false, shareMockExamResults: false };
         apiClientMock.mockResolvedValue(preferences);
 

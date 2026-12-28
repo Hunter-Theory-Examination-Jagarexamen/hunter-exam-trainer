@@ -1,17 +1,17 @@
 import { useTranslation } from "react-i18next";
-import type { LearnerProgress } from "../../types/learnerProgress";
+import type { UserProgress } from "../../types/userProgress";
 import "../../styles/statistics.css";
 
 // One user's progress: last activity, mock exam summary and results per subject.
 // Shown on the admin's detail page for a user.
-// Sharing: a null category means the student has not shared it, so it is
+// Sharing: a null category means the user has not shared it, so it is
 // labelled as such instead of being shown as "no results".
-const LearnerProgressCard = ({ learner }: { learner: LearnerProgress }) => {
+const UserProgressCard = ({ progress }: { progress: UserProgress }) => {
     const { t } = useTranslation();
 
-    const mockExams = learner.mockExams;
+    const mockExams = progress.mockExams;
     // Subjects without active questions are left out, as on the participant's own Statistics page.
-    const subjectPerformances = learner.subjectPerformances?.filter(subject => subject.total > 0) ?? null;
+    const subjectPerformances = progress.subjectPerformances?.filter(subject => subject.total > 0) ?? null;
     const nothingShared = mockExams === null && subjectPerformances === null;
     const partlyHidden = mockExams === null || subjectPerformances === null;
 
@@ -27,8 +27,8 @@ const LearnerProgressCard = ({ learner }: { learner: LearnerProgress }) => {
         <section className="dashboard-section statistics-card">
             <p>
                 <strong>{t("learnerProgress.lastActivity")}</strong>{" "}
-                {learner.lastActivityAt
-                    ? new Date(learner.lastActivityAt).toLocaleDateString("sv-SE")
+                {progress.lastActivityAt
+                    ? new Date(progress.lastActivityAt).toLocaleDateString("sv-SE")
                     : partlyHidden
                         ? t("learnerProgress.noSharedActivity")
                         : t("learnerProgress.never")}
@@ -90,4 +90,4 @@ const LearnerProgressCard = ({ learner }: { learner: LearnerProgress }) => {
     );
 };
 
-export default LearnerProgressCard;
+export default UserProgressCard;

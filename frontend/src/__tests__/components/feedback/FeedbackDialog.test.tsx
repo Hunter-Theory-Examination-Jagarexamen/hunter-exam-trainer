@@ -1,7 +1,7 @@
 // Tests for src/components/feedback/FeedbackDialog.tsx
 //
 // apiClient is mocked, so each test checks what the dialog sends to the backend
-// and what the student sees afterwards.
+// and what the user sees afterwards.
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
@@ -45,7 +45,7 @@ describe("FeedbackDialog", () => {
         expect(sentBody()).toEqual({ type: "APP", text: "Bra app" });
     });
 
-    it("leaves out the question when the student changes the type", async () => {
+    it("leaves out the question when the user changes the type", async () => {
         apiClientMock.mockResolvedValue("");
         render(<FeedbackDialog onClose={vi.fn()} initialType="QUESTION" questionId={12} />);
 

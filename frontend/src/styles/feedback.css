@@ -139,7 +139,7 @@
 
 .admin-feedback-text {
     margin: 0.5rem 0 0.75rem;
-    white-space: pre-wrap;   /* keep the student's line breaks */
+    white-space: pre-wrap;   /* keep the user's line breaks */
     overflow-wrap: anywhere;
 }
 

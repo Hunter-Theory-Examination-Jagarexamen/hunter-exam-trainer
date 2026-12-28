@@ -52,7 +52,7 @@ describe("SummaryCards (Statistik)", () => {
         expect(within(card).queryByText("Snitt")).not.toBeInTheDocument();
     });
 
-    it("shows no 0% when the learner has no mock exam", async () => {
+    it("shows no 0% when the user has no mock exam", async () => {
         stubDashboard(0);
         render(<SummaryCards subjects={subjects} latestExam={null} />);
 

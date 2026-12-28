@@ -17,7 +17,7 @@ const TYPE_LABEL_KEYS = {
 
 const TYPES: FeedbackType[] = ["QUESTION", "APP", "OTHER"];
 
-// Admin page: feedback and question reports from students, newest first.
+// Admin page: feedback and question reports from users, newest first.
 // Unhandled items only by default; admins can show handled ones too.
 const AdminFeedback = () => {
     const { t } = useTranslation();
@@ -114,7 +114,7 @@ const AdminFeedback = () => {
 
                             <p className="admin-feedback-text">{item.text}</p>
 
-                            {/* Below the student's text, so opening it doesn't push the text away. */}
+                            {/* Below the user's text, so opening it doesn't push the text away. */}
                             {item.questionId !== null && <ReportedQuestion questionId={item.questionId} />}
 
                             {failedId === item.id &&

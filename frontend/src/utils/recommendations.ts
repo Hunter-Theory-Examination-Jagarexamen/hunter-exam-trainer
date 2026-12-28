@@ -16,14 +16,14 @@ export type Recommendation =
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
- * Picks Hem's recommendation cards. The same rule applies to every learner,
+ * Picks Hem's recommendation cards. The same rule applies to every user,
  * and the cards always come in this order:
  *
  * 1. The weakest started subject (lowest mastery), unless it is fully mastered.
  *    "Started" means the same as on the Statistics page: the subject has
- *    questions and the learner has answered at least one.
+ *    questions and the user has answered at least one.
  * 2. The first subject (in the bank's order) that has questions and isn't started.
- * 3. A mock exam, when the learner has never taken one or the latest is
+ * 3. A mock exam, when the user has never taken one or the latest is
  *    MOCK_EXAM_INTERVAL_DAYS or more old.
  * 4. Random practice, only when fewer than MIN_CARDS cards were picked above.
  *

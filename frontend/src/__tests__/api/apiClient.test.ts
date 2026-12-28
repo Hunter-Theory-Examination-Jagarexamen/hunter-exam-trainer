@@ -86,7 +86,7 @@ describe("apiClient — session expiry handling", () => {
 
     it("does NOT clear token or redirect on 403", async () => {
         // 403 = logged in but not authorized — not a session expiry
-        localStorage.setItem("token", "valid-student-token");
+        localStorage.setItem("token", "valid-user-token");
 
         vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
             ok: false,
@@ -96,7 +96,7 @@ describe("apiClient — session expiry handling", () => {
 
         await expect(apiClient("/api/admin/users")).rejects.toThrow(ApiError);
 
-        expect(localStorage.getItem("token")).toBe("valid-student-token");
+        expect(localStorage.getItem("token")).toBe("valid-user-token");
         expect(window.location.href).toBe("");
     });
 

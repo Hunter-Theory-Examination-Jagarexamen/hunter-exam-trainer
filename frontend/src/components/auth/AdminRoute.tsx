@@ -13,7 +13,7 @@ const AdminRoute = () => {
     if (error) return <p role="alert">{error}</p>;
     if (user?.role !== UserRole.ADMIN) return <Navigate to="/dashboard" replace />;
 
-    // Forward Layout's whole context to admin sub-pages (LearnerDetailPage needs
+    // Forward Layout's whole context to admin sub-pages (UserDetailPage needs
     // the user to detect your own page, and setUser after stepping down);
     // react-router's Outlet does not chain contexts.
     // The tabs sit above every admin page, in the same place on each.

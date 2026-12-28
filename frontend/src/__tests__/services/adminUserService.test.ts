@@ -1,29 +1,29 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import apiClient from "../../api/apiClient";
-import { createPasswordResetLink, deleteStudent, getLearnerProgress, getLearners, updateUserRole } from "../../services/adminLearnerService";
+import { createPasswordResetLink, deleteParticipant, getUserProgress, getUsers, updateUserRole } from "../../services/adminUserService";
 
 vi.mock("../../api/apiClient", () => ({ default: vi.fn() }));
 const apiClientMock = vi.mocked(apiClient);
 
 beforeEach(() => vi.resetAllMocks());
 
-describe("Admin learner service", () => {
+describe("Admin user service", () => {
     it("gets the list of users", async () => {
         const list = [{ userId: 5, fullName: "Zara Admin", role: "ADMIN" }];
         apiClientMock.mockResolvedValue(list);
-        expect(await getLearners()).toEqual(list);
+        expect(await getUsers()).toEqual(list);
         expect(apiClientMock).toHaveBeenCalledWith("/api/admin/users");
     });
 
     it("gets one user's progress by id", async () => {
         apiClientMock.mockResolvedValue({ userId: 7, fullName: "Anna" });
-        expect(await getLearnerProgress(7)).toEqual({ userId: 7, fullName: "Anna" });
+        expect(await getUserProgress(7)).toEqual({ userId: 7, fullName: "Anna" });
         expect(apiClientMock).toHaveBeenCalledWith("/api/admin/users/7");
     });
 
     it("sends the administrator password in the participant deletion request body", async () => {
         apiClientMock.mockResolvedValue(null);
-        await deleteStudent(7, "admin-secret");
+        await deleteParticipant(7, "admin-secret");
         expect(apiClientMock).toHaveBeenCalledWith("/api/admin/users/7", {
             method: "DELETE",
             body: JSON.stringify({ password: "admin-secret" }),

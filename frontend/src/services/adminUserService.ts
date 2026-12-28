@@ -1,38 +1,38 @@
 import apiClient from "../api/apiClient";
-import type { LearnerProgress, LearnerSummary, PasswordResetLink } from "../types/learnerProgress";
+import type { UserProgress, UserSummary, PasswordResetLink } from "../types/userProgress";
 
 // Admin pages for users and their progress (see the API spec, /api/admin/users).
 const endpoint = "/api/admin/users";
 
 // Every user as a light list (no email or results).
-export const getLearners = (): Promise<LearnerSummary[]> => apiClient(endpoint);
+export const getUsers = (): Promise<UserSummary[]> => apiClient(endpoint);
 
 // One user's progress, for the detail view.
-export const getLearnerProgress = (userId: number): Promise<LearnerProgress> =>
+export const getUserProgress = (userId: number): Promise<UserProgress> =>
     apiClient(`${endpoint}/${userId}`);
 
 /**
- * Permanently deletes a student account (GDPR right to erasure).
+ * Permanently deletes a participant account (GDPR right to erasure).
  * Admin-only. Rejects with 403 if the target is an admin; the frontend
  * should also hide the button in that case.
  */
-export const deleteStudent = (userId: number, password: string): Promise<void> =>
+export const deleteParticipant = (userId: number, password: string): Promise<void> =>
     apiClient(`${endpoint}/${userId}`, {
         method: "DELETE",
         body: JSON.stringify({ password }),
     });
 
 /**
- * Promotes a student to administrator ("ADMIN") or demotes an administrator
- * to student ("PARTICIPANT"). Admin-only; the backend rejects self-demotion,
+ * Promotes a participant to administrator ("ADMIN") or demotes an administrator
+ * to participant ("PARTICIPANT"). Admin-only; the backend rejects self-demotion,
  * demoting the last administrator and unknown ids (409/404), so those errors
  * come back as failed promises with the backend's message.
  */
 export const updateUserRole = (
     userId: number,
-    role: LearnerSummary["role"],
+    role: UserSummary["role"],
     password?: string
-): Promise<LearnerSummary> =>
+): Promise<UserSummary> =>
     apiClient(`${endpoint}/${userId}/role`, {
         method: "PUT",
         // JSON.stringify leaves out an undefined password.

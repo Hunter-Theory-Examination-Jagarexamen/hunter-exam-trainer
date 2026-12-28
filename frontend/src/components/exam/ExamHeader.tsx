@@ -16,7 +16,7 @@ const ExamHeader = (
 
     const { t } = useTranslation();
 
-    // The bar shows how much is done (answered), not where the student is:
+    // The bar shows how much is done (answered), not where the user is:
     // jumping between questions doesn't move it.
     const progress = totalQuestions > 0 ? (answeredCount / totalQuestions) * 100 : 0;
     const minutes = Math.floor(timeLeft / 60);

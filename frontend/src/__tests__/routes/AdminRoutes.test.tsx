@@ -36,7 +36,7 @@ describe("Admin navigation and routing", () => {
         render(<AppRoutes />);
         await userEvent.click(await screen.findByRole("link", {name: /^Admin$/i}));
         expect(await screen.findByRole("heading", {name: /Deltagarnas framsteg/i})).toBeInTheDocument();
-        expect(window.location.pathname).toBe("/admin/learners");
+        expect(window.location.pathname).toBe("/admin/users");
     });
 
     it("blocks a PARTICIPANT opening subject management directly and hides its link", async () => {
@@ -66,7 +66,7 @@ describe("Admin navigation and routing", () => {
         expect(screen.getByText(/laddar|loading/i)).toBeInTheDocument();
         expect(screen.queryByRole("link", {name: /^Admin$/i})).not.toBeInTheDocument();
         expect(await screen.findByRole("heading", {name: "Frågebank"})).toBeInTheDocument();
-        expect(screen.getByRole("link", {name: /^Admin$/i})).toHaveAttribute("href", "/admin/learners");
+        expect(screen.getByRole("link", {name: /^Admin$/i})).toHaveAttribute("href", "/admin/users");
         expect(vi.mocked(apiClient).mock.calls.filter(([endpoint]) => endpoint === "/api/users/me")).toHaveLength(1);
     });
 
@@ -85,7 +85,7 @@ describe("Admin navigation and routing", () => {
         mockUser(UserRole.ADMIN);
         render(<AppRoutes />);
         expect(await screen.findByRole("heading", {name: /Deltagarnas framsteg/i})).toBeInTheDocument();
-        expect(window.location.pathname).toBe("/admin/learners");
+        expect(window.location.pathname).toBe("/admin/users");
     });
 
     it("redirects a PARTICIPANT opening /admin without requesting admin data", async () => {

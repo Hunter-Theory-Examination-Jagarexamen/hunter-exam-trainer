@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
-// Tests for src/pages/Admin/LearnerDetailPage.tsx (one user's progress).
+// Tests for src/pages/Admin/UserDetailPage.tsx (one user's progress).
 // The texts are the real Swedish ones (setupTests.ts loads the translations).
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Outlet, Route, Routes } from "react-router-dom";
-import LearnerDetailPage from "../../../pages/Admin/LearnerDetailPage";
+import UserDetailPage from "../../../pages/Admin/UserDetailPage";
 import apiClient from "../../../api/apiClient.ts";
-import type { LearnerProgress } from "../../../types/learnerProgress.ts";
+import type { UserProgress } from "../../../types/userProgress.ts";
 import type { User } from "../../../types/user.ts";
 
 vi.mock("../../../api/apiClient.ts", () => ({
@@ -20,10 +20,10 @@ vi.mock("react-router-dom", async () => {
     return { ...actual, useNavigate: () => navigate };
 });
 
-const baseLearner: Omit<LearnerProgress, "mockExams" | "subjectPerformances" | "lastActivityAt"> = {
+const baseUser: Omit<UserProgress, "mockExams" | "subjectPerformances" | "lastActivityAt"> = {
     userId: 1,
-    fullName: "Test Learner",
-    email: "test@learner.com",
+    fullName: "Test Participant",
+    email: "test@participant.com",
     role: "PARTICIPANT",
     createdAt: "2026-01-01T00:00:00",
 };
@@ -38,10 +38,10 @@ const emptyMockExams = {
 
 function renderPage(currentUser?: User | null, setUser: (user: User) => void = vi.fn()) {
     render(
-        <MemoryRouter initialEntries={["/admin/learners/1"]}>
+        <MemoryRouter initialEntries={["/admin/users/1"]}>
             <Routes>
                 <Route element={<CurrentUserOutlet user={currentUser ?? null} setUser={setUser} />}>
-                    <Route path="/admin/learners/:userId" element={<LearnerDetailPage />} />
+                    <Route path="/admin/users/:userId" element={<UserDetailPage />} />
                 </Route>
             </Routes>
         </MemoryRouter>
@@ -53,8 +53,8 @@ function CurrentUserOutlet({ user, setUser }: { user: User | null; setUser: (use
     return <Outlet context={{ user, isLoading: false, error: "", setUser }} />;
 }
 
-const studentProgress = () => ({
-    ...baseLearner, lastActivityAt: null, subjectPerformances: [], mockExams: emptyMockExams,
+const participantProgress = () => ({
+    ...baseUser, lastActivityAt: null, subjectPerformances: [], mockExams: emptyMockExams,
 });
 
 // Loading and deleting a user share one address; only the method differs.
@@ -65,7 +65,7 @@ const adminUser: User = {
     id: 99, fullName: "Admin User", email: "admin@test.com", role: "ADMIN", createdAt: "2026-01-01T00:00:00",
 };
 
-describe("LearnerDetailPage", () => {
+describe("UserDetailPage", () => {
 
     beforeEach(() => {
         vi.clearAllMocks();
@@ -77,23 +77,23 @@ describe("LearnerDetailPage", () => {
 
     // ─── EXISTING TESTS ───
 
-    it("shows a learner with no results as empty (not as an error)", async () => {
+    it("shows a user with no results as empty (not as an error)", async () => {
         vi.mocked(apiClient).mockResolvedValue({
-            ...baseLearner,
+            ...baseUser,
             lastActivityAt: null,
             subjectPerformances: [],
             mockExams: emptyMockExams,
         });
         renderPage();
-        expect(await screen.findByText("Test Learner")).toBeInTheDocument();
+        expect(await screen.findByText("Test Participant")).toBeInTheDocument();
         expect(screen.getByText("Inga övningsprov ännu.")).toBeInTheDocument();
         expect(screen.getByText("Inga svar ännu.")).toBeInTheDocument();
         expect(screen.getByText("Aldrig")).toBeInTheDocument();
     });
 
-    it("shows mock exam summary for a learner with only exams", async () => {
+    it("shows mock exam summary for a user with only exams", async () => {
         vi.mocked(apiClient).mockResolvedValue({
-            ...baseLearner,
+            ...baseUser,
             lastActivityAt: "2026-10-15T10:00:00",
             subjectPerformances: [],
             mockExams: { count: 2, latestScore: 89, latestAt: "2026-10-15T10:00:00", bestScore: 92, latestPassed: true },
@@ -106,9 +106,9 @@ describe("LearnerDetailPage", () => {
         expect(screen.getByText("Inga svar ännu.")).toBeInTheDocument();
     });
 
-    it("shows practice subjects for a learner with only practice", async () => {
+    it("shows practice subjects for a user with only practice", async () => {
         vi.mocked(apiClient).mockResolvedValue({
-            ...baseLearner,
+            ...baseUser,
             lastActivityAt: "2026-10-16T10:00:00",
             subjectPerformances: [{ subjectId: 3, subjectName: "Ekologi", mastered: 16, total: 20, answered: 20, percentage: 80 }],
             mockExams: emptyMockExams,
@@ -119,9 +119,9 @@ describe("LearnerDetailPage", () => {
         expect(screen.getByText("Inga övningsprov ännu.")).toBeInTheDocument();
     });
 
-    it("shows both sections for a learner with practice and exams", async () => {
+    it("shows both sections for a user with practice and exams", async () => {
         vi.mocked(apiClient).mockResolvedValue({
-            ...baseLearner,
+            ...baseUser,
             lastActivityAt: "2026-10-15T10:00:00",
             subjectPerformances: [{ subjectId: 3, subjectName: "Ekologi", mastered: 14, total: 20, answered: 20, percentage: 70 }],
             mockExams: { count: 1, latestScore: 89, latestAt: "2026-10-15T10:00:00", bestScore: 89, latestPassed: true },
@@ -136,7 +136,7 @@ describe("LearnerDetailPage", () => {
 
     it("shows 'Not passed' when the latest exam failed", async () => {
         vi.mocked(apiClient).mockResolvedValue({
-            ...baseLearner,
+            ...baseUser,
             lastActivityAt: "2026-10-15T10:00:00",
             subjectPerformances: [],
             mockExams: { count: 1, latestScore: 84, latestAt: "2026-10-15T10:00:00", bestScore: 84, latestPassed: false },
@@ -147,13 +147,13 @@ describe("LearnerDetailPage", () => {
 
     it("asks for the user from the address and shows their name and email", async () => {
         vi.mocked(apiClient).mockResolvedValue({
-            ...baseLearner, lastActivityAt: null, subjectPerformances: [], mockExams: emptyMockExams,
+            ...baseUser, lastActivityAt: null, subjectPerformances: [], mockExams: emptyMockExams,
         });
         renderPage();
-        expect(await screen.findByRole("heading", { name: "Test Learner" })).toBeInTheDocument();
-        expect(screen.getByText("test@learner.com")).toBeInTheDocument();
+        expect(await screen.findByRole("heading", { name: "Test Participant" })).toBeInTheDocument();
+        expect(screen.getByText("test@participant.com")).toBeInTheDocument();
         expect(apiClient).toHaveBeenCalledWith("/api/admin/users/1");
-        expect(screen.getByRole("link", { name: "Tillbaka till listan" })).toHaveAttribute("href", "/admin/learners");
+        expect(screen.getByRole("link", { name: "Tillbaka till listan" })).toHaveAttribute("href", "/admin/users");
     });
 
     it("says when the user doesn't exist", async () => {
@@ -163,11 +163,11 @@ describe("LearnerDetailPage", () => {
         expect(await screen.findByRole("alert")).toHaveTextContent("Användaren finns inte.");
     });
 
-    // ─── Student-controlled sharing ───
+    // ─── Participant-controlled sharing ───
 
-    it("says nothing is shared when the student shares neither category", async () => {
+    it("says nothing is shared when the participant shares neither category", async () => {
         vi.mocked(apiClient).mockResolvedValue({
-            ...baseLearner,
+            ...baseUser,
             lastActivityAt: null,
             subjectPerformances: null,
             mockExams: null,
@@ -183,7 +183,7 @@ describe("LearnerDetailPage", () => {
 
     it("shows only the shared category when sharing is partial", async () => {
         vi.mocked(apiClient).mockResolvedValue({
-            ...baseLearner,
+            ...baseUser,
             lastActivityAt: null,
             subjectPerformances: [{ subjectId: 3, subjectName: "Ekologi", mastered: 16, total: 20, answered: 20, percentage: 80 }],
             mockExams: null,
@@ -198,11 +198,11 @@ describe("LearnerDetailPage", () => {
         expect(screen.queryByText("Aldrig")).not.toBeInTheDocument();
     });
 
-    // ─── Admin deletes a student ───
+    // ─── Admin deletes a participant ───
 
-    it("shows the delete button for a student", async () => {
+    it("shows the delete button for a participant", async () => {
         vi.mocked(apiClient).mockResolvedValue({
-            ...baseLearner, lastActivityAt: null, subjectPerformances: [], mockExams: emptyMockExams,
+            ...baseUser, lastActivityAt: null, subjectPerformances: [], mockExams: emptyMockExams,
         });
         renderPage();
 
@@ -211,26 +211,26 @@ describe("LearnerDetailPage", () => {
 
     it("does not show the delete button for an admin", async () => {
         vi.mocked(apiClient).mockResolvedValue({
-            ...baseLearner,
+            ...baseUser,
             role: "ADMIN",
             lastActivityAt: null, subjectPerformances: [], mockExams: emptyMockExams,
         });
         renderPage();
 
-        await screen.findByText("Test Learner");
+        await screen.findByText("Test Participant");
         expect(screen.queryByText("Ta bort deltagarkonto")).not.toBeInTheDocument();
     });
 
-    it("opens the confirmation dialog with the student's name (genitive)", async () => {
+    it("opens the confirmation dialog with the participant's name (genitive)", async () => {
         vi.mocked(apiClient).mockResolvedValue({
-            ...baseLearner, lastActivityAt: null, subjectPerformances: [], mockExams: emptyMockExams,
+            ...baseUser, lastActivityAt: null, subjectPerformances: [], mockExams: emptyMockExams,
         });
         renderPage();
 
         fireEvent.click(await screen.findByText("Ta bort deltagarkonto"));
 
         // The genitive comes from getGenitive, not from the translation
-        expect(screen.getByRole("dialog")).toHaveTextContent("Ta bort Test Learners konto?");
+        expect(screen.getByRole("dialog")).toHaveTextContent("Ta bort Test Participants konto?");
 
         expect(screen.getByLabelText("Bekräfta med ditt lösenord")).toHaveAttribute("type", "password");
         expect(screen.getByLabelText("Bekräfta med ditt lösenord")).toBeRequired();
@@ -240,7 +240,7 @@ describe("LearnerDetailPage", () => {
         ["Anna", "Ta bort Annas konto?", "Annas konto, alla deras svar"],
         ["Hans", "Ta bort Hans konto?", "Hans konto, alla deras svar"],
     ])("writes the genitive of %s once in the dialog", async (fullName, title, text) => {
-        vi.mocked(apiClient).mockResolvedValue({ ...studentProgress(), fullName });
+        vi.mocked(apiClient).mockResolvedValue({ ...participantProgress(), fullName });
         renderPage();
 
         fireEvent.click(await screen.findByText("Ta bort deltagarkonto"));
@@ -251,7 +251,7 @@ describe("LearnerDetailPage", () => {
 
     it("cancel closes the dialog without calling the API", async () => {
         vi.mocked(apiClient).mockResolvedValue({
-            ...baseLearner, lastActivityAt: null, subjectPerformances: [], mockExams: emptyMockExams,
+            ...baseUser, lastActivityAt: null, subjectPerformances: [], mockExams: emptyMockExams,
         });
         renderPage();
 
@@ -262,13 +262,13 @@ describe("LearnerDetailPage", () => {
         expect(vi.mocked(apiClient).mock.calls.some(([url, options]) => isDeletion(url, options))).toBe(false);
     });
 
-    it("confirm calls deleteStudent and navigates to the list", async () => {
+    it("confirm calls deleteParticipant and navigates to the list", async () => {
         // By address, not by call order: the page may load more than once.
         let resolveDelete: (value: unknown) => void;
         vi.mocked(apiClient).mockImplementation((url, options) =>
             isDeletion(url, options)
                 ? new Promise(resolve => { resolveDelete = resolve; })
-                : Promise.resolve(studentProgress())
+                : Promise.resolve(participantProgress())
         );
 
         renderPage();
@@ -289,8 +289,8 @@ describe("LearnerDetailPage", () => {
             });
         });
         expect(navigate).toHaveBeenCalledWith(
-            "/admin/learners",
-            { replace: true, state: { deleted: "Test Learners" } }
+            "/admin/users",
+            { replace: true, state: { deleted: "Test Participants" } }
         );
     });
 
@@ -301,7 +301,7 @@ describe("LearnerDetailPage", () => {
                     new Error(JSON.stringify({ message: "User not found" })), { status: 404 }));
             }
             return Promise.resolve({
-                ...baseLearner, lastActivityAt: null, subjectPerformances: [], mockExams: emptyMockExams,
+                ...baseUser, lastActivityAt: null, subjectPerformances: [], mockExams: emptyMockExams,
             });
         });
 
@@ -326,7 +326,7 @@ describe("LearnerDetailPage", () => {
                     ? Promise.reject(Object.assign(new Error(JSON.stringify({ code: "WRONG_PASSWORD", message: "Wrong password" })), { status: 400 }))
                     : Promise.resolve(null);
             }
-            return Promise.resolve(studentProgress());
+            return Promise.resolve(participantProgress());
         });
         renderPage();
         fireEvent.click(await screen.findByText("Ta bort deltagarkonto"));
@@ -338,7 +338,7 @@ describe("LearnerDetailPage", () => {
         fireEvent.change(passwordField, { target: { value: "correct" } });
         fireEvent.click(screen.getByText("Ta bort konto"));
         await waitFor(() => expect(navigate).toHaveBeenCalledWith(
-            "/admin/learners", { replace: true, state: { deleted: "Test Learners" } }
+            "/admin/users", { replace: true, state: { deleted: "Test Participants" } }
         ));
         expect(deletionAttempts).toBe(2);
     });
@@ -347,7 +347,7 @@ describe("LearnerDetailPage", () => {
         vi.mocked(apiClient).mockImplementation((url, options) =>
             isDeletion(url, options)
                 ? Promise.reject(Object.assign(new Error(JSON.stringify({ message: "Please provide a valid JSON request body" })), { status: 400 }))
-                : Promise.resolve(studentProgress()));
+                : Promise.resolve(participantProgress()));
         renderPage();
         fireEvent.click(await screen.findByText("Ta bort deltagarkonto"));
         fireEvent.change(screen.getByLabelText("Bekräfta med ditt lösenord"), { target: { value: "admin-password" } });
@@ -358,8 +358,8 @@ describe("LearnerDetailPage", () => {
 
     // ─── Promote / demote ───
 
-    it("offers to make a student an administrator", async () => {
-        vi.mocked(apiClient).mockResolvedValue(studentProgress());
+    it("offers to make a participant an administrator", async () => {
+        vi.mocked(apiClient).mockResolvedValue(participantProgress());
         renderPage(adminUser);
 
         expect(await screen.findByText("Gör till administratör")).toBeInTheDocument();
@@ -367,7 +367,7 @@ describe("LearnerDetailPage", () => {
     });
 
     it("offers to make an administrator a participant", async () => {
-        vi.mocked(apiClient).mockResolvedValue({ ...studentProgress(), role: "ADMIN" });
+        vi.mocked(apiClient).mockResolvedValue({ ...participantProgress(), role: "ADMIN" });
         renderPage(adminUser);
 
         expect(await screen.findByText("Gör till deltagare")).toBeInTheDocument();
@@ -379,12 +379,12 @@ describe("LearnerDetailPage", () => {
     it("promotes after confirmation and updates the page", async () => {
         vi.mocked(apiClient).mockImplementation((url) =>
             url.includes("/role")
-                ? Promise.resolve({ userId: 1, fullName: "Test Learner", role: "ADMIN" })
-                : Promise.resolve(studentProgress()));
+                ? Promise.resolve({ userId: 1, fullName: "Test Participant", role: "ADMIN" })
+                : Promise.resolve(participantProgress()));
         renderPage(adminUser);
 
         fireEvent.click(await screen.findByText("Gör till administratör"));
-        expect(screen.getByText("Gör Test Learner till administratör?")).toBeInTheDocument();
+        expect(screen.getByText("Gör Test Participant till administratör?")).toBeInTheDocument();
 
         fireEvent.click(within(screen.getByRole("dialog")).getByText("Gör till administratör"));
 
@@ -394,22 +394,22 @@ describe("LearnerDetailPage", () => {
                 body: JSON.stringify({ role: "ADMIN" }),
             });
         });
-        expect(await screen.findByText("Test Learner är nu administratör.")).toBeInTheDocument();
+        expect(await screen.findByText("Test Participant är nu administratör.")).toBeInTheDocument();
         // The page now shows the admin view of this person.
         expect(screen.getByText("Gör till deltagare")).toBeInTheDocument();
         expect(screen.queryByText("Ta bort deltagarkonto")).not.toBeInTheDocument();
-        expect(screen.queryByText("Gör Test Learner till administratör?")).not.toBeInTheDocument();
+        expect(screen.queryByText("Gör Test Participant till administratör?")).not.toBeInTheDocument();
     });
 
     it("demotes after confirmation", async () => {
         vi.mocked(apiClient).mockImplementation((url) =>
             url.includes("/role")
-                ? Promise.resolve({ userId: 1, fullName: "Test Learner", role: "PARTICIPANT" })
-                : Promise.resolve({ ...studentProgress(), role: "ADMIN" }));
+                ? Promise.resolve({ userId: 1, fullName: "Test Participant", role: "PARTICIPANT" })
+                : Promise.resolve({ ...participantProgress(), role: "ADMIN" }));
         renderPage(adminUser);
 
         fireEvent.click(await screen.findByText("Gör till deltagare"));
-        expect(screen.getByText("Gör Test Learner till deltagare?")).toBeInTheDocument();
+        expect(screen.getByText("Gör Test Participant till deltagare?")).toBeInTheDocument();
 
         fireEvent.click(within(screen.getByRole("dialog")).getByText("Gör till deltagare"));
 
@@ -419,18 +419,18 @@ describe("LearnerDetailPage", () => {
                 body: JSON.stringify({ role: "PARTICIPANT" }),
             });
         });
-        expect(await screen.findByText("Test Learner är nu deltagare.")).toBeInTheDocument();
+        expect(await screen.findByText("Test Participant är nu deltagare.")).toBeInTheDocument();
         expect(screen.getByText("Gör till administratör")).toBeInTheDocument();
     });
 
     it("cancelling the role dialog does not call the API", async () => {
-        vi.mocked(apiClient).mockResolvedValue(studentProgress());
+        vi.mocked(apiClient).mockResolvedValue(participantProgress());
         renderPage(adminUser);
 
         fireEvent.click(await screen.findByText("Gör till administratör"));
         fireEvent.click(screen.getByText("Avbryt"));
 
-        expect(screen.queryByText("Gör Test Learner till administratör?")).not.toBeInTheDocument();
+        expect(screen.queryByText("Gör Test Participant till administratör?")).not.toBeInTheDocument();
         expect(apiClient).toHaveBeenCalledTimes(1); // only the initial load
     });
 
@@ -441,7 +441,7 @@ describe("LearnerDetailPage", () => {
                     code: "LAST_ADMIN",
                     message: "The last administrator cannot be demoted.",
                 })), { status: 409 }))
-                : Promise.resolve({ ...studentProgress(), role: "ADMIN" }));
+                : Promise.resolve({ ...participantProgress(), role: "ADMIN" }));
         renderPage(adminUser);
 
         fireEvent.click(await screen.findByText("Gör till deltagare"));
@@ -455,7 +455,7 @@ describe("LearnerDetailPage", () => {
     });
 
     it("moves focus into the role dialog and back to its button when it closes", async () => {
-        vi.mocked(apiClient).mockResolvedValue(studentProgress());
+        vi.mocked(apiClient).mockResolvedValue(participantProgress());
         renderPage(adminUser);
 
         const openButton = await screen.findByText("Gör till administratör");
@@ -468,7 +468,7 @@ describe("LearnerDetailPage", () => {
     });
 
     it("focuses the password field when stepping down", async () => {
-        vi.mocked(apiClient).mockResolvedValue({ ...studentProgress(), role: "ADMIN", userId: 99 });
+        vi.mocked(apiClient).mockResolvedValue({ ...participantProgress(), role: "ADMIN", userId: 99 });
         renderPage(adminUser);
 
         fireEvent.click(await screen.findByText("Lämna administratörsrollen"));
@@ -479,7 +479,7 @@ describe("LearnerDetailPage", () => {
         vi.mocked(apiClient).mockImplementation((url) =>
             url.includes("/role")
                 ? Promise.resolve({ userId: 99, fullName: "Admin User", role: "PARTICIPANT" })
-                : Promise.resolve({ ...studentProgress(), role: "ADMIN", userId: 99 }));
+                : Promise.resolve({ ...participantProgress(), role: "ADMIN", userId: 99 }));
         const setUser = vi.fn();
         renderPage(adminUser, setUser);
 
@@ -506,7 +506,7 @@ describe("LearnerDetailPage", () => {
         vi.mocked(apiClient).mockImplementation((url) =>
             url.includes("/role")
                 ? Promise.reject(Object.assign(new Error(JSON.stringify({ code: "WRONG_PASSWORD", message: "Wrong password" })), { status: 400 }))
-                : Promise.resolve({ ...studentProgress(), role: "ADMIN", userId: 99 }));
+                : Promise.resolve({ ...participantProgress(), role: "ADMIN", userId: 99 }));
         const setUser = vi.fn();
         renderPage(adminUser, setUser);
 

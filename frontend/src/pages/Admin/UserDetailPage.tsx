@@ -2,26 +2,26 @@ import { useEffect, useState } from "react";
 import { Link, useParams, useOutletContext } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import PageTitle from "../../components/common/PageTitle";
-import LearnerProgressCard from "../../components/admin/LearnerProgressCard";
+import UserProgressCard from "../../components/admin/UserProgressCard";
 import RoleChangeSection from "../../components/admin/RoleChangeSection";
 import PasswordResetLinkSection from "../../components/admin/PasswordResetLinkSection";
-import { getLearnerProgress } from "../../services/adminLearnerService";
+import { getUserProgress } from "../../services/adminUserService";
 import { errorStatus } from "../../services/apiErrors";
 import type { CurrentUserContext } from "../../types/user";
-import type { LearnerProgress } from "../../types/learnerProgress";
-import DeleteStudentSection from "../../components/admin/DeleteStudentSection.tsx";
+import type { UserProgress } from "../../types/userProgress";
+import DeleteParticipantSection from "../../components/admin/DeleteParticipantSection.tsx";
 
-const LearnerDetailPage = () => {
+const UserDetailPage = () => {
     const { t } = useTranslation();
     const { userId } = useParams();
     const { user: currentUser, setUser } = useOutletContext<CurrentUserContext>();
-    const [learner, setLearner] = useState<LearnerProgress | null>(null);
+    const [progress, setProgress] = useState<UserProgress | null>(null);
     const [error, setError] = useState("");
 
     useEffect(() => {
         let active = true;
-        getLearnerProgress(Number(userId))
-            .then(data => { if (active) setLearner(data); })
+        getUserProgress(Number(userId))
+            .then(data => { if (active) setProgress(data); })
             .catch((failure: unknown) => {
                 if (active) setError(t(errorStatus(failure) === 404
                     ? "learnerProgress.notFound" : "learnerProgress.loadFailed"));
@@ -29,42 +29,42 @@ const LearnerDetailPage = () => {
         return () => { active = false; };
     }, [userId, t]);
 
-    const isSelf = learner !== null && currentUser?.id === learner.userId;
+    const isSelf = progress !== null && currentUser?.id === progress.userId;
 
-    const handleRoleChanged = (role: LearnerProgress["role"]) => {
-        setLearner(previous => previous ? { ...previous, role } : previous);
+    const handleRoleChanged = (role: UserProgress["role"]) => {
+        setProgress(previous => previous ? { ...previous, role } : previous);
         // Stepped down: with the new role, AdminRoute sends the user to Hem.
         if (isSelf && currentUser) setUser({ ...currentUser, role });
     };
 
     return (
         <div className="statistics">
-            <p><Link to="/admin/learners">{t("learnerProgress.backToList")}</Link></p>
+            <p><Link to="/admin/users">{t("learnerProgress.backToList")}</Link></p>
 
-            {!learner && !error && <p role="status">{t("learnerProgress.loadingOne")}</p>}
+            {!progress && !error && <p role="status">{t("learnerProgress.loadingOne")}</p>}
             {error && <p role="alert">{error}</p>}
 
-            {learner && <>
-                <PageTitle title={learner.fullName} subtitle={learner.email} />
-                <LearnerProgressCard learner={learner} />
+            {progress && <>
+                <PageTitle title={progress.fullName} subtitle={progress.email} />
+                <UserProgressCard progress={progress} />
                 <RoleChangeSection
-                    userId={learner.userId}
-                    userName={learner.fullName}
-                    role={learner.role}
+                    userId={progress.userId}
+                    userName={progress.fullName}
+                    role={progress.role}
                     isSelf={isSelf}
                     onRoleChanged={handleRoleChanged}
                 />
                 <PasswordResetLinkSection
-                    userId={learner.userId}
-                    userName={learner.fullName}
-                    email={learner.email}
+                    userId={progress.userId}
+                    userName={progress.fullName}
+                    email={progress.email}
                 />
-                {learner.role === "PARTICIPANT" && (
-                    <DeleteStudentSection userId={learner.userId} userName={learner.fullName} />
+                {progress.role === "PARTICIPANT" && (
+                    <DeleteParticipantSection userId={progress.userId} userName={progress.fullName} />
                 )}
             </>}
         </div>
     );
 };
 
-export default LearnerDetailPage;
+export default UserDetailPage;

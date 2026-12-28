@@ -7,10 +7,10 @@ export interface MockExamSummary {
 }
 
 // One row from GET /api/admin/users/{userId}.
-// Sharing: subjectPerformances and mockExams are null when the student
+// Sharing: subjectPerformances and mockExams are null when the user
 // has not shared that category (never an empty stand-in), and lastActivityAt
 // only covers shared categories.
-export interface LearnerProgress {
+export interface UserProgress {
     userId: number;
     fullName: string;
     email: string;
@@ -28,8 +28,8 @@ export interface LearnerProgress {
     mockExams: MockExamSummary | null;
 }
 
-// One row from GET /api/admin/users: admins first, then students, each by name.
-export interface LearnerSummary {
+// One row from GET /api/admin/users: admins first, then participants, each by name.
+export interface UserSummary {
     userId: number;
     fullName: string;
     role: "ADMIN" | "PARTICIPANT";

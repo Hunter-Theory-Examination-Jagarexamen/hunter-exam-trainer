@@ -14,9 +14,9 @@ interface PendingEntry {
 /**
  * Owns the pending-answer queue for a mock exam.
  *
- * - `answers` is the optimistic UI state: what the student sees is what they chose.
+ * - `answers` is the optimistic UI state: what the user sees is what they chose.
  * - `answerStatus` is derived per question; only "unsaved" and "blocked" are
- *   worth showing the student.
+ *   worth showing the user.
  * - `waitForAllSaved(timeoutMs)` resolves once every pending answer is either
  *   saved or permanently refused. Timeout returns `"timeout"`.
  *

@@ -30,7 +30,7 @@ function scrollAboveBar(content: HTMLElement, questionTop: HTMLElement | null, b
 // answersRef: the answer options; their bottom edge should end above the bar.
 // bottomBarRef: the bar pinned to the bottom of the screen ("Föregående / Nästa").
 //
-// On every question shown: if the student had scrolled past its start, scroll
+// On every question shown: if the user had scrolled past its start, scroll
 // back up to it; otherwise scroll down just far enough for its last answer
 // option to end above the bottom bar. Never past the question's top, so the
 // question image (at the top of the question) is always fully visible; on a
@@ -61,7 +61,7 @@ export function useQuestionScroll(
 // far enough for what appears under the options (the feedback line, "Rapportera
 // fel i frågan") to end above the bottom bar. Unlike a new question, this may
 // scroll the question's top (and its image) out of view: once answered, the
-// feedback matters more than the image the student has already seen.
+// feedback matters more than the image the user has already seen.
 //
 // checked: whether the shown question's answer is checked. Only the change from
 // unchecked to checked on the same question scrolls, not moving to a question

@@ -47,7 +47,7 @@ describe("WeakPractice", () => {
         expect(apiClientMock).toHaveBeenCalledWith("/api/practice/attempts/weak", { method: "POST" });
     });
 
-    it("shows a message when the student has no weak questions", async () => {
+    it("shows a message when the user has no weak questions", async () => {
         apiClientMock.mockRejectedValue(Object.assign(new Error("No weak questions"), { status: 409 }));
         renderPage();
 

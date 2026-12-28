@@ -22,7 +22,7 @@ const Dashboard = () => {
     // The layout passes the logged-in user down; undefined outside the layout (in tests).
     const user = useOutletContext<CurrentUserState | undefined>()?.user;
     const name = user ? firstName(user.fullName) : "";
-    // The heading greets the learner ("God kväll, Hans"); until the user has
+    // The heading greets the user ("God kväll, Hans"); until the user has
     // loaded (or without a name) it is simply the page name.
     const heading = name
         ? t(GREETING_KEYS[dayPart(new Date().getHours())], {name})

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { createPasswordResetLink } from "../../services/adminLearnerService";
+import { createPasswordResetLink } from "../../services/adminUserService";
 import { errorStatus } from "../../services/apiErrors";
-import type { PasswordResetLink } from "../../types/learnerProgress";
+import type { PasswordResetLink } from "../../types/userProgress";
 import "../../styles/admin.css";
 import "../../styles/feedback.css";
 

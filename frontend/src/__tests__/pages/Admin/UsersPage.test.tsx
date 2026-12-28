@@ -1,39 +1,39 @@
-// Tests for src/pages/Admin/LearnerProgressPage.tsx (/admin/learners: the list of names).
+// Tests for src/pages/Admin/UsersPage.tsx (/admin/users: the list of names).
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import apiClient from "../../../api/apiClient";
-import LearnerProgressPage from "../../../pages/Admin/LearnerProgressPage";
+import UsersPage from "../../../pages/Admin/UsersPage";
 
 vi.mock("../../../api/apiClient", () => ({ default: vi.fn() }));
 
-// As the backend sends it: admins first, then students, each by name.
+// As the backend sends it: admins first, then participants, each by name.
 const people = [
     { userId: 5, fullName: "Zara Admin", role: "ADMIN" },
     { userId: 2, fullName: "Anna Andersson", role: "PARTICIPANT" },
     { userId: 7, fullName: "Bertil Berg", role: "PARTICIPANT" },
 ];
 
-const renderPage = () => render(<MemoryRouter><LearnerProgressPage /></MemoryRouter>);
+const renderPage = () => render(<MemoryRouter><UsersPage /></MemoryRouter>);
 
 beforeEach(() => vi.resetAllMocks());
 
-describe("LearnerProgressPage (list)", () => {
-    it("shows admins and students in labelled groups, each name linking to its detail page", async () => {
+describe("UsersPage (list)", () => {
+    it("shows admins and participants in labelled groups, each name linking to its detail page", async () => {
         vi.mocked(apiClient).mockResolvedValue(people);
         renderPage();
 
         const admins = await screen.findByRole("region", { name: "Administratörer (1)" });
-        const students = screen.getByRole("region", { name: "Deltagare (2)" });
-        expect(within(admins).getByRole("link", { name: "Zara Admin" })).toHaveAttribute("href", "/admin/learners/5");
-        expect(within(students).getAllByRole("link").map(link => link.textContent))
+        const participants = screen.getByRole("region", { name: "Deltagare (2)" });
+        expect(within(admins).getByRole("link", { name: "Zara Admin" })).toHaveAttribute("href", "/admin/users/5");
+        expect(within(participants).getAllByRole("link").map(link => link.textContent))
             .toEqual(["Anna Andersson", "Bertil Berg"]);
-        expect(within(students).getByRole("link", { name: "Bertil Berg" })).toHaveAttribute("href", "/admin/learners/7");
+        expect(within(participants).getByRole("link", { name: "Bertil Berg" })).toHaveAttribute("href", "/admin/users/7");
         expect(apiClient).toHaveBeenCalledWith("/api/admin/users");
     });
 
-    it("says when there are no students yet", async () => {
+    it("says when there are no participants yet", async () => {
         vi.mocked(apiClient).mockResolvedValue([people[0]]);
         renderPage();
 

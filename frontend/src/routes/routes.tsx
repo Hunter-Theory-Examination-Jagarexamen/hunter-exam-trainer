@@ -19,8 +19,8 @@ import OAuth2Redirect from "../pages/OAuth2Redirect/OAuth2Redirect";
 import ProtectedRoute from "../components/auth/ProtectedRoute";
 import AdminRoute from "../components/auth/AdminRoute";
 import QuestionBank from "../pages/Admin/QuestionBank";
-import LearnerProgressPage from "../pages/Admin/LearnerProgressPage";
-import LearnerDetailPage from "../pages/Admin/LearnerDetailPage";
+import UsersPage from "../pages/Admin/UsersPage";
+import UserDetailPage from "../pages/Admin/UserDetailPage";
 import Subjects from "../pages/Admin/Subjects";
 import { ADMIN_START_PATH } from "../components/admin/adminPages";
 import AdminFeedback from "../pages/Admin/AdminFeedback";
@@ -72,8 +72,8 @@ export const routes = createRoutesFromElements(
                             <Route path="/admin" element={<Navigate to={ADMIN_START_PATH} replace />} />
                             <Route path="/admin/subjects" element={<Subjects />} />
                             <Route path="/admin/questions" element={<QuestionBank />} />
-                            <Route path="/admin/learners" element={<LearnerProgressPage />} />
-                            <Route path="/admin/learners/:userId" element={<LearnerDetailPage />} />
+                            <Route path="/admin/users" element={<UsersPage />} />
+                            <Route path="/admin/users/:userId" element={<UserDetailPage />} />
                             <Route path="/admin/feedback" element={<AdminFeedback />} />
                         </Route>
 
