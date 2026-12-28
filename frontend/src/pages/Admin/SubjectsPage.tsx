@@ -44,14 +44,14 @@ function SubjectForm({subject, onSaved, onCancel, onGone}: {
         }
     }
 
-    return <form className="card question-editor" aria-labelledby="subject-editor-title" onSubmit={submit} noValidate>
+    return <form className="card admin-editor" aria-labelledby="subject-editor-title" onSubmit={submit} noValidate>
         <h2 id="subject-editor-title">{subject ? t("subjects.editor.editTitle", {name: subject.name}) : t("subjects.editor.createTitle")}</h2>
         <fieldset disabled={submitting}>
-            <div className="question-bank-field">
+            <div className="admin-field">
                 <label htmlFor="subject-name">{t("subjects.editor.nameLabel")}</label>
                 <input autoFocus id="subject-name" required maxLength={255} value={name} onChange={e => setName(e.target.value)} />
             </div>
-            <div className="question-bank-field">
+            <div className="admin-field">
                 <label htmlFor="subject-description">{t("subjects.editor.descriptionLabel")}</label>
                 <textarea id="subject-description" maxLength={255} value={description} onChange={e => setDescription(e.target.value)} />
             </div>
@@ -61,7 +61,7 @@ function SubjectForm({subject, onSaved, onCancel, onGone}: {
             </label>
         </fieldset>
         {error && <p role="alert">{error}</p>}
-        <div className="question-bank-actions">
+        <div className="admin-actions">
             <button type="submit" className="btn btn-primary" disabled={submitting}>{submitting ? t("subjects.saving") : t("subjects.saveSubject")}</button>
             <button type="button" className="btn btn-secondary" disabled={submitting} onClick={onCancel}>{t("subjects.cancel")}</button>
         </div>
@@ -131,16 +131,16 @@ export default function SubjectsPage() {
             : t("subjects.questionsCount", {count: total});
     }
 
-    return <div className="question-bank">
+    return <div className="admin-page">
         <PageTitle title={t("subjects.title")} subtitle={t("subjects.subtitle")} />
         {success && <p role="status">{success}</p>}
         {loading ? <p role="status">{t("subjects.loading")}</p> : error ? <>
             <p role="alert">{error}</p>
-            <div className="question-bank-actions"><button type="button" className="btn btn-primary" onClick={() => {
+            <div className="admin-actions"><button type="button" className="btn btn-primary" onClick={() => {
                 setLoading(true); setError(""); setRevision(value => value + 1);
             }}>{t("subjects.retry")}</button></div>
         </> : <>
-            <div className="question-bank-actions">
+            <div className="admin-actions">
                 <button ref={createButton} type="button" className="btn btn-primary" disabled={busy} onClick={event => {
                     returnFocus.current = event.currentTarget; setSuccess(""); setEditor("create");
                 }}>{t("subjects.createSubject")}</button>
@@ -152,25 +152,25 @@ export default function SubjectsPage() {
                                                  setSuccess(t(editor === "create" ? "subjects.successCreated" : "subjects.successUpdated", {name: saved.name}));
                                                  setEditor(null);
                                              }} />}
-            {deleting && <section className="card question-delete-confirmation" role="region" aria-labelledby="delete-subject-title">
+            {deleting && <section className="card admin-confirmation" role="region" aria-labelledby="delete-subject-title">
                 <h2 id="delete-subject-title">{t("subjects.deleteTitle", {name: deleting.name})}</h2>
                 <p>{t("subjects.deleteWarning")}</p>
                 {deleteError && <p role="alert">{deleteError}</p>}
-                <div className="question-bank-actions">
+                <div className="admin-actions">
                     <button autoFocus type="button" className="btn btn-secondary" disabled={submitting} onClick={() => setDeleting(null)}>{t("subjects.cancelDeletion")}</button>
                     <button type="button" className="btn btn-danger" disabled={submitting} onClick={confirmDelete}>
                         {submitting ? t("subjects.deleting") : t("subjects.confirmDeletion")}</button>
                 </div>
             </section>}
             {subjects.length === 0 && <p>{t("subjects.noSubjects")}</p>}
-            <div className="question-bank-list">{subjects.map(subject => <article className="card" key={subject.id}>
+            <div className="admin-list">{subjects.map(subject => <article className="card" key={subject.id}>
                 <div className="admin-card-header">
                     <h2 className="card-title">{subject.name}</h2>
                     <span className="admin-card-count">{questionsCount(subject)}</span>
                 </div>
                 <p>{subject.description}</p>
                 {!subject.includedInMockExam && <p>{t("subjects.notInMockExam")}</p>}
-                <div className="question-bank-actions">
+                <div className="admin-actions">
                     <button type="button" className="btn btn-secondary" disabled={busy} aria-label={t("subjects.editAria", {name: subject.name})} onClick={event => {
                         returnFocus.current = event.currentTarget; setSuccess(""); setEditor(subject);
                     }}>{t("subjects.edit")}</button>

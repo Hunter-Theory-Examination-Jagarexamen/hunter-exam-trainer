@@ -195,7 +195,7 @@ const QuestionBankPage = () => {
                     onClick={() => { setSuccess(""); showAll(); }}>{t("questionBank.showAll")}</button>
             </div>
             {renderForms(allSubjects)}
-            {linked?.id === id ? <div className="question-bank-list">{renderCard(linked)}</div>
+            {linked?.id === id ? <div className="admin-list">{renderCard(linked)}</div>
                 : <p role="status">{t("questionBank.loadingQuestions")}</p>}
         </>;
     }
@@ -220,7 +220,7 @@ const QuestionBankPage = () => {
             {renderForms(allSubjects)}
             {result.error ? <p role="alert">{result.error}</p> : <>
                 {empty && <p>{empty}</p>}
-                <div ref={list} tabIndex={-1} className="question-bank-list" aria-busy={result.isLoading}>
+                <div ref={list} tabIndex={-1} className="admin-list" aria-busy={result.isLoading}>
                     {found.questions.map(renderCard)}
                 </div>
                 {/* found.page, not page: the backend answers with the last page when a later one is gone. */}
@@ -249,12 +249,12 @@ const QuestionBankPage = () => {
         const total = subjects.data.reduce((sum, subject) => sum + questionCount(subject), 0);
 
         return <>
-            <div className="question-bank-field">
+            <div className="admin-field">
                 <input id="question-search" type="search" value={search} aria-label={t("questionBank.searchLabel")}
                     placeholder={t("questionBank.searchPlaceholder")}
                     onChange={event => { setSearch(event.target.value); setPage(0); }} />
             </div>
-            <div className="question-bank-field question-subject-field">
+            <div className="admin-field question-subject-field">
                 <label htmlFor="question-subject">{t("questionBank.subjectLabel")}</label>
                 <select id="question-subject" value={subjectId ?? ""} disabled={busy}
                     onChange={event => {
@@ -274,7 +274,7 @@ const QuestionBankPage = () => {
         </>;
     }
 
-    return <div className="question-bank">
+    return <div className="admin-page">
         <PageTitle title={t("questionBank.title")} subtitle={t("questionBank.subtitle")} />
         {/* The subjects are loaded again after every added, archived, moved or deleted question. */}
         {subjects.data && subjects.data.length > 0 && <MockExamSupplyNotice changeKey={subjects.data} />}
