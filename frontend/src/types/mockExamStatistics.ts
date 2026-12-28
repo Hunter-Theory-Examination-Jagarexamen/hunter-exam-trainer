@@ -1,4 +1,4 @@
-export interface DashboardInfo {
+export interface StatisticsSummary {
 
     mockExams: number;
     // The best mock exam: correct answers out of its questions.
@@ -7,7 +7,7 @@ export interface DashboardInfo {
     bestPassed: boolean;
 }
 
-export interface RecentActivity {
+export interface RecentExam {
 
     id: number;
     correctAnswers: number;

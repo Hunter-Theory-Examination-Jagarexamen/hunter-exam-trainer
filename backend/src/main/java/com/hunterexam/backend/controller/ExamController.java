@@ -85,7 +85,7 @@ public class ExamController {
      * Called when the user confirms leaving the exam page (menu link,
      * browser back). The exam is closed with no result: it can't be
      * answered or submitted afterwards, and it doesn't count as a scored
-     * exam in the dashboard or statistics. Protected by the same ownership
+     * exam in the statistics. Protected by the same ownership
      * rules as submit.
      *
      * @param authentication authentication info from Spring Security

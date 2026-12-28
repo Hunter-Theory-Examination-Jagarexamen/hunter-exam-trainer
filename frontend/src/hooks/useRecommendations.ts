@@ -1,7 +1,7 @@
 import {useEffect, useState} from "react";
 import apiClient from "../api/apiClient";
 import type {SubjectPerformance} from "../types/subjectPerformance";
-import type {RecentActivity} from "../types/dashboardInfo";
+import type {RecentExam} from "../types/mockExamStatistics";
 import {pickRecommendations, type Recommendation} from "../utils/recommendations";
 
 /**
@@ -19,7 +19,7 @@ export const useRecommendations = () => {
                 // Both requests at once: the rule needs the subjects and the latest mock exam.
                 const [subjects, recentExams] = await Promise.all([
                     apiClient<SubjectPerformance[]>("/api/statistics/subjects"),
-                    apiClient<RecentActivity[]>("/api/dashboard/recent"),
+                    apiClient<RecentExam[]>("/api/statistics/recent-exams"),
                 ]);
                 // The list is newest first, so the first exam is the latest.
                 setCards(pickRecommendations(subjects, recentExams[0]?.completedAt));

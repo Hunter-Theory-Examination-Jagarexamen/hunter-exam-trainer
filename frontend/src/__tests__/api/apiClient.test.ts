@@ -213,7 +213,7 @@ describe("apiClient — slow backend (\"server is starting\")", () => {
 
     it("does not set \"starting\" when another request got an answer meanwhile", async () => {
         const answer = slowFetch();
-        const slowRequest = apiClient("/api/dashboard");
+        const slowRequest = apiClient("/api/statistics/summary");
         const fastRequest = apiClient("/api/users/me");
 
         answer(1);

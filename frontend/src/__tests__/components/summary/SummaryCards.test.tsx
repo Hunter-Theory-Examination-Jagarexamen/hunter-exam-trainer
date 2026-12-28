@@ -8,7 +8,7 @@ afterEach(() => {
     vi.unstubAllGlobals();
 });
 
-const stubDashboard = (mockExams: number) => {
+const stubSummary = (mockExams: number) => {
     const body = {mockExams, bestCorrectAnswers: mockExams ? 63 : 0, bestTotalQuestions: mockExams ? 70 : 0, bestPassed: mockExams > 0};
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(
         new Response(JSON.stringify(body), {
@@ -30,7 +30,7 @@ const cardOf = async (title: string) =>
 
 describe("SummaryCards (Statistik)", () => {
     it("shows the share of the whole bank mastered and the strongest and weakest subject", async () => {
-        stubDashboard(3);
+        stubSummary(3);
         render(<SummaryCards subjects={subjects} latestExam={null} />);
 
         const card = await cardOf("Behärskad kunskap");
@@ -42,7 +42,7 @@ describe("SummaryCards (Statistik)", () => {
     });
 
     it("groups the mock exam numbers in the Övningsprov card", async () => {
-        stubDashboard(3);
+        stubSummary(3);
         render(<SummaryCards subjects={subjects} latestExam={null} />);
 
         const card = await cardOf("Övningsprov");
@@ -53,7 +53,7 @@ describe("SummaryCards (Statistik)", () => {
     });
 
     it("shows no 0% when the user has no mock exam", async () => {
-        stubDashboard(0);
+        stubSummary(0);
         render(<SummaryCards subjects={subjects} latestExam={null} />);
 
         const card = await cardOf("Övningsprov");
@@ -63,7 +63,7 @@ describe("SummaryCards (Statistik)", () => {
     });
 
     it("shows the latest mock exam's result, without its date, in the Övningsprov card", async () => {
-        stubDashboard(3);
+        stubSummary(3);
         const latestExam = {id: 7, correctAnswers: 7, totalQuestions: 25, score: 28, passed: false, completedAt: "2026-12-03T10:00:00"};
         render(<SummaryCards subjects={subjects} latestExam={latestExam} />);
 
@@ -76,7 +76,7 @@ describe("SummaryCards (Statistik)", () => {
     });
 
     it("shows pass/fail for the best and the latest mock exam", async () => {
-        stubDashboard(3);
+        stubSummary(3);
         const latestExam = {id: 7, correctAnswers: 59, totalQuestions: 70, score: 84, passed: false, completedAt: "2026-12-03T10:00:00"};
         render(<SummaryCards subjects={subjects} latestExam={latestExam} />);
 

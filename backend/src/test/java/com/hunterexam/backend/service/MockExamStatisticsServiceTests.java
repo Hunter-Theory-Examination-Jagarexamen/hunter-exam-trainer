@@ -1,8 +1,8 @@
 package com.hunterexam.backend.service;
 
 import com.hunterexam.backend.domain.ExamRules;
-import com.hunterexam.backend.dto.DashboardResponse;
-import com.hunterexam.backend.dto.RecentActivityResponse;
+import com.hunterexam.backend.dto.RecentExamResponse;
+import com.hunterexam.backend.dto.StatisticsSummaryResponse;
 import com.hunterexam.backend.entity.User;
 import com.hunterexam.backend.exception.NotFoundException;
 import com.hunterexam.backend.repository.AttemptQuestionRepository;
@@ -26,24 +26,24 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
 
 /**
- * Unit tests for {@link DashboardService}. The repositories are Mockito
+ * Unit tests for {@link MockExamStatisticsService}. The repositories are Mockito
  * mocks; the queries themselves are tested in the repository tests.
  */
 @ExtendWith(MockitoExtension.class)
-class DashboardServiceTests {
+class MockExamStatisticsServiceTests {
 
     private static final String EMAIL = "user@example.test";
 
     @Mock UserRepository userRepository;
     @Mock AttemptQuestionRepository attemptQuestionRepository;
 
-    private DashboardService dashboardService;
+    private MockExamStatisticsService mockExamStatisticsService;
     private User user;
     private final LocalDateTime now = LocalDateTime.now();
 
     @BeforeEach
     void setUp() {
-        dashboardService = new DashboardService(userRepository, attemptQuestionRepository,
+        mockExamStatisticsService = new MockExamStatisticsService(userRepository, attemptQuestionRepository,
                 new ExamRules(70, 60, 60));
         user = new User();
         user.setId(1L);
@@ -56,36 +56,36 @@ class DashboardServiceTests {
     }
 
     @Test
-    void cardsCountScoredExams() {
+    void summaryCountsScoredExams() {
         // Arrange: two scored exams (63/70 = 90 %, 49/70 = 70 %)
         when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
         when(attemptQuestionRepository.findScoredMockExams(List.of(user)))
                 .thenReturn(List.of(exam(2, 63, 1), exam(1, 49, 3)));
 
         // Act
-        DashboardResponse cards = dashboardService.getDashboard(EMAIL);
+        StatisticsSummaryResponse summary = mockExamStatisticsService.getSummary(EMAIL);
 
         // Assert
-        assertEquals(2, cards.getMockExams());
-        assertEquals(63, cards.getBestCorrectAnswers());
-        assertEquals(70, cards.getBestTotalQuestions());
-        assertTrue(cards.isBestPassed());   // 63 of 70 is above the pass mark
+        assertEquals(2, summary.getMockExams());
+        assertEquals(63, summary.getBestCorrectAnswers());
+        assertEquals(70, summary.getBestTotalQuestions());
+        assertTrue(summary.isBestPassed());   // 63 of 70 is above the pass mark
     }
 
     @Test
     void newUserSeesZeroEverywhere() {
         when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
 
-        DashboardResponse cards = dashboardService.getDashboard(EMAIL);
+        StatisticsSummaryResponse summary = mockExamStatisticsService.getSummary(EMAIL);
 
-        assertEquals(0, cards.getMockExams());
-        assertEquals(0, cards.getBestCorrectAnswers());
-        assertEquals(0, cards.getBestTotalQuestions());
-        assertFalse(cards.isBestPassed());
+        assertEquals(0, summary.getMockExams());
+        assertEquals(0, summary.getBestCorrectAnswers());
+        assertEquals(0, summary.getBestTotalQuestions());
+        assertFalse(summary.isBestPassed());
     }
 
     @Test
-    void recentActivityShowsTheFiveNewestExamsWithTheirScores() {
+    void recentExamsShowTheFiveNewestExamsWithTheirScores() {
         // Arrange: 7 scored exams, newest first (attempt ids 7..1), as the query returns them
         when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
         List<MockExamScore> exams = LongStream.rangeClosed(1, 7)
@@ -95,7 +95,7 @@ class DashboardServiceTests {
         when(attemptQuestionRepository.findScoredMockExams(List.of(user))).thenReturn(exams);
 
         // Act
-        List<RecentActivityResponse> recent = dashboardService.getRecentActivity(EMAIL);
+        List<RecentExamResponse> recent = mockExamStatisticsService.getRecentExams(EMAIL);
 
         // Assert: only the 5 newest, in order, with the exam's numbers
         assertEquals(5, recent.size());
@@ -108,14 +108,14 @@ class DashboardServiceTests {
     }
 
     @Test
-    void recentActivityMarksPassedAndFailedExams() {
+    void recentExamsMarkPassedAndFailedExams() {
         // Arrange: newest exam has 60 of 70 (the pass mark), the one before 59 of 70
         when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
         when(attemptQuestionRepository.findScoredMockExams(List.of(user)))
                 .thenReturn(List.of(exam(2, 60, 1), exam(1, 59, 2)));
 
         // Act
-        List<RecentActivityResponse> recent = dashboardService.getRecentActivity(EMAIL);
+        List<RecentExamResponse> recent = mockExamStatisticsService.getRecentExams(EMAIL);
 
         // Assert
         assertTrue(recent.get(0).isPassed());
@@ -125,7 +125,7 @@ class DashboardServiceTests {
     @Test
     void savedResultStaysWhenThePassMarkChanges() {
         // Arrange: 60 of 70 was saved as passed; the pass mark is now 65
-        dashboardService = new DashboardService(userRepository, attemptQuestionRepository,
+        mockExamStatisticsService = new MockExamStatisticsService(userRepository, attemptQuestionRepository,
                 new ExamRules(70, 65, 60));
         when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
         when(attemptQuestionRepository.findScoredMockExams(List.of(user))).thenReturn(List.of(
@@ -133,7 +133,7 @@ class DashboardServiceTests {
                 new MockExamScore(1L, user.getId(), now.minusDays(2), null, 70L, 60L)));
 
         // Act
-        List<RecentActivityResponse> recent = dashboardService.getRecentActivity(EMAIL);
+        List<RecentExamResponse> recent = mockExamStatisticsService.getRecentExams(EMAIL);
 
         // Assert: the saved result stays; an exam without one uses today's rules
         assertTrue(recent.get(0).isPassed());
@@ -141,16 +141,16 @@ class DashboardServiceTests {
     }
 
     @Test
-    void recentActivityIsEmptyWithoutExams() {
+    void recentExamsAreEmptyWithoutExams() {
         when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
 
-        assertTrue(dashboardService.getRecentActivity(EMAIL).isEmpty());
+        assertTrue(mockExamStatisticsService.getRecentExams(EMAIL).isEmpty());
     }
 
     @Test
     void unknownUserIsNotFound() {
         when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.empty());
 
-        assertThrows(NotFoundException.class, () -> dashboardService.getDashboard(EMAIL));
+        assertThrows(NotFoundException.class, () -> mockExamStatisticsService.getSummary(EMAIL));
     }
 }

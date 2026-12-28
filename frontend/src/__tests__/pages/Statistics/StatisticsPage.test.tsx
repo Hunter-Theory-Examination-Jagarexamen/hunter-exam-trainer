@@ -15,7 +15,7 @@ vi.mock("../../../api/apiClient.ts", () => ({
 function mockApi(subjects: unknown[]) {
     vi.mocked(apiClient).mockImplementation(async (url: string) => {
         if (url === "/api/statistics/subjects") return subjects;
-        if (url === "/api/dashboard") {
+        if (url === "/api/statistics/summary") {
             return { mockExams: 0, bestCorrectAnswers: 0, bestTotalQuestions: 0 };
         }
         return [];   // recent results, progress over time

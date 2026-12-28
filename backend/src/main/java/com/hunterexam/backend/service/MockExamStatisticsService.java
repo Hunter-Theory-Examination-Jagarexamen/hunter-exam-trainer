@@ -1,8 +1,8 @@
 package com.hunterexam.backend.service;
 
 import com.hunterexam.backend.domain.ExamRules;
-import com.hunterexam.backend.dto.DashboardResponse;
-import com.hunterexam.backend.dto.RecentActivityResponse;
+import com.hunterexam.backend.dto.RecentExamResponse;
+import com.hunterexam.backend.dto.StatisticsSummaryResponse;
 import com.hunterexam.backend.entity.User;
 import com.hunterexam.backend.exception.NotFoundException;
 import com.hunterexam.backend.repository.AttemptQuestionRepository;
@@ -16,20 +16,19 @@ import java.util.Optional;
 
 
 /**
- * Fetch dashboard details.
- * <p>
- * The mock exam cards (number of exams and best score) and the
- * recent mock exams. Both come from scored mock exams only (open and late
- * exams never produce a score).
+ * The user's mock exam statistics: the summary (number of exams and the best
+ * one) and the most recent exams. Both come from scored mock exams only (open
+ * and late exams never produce a score). Question mastery is in
+ * {@link StatisticsService}.
  */
 @Service
-public class DashboardService {
+public class MockExamStatisticsService {
 
     private final UserRepository userRepository;
     private final AttemptQuestionRepository attemptQuestionRepository;
     private final ExamRules examRules;
 
-    public DashboardService(
+    public MockExamStatisticsService(
             UserRepository userRepository,
             AttemptQuestionRepository attemptQuestionRepository,
             ExamRules examRules
@@ -40,12 +39,12 @@ public class DashboardService {
     }
 
     /**
-     * Retrieves dashboard summary details for the given user.
+     * The number of scored mock exams and the best one.
      *
      * @param email user's email id
-     * @return the dashboard response
+     * @return the summary; all zero without exams
      */
-    public DashboardResponse getDashboard(String email) {
+    public StatisticsSummaryResponse getSummary(String email) {
 
         User user = findUser(email);
 
@@ -57,7 +56,7 @@ public class DashboardService {
         Optional<MockExamScore> best = exams.stream()
                 .max(Comparator.comparingLong(MockExamScore::score));
 
-        return new DashboardResponse(
+        return new StatisticsSummaryResponse(
                 exams.size(),
                 best.map(MockExamScore::correct).orElse(0L),
                 best.map(MockExamScore::total).orElse(0L),
@@ -71,16 +70,16 @@ public class DashboardService {
      * {@link MockExamScore#isPassed}).
      *
      * @param email user's email id
-     * @return the list of recent activity response
+     * @return the exams, newest first
      */
-    public List<RecentActivityResponse> getRecentActivity(String email) {
+    public List<RecentExamResponse> getRecentExams(String email) {
 
         User user = findUser(email);
 
         // The query returns newest first.
         return attemptQuestionRepository.findScoredMockExams(List.of(user)).stream()
                 .limit(5)
-                .map(exam -> new RecentActivityResponse(
+                .map(exam -> new RecentExamResponse(
                         exam.attemptId(),
                         exam.correct(),
                         exam.total(),

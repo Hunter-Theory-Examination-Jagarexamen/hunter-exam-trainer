@@ -5,7 +5,7 @@ import ProgressBar from "../../components/statistics/ProgressBar";
 import RecentResults from "../../components/statistics/RecentResults";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { RecentActivity } from "../../types/dashboardInfo.ts";
+import type { RecentExam } from "../../types/mockExamStatistics.ts";
 import { useApiData } from "../../hooks/useApiData.ts";
 import type { SubjectPerformance } from "../../types/subjectPerformance.ts";
 import ProgressOverTimeChart from "../../components/statistics/ProgressOverTimeChart";
@@ -16,8 +16,8 @@ const StatisticsPage = () => {
 
     const [weeksRange, setWeeksRange] = useState(4);
 
-    const {data: recentActivities, isLoading: isLoadingRecent, error: recentError} =
-        useApiData<RecentActivity[]>("/api/dashboard/recent", t("statistics.errorRecent"), []);
+    const {data: recentExams, isLoading: isLoadingRecent, error: recentError} =
+        useApiData<RecentExam[]>("/api/statistics/recent-exams", t("statistics.errorRecent"), []);
     const {data: subjectPerformance, isLoading: isLoadingProgress, error: progressError} =
         useApiData<SubjectPerformance[]>("/api/statistics/subjects", t("statistics.errorSubject"), []);
     const {data: progressOverTime, isLoading: isLoadingProgressOverTime, error: progressOverTimeError} =
@@ -32,7 +32,7 @@ const StatisticsPage = () => {
             <PageTitle title={t("statistics.title")} />
             <SummaryCards
                 subjects={isLoadingProgress || progressError ? null : subjectPerformance}
-                latestExam={recentActivities[0] ?? null}
+                latestExam={recentExams[0] ?? null}
             />
 
             <section className="page-section">
@@ -78,16 +78,16 @@ const StatisticsPage = () => {
 
                     {!isLoadingRecent &&
                         !recentError &&
-                        recentActivities.length === 0 && (
+                        recentExams.length === 0 && (
                             <p>{t("statistics.noRecentResults")}</p>
                         )}
 
                     {!isLoadingRecent &&
                         !recentError &&
-                        recentActivities.map((activity) => (
+                        recentExams.map((exam) => (
                             <RecentResults
-                                key={activity.id}
-                                activity={activity}
+                                key={exam.id}
+                                exam={exam}
                             />
                         ))}
                 </div>

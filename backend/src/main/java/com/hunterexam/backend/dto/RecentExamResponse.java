@@ -5,13 +5,13 @@ import lombok.Getter;
 import java.time.LocalDateTime;
 
 /**
- * Response containing a user's recent mock exam activity.
+ * One of the user's most recent scored mock exams.
  * <p>
  * Includes the number of correct answers, total questions,
  * score, whether the exam was passed, and completion date.
  */
 @Getter
-public class RecentActivityResponse {
+public class RecentExamResponse {
 
     private Long id;
     private long correctAnswers;
@@ -20,7 +20,7 @@ public class RecentActivityResponse {
     private boolean passed;
     private LocalDateTime completedAt;
 
-    public RecentActivityResponse(
+    public RecentExamResponse(
             Long id,
             long correctAnswers,
             long totalQuestions,
