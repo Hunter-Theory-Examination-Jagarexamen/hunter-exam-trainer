@@ -22,10 +22,11 @@
 
 Automated:
 
-- [x] Backend, full suite after the role and the names were changed:
-  `cd backend && ./mvnw test` (360 tests). After the statistics endpoints were
-  moved, the affected tests (22) were run.
-- [ ] Backend, full suite on the finished branch
+- [x] Backend, full suite on the finished branch: `cd backend && ./mvnw test`
+  (360 tests). One test failed because it was run just after midnight: it
+  expected an answer given an hour ago to be from today
+  (`ExamUnscoredStatisticsTests`). The test now uses the answer's own date, and
+  its class passed when run again at 00:26.
 - [x] Frontend, full suite: `cd frontend && npx vitest run` (446 tests)
 - [x] `npx tsc -b`, `npm run lint` and `npm run build`
 

@@ -308,8 +308,9 @@ class ExamUnscoredStatisticsTests {
     @Test
     void progressOverTimeCountsTheEligibleAnswersOfAnUnscoredExam() {
         LocalDateTime startedAt = LocalDateTime.now().minusMinutes(70);
+        LocalDateTime answeredAt = startedAt.plusMinutes(10);
         Attempt exam = openExam(startedAt,
-                correctAt(startedAt.plusMinutes(10)),
+                correctAt(answeredAt),
                 wrongAt(LocalDateTime.now().minusMinutes(5))   // after the window
         );
         examService.abandonExam(exam.getId(), EMAIL);
@@ -327,10 +328,11 @@ class ExamUnscoredStatisticsTests {
         assertThat(points)
                 .hasSize((int) from.datesUntil(LocalDate.now().plusDays(1)).count());
 
-        // The only eligible answer was given today: every earlier day has
-        // nothing mastered yet, and today shows the one mastered question out
-        // of the whole bank.
-        assertThat(points.subList(0, points.size() - 1))
+        // Nothing is mastered before the day of the only eligible answer (an
+        // hour ago, so yesterday just after midnight), and today shows the one
+        // mastered question out of the whole bank.
+        assertThat(points)
+                .filteredOn(point -> point.date().isBefore(answeredAt.toLocalDate()))
                 .allMatch(point -> point.mastered() == 0);
         ProgressOverTimeResponse today = points.getLast();
         assertThat(today.mastered()).isEqualTo(1);
