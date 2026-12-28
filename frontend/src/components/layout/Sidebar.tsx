@@ -47,9 +47,9 @@ const Sidebar = ({ user, isOpen, onClose }: SidebarProps) => {
     return (
         <aside className={sidebarClass}>
             <nav className="sidebar-nav">
-                <NavLink to="/dashboard" onClick={onClose} className={headerClass}>
+                <NavLink to="/home" onClick={onClose} className={headerClass}>
                     <LayoutDashboard size={20} />
-                    {t("layout.navDashboard")}
+                    {t("layout.navHome")}
                 </NavLink>
 
                 <NavLink to="/practice" onClick={onClose}>

@@ -35,7 +35,7 @@ const StatisticsPage = () => {
                 latestExam={recentActivities[0] ?? null}
             />
 
-            <section className="dashboard-section">
+            <section className="page-section">
                 <div className="section-header">
                     <h2>{t("statistics.progressOverTimeTitle")}</h2>
                     <select
@@ -64,7 +64,7 @@ const StatisticsPage = () => {
                 </div>
             </section>
 
-            <section className="dashboard-section">
+            <section className="page-section">
                 <h2>{t("statistics.recentResultsTitle")}</h2>
 
                 <div className="statistics-card">
@@ -93,7 +93,7 @@ const StatisticsPage = () => {
                 </div>
             </section>
 
-            <section className="dashboard-section">
+            <section className="page-section">
                 <h2>{t("statistics.subjectPerformanceTitle")}</h2>
                 {isLoadingProgress && (
                     <p>{t("statistics.loadingSubjectPerformance")}</p>

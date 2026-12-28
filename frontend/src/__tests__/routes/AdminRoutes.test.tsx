@@ -46,7 +46,7 @@ describe("Admin navigation and routing", () => {
         expect(await screen.findByRole("heading", {name: "Home page"})).toBeInTheDocument();
         expect(screen.queryByRole("link", {name: /Ämnen|Subjects/i})).not.toBeInTheDocument();
         expect(apiClient).not.toHaveBeenCalledWith("/api/subjects");
-        expect(window.location.pathname).toBe("/dashboard");
+        expect(window.location.pathname).toBe("/home");
     });
 
     it("lets an ADMIN open question creation through the protected route", async () => {
@@ -74,7 +74,7 @@ describe("Admin navigation and routing", () => {
         mockUser(UserRole.PARTICIPANT);
         render(<AppRoutes />);
         expect(await screen.findByRole("heading", {name: "Home page"})).toBeInTheDocument();
-        expect(window.location.pathname).toBe("/dashboard");
+        expect(window.location.pathname).toBe("/home");
         expect(screen.queryByRole("link", {name: /^Admin$/i})).not.toBeInTheDocument();
         expect(apiClient).not.toHaveBeenCalledWith("/api/subjects");
         expect(screen.queryByRole("button", {name: /Skapa fråga|Create/i})).not.toBeInTheDocument();
@@ -93,7 +93,7 @@ describe("Admin navigation and routing", () => {
         mockUser(UserRole.PARTICIPANT);
         render(<AppRoutes />);
         expect(await screen.findByRole("heading", {name: "Home page"})).toBeInTheDocument();
-        expect(window.location.pathname).toBe("/dashboard");
+        expect(window.location.pathname).toBe("/home");
         expect(screen.queryByRole("link", {name: /^Admin$/i})).not.toBeInTheDocument();
         expect(apiClient).not.toHaveBeenCalledWith("/api/admin/stats");
         expect(apiClient).not.toHaveBeenCalledWith("/api/admin/users");

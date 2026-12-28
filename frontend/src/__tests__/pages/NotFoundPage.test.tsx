@@ -23,13 +23,13 @@ describe("NotFoundPage", () => {
         vi.clearAllMocks();
     });
 
-    it("links to the dashboard when the user is logged in", () => {
+    it("links to Hem when the user is logged in", () => {
         vi.mocked(getTokenStatus).mockReturnValue("valid");
 
         renderNotFound();
 
         const link = screen.getByRole("link", { name: "Gå till Hem" });
-        expect(link).toHaveAttribute("href", "/dashboard");
+        expect(link).toHaveAttribute("href", "/home");
     });
 
     it("links to the login page when the visitor is not logged in", () => {

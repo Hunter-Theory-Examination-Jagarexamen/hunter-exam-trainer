@@ -1,7 +1,7 @@
 import {describe, expect, it} from "vitest";
 import {render, screen} from "@testing-library/react";
 import {MemoryRouter} from "react-router-dom";
-import HomeTiles from "../../../components/dashboard/HomeTiles";
+import HomeTiles from "../../../components/home/HomeTiles";
 import "../../../i18n/config";
 
 const tiles = [

@@ -1,6 +1,6 @@
 import {describe, expect, it} from "vitest";
 import type {TFunction} from "i18next";
-import {toRecommendationView} from "../../../components/dashboard/recommendationView";
+import {toRecommendationView} from "../../../components/home/recommendationView";
 import type {SubjectPerformance} from "../../../types/subjectPerformance";
 
 // The texts don't matter here, only where each card leads.

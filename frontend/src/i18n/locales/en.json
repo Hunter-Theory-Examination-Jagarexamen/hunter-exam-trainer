@@ -12,7 +12,7 @@
   "notFound": {
     "title": "404 - Page not found",
     "message": "The page you are looking for does not exist or has been moved.",
-    "dashboardButton": "Go to Home",
+    "homeButton": "Go to Home",
     "loginButton": "Go to login"
   },
   "routeError": {
@@ -82,7 +82,7 @@
     "passwordMismatch": "Passwords do not match.",
     "defaultError": "Could not reset password. Please try again."
   },
-  "dashboard": {
+  "home": {
     "title": "Home",
     "tilesLabel": "Shortcuts",
     "greeting": {
@@ -245,7 +245,7 @@
     "menuAria": "Toggle navigation menu",
     "appTitle": "JägarQuizzen",
     "userLoadError": "Failed to load user details. Please try again.",
-    "navDashboard": "Home",
+    "navHome": "Home",
     "navPractice": "Quiz",
     "navMockExam": "Mock Exam",
     "navStatistics": "Statistics",

@@ -61,13 +61,13 @@ describe("Result page way on", () => {
             <MemoryRouter initialEntries={[{ pathname: "/result", state: result }]}>
                 <Routes>
                     <Route path="/result" element={<ResultPage />} />
-                    <Route path="/dashboard" element={<p>Hem page</p>} />
+                    <Route path="/home" element={<p>Home page</p>} />
                 </Routes>
             </MemoryRouter>
         );
 
         await userEvent.click(screen.getByRole("button", { name: "Tillbaka till Hem" }));
 
-        expect(screen.getByText("Hem page")).toBeInTheDocument();
+        expect(screen.getByText("Home page")).toBeInTheDocument();
     });
 });

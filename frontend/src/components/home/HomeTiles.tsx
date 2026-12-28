@@ -15,7 +15,7 @@ const HomeTiles = () => {
     const {t} = useTranslation();
 
     return (
-        <nav className="home-tiles" aria-label={t("dashboard.tilesLabel")}>
+        <nav className="home-tiles" aria-label={t("home.tilesLabel")}>
             {tiles.map(({to, textKey, Icon, color}) => (
                 <Link
                     key={to}

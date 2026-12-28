@@ -17,8 +17,8 @@ const RecommendedCards = ({cards}: RecommendedCardsProps) => {
     }
 
     return (
-        <section className="dashboard-section">
-            <h2>{t("dashboard.recommended.title")}</h2>
+        <section className="page-section">
+            <h2>{t("home.recommended.title")}</h2>
 
             <ul className="recommended-cards">
                 {cards.map((card) => {

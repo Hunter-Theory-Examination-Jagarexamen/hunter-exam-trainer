@@ -11,15 +11,15 @@ function LoginProbe() {
     return <p>Login page {search}</p>;
 }
 
-function renderDashboard() {
+function renderHome() {
     // StrictMode like main.tsx: React renders twice, which shows side effects during render.
     render(
         <StrictMode>
-        <MemoryRouter initialEntries={["/dashboard"]}>
+        <MemoryRouter initialEntries={["/home"]}>
             <Routes>
                 <Route path="/login" element={<LoginProbe />} />
                 <Route element={<ProtectedRoute />}>
-                    <Route path="/dashboard" element={<p>Home page</p>} />
+                    <Route path="/home" element={<p>Home page</p>} />
                 </Route>
             </Routes>
         </MemoryRouter>
@@ -32,24 +32,24 @@ afterEach(() => localStorage.clear());
 describe("ProtectedRoute", () => {
     it("shows the page with a valid login", () => {
         localStorage.setItem("token", fakeToken(3600));
-        renderDashboard();
+        renderHome();
         expect(screen.getByText("Home page")).toBeInTheDocument();
     });
 
     it("sends an expired login to the plain login page, without the expired message", () => {
         localStorage.setItem("token", fakeToken(-60));
-        renderDashboard();
+        renderHome();
         expect(screen.getByText("Login page")).toBeInTheDocument();
     });
 
     it("sends a user without a token to the login page", () => {
-        renderDashboard();
+        renderHome();
         expect(screen.getByText("Login page")).toBeInTheDocument();
     });
 
     it("sends an unreadable token to the login page without the expired message", () => {
         localStorage.setItem("token", "not-a-jwt");
-        renderDashboard();
+        renderHome();
         expect(screen.getByText("Login page")).toBeInTheDocument();
     });
 });

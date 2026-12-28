@@ -16,7 +16,7 @@ const NextStepCard = ({card}: NextStepCardProps) => {
         <Link to={to} className="next-step-card">
             <span className="next-step-body">
                 <span className="next-step-header">
-                    <span className="next-step-label">{t("dashboard.recommended.nextStepLabel")}</span>
+                    <span className="next-step-label">{t("home.recommended.nextStepLabel")}</span>
                     {percentage !== undefined && <span className="next-step-label">{percentage} %</span>}
             </span>
             <span className="next-step-title">
@@ -31,7 +31,7 @@ const NextStepCard = ({card}: NextStepCardProps) => {
             )}
             </span>
             {/* Looks like a button, but the whole card is the link: a button inside a link isn't valid HTML. */}
-            <span className="btn btn-primary next-step-button">{t("dashboard.recommended.nextStepButton")}</span>
+            <span className="btn btn-primary next-step-button">{t("home.recommended.nextStepButton")}</span>
         </Link>
     );
 };

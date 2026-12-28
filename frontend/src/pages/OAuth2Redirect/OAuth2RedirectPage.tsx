@@ -14,7 +14,7 @@ const OAuth2RedirectPage = () => {
 
         if (token) {
             localStorage.setItem("token", token);
-            navigate("/dashboard", {replace: true});
+            navigate("/home", {replace: true});
             return;
         }
 

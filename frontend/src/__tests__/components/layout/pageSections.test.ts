@@ -21,7 +21,7 @@ describe("sectionForPath", () => {
     });
 
     it("gives no section to pages that keep the green cards", () => {
-        expect(sectionForPath("/dashboard")).toBeUndefined();
+        expect(sectionForPath("/home")).toBeUndefined();
         expect(sectionForPath("/feedback")).toBeUndefined();
         expect(sectionForPath("/practice")).toBeUndefined();
     });

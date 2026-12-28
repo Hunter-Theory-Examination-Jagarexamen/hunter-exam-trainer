@@ -14,10 +14,10 @@ export const NotFoundPage: React.FC = () => {
                 {t("notFound.message")}
             </p>
             <Link
-                to={isLoggedIn ? "/dashboard" : "/login"}
+                to={isLoggedIn ? "/home" : "/login"}
                 className="btn btn-primary"
             >
-                {isLoggedIn ? t("notFound.dashboardButton") : t("notFound.loginButton")}
+                {isLoggedIn ? t("notFound.homeButton") : t("notFound.loginButton")}
             </Link>
         </div>
     );

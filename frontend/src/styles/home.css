@@ -1,6 +1,6 @@
 /* Hem is one narrow column on every screen, like the phone mockup: on a wide
    screen two tiles across 480 px keep a tile's size, and the cards line up */
-.dashboard {
+.home {
     display: flex;
     flex-direction: column;
     --page-width: 480px;
@@ -9,7 +9,7 @@
 
 /* The greeting is Hem's heading, as in the mockup: large, in the body font,
    cream instead of brass, so it reads as a friendly line and not a page name */
-.dashboard-greeting {
+.home-greeting {
     margin: 0 0 var(--space-4);   /* as under the other pages' titles */
     font-family: var(--font-body);
     font-size: 2rem;
@@ -20,7 +20,7 @@
 }
 
 /* Hem tiles: the coloured navigation, like raised enamel plates on the tin lid.
-   Always two columns, as wide as the column (see .dashboard). minmax(0, 1fr)
+   Always two columns, as wide as the column (see .home). minmax(0, 1fr)
    keeps both columns equal however long a label is, and grid-auto-rows: 1fr
    gives every row the same height. */
 .home-tiles {
@@ -91,7 +91,7 @@
     filter: brightness(0.85);
 }
 
-.dashboard-section:not(:first-child) {
+.page-section:not(:first-child) {
     margin-top: var(--space-5);
 }
 
@@ -237,9 +237,9 @@
 }
 
 /* Less space between the tiles and "Recommended for you". statistics.css has a
-   rule of the same strength for .dashboard-section, and whichever file loads
-   last would win, so .dashboard in front makes this one stronger. */
-.dashboard .home-tiles + .dashboard-section {
+   rule of the same strength for .page-section, and whichever file loads
+   last would win, so .home in front makes this one stronger. */
+.home .home-tiles + .page-section {
     margin-top: 0;
 }
 

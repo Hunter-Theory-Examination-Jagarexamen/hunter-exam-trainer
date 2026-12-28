@@ -15,7 +15,7 @@ describe("apiClient — session expiry handling", () => {
         originalLocation = window.location;
         Object.defineProperty(window, "location", {
             configurable: true,
-            value: { ...originalLocation, href: "", pathname: "/dashboard" },
+            value: { ...originalLocation, href: "", pathname: "/home" },
         });
     });
 

@@ -19,8 +19,8 @@ export const toRecommendationView = (card: Recommendation, t: TFunction): Recomm
         case "weakestSubject":
             return {
                 to: `/practice/subjects/${card.subject.subjectId}`,
-                title: t("dashboard.recommended.weakestSubjectTitle", {subject: card.subject.subjectName}),
-                text: t("dashboard.recommended.weakestSubjectText", {
+                title: t("home.recommended.weakestSubjectTitle", {subject: card.subject.subjectName}),
+                text: t("home.recommended.weakestSubjectText", {
                     mastered: card.subject.mastered,
                     total: card.subject.total,
                 }),
@@ -30,25 +30,25 @@ export const toRecommendationView = (card: Recommendation, t: TFunction): Recomm
         case "newSubject":
             return {
                 to: `/practice/subjects/${card.subject.subjectId}`,
-                title: t("dashboard.recommended.newSubjectTitle", {subject: card.subject.subjectName}),
-                text: t("dashboard.recommended.newSubjectText"),
+                title: t("home.recommended.newSubjectTitle", {subject: card.subject.subjectName}),
+                text: t("home.recommended.newSubjectText"),
                 Icon: subjectIcons[card.subject.subjectName] ?? BookOpen,
                 percentage: card.subject.percentage,
             };
         case "mockExam":
             return {
                 to: "/mockexam",
-                title: t("dashboard.recommended.mockExamTitle"),
+                title: t("home.recommended.mockExamTitle"),
                 text: t(card.neverTaken
-                    ? "dashboard.recommended.mockExamNeverText"
-                    : "dashboard.recommended.mockExamAgainText"),
+                    ? "home.recommended.mockExamNeverText"
+                    : "home.recommended.mockExamAgainText"),
                 Icon: ClipboardCheck,
             };
         case "randomPractice":
             return {
                 to: "/practice/random",
-                title: t("dashboard.recommended.randomPracticeTitle"),
-                text: t("dashboard.recommended.randomPracticeText"),
+                title: t("home.recommended.randomPracticeTitle"),
+                text: t("home.recommended.randomPracticeText"),
                 Icon: Shuffle,
             };
     }

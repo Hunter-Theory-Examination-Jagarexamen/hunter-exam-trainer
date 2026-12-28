@@ -51,7 +51,7 @@ export const routes = createRoutesFromElements(
                     <Route element={ <Layout /> }>
                       <Route errorElement={<RouteErrorPage />}>
 
-                        <Route path="/dashboard" element={<HomePage />} />
+                        <Route path="/home" element={<HomePage />} />
 
                         <Route path="/practice" element={<PracticePage />} />
                         <Route path="/practice/subjects" element={<PracticeSubjectsPage />} />
@@ -84,7 +84,7 @@ export const routes = createRoutesFromElements(
                 {/* Default route */}
                 <Route
                     path="/"
-                    element={<Navigate to="/dashboard" replace /> }
+                    element={<Navigate to="/home" replace /> }
                 />
 
                 {/* Unknown route */}

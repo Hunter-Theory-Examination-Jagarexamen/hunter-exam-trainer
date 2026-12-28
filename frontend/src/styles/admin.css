@@ -397,7 +397,7 @@
 /* A participant's page starts with the link back to the list; below the title,
    the first card has only the title's own space above it */
 .main-content[data-section="admin"] .statistics > p:first-child,
-.main-content[data-section="admin"] .page-title + .dashboard-section,
+.main-content[data-section="admin"] .page-title + .page-section,
 .main-content[data-section="admin"] .statistics-card > p:first-child {
     margin-top: 0;
 }

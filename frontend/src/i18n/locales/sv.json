@@ -12,7 +12,7 @@
   "notFound": {
     "title": "404 - Sidan hittades inte",
     "message": "Sidan du letar efter finns inte eller har flyttats.",
-    "dashboardButton": "Gå till Hem",
+    "homeButton": "Gå till Hem",
     "loginButton": "Gå till inloggningen"
   },
   "routeError": {
@@ -82,7 +82,7 @@
     "passwordMismatch": "Lösenorden matchar inte.",
     "defaultError": "Kunde inte återställa lösenordet. Försök igen."
   },
-  "dashboard": {
+  "home": {
     "title": "Hem",
     "tilesLabel": "Genvägar",
     "greeting": {
@@ -245,7 +245,7 @@
     "menuAria": "Växla navigeringsmeny",
     "appTitle": "JägarQuizzen",
     "userLoadError": "Kunde inte ladda användardetaljer. Försök igen.",
-    "navDashboard": "Hem",
+    "navHome": "Hem",
     "navPractice": "Quiz",
     "navMockExam": "Övningsprov",
     "navStatistics": "Statistik",

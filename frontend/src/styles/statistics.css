@@ -7,7 +7,7 @@
     --page-width: var(--chart-card-width);
 }
 
-.dashboard-section:not(:first-child) {
+.page-section:not(:first-child) {
     margin-top: var(--space-5);
 }
 

@@ -74,7 +74,7 @@ const ResultPage = () => {
             )}
 
             <button type="button" className="btn btn-primary result-back-button"
-                    onClick={() => navigate("/dashboard")}>
+                    onClick={() => navigate("/home")}>
                 {t("result.backToHome")}
             </button>
 

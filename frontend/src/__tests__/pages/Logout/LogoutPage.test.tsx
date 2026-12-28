@@ -12,7 +12,7 @@ describe("Logout page", () => {
         const router = createMemoryRouter([
             { path: "/logout", element: <LogoutPage /> },
             { path: "/login", element: <p>Login page</p> },
-        ], { initialEntries: ["/dashboard", "/logout"] });
+        ], { initialEntries: ["/home", "/logout"] });
         render(<RouterProvider router={router} />);
 
         expect(await screen.findByText("Login page")).toBeInTheDocument();

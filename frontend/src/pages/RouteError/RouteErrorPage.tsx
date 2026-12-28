@@ -27,8 +27,8 @@ const RouteErrorPage = () => {
             <button type="button" className="btn btn-primary" onClick={() => window.location.reload()}>
                 {t("routeError.retryButton")}
             </button>
-            <Link to={isLoggedIn ? "/dashboard" : "/login"} className="btn btn-secondary">
-                {isLoggedIn ? t("notFound.dashboardButton") : t("notFound.loginButton")}
+            <Link to={isLoggedIn ? "/home" : "/login"} className="btn btn-secondary">
+                {isLoggedIn ? t("notFound.homeButton") : t("notFound.loginButton")}
             </Link>
         </div>
     );

@@ -1,6 +1,6 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 import {fireEvent, render, screen} from "@testing-library/react";
-import InstallHint from "../../../components/dashboard/InstallHint";
+import InstallHint from "../../../components/home/InstallHint";
 import "../../../i18n/config";
 
 const androidPhone = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36";
