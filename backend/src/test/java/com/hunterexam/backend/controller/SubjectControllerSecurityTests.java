@@ -38,7 +38,7 @@ class SubjectControllerSecurityTests extends ControllerTestBase {
         when(service.findAllSubjects()).thenReturn(List.of());
         when(service.findSubjectById(1L)).thenReturn(new SubjectResponse(1L, "Test", "Desc", 0, 0, true));
 
-        var student = jwt().authorities(new SimpleGrantedAuthority("ROLE_STUDENT"));
+        var student = jwt().authorities(new SimpleGrantedAuthority("ROLE_PARTICIPANT"));
 
         mvc.perform(get("/api/subjects").with(student))
                 .andExpect(status().isOk());
@@ -49,7 +49,7 @@ class SubjectControllerSecurityTests extends ControllerTestBase {
 
     @Test
     void oldWriteRoutesAreNotWritableByStudents() throws Exception {
-        var student = jwt().authorities(new SimpleGrantedAuthority("ROLE_STUDENT"));
+        var student = jwt().authorities(new SimpleGrantedAuthority("ROLE_PARTICIPANT"));
 
         for (var request : List.of(
                 post("/api/subjects"),

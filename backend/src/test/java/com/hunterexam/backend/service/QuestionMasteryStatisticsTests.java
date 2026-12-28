@@ -72,7 +72,7 @@ class QuestionMasteryStatisticsTests {
         student.setEmail(EMAIL);
         student.setFullName("Mastery Stats");
         student.setPassword(passwordEncoder.encode("secret123"));
-        student.setRole(Role.STUDENT);
+        student.setRole(Role.PARTICIPANT);
         student.setCreatedAt(LocalDateTime.now());
         student.setShareSubjectStatistics(true);
         student.setShareMockExamResults(true);

@@ -11,8 +11,8 @@ vi.mock("../../../api/apiClient", () => ({ default: vi.fn() }));
 // As the backend sends it: admins first, then students, each by name.
 const people = [
     { userId: 5, fullName: "Zara Admin", role: "ADMIN" },
-    { userId: 2, fullName: "Anna Andersson", role: "STUDENT" },
-    { userId: 7, fullName: "Bertil Berg", role: "STUDENT" },
+    { userId: 2, fullName: "Anna Andersson", role: "PARTICIPANT" },
+    { userId: 7, fullName: "Bertil Berg", role: "PARTICIPANT" },
 ];
 
 const renderPage = () => render(<MemoryRouter><LearnerProgressPage /></MemoryRouter>);

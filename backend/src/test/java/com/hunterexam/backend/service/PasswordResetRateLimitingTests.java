@@ -54,7 +54,7 @@ class PasswordResetRateLimitingTests {
         service = serviceWithEmailBudget(10);
         user = new User();
         user.setEmail(EMAIL);
-        user.setRole(Role.STUDENT);
+        user.setRole(Role.PARTICIPANT);
         user.setPassword(encoder.encode("old-password"));
     }
 
@@ -166,7 +166,7 @@ class PasswordResetRateLimitingTests {
         service = serviceWithEmailBudget(1);
         User other = new User();
         other.setEmail("other@example.test");
-        other.setRole(Role.STUDENT);
+        other.setRole(Role.PARTICIPANT);
         other.setPassword(encoder.encode("old-password"));
         when(users.findByEmailForPasswordReset(EMAIL)).thenReturn(Optional.of(user));
         when(users.findByEmailForPasswordReset("other@example.test")).thenReturn(Optional.of(other));

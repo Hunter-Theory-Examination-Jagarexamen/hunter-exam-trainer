@@ -37,7 +37,7 @@ class AdminSubjectControllerTests extends ControllerTestBase {
 
     @Test
     void studentsCannotManageSubjects() throws Exception {
-        var student = jwt().authorities(new SimpleGrantedAuthority("ROLE_STUDENT"));
+        var student = jwt().authorities(new SimpleGrantedAuthority("ROLE_PARTICIPANT"));
 
         for (var request : List.of(
                 post("/api/admin/subjects"),

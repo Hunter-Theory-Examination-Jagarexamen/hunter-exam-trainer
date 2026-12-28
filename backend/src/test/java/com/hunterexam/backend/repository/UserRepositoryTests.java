@@ -21,8 +21,8 @@ class UserRepositoryTests {
     @BeforeEach
     void setUp() {
         users.deleteAll();
-        saveUser("Active Student", "active-student@example.test", Role.STUDENT, true);
-        saveUser("Inactive Student", "inactive-student@example.test", Role.STUDENT, false);
+        saveUser("Active Student", "active-student@example.test", Role.PARTICIPANT, true);
+        saveUser("Inactive Student", "inactive-student@example.test", Role.PARTICIPANT, false);
         saveUser("Admin", "admin@example.test", Role.ADMIN, true);
     }
 
@@ -39,7 +39,7 @@ class UserRepositoryTests {
 
     @Test
     void countByRoleCountsStudentsThatCannotUsePasswordLogin() {
-        assertEquals(2, users.countByRole(Role.STUDENT));
+        assertEquals(2, users.countByRole(Role.PARTICIPANT));
     }
 
     @Test

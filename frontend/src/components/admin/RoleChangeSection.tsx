@@ -5,7 +5,7 @@ import { backendCode, errorStatus } from "../../services/apiErrors";
 import "../../styles/admin.css";
 import "../../styles/feedback.css";
 
-type Role = "STUDENT" | "ADMIN";
+type Role = "PARTICIPANT" | "ADMIN";
 
 // Our own text for a refused role change, so the message follows the app
 // language: by the backend's code first, then by HTTP status.
@@ -49,7 +49,7 @@ const RoleChangeSection = ({
     onRoleChanged,
 }: RoleChangeSectionProps) => {
     const { t } = useTranslation();
-    const promoting = role === "STUDENT";
+    const promoting = role === "PARTICIPANT";
     const steppingDown = isSelf && !promoting;
 
     const [isConfirming, setIsConfirming] = useState(false);
@@ -91,7 +91,7 @@ const RoleChangeSection = ({
         setError(null);
         setIsSaving(true);
         try {
-            const nextRole: Role = promoting ? "ADMIN" : "STUDENT";
+            const nextRole: Role = promoting ? "ADMIN" : "PARTICIPANT";
             await updateUserRole(userId, nextRole, steppingDown ? password : undefined);
             setPassword("");
             if (!steppingDown) setSuccess(t(

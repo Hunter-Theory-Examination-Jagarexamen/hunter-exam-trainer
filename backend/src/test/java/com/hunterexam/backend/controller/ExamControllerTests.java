@@ -47,7 +47,7 @@ class ExamControllerTests extends ControllerTestBase {
         // Act + Assert: jwt() fakes a request with a valid token for a student,
         // so we don't need JwtService or the real secret here
         mvc.perform(post("/api/exam/start")
-                        .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_STUDENT"))))
+                        .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_PARTICIPANT"))))
                 .andExpect(status().isOk());
 
         // Together with the test above, this pins the rule from both sides:

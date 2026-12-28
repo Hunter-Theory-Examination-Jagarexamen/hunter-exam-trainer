@@ -59,7 +59,7 @@ const LearnerDetailPage = () => {
                     userName={learner.fullName}
                     email={learner.email}
                 />
-                {learner.role === "STUDENT" && (
+                {learner.role === "PARTICIPANT" && (
                     <DeleteStudentSection userId={learner.userId} userName={learner.fullName} />
                 )}
             </>}

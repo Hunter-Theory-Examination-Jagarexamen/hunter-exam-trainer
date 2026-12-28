@@ -24,7 +24,7 @@ class AdminStatsControllerTests extends ControllerTestBase {
         mvc.perform(get("/api/admin/stats"))
                 .andExpect(status().isUnauthorized());
         mvc.perform(get("/api/admin/stats")
-                        .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_STUDENT"))))
+                        .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_PARTICIPANT"))))
                 .andExpect(status().isForbidden());
         verifyNoInteractions(service);
     }

@@ -80,7 +80,7 @@ class StudentResultSharingIntegrationTests {
         user.setFullName("Sharing " + email);
         user.setEmail(email);
         user.setPassword(encoder.encode("secret123"));
-        user.setRole(Role.STUDENT);
+        user.setRole(Role.PARTICIPANT);
         user.setCreatedAt(LocalDateTime.now());
         // No sharing flags set: the test exercises the private default.
         return users.saveAndFlush(user);
@@ -120,7 +120,7 @@ class StudentResultSharingIntegrationTests {
 
     private static RequestPostProcessor studentAuth(String email) {
         return jwt().jwt(token -> token.subject(email))
-                .authorities(new SimpleGrantedAuthority("ROLE_STUDENT"));
+                .authorities(new SimpleGrantedAuthority("ROLE_PARTICIPANT"));
     }
 
     private static RequestPostProcessor adminAuth() {

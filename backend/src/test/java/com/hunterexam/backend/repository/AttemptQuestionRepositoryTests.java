@@ -63,7 +63,7 @@ class AttemptQuestionRepositoryTests {
         user.setFullName(email);
         user.setEmail(email);
         user.setPassword("irrelevant");
-        user.setRole(Role.STUDENT);
+        user.setRole(Role.PARTICIPANT);
         user.setCreatedAt(now);
         return users.saveAndFlush(user);
     }

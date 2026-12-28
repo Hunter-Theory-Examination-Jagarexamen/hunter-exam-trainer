@@ -11,7 +11,7 @@ vi.mock("../../../api/apiClient", () => ({ default: vi.fn() }));
 
 const student: User = {
     id: 1, fullName: "Test Student", email: "student@example.test",
-    role: UserRole.STUDENT, createdAt: "2026-11-01T10:00:00",
+    role: UserRole.PARTICIPANT, createdAt: "2026-11-01T10:00:00",
 };
 const admin: User = { ...student, id: 2, fullName: "Test Admin", role: UserRole.ADMIN };
 

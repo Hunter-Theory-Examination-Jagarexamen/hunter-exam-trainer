@@ -31,7 +31,7 @@ class AdminLearnerControllerTests extends ControllerTestBase {
         mvc.perform(get("/api/admin/learners"))
                 .andExpect(status().isUnauthorized());
         mvc.perform(get("/api/admin/learners")
-                        .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_STUDENT"))))
+                        .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_PARTICIPANT"))))
                 .andExpect(status().isForbidden());
         verifyNoInteractions(service);
     }
@@ -40,14 +40,14 @@ class AdminLearnerControllerTests extends ControllerTestBase {
     void adminReceivesTheListWithRoles() throws Exception {
         when(service.getLearners()).thenReturn(List.of(
                 new LearnerSummaryResponse(5L, "Zara Admin", Role.ADMIN),
-                new LearnerSummaryResponse(7L, "Anna Andersson", Role.STUDENT)));
+                new LearnerSummaryResponse(7L, "Anna Andersson", Role.PARTICIPANT)));
 
         mvc.perform(get("/api/admin/learners").with(jwt().authorities(ADMIN)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(2))
                 .andExpect(jsonPath("$[0].fullName").value("Zara Admin"))
                 .andExpect(jsonPath("$[0].role").value("ADMIN"))
-                .andExpect(jsonPath("$[1].role").value("STUDENT"))
+                .andExpect(jsonPath("$[1].role").value("PARTICIPANT"))
                 .andExpect(jsonPath("$[1].email").doesNotExist());
     }
 
@@ -56,7 +56,7 @@ class AdminLearnerControllerTests extends ControllerTestBase {
         mvc.perform(get("/api/admin/learners/7"))
                 .andExpect(status().isUnauthorized());
         mvc.perform(get("/api/admin/learners/7")
-                        .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_STUDENT"))))
+                        .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_PARTICIPANT"))))
                 .andExpect(status().isForbidden());
         verifyNoInteractions(service);
     }

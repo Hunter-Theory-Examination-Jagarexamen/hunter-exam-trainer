@@ -34,7 +34,7 @@ class FeedbackControllerTests extends ControllerTestBase {
     private MockHttpServletRequestBuilder postAsStudent(String body) {
         return post("/api/feedback")
                 .with(jwt().jwt(token -> token.subject(EMAIL))
-                        .authorities(new SimpleGrantedAuthority("ROLE_STUDENT")))
+                        .authorities(new SimpleGrantedAuthority("ROLE_PARTICIPANT")))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(body);
     }

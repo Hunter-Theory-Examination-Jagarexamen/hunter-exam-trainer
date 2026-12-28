@@ -22,7 +22,7 @@ const Profile = () => {
             <UserInformation />
             <AccountSettings />
             {/* Sharing results with course leaders only concerns students. */}
-            {user?.role === UserRole.STUDENT && <ResultSharingSettings />}
+            {user?.role === UserRole.PARTICIPANT && <ResultSharingSettings />}
             <DangerZone />
             <LegalLinks />
         </div>

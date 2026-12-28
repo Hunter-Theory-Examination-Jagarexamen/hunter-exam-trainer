@@ -63,7 +63,7 @@ public class AdminUserController {
      *
      * @param id             id of the user to change
      * @param authentication the logged-in administrator
-     * @param request        the wanted role ({@code ADMIN} or {@code STUDENT}),
+     * @param request        the wanted role ({@code ADMIN} or {@code PARTICIPANT}),
      *                       plus the caller's password when demoting themselves
      * @return the user's name and new role
      */

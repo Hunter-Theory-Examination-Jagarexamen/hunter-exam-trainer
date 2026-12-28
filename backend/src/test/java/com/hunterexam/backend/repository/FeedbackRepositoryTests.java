@@ -39,7 +39,7 @@ class FeedbackRepositoryTests {
         student.setFullName("Test Student");
         student.setEmail("feedback-student@example.test");
         student.setPassword("irrelevant");
-        student.setRole(Role.STUDENT);
+        student.setRole(Role.PARTICIPANT);
         student.setCreatedAt(now);
         users.saveAndFlush(student);
 

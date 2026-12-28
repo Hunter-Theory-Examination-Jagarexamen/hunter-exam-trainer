@@ -14,7 +14,7 @@ export interface LearnerProgress {
     userId: number;
     fullName: string;
     email: string;
-    role: "STUDENT" | "ADMIN";
+    role: "PARTICIPANT" | "ADMIN";
     createdAt: string;
     lastActivityAt: string | null;
     subjectPerformances: {
@@ -32,7 +32,7 @@ export interface LearnerProgress {
 export interface LearnerSummary {
     userId: number;
     fullName: string;
-    role: "ADMIN" | "STUDENT";
+    role: "ADMIN" | "PARTICIPANT";
 }
 
 // A one-time password reset link an admin passes on to a user.

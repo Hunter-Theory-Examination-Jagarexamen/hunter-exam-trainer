@@ -71,7 +71,7 @@ class RoleChangeSecurityTests {
                         .header("Authorization", "Bearer " + staleToken))
                 .andExpect(status().isOk());
 
-        changeRole(actingAdmin, victim, Role.STUDENT);
+        changeRole(actingAdmin, victim, Role.PARTICIPANT);
 
         // Same token, same request: now rejected, without waiting for expiry.
         mockMvc.perform(get("/api/admin/learners")
@@ -83,6 +83,6 @@ class RoleChangeSecurityTests {
                         .header("Authorization", "Bearer " + staleToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.email").value(victim.getEmail()))
-                .andExpect(jsonPath("$.role").value("STUDENT"));
+                .andExpect(jsonPath("$.role").value("PARTICIPANT"));
     }
 }

@@ -52,7 +52,7 @@ class AccountDeletionConcurrencyTests {
             userRepository.findAll().stream()
                     .filter(user -> user.getRole() == Role.ADMIN)
                     .forEach(user -> {
-                        user.setRole(Role.STUDENT);
+                        user.setRole(Role.PARTICIPANT);
                         userRepository.save(user);
                     });
 

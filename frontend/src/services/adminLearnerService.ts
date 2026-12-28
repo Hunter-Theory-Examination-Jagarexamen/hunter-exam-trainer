@@ -24,7 +24,7 @@ export const deleteStudent = (userId: number, password: string): Promise<void> =
 
 /**
  * Promotes a student to administrator ("ADMIN") or demotes an administrator
- * to student ("STUDENT"). Admin-only; the backend rejects self-demotion,
+ * to student ("PARTICIPANT"). Admin-only; the backend rejects self-demotion,
  * demoting the last administrator and unknown ids (409/404), so those errors
  * come back as failed promises with the backend's message.
  */

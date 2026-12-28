@@ -89,7 +89,7 @@ public class AccountDeletionService {
 
         User target = userRepository.findByIdForUpdate(targetId)
             .orElseThrow(() -> new NotFoundException("User not found"));
-        if (target.getRole() != Role.STUDENT) {
+        if (target.getRole() != Role.PARTICIPANT) {
             throw new AccessDeniedException("Admin accounts cannot be deleted through this endpoint.");
         }
         performDeletion(target);

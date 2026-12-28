@@ -33,7 +33,7 @@ function renderProfile(role: User["role"]) {
 
 describe("Profile", () => {
     it("shows the result sharing section to a student", () => {
-        renderProfile("STUDENT");
+        renderProfile("PARTICIPANT");
         expect(screen.getByText("Result sharing section")).toBeInTheDocument();
     });
 

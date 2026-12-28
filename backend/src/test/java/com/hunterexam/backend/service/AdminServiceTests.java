@@ -52,7 +52,7 @@ class AdminServiceTests {
         learner.setId(1L);
         learner.setFullName("Test Learner");
         learner.setEmail("learner@test.com");
-        learner.setRole(Role.STUDENT);
+        learner.setRole(Role.PARTICIPANT);
         learner.setCreatedAt(LocalDateTime.now().minusDays(30));
         // These tests are about aggregation, so the learner shares everything;
         // the private-by-default behaviour and the filtering itself are
@@ -289,15 +289,15 @@ class AdminServiceTests {
     @Test
     void learnersListShowsAdminsFirstThenStudentsByName() {
         User admin = user(5L, "Zara Admin", Role.ADMIN);
-        User bertil = user(2L, "bertil Student", Role.STUDENT);   // lower case: sorting ignores case
+        User bertil = user(2L, "bertil Student", Role.PARTICIPANT);   // lower case: sorting ignores case
         when(userRepository.findAll()).thenReturn(List.of(learner, admin, bertil));
 
         List<LearnerSummaryResponse> result = adminService.getLearners();
 
         assertEquals(List.of(
                 new LearnerSummaryResponse(5L, "Zara Admin", Role.ADMIN),
-                new LearnerSummaryResponse(2L, "bertil Student", Role.STUDENT),
-                new LearnerSummaryResponse(1L, "Test Learner", Role.STUDENT)
+                new LearnerSummaryResponse(2L, "bertil Student", Role.PARTICIPANT),
+                new LearnerSummaryResponse(1L, "Test Learner", Role.PARTICIPANT)
         ), result);
     }
 

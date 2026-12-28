@@ -47,7 +47,7 @@ public class UserRoleService {
      * Sets a user's role to the requested value.
      *
      * @param targetId         id of the user to change
-     * @param requestedRole    ADMIN (promote) or STUDENT (demote)
+     * @param requestedRole    ADMIN (promote) or PARTICIPANT (demote)
      * @param actingAdminEmail email of the administrator making the change,
      *                         taken from the JWT, never from the request
      * @param password         the acting administrator's password; only
@@ -73,7 +73,7 @@ public class UserRoleService {
             throw new AccessDeniedException("Only administrators can change roles.");
         }
 
-        return requestedRole == Role.STUDENT
+        return requestedRole == Role.PARTICIPANT
                 ? demote(targetId, actingAdmin, password)
                 : promote(targetId);
     }
@@ -124,7 +124,7 @@ public class UserRoleService {
             throw new LastAdminException("The last administrator cannot be demoted.");
         }
 
-        target.setRole(Role.STUDENT);
+        target.setRole(Role.PARTICIPANT);
         userRepository.save(target);
 
         return toSummary(target);

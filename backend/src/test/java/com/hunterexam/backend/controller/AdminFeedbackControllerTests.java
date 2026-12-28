@@ -30,7 +30,7 @@ class AdminFeedbackControllerTests extends ControllerTestBase {
     @MockitoBean FeedbackService service;
 
     private static final SimpleGrantedAuthority ADMIN = new SimpleGrantedAuthority("ROLE_ADMIN");
-    private static final SimpleGrantedAuthority STUDENT = new SimpleGrantedAuthority("ROLE_STUDENT");
+    private static final SimpleGrantedAuthority PARTICIPANT = new SimpleGrantedAuthority("ROLE_PARTICIPANT");
 
     private final FeedbackResponse report = new FeedbackResponse(
             3L, FeedbackType.QUESTION, "Fel svar", LocalDateTime.now(), false, 12L, "Vilket djur?");
@@ -39,9 +39,9 @@ class AdminFeedbackControllerTests extends ControllerTestBase {
     void anonymousAndStudentsCannotReadOrHandleFeedback() throws Exception {
         mvc.perform(get("/api/admin/feedback"))
                 .andExpect(status().isUnauthorized());
-        mvc.perform(get("/api/admin/feedback").with(jwt().authorities(STUDENT)))
+        mvc.perform(get("/api/admin/feedback").with(jwt().authorities(PARTICIPANT)))
                 .andExpect(status().isForbidden());
-        mvc.perform(patch("/api/admin/feedback/3/handled").with(jwt().authorities(STUDENT))
+        mvc.perform(patch("/api/admin/feedback/3/handled").with(jwt().authorities(PARTICIPANT))
                         .contentType(MediaType.APPLICATION_JSON).content("{\"handled\": true}"))
                 .andExpect(status().isForbidden());
         verifyNoInteractions(service);

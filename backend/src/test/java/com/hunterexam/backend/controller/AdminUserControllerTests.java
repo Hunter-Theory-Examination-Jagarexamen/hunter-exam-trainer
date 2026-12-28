@@ -36,13 +36,13 @@ class AdminUserControllerTests extends ControllerTestBase {
     @MockitoBean PasswordResetService passwordResetService;
 
     private static final SimpleGrantedAuthority ADMIN = new SimpleGrantedAuthority("ROLE_ADMIN");
-    private static final SimpleGrantedAuthority STUDENT = new SimpleGrantedAuthority("ROLE_STUDENT");
+    private static final SimpleGrantedAuthority PARTICIPANT = new SimpleGrantedAuthority("ROLE_PARTICIPANT");
 
     private static final String PROMOTE = """
             {"role":"ADMIN"}
             """;
     private static final String DEMOTE = """
-            {"role":"STUDENT"}
+            {"role":"PARTICIPANT"}
             """;
 
     @Test
@@ -52,7 +52,7 @@ class AdminUserControllerTests extends ControllerTestBase {
                 .andExpect(status().isUnauthorized());
 
         mvc.perform(put("/api/admin/users/7/role")
-                        .with(jwt().authorities(STUDENT))
+                        .with(jwt().authorities(PARTICIPANT))
                         .contentType(MediaType.APPLICATION_JSON).content(PROMOTE))
                 .andExpect(status().isForbidden());
 
@@ -79,7 +79,7 @@ class AdminUserControllerTests extends ControllerTestBase {
     void rejectedChangesKeepTheirStatusCodes() throws Exception {
         var admin = jwt().authorities(ADMIN);
 
-        when(userRoleService.changeRole(eq(1L), eq(Role.STUDENT), any(), any()))
+        when(userRoleService.changeRole(eq(1L), eq(Role.PARTICIPANT), any(), any()))
                 .thenThrow(new LastAdminException("The last administrator cannot be demoted."));
         mvc.perform(put("/api/admin/users/1/role").with(admin)
                         .contentType(MediaType.APPLICATION_JSON).content(DEMOTE))
@@ -126,7 +126,7 @@ class AdminUserControllerTests extends ControllerTestBase {
         mvc.perform(delete("/api/admin/users/7").with(jwt().authorities(ADMIN))
                         .contentType(MediaType.APPLICATION_JSON).content("{\"password\":\" \"}"))
                 .andExpect(status().isBadRequest());
-        mvc.perform(delete("/api/admin/users/7").with(jwt().authorities(STUDENT))
+        mvc.perform(delete("/api/admin/users/7").with(jwt().authorities(PARTICIPANT))
                         .contentType(MediaType.APPLICATION_JSON).content("{\"password\":\"secret123\"}"))
                 .andExpect(status().isForbidden());
         verifyNoInteractions(accountDeletionService);
@@ -138,7 +138,7 @@ class AdminUserControllerTests extends ControllerTestBase {
                 .andExpect(status().isUnauthorized());
 
         mvc.perform(post("/api/admin/users/7/password-reset-link")
-                        .with(jwt().authorities(STUDENT)))
+                        .with(jwt().authorities(PARTICIPANT)))
                 .andExpect(status().isForbidden());
 
         verifyNoInteractions(passwordResetService);

@@ -67,7 +67,7 @@ class PasswordResetPersistenceTests {
         User user = new User();
         user.setEmail("student@example.test");
         user.setFullName("Student");
-        user.setRole(Role.STUDENT);
+        user.setRole(Role.PARTICIPANT);
         user.setCreatedAt(LocalDateTime.now());
         user.setPassword(encoder.encode("old-password"));
         user.setPasswordResetTokenHash(PasswordResetService.hashToken(token));

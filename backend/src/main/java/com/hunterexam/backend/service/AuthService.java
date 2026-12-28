@@ -45,7 +45,7 @@ public class AuthService {
      * Registers a new user.
      * <p>
      * Checks that the email is not already registered, hashes the password
-     * before storing it, assigns the default STUDENT role, and saves the user.
+     * before storing it, assigns the default PARTICIPANT role, and saves the user.
      *
      * @param request registration details provided by the client
      * @return the newly created user
@@ -65,7 +65,7 @@ public class AuthService {
         user.setPassword(passwordEncoder.encode(request.getPassword()));
 
         // New users are registered as students by default.
-        user.setRole(Role.STUDENT);
+        user.setRole(Role.PARTICIPANT);
         user.setCreatedAt(LocalDateTime.now());
 
         return userRepository.save(user);
@@ -123,7 +123,7 @@ public class AuthService {
                     oauthUser.setPassword(passwordEncoder.encode(
                             UUID.randomUUID().toString()
                     ));
-                    oauthUser.setRole(Role.STUDENT);
+                    oauthUser.setRole(Role.PARTICIPANT);
                     oauthUser.setCreatedAt(LocalDateTime.now());
                     return userRepository.save(oauthUser);
                 });

@@ -58,7 +58,7 @@ class AccountDeletionServiceTest {
     }
 
     private User newStudent(String email) {
-        return newUser(email, Role.STUDENT);
+        return newUser(email, Role.PARTICIPANT);
     }
 
     private User newAdmin(String email) {

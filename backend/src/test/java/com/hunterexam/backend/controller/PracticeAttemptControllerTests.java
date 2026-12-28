@@ -42,7 +42,7 @@ class PracticeAttemptControllerTests extends ControllerTestBase {
     // A fake valid token for a student; its subject becomes authentication.getName().
     private static RequestPostProcessor student() {
         return jwt().jwt(token -> token.subject(EMAIL))
-                .authorities(new SimpleGrantedAuthority("ROLE_STUDENT"));
+                .authorities(new SimpleGrantedAuthority("ROLE_PARTICIPANT"));
     }
 
     // ---------- start ----------

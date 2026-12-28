@@ -63,7 +63,7 @@ class AuthServiceTests {
         User user = new User();
         user.setEmail(EMAIL);
         user.setPassword(passwordEncoder.encode(PASSWORD));
-        user.setRole(Role.STUDENT);
+        user.setRole(Role.PARTICIPANT);
         return user;
     }
 
@@ -89,7 +89,7 @@ class AuthServiceTests {
         // Assert
         assertEquals(EMAIL, created.getEmail());
         assertEquals("Student Name", created.getFullName());
-        assertEquals(Role.STUDENT, created.getRole(), "new users must never get another role");
+        assertEquals(Role.PARTICIPANT, created.getRole(), "new users must never get another role");
         assertNotNull(created.getCreatedAt());
 
         // The password is stored as a BCrypt hash, never as plain text

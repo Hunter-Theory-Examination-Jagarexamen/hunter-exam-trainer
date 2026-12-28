@@ -51,7 +51,7 @@ public class User {
 
     private Instant passwordResetExpiresAt;
 
-    // STUDENT or ADMIN. New users are registered as STUDENT (see AuthService).
+    // PARTICIPANT or ADMIN. New users are registered as PARTICIPANT (see AuthService).
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Role role;

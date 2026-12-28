@@ -1,5 +1,5 @@
 export const UserRole = {
-    STUDENT: "STUDENT",
+    PARTICIPANT: "PARTICIPANT",
     ADMIN: "ADMIN",
 } as const;
 

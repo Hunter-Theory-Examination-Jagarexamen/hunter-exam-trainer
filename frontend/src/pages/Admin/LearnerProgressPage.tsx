@@ -37,7 +37,7 @@ const LearnerProgressPage = () => {
     }, []);
 
     const admins = learners.filter(learner => learner.role === "ADMIN");
-    const students = learners.filter(learner => learner.role === "STUDENT");
+    const students = learners.filter(learner => learner.role === "PARTICIPANT");
 
     const group = (id: string, heading: string, people: LearnerSummary[]) => (
         <section className="learner-group" aria-labelledby={id}>

@@ -64,7 +64,7 @@ class ForgotPasswordRateLimitHttpTests {
         user.setFullName("Rate Limit Student");
         user.setEmail(email);
         user.setPassword(encoder.encode("old-password"));
-        user.setRole(Role.STUDENT);
+        user.setRole(Role.PARTICIPANT);
         user.setCreatedAt(LocalDateTime.now());
         users.save(user);
     }

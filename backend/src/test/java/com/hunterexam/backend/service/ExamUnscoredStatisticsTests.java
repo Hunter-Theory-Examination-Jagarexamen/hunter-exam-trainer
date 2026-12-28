@@ -89,7 +89,7 @@ class ExamUnscoredStatisticsTests {
         user.setEmail(email);
         user.setFullName("Test " + email);
         user.setPassword(passwordEncoder.encode("secret123"));
-        user.setRole(Role.STUDENT);
+        user.setRole(Role.PARTICIPANT);
         user.setCreatedAt(LocalDateTime.now());
         // This class checks how results are counted, not whether they are
         // shared, so the student shares both categories.

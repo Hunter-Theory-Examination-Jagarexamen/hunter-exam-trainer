@@ -24,7 +24,7 @@ const baseLearner: Omit<LearnerProgress, "mockExams" | "subjectPerformances" | "
     userId: 1,
     fullName: "Test Learner",
     email: "test@learner.com",
-    role: "STUDENT",
+    role: "PARTICIPANT",
     createdAt: "2026-01-01T00:00:00",
 };
 
@@ -400,7 +400,7 @@ describe("LearnerDetailPage", () => {
     it("demotes after confirmation", async () => {
         vi.mocked(apiClient).mockImplementation((url) =>
             url.includes("/role")
-                ? Promise.resolve({ userId: 1, fullName: "Test Learner", role: "STUDENT" })
+                ? Promise.resolve({ userId: 1, fullName: "Test Learner", role: "PARTICIPANT" })
                 : Promise.resolve({ ...studentProgress(), role: "ADMIN" }));
         renderPage(adminUser);
 
@@ -412,7 +412,7 @@ describe("LearnerDetailPage", () => {
         await waitFor(() => {
             expect(apiClient).toHaveBeenCalledWith("/api/admin/users/1/role", {
                 method: "PUT",
-                body: JSON.stringify({ role: "STUDENT" }),
+                body: JSON.stringify({ role: "PARTICIPANT" }),
             });
         });
         expect(await screen.findByText("Test Learner är nu deltagare.")).toBeInTheDocument();
@@ -474,7 +474,7 @@ describe("LearnerDetailPage", () => {
     it("lets the signed-in administrator step down with their password", async () => {
         vi.mocked(apiClient).mockImplementation((url) =>
             url.includes("/role")
-                ? Promise.resolve({ userId: 99, fullName: "Admin User", role: "STUDENT" })
+                ? Promise.resolve({ userId: 99, fullName: "Admin User", role: "PARTICIPANT" })
                 : Promise.resolve({ ...studentProgress(), role: "ADMIN", userId: 99 }));
         const setUser = vi.fn();
         renderPage(adminUser, setUser);
@@ -491,11 +491,11 @@ describe("LearnerDetailPage", () => {
         await waitFor(() => {
             expect(apiClient).toHaveBeenCalledWith("/api/admin/users/99/role", {
                 method: "PUT",
-                body: JSON.stringify({ role: "STUDENT", password: "secret" }),
+                body: JSON.stringify({ role: "PARTICIPANT", password: "secret" }),
             });
         });
         // The signed-in user is now a participant, so AdminRoute leaves the admin views.
-        await waitFor(() => expect(setUser).toHaveBeenCalledWith({ ...adminUser, role: "STUDENT" }));
+        await waitFor(() => expect(setUser).toHaveBeenCalledWith({ ...adminUser, role: "PARTICIPANT" }));
     });
 
     it("keeps the administrator when stepping down with a wrong password", async () => {

@@ -64,7 +64,7 @@ class ExpiredExamCleanupPersistenceTests {
         student.setFullName("Student");
         student.setEmail("student@example.test");
         student.setPassword("irrelevant");
-        student.setRole(Role.STUDENT);
+        student.setRole(Role.PARTICIPANT);
         student.setCreatedAt(now);
         users.saveAndFlush(student);
 

@@ -39,9 +39,9 @@ describe("Admin navigation and routing", () => {
         expect(window.location.pathname).toBe("/admin/learners");
     });
 
-    it("blocks a STUDENT opening subject management directly and hides its link", async () => {
+    it("blocks a PARTICIPANT opening subject management directly and hides its link", async () => {
         window.history.replaceState({}, "", "/admin/subjects");
-        mockUser(UserRole.STUDENT);
+        mockUser(UserRole.PARTICIPANT);
         render(<AppRoutes />);
         expect(await screen.findByRole("heading", {name: "Dashboard page"})).toBeInTheDocument();
         expect(screen.queryByRole("link", {name: /Ämnen|Subjects/i})).not.toBeInTheDocument();
@@ -70,8 +70,8 @@ describe("Admin navigation and routing", () => {
         expect(vi.mocked(apiClient).mock.calls.filter(([endpoint]) => endpoint === "/api/users/me")).toHaveLength(1);
     });
 
-    it("redirects a STUDENT opening the URL directly and hides admin navigation", async () => {
-        mockUser(UserRole.STUDENT);
+    it("redirects a PARTICIPANT opening the URL directly and hides admin navigation", async () => {
+        mockUser(UserRole.PARTICIPANT);
         render(<AppRoutes />);
         expect(await screen.findByRole("heading", {name: "Dashboard page"})).toBeInTheDocument();
         expect(window.location.pathname).toBe("/dashboard");
@@ -88,9 +88,9 @@ describe("Admin navigation and routing", () => {
         expect(window.location.pathname).toBe("/admin/learners");
     });
 
-    it("redirects a STUDENT opening /admin without requesting admin data", async () => {
+    it("redirects a PARTICIPANT opening /admin without requesting admin data", async () => {
         window.history.replaceState({}, "", "/admin");
-        mockUser(UserRole.STUDENT);
+        mockUser(UserRole.PARTICIPANT);
         render(<AppRoutes />);
         expect(await screen.findByRole("heading", {name: "Dashboard page"})).toBeInTheDocument();
         expect(window.location.pathname).toBe("/dashboard");
