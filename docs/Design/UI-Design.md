@@ -29,7 +29,7 @@ flowchart TD
     H --> P
     B --> P
 
-    A --> J[Admin Dashboard]
+    A --> J[Admin]
 
     J --> K[Manage Questions]
 

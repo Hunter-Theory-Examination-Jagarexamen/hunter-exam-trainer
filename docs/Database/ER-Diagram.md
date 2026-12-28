@@ -18,9 +18,9 @@ erDiagram
         boolean password_login_enabled "false for Google-only accounts"
         varchar password_reset_token_hash UK "hash of the latest reset link's token, null if none"
         datetime password_reset_expires_at "when that reset link stops working"
-        varchar role "STUDENT or ADMIN" 
-        boolean share_subject_statistics "student's sharing choice, false = hidden from course leaders"
-        boolean share_mock_exam_results "student's sharing choice, false = hidden from course leaders"
+        varchar role "PARTICIPANT or ADMIN" 
+        boolean share_subject_statistics "user's sharing choice, false = hidden from course leaders"
+        boolean share_mock_exam_results "user's sharing choice, false = hidden from course leaders"
         datetime created_at
     }
 

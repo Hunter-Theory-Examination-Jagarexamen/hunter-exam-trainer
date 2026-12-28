@@ -14,7 +14,7 @@ class User {
 
 class Role {
     <<enumeration>>
-    STUDENT
+    PARTICIPANT
     ADMIN
 }
 
