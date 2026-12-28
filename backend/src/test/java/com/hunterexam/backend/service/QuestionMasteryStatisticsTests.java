@@ -1,8 +1,8 @@
 package com.hunterexam.backend.service;
 
-import com.hunterexam.backend.dto.LearnerProgressResponse;
 import com.hunterexam.backend.dto.ProgressOverTimeResponse;
 import com.hunterexam.backend.dto.SubjectPerformanceResponse;
+import com.hunterexam.backend.dto.UserProgressResponse;
 import com.hunterexam.backend.entity.Attempt;
 import com.hunterexam.backend.entity.AttemptQuestion;
 import com.hunterexam.backend.entity.AttemptType;
@@ -122,7 +122,7 @@ class QuestionMasteryStatisticsTests {
     }
 
     private SubjectPerformanceResponse adminRow() {
-        LearnerProgressResponse progress = adminService.getLearnerProgress(student.getId());
+        UserProgressResponse progress = adminService.getUserProgress(student.getId());
         return progress.subjectPerformances().stream()
                 .filter(row -> row.getSubjectId().equals(subject.getId()))
                 .findFirst()

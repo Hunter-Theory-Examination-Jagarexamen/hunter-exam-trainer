@@ -1,6 +1,6 @@
 package com.hunterexam.backend.service;
 
-import com.hunterexam.backend.dto.LearnerSummaryResponse;
+import com.hunterexam.backend.dto.UserSummaryResponse;
 import com.hunterexam.backend.entity.Role;
 import com.hunterexam.backend.entity.User;
 import com.hunterexam.backend.exception.ConflictException;
@@ -61,7 +61,7 @@ public class UserRoleService {
      *                              requested one)
      */
     @Transactional
-    public LearnerSummaryResponse changeRole(Long targetId, Role requestedRole, String actingAdminEmail,
+    public UserSummaryResponse changeRole(Long targetId, Role requestedRole, String actingAdminEmail,
                                              String password) {
 
         User actingAdmin = userRepository.findByEmail(actingAdminEmail)
@@ -79,7 +79,7 @@ public class UserRoleService {
     }
 
     /** Student → administrator. Locks the target row so the change is atomic. */
-    private LearnerSummaryResponse promote(Long targetId) {
+    private UserSummaryResponse promote(Long targetId) {
         User target = userRepository.findByIdForUpdate(targetId)
                 .orElseThrow(() -> new NotFoundException("User not found"));
 
@@ -102,7 +102,7 @@ public class UserRoleService {
      * check safe against concurrent requests. Stepping down (target is the
      * caller) goes through the same locked check, after the password.
      */
-    private LearnerSummaryResponse demote(Long targetId, User actingAdmin, String password) {
+    private UserSummaryResponse demote(Long targetId, User actingAdmin, String password) {
 
         if (targetId.equals(actingAdmin.getId())) {
             passwordConfirmation.require(actingAdmin, password);
@@ -130,7 +130,7 @@ public class UserRoleService {
         return toSummary(target);
     }
 
-    private static LearnerSummaryResponse toSummary(User user) {
-        return new LearnerSummaryResponse(user.getId(), user.getFullName(), user.getRole());
+    private static UserSummaryResponse toSummary(User user) {
+        return new UserSummaryResponse(user.getId(), user.getFullName(), user.getRole());
     }
 }

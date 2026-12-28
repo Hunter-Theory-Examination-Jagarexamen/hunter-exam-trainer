@@ -3,9 +3,9 @@ package com.hunterexam.backend.service;
 import com.hunterexam.backend.dto.ExamStartResponse;
 import com.hunterexam.backend.dto.ExamSubmitRequest;
 import com.hunterexam.backend.dto.ExamSubmitResponse;
-import com.hunterexam.backend.dto.LearnerProgressResponse;
 import com.hunterexam.backend.dto.ProgressOverTimeResponse;
 import com.hunterexam.backend.dto.SubjectPerformanceResponse;
+import com.hunterexam.backend.dto.UserProgressResponse;
 import com.hunterexam.backend.entity.Attempt;
 import com.hunterexam.backend.entity.AttemptQuestion;
 import com.hunterexam.backend.entity.AttemptType;
@@ -285,7 +285,7 @@ class ExamUnscoredStatisticsTests {
         assertThat(totals.answered()).isEqualTo(2);
         assertThat(totals.correct()).isEqualTo(1);
 
-        LearnerProgressResponse progress = adminService.getLearnerProgress(student.getId());
+        UserProgressResponse progress = adminService.getUserProgress(student.getId());
 
         // Per-subject performance: 1 of the subject's questions mastered, like
         // any other counted answer — same numbers as the student's own page.

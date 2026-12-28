@@ -6,7 +6,7 @@ export interface MockExamSummary {
     latestPassed: boolean | null;
 }
 
-// One row from GET /api/admin/learners/{userId}.
+// One row from GET /api/admin/users/{userId}.
 // Sharing: subjectPerformances and mockExams are null when the student
 // has not shared that category (never an empty stand-in), and lastActivityAt
 // only covers shared categories.
@@ -28,7 +28,7 @@ export interface LearnerProgress {
     mockExams: MockExamSummary | null;
 }
 
-// One row from GET /api/admin/learners: admins first, then students, each by name.
+// One row from GET /api/admin/users: admins first, then students, each by name.
 export interface LearnerSummary {
     userId: number;
     fullName: string;

@@ -67,14 +67,14 @@ class RoleChangeSecurityTests {
         User victim = saveUser("victim-admin@example.com", Role.ADMIN);
         String staleToken = tokenFor(victim);
 
-        mockMvc.perform(get("/api/admin/learners")
+        mockMvc.perform(get("/api/admin/users")
                         .header("Authorization", "Bearer " + staleToken))
                 .andExpect(status().isOk());
 
         changeRole(actingAdmin, victim, Role.PARTICIPANT);
 
         // Same token, same request: now rejected, without waiting for expiry.
-        mockMvc.perform(get("/api/admin/learners")
+        mockMvc.perform(get("/api/admin/users")
                         .header("Authorization", "Bearer " + staleToken))
                 .andExpect(status().isForbidden());
 

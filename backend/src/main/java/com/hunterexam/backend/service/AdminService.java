@@ -2,10 +2,10 @@ package com.hunterexam.backend.service;
 
 import com.hunterexam.backend.domain.ExamRules;
 import com.hunterexam.backend.dto.AdminStatsResponse;
-import com.hunterexam.backend.dto.LearnerProgressResponse;
-import com.hunterexam.backend.dto.LearnerSummaryResponse;
 import com.hunterexam.backend.dto.MockExamSummary;
 import com.hunterexam.backend.dto.SubjectPerformanceResponse;
+import com.hunterexam.backend.dto.UserProgressResponse;
+import com.hunterexam.backend.dto.UserSummaryResponse;
 import com.hunterexam.backend.entity.Role;
 import com.hunterexam.backend.entity.User;
 import com.hunterexam.backend.exception.NotFoundException;
@@ -52,12 +52,12 @@ public class AdminService {
     /**
      * Every user for the admin's list: admins first, then students, each group by name.
      */
-    public List<LearnerSummaryResponse> getLearners() {
+    public List<UserSummaryResponse> getUsers() {
         return userRepository.findAll().stream()
                 .sorted(Comparator
                         .comparingInt((User user) -> user.getRole() == Role.ADMIN ? 0 : 1)
                         .thenComparing(User::getFullName, String.CASE_INSENSITIVE_ORDER))
-                .map(user -> new LearnerSummaryResponse(
+                .map(user -> new UserSummaryResponse(
                         user.getId(), user.getFullName(), user.getRole()))
                 .toList();
     }
@@ -73,7 +73,7 @@ public class AdminService {
      *
      * @throws NotFoundException if no user has this id
      */
-    public LearnerProgressResponse getLearnerProgress(Long userId) {
+    public UserProgressResponse getUserProgress(Long userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException("User not found"));
 
@@ -94,7 +94,7 @@ public class AdminService {
                 ? attemptQuestionRepository.findScoredMockExams(oneUser)
                 : List.of();
 
-        return buildLearnerProgress(
+        return buildUserProgress(
                 user,
                 subjectMastery,
                 lastAnswers,
@@ -102,8 +102,8 @@ public class AdminService {
                 shareMockExamResults);
     }
 
-    private LearnerProgressResponse buildLearnerProgress(
-            User learner,
+    private UserProgressResponse buildUserProgress(
+            User user,
             List<SubjectPerformanceResponse> subjectMastery,
             List<LastAnswer> lastAnswers,
             List<MockExamScore> examScores,
@@ -133,12 +133,12 @@ public class AdminService {
         // shared there is no activity to report.
         LocalDateTime lastActivity = computeLastActivity(lastAnswers, examScores);
 
-        return new LearnerProgressResponse(
-                learner.getId(),
-                learner.getFullName(),
-                learner.getEmail(),
-                learner.getRole(),
-                learner.getCreatedAt(),
+        return new UserProgressResponse(
+                user.getId(),
+                user.getFullName(),
+                user.getEmail(),
+                user.getRole(),
+                user.getCreatedAt(),
                 lastActivity,
                 perSubject,
                 mockExams

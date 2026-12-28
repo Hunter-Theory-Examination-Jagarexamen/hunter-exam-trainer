@@ -94,7 +94,7 @@ describe("apiClient — session expiry handling", () => {
             text: async () => "Forbidden",
         }));
 
-        await expect(apiClient("/api/admin/learners")).rejects.toThrow(ApiError);
+        await expect(apiClient("/api/admin/users")).rejects.toThrow(ApiError);
 
         expect(localStorage.getItem("token")).toBe("valid-student-token");
         expect(window.location.href).toBe("");

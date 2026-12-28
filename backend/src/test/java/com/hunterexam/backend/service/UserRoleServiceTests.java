@@ -1,6 +1,6 @@
 package com.hunterexam.backend.service;
 
-import com.hunterexam.backend.dto.LearnerSummaryResponse;
+import com.hunterexam.backend.dto.UserSummaryResponse;
 import com.hunterexam.backend.entity.Role;
 import com.hunterexam.backend.entity.User;
 import com.hunterexam.backend.exception.ConflictException;
@@ -65,10 +65,10 @@ class UserRoleServiceTests {
         actingAs(actingAdmin);
         when(userRepository.findByIdForUpdate(7L)).thenReturn(Optional.of(student));
 
-        LearnerSummaryResponse result = userRoleService.changeRole(7L, Role.ADMIN, actingAdmin.getEmail(), null);
+        UserSummaryResponse result = userRoleService.changeRole(7L, Role.ADMIN, actingAdmin.getEmail(), null);
 
         assertEquals(Role.ADMIN, student.getRole());
-        assertEquals(new LearnerSummaryResponse(7L, "Anna Andersson", Role.ADMIN), result);
+        assertEquals(new UserSummaryResponse(7L, "Anna Andersson", Role.ADMIN), result);
         verify(userRepository).save(student);
     }
 
@@ -79,10 +79,10 @@ class UserRoleServiceTests {
         when(userRepository.findById(5L)).thenReturn(Optional.of(other));
         when(userRepository.findByRoleForUpdate(Role.ADMIN)).thenReturn(List.of(actingAdmin, other));
 
-        LearnerSummaryResponse result = userRoleService.changeRole(5L, Role.PARTICIPANT, actingAdmin.getEmail(), null);
+        UserSummaryResponse result = userRoleService.changeRole(5L, Role.PARTICIPANT, actingAdmin.getEmail(), null);
 
         assertEquals(Role.PARTICIPANT, other.getRole());
-        assertEquals(new LearnerSummaryResponse(5L, "Bertil Berg", Role.PARTICIPANT), result);
+        assertEquals(new UserSummaryResponse(5L, "Bertil Berg", Role.PARTICIPANT), result);
         verify(userRepository).save(other);
         verifyNoInteractions(passwordConfirmation);
     }
@@ -94,11 +94,11 @@ class UserRoleServiceTests {
         when(userRepository.findById(1L)).thenReturn(Optional.of(actingAdmin));
         when(userRepository.findByRoleForUpdate(Role.ADMIN)).thenReturn(List.of(actingAdmin, other));
 
-        LearnerSummaryResponse result = userRoleService.changeRole(1L, Role.PARTICIPANT, actingAdmin.getEmail(), "secret");
+        UserSummaryResponse result = userRoleService.changeRole(1L, Role.PARTICIPANT, actingAdmin.getEmail(), "secret");
 
         verify(passwordConfirmation).require(actingAdmin, "secret");
         assertEquals(Role.PARTICIPANT, actingAdmin.getRole());
-        assertEquals(new LearnerSummaryResponse(1L, "Zara Admin", Role.PARTICIPANT), result);
+        assertEquals(new UserSummaryResponse(1L, "Zara Admin", Role.PARTICIPANT), result);
         verify(userRepository).save(actingAdmin);
     }
 

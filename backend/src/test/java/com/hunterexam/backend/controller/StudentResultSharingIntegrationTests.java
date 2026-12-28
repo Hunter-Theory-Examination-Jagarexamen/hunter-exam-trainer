@@ -170,7 +170,7 @@ class StudentResultSharingIntegrationTests {
 
         // The admin view reflects the saved choice in the very next request:
         // the shared subject shows its question mastery (1 of 2 mastered).
-        mvc.perform(get("/api/admin/learners/" + student.getId()).with(adminAuth()))
+        mvc.perform(get("/api/admin/users/" + student.getId()).with(adminAuth()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.subjectPerformances[?(@.subjectName == '"
                         + SUBJECT_NAME + "')].percentage", contains(50)))
@@ -213,7 +213,7 @@ class StudentResultSharingIntegrationTests {
                 .andExpect(jsonPath("$.shareMockExamResults").value(false));
 
         // Bob's results stay hidden from the admin too.
-        mvc.perform(get("/api/admin/learners/" + bob.getId()).with(adminAuth()))
+        mvc.perform(get("/api/admin/users/" + bob.getId()).with(adminAuth()))
                 .andExpect(jsonPath("$.subjectPerformances").value(nullValue()))
                 .andExpect(jsonPath("$.mockExams").value(nullValue()));
     }
@@ -225,7 +225,7 @@ class StudentResultSharingIntegrationTests {
         User student = newStudent("hidden@example.test");
         giveResults(student);
 
-        mvc.perform(get("/api/admin/learners/" + student.getId()).with(adminAuth()))
+        mvc.perform(get("/api/admin/users/" + student.getId()).with(adminAuth()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.subjectPerformances").value(nullValue()))
                 .andExpect(jsonPath("$.mockExams").value(nullValue()))
@@ -242,7 +242,7 @@ class StudentResultSharingIntegrationTests {
         putSharing(studentAuth(student.getEmail()),
                 "{\"shareSubjectStatistics\":true,\"shareMockExamResults\":true}");
 
-        mvc.perform(get("/api/admin/learners/" + student.getId()).with(adminAuth()))
+        mvc.perform(get("/api/admin/users/" + student.getId()).with(adminAuth()))
                 .andExpect(status().isOk())
                 // Every subject of the bank is listed; this one shows its mastery.
                 .andExpect(jsonPath("$.subjectPerformances[?(@.subjectName == '"
@@ -265,7 +265,7 @@ class StudentResultSharingIntegrationTests {
         // Subject statistics shared, mock exams hidden.
         putSharing(studentAuth(student.getEmail()),
                 "{\"shareSubjectStatistics\":true,\"shareMockExamResults\":false}");
-        mvc.perform(get("/api/admin/learners/" + student.getId()).with(adminAuth()))
+        mvc.perform(get("/api/admin/users/" + student.getId()).with(adminAuth()))
                 .andExpect(jsonPath("$.subjectPerformances[?(@.subjectName == '"
                         + SUBJECT_NAME + "')].percentage", contains(50)))
                 .andExpect(jsonPath("$.mockExams").value(nullValue()))
@@ -274,7 +274,7 @@ class StudentResultSharingIntegrationTests {
         // The other way around: the exam summary shows, the subjects disappear.
         putSharing(studentAuth(student.getEmail()),
                 "{\"shareSubjectStatistics\":false,\"shareMockExamResults\":true}");
-        mvc.perform(get("/api/admin/learners/" + student.getId()).with(adminAuth()))
+        mvc.perform(get("/api/admin/users/" + student.getId()).with(adminAuth()))
                 .andExpect(jsonPath("$.subjectPerformances").value(nullValue()))
                 .andExpect(jsonPath("$.mockExams.count").value(1))
                 .andExpect(jsonPath("$.mockExams.latestScore").value(50))

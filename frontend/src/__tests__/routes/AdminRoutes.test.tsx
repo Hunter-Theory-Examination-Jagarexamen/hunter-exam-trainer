@@ -24,7 +24,7 @@ function mockUser(role: typeof UserRole[keyof typeof UserRole]) {
     vi.mocked(apiClient).mockImplementation(async endpoint => {
         if (endpoint === "/api/users/me") return {id: 1, fullName: "Test User", email: "test@example.com", role, createdAt: "2026-10-05"};
         if (endpoint === "/api/subjects") return [];
-        if (endpoint === "/api/admin/learners") return [];
+        if (endpoint === "/api/admin/users") return [];
         if (endpoint === "/api/admin/stats") return {unhandledFeedbackCount: 0};
         throw new Error(`Unexpected endpoint: ${endpoint}`);
     });
@@ -96,7 +96,7 @@ describe("Admin navigation and routing", () => {
         expect(window.location.pathname).toBe("/dashboard");
         expect(screen.queryByRole("link", {name: /^Admin$/i})).not.toBeInTheDocument();
         expect(apiClient).not.toHaveBeenCalledWith("/api/admin/stats");
-        expect(apiClient).not.toHaveBeenCalledWith("/api/admin/learners");
+        expect(apiClient).not.toHaveBeenCalledWith("/api/admin/users");
     });
 
     it("redirects unauthenticated access to login without requesting admin data", async () => {

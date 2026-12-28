@@ -1,9 +1,9 @@
 package com.hunterexam.backend.service;
 
 import com.hunterexam.backend.domain.ExamRules;
-import com.hunterexam.backend.dto.LearnerProgressResponse;
-import com.hunterexam.backend.dto.LearnerSummaryResponse;
 import com.hunterexam.backend.dto.SubjectPerformanceResponse;
+import com.hunterexam.backend.dto.UserProgressResponse;
+import com.hunterexam.backend.dto.UserSummaryResponse;
 import com.hunterexam.backend.entity.Role;
 import com.hunterexam.backend.entity.User;
 import com.hunterexam.backend.exception.NotFoundException;
@@ -91,7 +91,7 @@ class AdminServiceTests {
     void learnerWithNoResultsShowsEmptyState() {
         when(userRepository.findById(1L)).thenReturn(Optional.of(learner));
 
-        LearnerProgressResponse lr = adminService.getLearnerProgress(1L);
+        UserProgressResponse lr = adminService.getUserProgress(1L);
         assertEquals(0, lr.mockExams().count());
         assertNull(lr.mockExams().latestScore());
         assertNull(lr.mockExams().bestScore());
@@ -110,7 +110,7 @@ class AdminServiceTests {
                         exam(55, 70, examTime.minusDays(5))
                 ));
 
-        LearnerProgressResponse lr = adminService.getLearnerProgress(1L);
+        UserProgressResponse lr = adminService.getUserProgress(1L);
 
         assertEquals(2, lr.mockExams().count());
         assertEquals(89, lr.mockExams().latestScore());
@@ -130,7 +130,7 @@ class AdminServiceTests {
         when(statisticsService.subjectMasteryFor(learner))
                 .thenReturn(List.of(mastery(3L, "Ekologi", 8, 10)));
 
-        LearnerProgressResponse lr = adminService.getLearnerProgress(1L);
+        UserProgressResponse lr = adminService.getUserProgress(1L);
 
         assertEquals(0, lr.mockExams().count());
         assertNull(lr.mockExams().latestScore());
@@ -154,7 +154,7 @@ class AdminServiceTests {
         when(statisticsService.subjectMasteryFor(learner))
                 .thenReturn(List.of(mastery(3L, "Ekologi", 7, 10)));
 
-        LearnerProgressResponse lr = adminService.getLearnerProgress(1L);
+        UserProgressResponse lr = adminService.getUserProgress(1L);
 
         assertEquals(1, lr.mockExams().count());
         assertEquals(89, lr.mockExams().latestScore());
@@ -169,7 +169,7 @@ class AdminServiceTests {
         when(attemptQuestionRepository.findScoredMockExams(List.of(learner)))
                 .thenReturn(List.of(exam(59, 70, examTime)));  // 59/70 = 84%
 
-        LearnerProgressResponse lr = adminService.getLearnerProgress(1L);
+        UserProgressResponse lr = adminService.getUserProgress(1L);
 
         assertFalse(lr.mockExams().latestPassed());
     }
@@ -182,7 +182,7 @@ class AdminServiceTests {
                 mastery(4L, "Vapen", 4, 10),       // 40 %
                 mastery(5L, "Ny", 0, 0)));         // nothing to master yet
 
-        LearnerProgressResponse lr = adminService.getLearnerProgress(1L);
+        UserProgressResponse lr = adminService.getUserProgress(1L);
 
         // Weakest mastery first, and a subject without questions comes last —
         // it cannot be "weakest" when there is nothing to master.
@@ -202,7 +202,7 @@ class AdminServiceTests {
                 exam(50, 70, now.minusDays(1)),    // latest: 71 %
                 exam(63, 70, now.minusDays(3))));  // best: 90 %
 
-        LearnerProgressResponse lr = adminService.getLearnerProgress(1L);
+        UserProgressResponse lr = adminService.getUserProgress(1L);
 
         assertEquals(2, lr.mockExams().count());
         assertEquals(71, lr.mockExams().latestScore());
@@ -217,7 +217,7 @@ class AdminServiceTests {
         learner.setShareSubjectStatistics(false);
         when(userRepository.findById(1L)).thenReturn(Optional.of(learner));
 
-        LearnerProgressResponse lr = adminService.getLearnerProgress(1L);
+        UserProgressResponse lr = adminService.getUserProgress(1L);
 
         assertNull(lr.subjectPerformances());
         // Not even an empty stand-in that could be read as "no answers", and
@@ -231,7 +231,7 @@ class AdminServiceTests {
         learner.setShareMockExamResults(false);
         when(userRepository.findById(1L)).thenReturn(Optional.of(learner));
 
-        LearnerProgressResponse lr = adminService.getLearnerProgress(1L);
+        UserProgressResponse lr = adminService.getUserProgress(1L);
 
         assertNull(lr.mockExams());
         verify(attemptQuestionRepository, never()).findScoredMockExams(any());
@@ -247,7 +247,7 @@ class AdminServiceTests {
         when(statisticsService.subjectMasteryFor(learner))
                 .thenReturn(List.of(mastery(3L, "Ekologi", 8, 10)));
 
-        LearnerProgressResponse lr = adminService.getLearnerProgress(1L);
+        UserProgressResponse lr = adminService.getUserProgress(1L);
 
         assertEquals(1, lr.subjectPerformances().size());
         assertEquals(80, lr.subjectPerformances().getFirst().getPercentage());
@@ -262,7 +262,7 @@ class AdminServiceTests {
         learner.setShareMockExamResults(false);
         when(userRepository.findById(1L)).thenReturn(Optional.of(learner));
 
-        LearnerProgressResponse lr = adminService.getLearnerProgress(1L);
+        UserProgressResponse lr = adminService.getUserProgress(1L);
 
         assertNull(lr.subjectPerformances());
         assertNull(lr.mockExams());
@@ -283,7 +283,7 @@ class AdminServiceTests {
     void unknownUserIdThrowsNotFound() {
         when(userRepository.findById(99L)).thenReturn(Optional.empty());
 
-        assertThrows(NotFoundException.class, () -> adminService.getLearnerProgress(99L));
+        assertThrows(NotFoundException.class, () -> adminService.getUserProgress(99L));
     }
 
     @Test
@@ -292,12 +292,12 @@ class AdminServiceTests {
         User bertil = user(2L, "bertil Student", Role.PARTICIPANT);   // lower case: sorting ignores case
         when(userRepository.findAll()).thenReturn(List.of(learner, admin, bertil));
 
-        List<LearnerSummaryResponse> result = adminService.getLearners();
+        List<UserSummaryResponse> result = adminService.getUsers();
 
         assertEquals(List.of(
-                new LearnerSummaryResponse(5L, "Zara Admin", Role.ADMIN),
-                new LearnerSummaryResponse(2L, "bertil Student", Role.PARTICIPANT),
-                new LearnerSummaryResponse(1L, "Test Learner", Role.PARTICIPANT)
+                new UserSummaryResponse(5L, "Zara Admin", Role.ADMIN),
+                new UserSummaryResponse(2L, "bertil Student", Role.PARTICIPANT),
+                new UserSummaryResponse(1L, "Test Learner", Role.PARTICIPANT)
         ), result);
     }
 
@@ -305,7 +305,7 @@ class AdminServiceTests {
     void learnersListIsEmptyWithNoUsers() {
         when(userRepository.findAll()).thenReturn(List.of());
 
-        assertTrue(adminService.getLearners().isEmpty());
+        assertTrue(adminService.getUsers().isEmpty());
     }
 
     @Test

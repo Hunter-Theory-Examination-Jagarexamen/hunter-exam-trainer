@@ -57,6 +57,10 @@ const studentProgress = () => ({
     ...baseLearner, lastActivityAt: null, subjectPerformances: [], mockExams: emptyMockExams,
 });
 
+// Loading and deleting a user share one address; only the method differs.
+const isDeletion = (url: string, options?: RequestInit) =>
+    url === "/api/admin/users/1" && options?.method === "DELETE";
+
 const adminUser: User = {
     id: 99, fullName: "Admin User", email: "admin@test.com", role: "ADMIN", createdAt: "2026-01-01T00:00:00",
 };
@@ -148,7 +152,7 @@ describe("LearnerDetailPage", () => {
         renderPage();
         expect(await screen.findByRole("heading", { name: "Test Learner" })).toBeInTheDocument();
         expect(screen.getByText("test@learner.com")).toBeInTheDocument();
-        expect(apiClient).toHaveBeenCalledWith("/api/admin/learners/1");
+        expect(apiClient).toHaveBeenCalledWith("/api/admin/users/1");
         expect(screen.getByRole("link", { name: "Tillbaka till listan" })).toHaveAttribute("href", "/admin/learners");
     });
 
@@ -255,14 +259,14 @@ describe("LearnerDetailPage", () => {
         fireEvent.click(screen.getByText("Avbryt"));
 
         expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-        expect(vi.mocked(apiClient).mock.calls.some(([url]) => url === "/api/admin/users/1")).toBe(false);
+        expect(vi.mocked(apiClient).mock.calls.some(([url, options]) => isDeletion(url, options))).toBe(false);
     });
 
     it("confirm calls deleteStudent and navigates to the list", async () => {
         // By address, not by call order: the page may load more than once.
         let resolveDelete: (value: unknown) => void;
-        vi.mocked(apiClient).mockImplementation((url) =>
-            url === "/api/admin/users/1"
+        vi.mocked(apiClient).mockImplementation((url, options) =>
+            isDeletion(url, options)
                 ? new Promise(resolve => { resolveDelete = resolve; })
                 : Promise.resolve(studentProgress())
         );
@@ -291,8 +295,8 @@ describe("LearnerDetailPage", () => {
     });
 
     it("shows a Swedish error and does not navigate if the account is gone (404)", async () => {
-        vi.mocked(apiClient).mockImplementation((url) => {
-            if (url === "/api/admin/users/1") {
+        vi.mocked(apiClient).mockImplementation((url, options) => {
+            if (isDeletion(url, options)) {
                 return Promise.reject(Object.assign(
                     new Error(JSON.stringify({ message: "User not found" })), { status: 404 }));
             }
@@ -315,8 +319,8 @@ describe("LearnerDetailPage", () => {
 
     it("shows an incorrect-password error and allows a retry", async () => {
         let deletionAttempts = 0;
-        vi.mocked(apiClient).mockImplementation((url) => {
-            if (url === "/api/admin/users/1") {
+        vi.mocked(apiClient).mockImplementation((url, options) => {
+            if (isDeletion(url, options)) {
                 deletionAttempts++;
                 return deletionAttempts === 1
                     ? Promise.reject(Object.assign(new Error(JSON.stringify({ code: "WRONG_PASSWORD", message: "Wrong password" })), { status: 400 }))
@@ -340,8 +344,8 @@ describe("LearnerDetailPage", () => {
     });
 
     it("shows the general error, not wrong password, for a 400 without that code", async () => {
-        vi.mocked(apiClient).mockImplementation((url) =>
-            url === "/api/admin/users/1"
+        vi.mocked(apiClient).mockImplementation((url, options) =>
+            isDeletion(url, options)
                 ? Promise.reject(Object.assign(new Error(JSON.stringify({ message: "Please provide a valid JSON request body" })), { status: 400 }))
                 : Promise.resolve(studentProgress()));
         renderPage();

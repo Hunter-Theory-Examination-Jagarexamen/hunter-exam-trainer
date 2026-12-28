@@ -30,7 +30,7 @@ describe("LearnerProgressPage (list)", () => {
         expect(within(students).getAllByRole("link").map(link => link.textContent))
             .toEqual(["Anna Andersson", "Bertil Berg"]);
         expect(within(students).getByRole("link", { name: "Bertil Berg" })).toHaveAttribute("href", "/admin/learners/7");
-        expect(apiClient).toHaveBeenCalledWith("/api/admin/learners");
+        expect(apiClient).toHaveBeenCalledWith("/api/admin/users");
     });
 
     it("says when there are no students yet", async () => {

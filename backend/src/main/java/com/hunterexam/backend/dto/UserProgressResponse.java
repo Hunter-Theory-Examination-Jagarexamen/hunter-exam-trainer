@@ -13,7 +13,7 @@ import java.util.List;
  * or zero-filled stand-in — and {@code lastActivityAt} is derived only from
  * shared categories ({@code null} when nothing shared has activity).
  */
-public record LearnerProgressResponse(
+public record UserProgressResponse(
         Long userId,
         String fullName,
         String email,

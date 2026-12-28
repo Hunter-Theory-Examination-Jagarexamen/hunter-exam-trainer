@@ -12,13 +12,13 @@ describe("Admin learner service", () => {
         const list = [{ userId: 5, fullName: "Zara Admin", role: "ADMIN" }];
         apiClientMock.mockResolvedValue(list);
         expect(await getLearners()).toEqual(list);
-        expect(apiClientMock).toHaveBeenCalledWith("/api/admin/learners");
+        expect(apiClientMock).toHaveBeenCalledWith("/api/admin/users");
     });
 
     it("gets one user's progress by id", async () => {
         apiClientMock.mockResolvedValue({ userId: 7, fullName: "Anna" });
         expect(await getLearnerProgress(7)).toEqual({ userId: 7, fullName: "Anna" });
-        expect(apiClientMock).toHaveBeenCalledWith("/api/admin/learners/7");
+        expect(apiClientMock).toHaveBeenCalledWith("/api/admin/users/7");
     });
 
     it("sends the administrator password in the participant deletion request body", async () => {

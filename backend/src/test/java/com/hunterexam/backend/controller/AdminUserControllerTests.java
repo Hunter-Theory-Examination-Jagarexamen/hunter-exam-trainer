@@ -1,14 +1,17 @@
 package com.hunterexam.backend.controller;
 
 import com.hunterexam.backend.dto.AdminResetLinkResponse;
-import com.hunterexam.backend.dto.LearnerSummaryResponse;
+import com.hunterexam.backend.dto.UserProgressResponse;
+import com.hunterexam.backend.dto.UserSummaryResponse;
 import com.hunterexam.backend.entity.Role;
 import com.hunterexam.backend.exception.LastAdminException;
 import com.hunterexam.backend.exception.NotFoundException;
 import com.hunterexam.backend.service.AccountDeletionService;
+import com.hunterexam.backend.service.AdminService;
 import com.hunterexam.backend.service.PasswordResetService;
 import com.hunterexam.backend.service.UserRoleService;
 import java.time.Instant;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -23,6 +26,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -31,6 +35,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(controllers = AdminUserController.class)
 class AdminUserControllerTests extends ControllerTestBase {
 
+    @MockitoBean AdminService adminService;
     @MockitoBean AccountDeletionService accountDeletionService;
     @MockitoBean UserRoleService userRoleService;
     @MockitoBean PasswordResetService passwordResetService;
@@ -44,6 +49,61 @@ class AdminUserControllerTests extends ControllerTestBase {
     private static final String DEMOTE = """
             {"role":"PARTICIPANT"}
             """;
+
+    @Test
+    void anonymousAndParticipantsCannotReadTheList() throws Exception {
+        mvc.perform(get("/api/admin/users"))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/admin/users")
+                        .with(jwt().authorities(PARTICIPANT)))
+                .andExpect(status().isForbidden());
+        verifyNoInteractions(adminService);
+    }
+
+    @Test
+    void adminReceivesTheListWithRoles() throws Exception {
+        when(adminService.getUsers()).thenReturn(List.of(
+                new UserSummaryResponse(5L, "Zara Admin", Role.ADMIN),
+                new UserSummaryResponse(7L, "Anna Andersson", Role.PARTICIPANT)));
+
+        mvc.perform(get("/api/admin/users").with(jwt().authorities(ADMIN)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].fullName").value("Zara Admin"))
+                .andExpect(jsonPath("$[0].role").value("ADMIN"))
+                .andExpect(jsonPath("$[1].role").value("PARTICIPANT"))
+                .andExpect(jsonPath("$[1].email").doesNotExist());
+    }
+
+    @Test
+    void anonymousAndParticipantsCannotReadOneUser() throws Exception {
+        mvc.perform(get("/api/admin/users/7"))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/admin/users/7")
+                        .with(jwt().authorities(PARTICIPANT)))
+                .andExpect(status().isForbidden());
+        verifyNoInteractions(adminService);
+    }
+
+    @Test
+    void adminReceivesOneUsersProgress() throws Exception {
+        when(adminService.getUserProgress(7L)).thenReturn(new UserProgressResponse(
+                7L, "Anna Andersson", "anna@example.com", null, null, null, List.of(), null));
+
+        mvc.perform(get("/api/admin/users/7").with(jwt().authorities(ADMIN)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.userId").value(7))
+                .andExpect(jsonPath("$.fullName").value("Anna Andersson"))
+                .andExpect(jsonPath("$.email").value("anna@example.com"));
+    }
+
+    @Test
+    void unknownUserGives404() throws Exception {
+        when(adminService.getUserProgress(99L)).thenThrow(new NotFoundException("User not found"));
+
+        mvc.perform(get("/api/admin/users/99").with(jwt().authorities(ADMIN)))
+                .andExpect(status().isNotFound());
+    }
 
     @Test
     void anonymousAndStudentsCannotChangeRoles() throws Exception {
@@ -62,7 +122,7 @@ class AdminUserControllerTests extends ControllerTestBase {
     @Test
     void adminPromotesAStudentAndReceivesTheNewRole() throws Exception {
         when(userRoleService.changeRole(eq(7L), eq(Role.ADMIN), any(), any()))
-                .thenReturn(new LearnerSummaryResponse(7L, "Anna Andersson", Role.ADMIN));
+                .thenReturn(new UserSummaryResponse(7L, "Anna Andersson", Role.ADMIN));
 
         mvc.perform(put("/api/admin/users/7/role")
                         .with(jwt().authorities(ADMIN))
