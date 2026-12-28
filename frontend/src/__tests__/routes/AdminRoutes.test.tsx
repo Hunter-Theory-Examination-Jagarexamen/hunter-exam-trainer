@@ -11,7 +11,7 @@ vi.mock("../../services/authService", () => ({
     checkGoogleLoginEnabled: async () => false,
     loginUser: vi.fn(),
 }));
-vi.mock("../../pages/Dashboard/Dashboard", () => ({default: () => <h1>Dashboard page</h1>}));
+vi.mock("../../pages/Home/HomePage", () => ({default: () => <h1>Home page</h1>}));
 
 beforeEach(() => {
     vi.resetAllMocks();
@@ -43,7 +43,7 @@ describe("Admin navigation and routing", () => {
         window.history.replaceState({}, "", "/admin/subjects");
         mockUser(UserRole.PARTICIPANT);
         render(<AppRoutes />);
-        expect(await screen.findByRole("heading", {name: "Dashboard page"})).toBeInTheDocument();
+        expect(await screen.findByRole("heading", {name: "Home page"})).toBeInTheDocument();
         expect(screen.queryByRole("link", {name: /Ämnen|Subjects/i})).not.toBeInTheDocument();
         expect(apiClient).not.toHaveBeenCalledWith("/api/subjects");
         expect(window.location.pathname).toBe("/dashboard");
@@ -73,7 +73,7 @@ describe("Admin navigation and routing", () => {
     it("redirects a PARTICIPANT opening the URL directly and hides admin navigation", async () => {
         mockUser(UserRole.PARTICIPANT);
         render(<AppRoutes />);
-        expect(await screen.findByRole("heading", {name: "Dashboard page"})).toBeInTheDocument();
+        expect(await screen.findByRole("heading", {name: "Home page"})).toBeInTheDocument();
         expect(window.location.pathname).toBe("/dashboard");
         expect(screen.queryByRole("link", {name: /^Admin$/i})).not.toBeInTheDocument();
         expect(apiClient).not.toHaveBeenCalledWith("/api/subjects");
@@ -92,7 +92,7 @@ describe("Admin navigation and routing", () => {
         window.history.replaceState({}, "", "/admin");
         mockUser(UserRole.PARTICIPANT);
         render(<AppRoutes />);
-        expect(await screen.findByRole("heading", {name: "Dashboard page"})).toBeInTheDocument();
+        expect(await screen.findByRole("heading", {name: "Home page"})).toBeInTheDocument();
         expect(window.location.pathname).toBe("/dashboard");
         expect(screen.queryByRole("link", {name: /^Admin$/i})).not.toBeInTheDocument();
         expect(apiClient).not.toHaveBeenCalledWith("/api/admin/stats");

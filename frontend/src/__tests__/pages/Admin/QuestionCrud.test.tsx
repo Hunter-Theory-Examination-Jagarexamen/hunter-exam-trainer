@@ -2,7 +2,7 @@ import {MemoryRouter} from "react-router-dom";
 import {beforeEach, describe, expect, it, vi} from "vitest";
 import {act, fireEvent, render, screen, waitFor, within} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import QuestionBank from "../../../pages/Admin/QuestionBank";
+import QuestionBankPage from "../../../pages/Admin/QuestionBankPage";
 import apiClient from "../../../api/apiClient";
 import type {Question} from "../../../types/question";
 import {fakeQuestionBank} from "../../fakeQuestionBank";
@@ -20,7 +20,7 @@ beforeEach(() => {
 });
 
 async function open(mode: "create" | "edit" | "delete") {
-    render(<MemoryRouter><QuestionBank /></MemoryRouter>);
+    render(<MemoryRouter><QuestionBankPage /></MemoryRouter>);
     await screen.findByRole("heading", {name: "#1: Original question?"}, {timeout: 5000});
     await userEvent.click(screen.getByRole("button", {name: mode === "create" ? "Lägg till fråga" : `${mode === "edit" ? "Redigera" : "Ta bort"} fråga 1`}));
 }
@@ -38,7 +38,7 @@ const mutations = () => vi.mocked(apiClient).mock.calls.filter(([, options]) => 
 
 describe("Admin question CRUD", () => {
     it("displays the bank image and handles loading failure", async () => {
-        render(<MemoryRouter><QuestionBank /></MemoryRouter>);
+        render(<MemoryRouter><QuestionBankPage /></MemoryRouter>);
         const image = await screen.findByRole("img", {name: "Bild för fråga: Original question?"});
         expect(image).toHaveAttribute("src", question.imageUrl);
         fireEvent.error(image);
@@ -89,7 +89,7 @@ describe("Admin question CRUD", () => {
         });
 
     it("can add a question to an empty subject and cancel without sending", async () => {
-        render(<MemoryRouter><QuestionBank /></MemoryRouter>);
+        render(<MemoryRouter><QuestionBankPage /></MemoryRouter>);
         await screen.findByRole("heading", {name: "#1: Original question?"}, {timeout: 5000});
         await userEvent.selectOptions(screen.getByLabelText("Ämne"), "2");
         await screen.findByText("Inga frågor tillgängliga för detta ämne.");
@@ -102,7 +102,7 @@ describe("Admin question CRUD", () => {
     });
 
     it("preserves a matching search after an edit", async () => {
-        render(<MemoryRouter><QuestionBank /></MemoryRouter>);
+        render(<MemoryRouter><QuestionBankPage /></MemoryRouter>);
         await userEvent.type(await screen.findByRole("searchbox"), "Original");
         await userEvent.click(await screen.findByRole("button", {name: "Redigera fråga 1"}));
         fireEvent.change(screen.getByLabelText("Förklaring (valfritt)"), {target: {value: "Updated explanation"}});
@@ -215,7 +215,7 @@ describe("Admin question CRUD", () => {
     });
 
     it("archives and restores a question, and shows how many are archived", async () => {
-        render(<MemoryRouter><QuestionBank /></MemoryRouter>);
+        render(<MemoryRouter><QuestionBankPage /></MemoryRouter>);
         await screen.findByRole("button", {name: "Arkivera fråga 1"});
         await userEvent.click(screen.getByRole("button", {name: "Arkivera fråga 1"}));
         expect(await screen.findByText("Fråga #1 har arkiverats.")).toBeInTheDocument();
@@ -236,7 +236,7 @@ describe("Admin question CRUD", () => {
     it("filters on active and archived questions, and keeps the filter in the next subject", async () => {
         const archived = {...question, id: 2, questionText: "Old question?", archived: true};
         vi.mocked(apiClient).mockImplementation(fakeQuestionBank(subjects, [archived, question]));
-        render(<MemoryRouter><QuestionBank /></MemoryRouter>);
+        render(<MemoryRouter><QuestionBankPage /></MemoryRouter>);
         await screen.findByRole("heading", {name: "#2: Old question?"});
         expect(screen.getAllByRole("article")).toHaveLength(2);
 
@@ -265,7 +265,7 @@ describe("Admin question CRUD", () => {
             if (options?.method === "PATCH") archived = JSON.parse(options.body as string).archived;
             return bank(endpoint, options);
         }) as typeof apiClient);
-        render(<MemoryRouter><QuestionBank /></MemoryRouter>);
+        render(<MemoryRouter><QuestionBankPage /></MemoryRouter>);
         await userEvent.click(await screen.findByRole("button", {name: "Arkivera fråga 1"}));
         expect(await screen.findByRole("alert")).toHaveTextContent("det finns 69 frågor att välja bland, men provet behöver 70");
 

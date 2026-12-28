@@ -19,7 +19,7 @@ function renderDashboard() {
             <Routes>
                 <Route path="/login" element={<LoginProbe />} />
                 <Route element={<ProtectedRoute />}>
-                    <Route path="/dashboard" element={<p>Dashboard page</p>} />
+                    <Route path="/dashboard" element={<p>Home page</p>} />
                 </Route>
             </Routes>
         </MemoryRouter>
@@ -33,7 +33,7 @@ describe("ProtectedRoute", () => {
     it("shows the page with a valid login", () => {
         localStorage.setItem("token", fakeToken(3600));
         renderDashboard();
-        expect(screen.getByText("Dashboard page")).toBeInTheDocument();
+        expect(screen.getByText("Home page")).toBeInTheDocument();
     });
 
     it("sends an expired login to the plain login page, without the expired message", () => {

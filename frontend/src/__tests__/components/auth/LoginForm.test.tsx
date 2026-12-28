@@ -23,7 +23,7 @@ function renderLoginForm() {
         <MemoryRouter initialEntries={["/login"]}>
             <Routes>
                 <Route path="/login" element={<LoginForm />} />
-                <Route path="/dashboard" element={<p>Dashboard page</p>} />
+                <Route path="/dashboard" element={<p>Home page</p>} />
             </Routes>
         </MemoryRouter>
     );
@@ -117,7 +117,7 @@ describe("LoginForm", () => {
 
         // Assert: the backend got what was typed, the token is saved, and the dashboard shows
         expect(loginUser).toHaveBeenCalledWith({ email: "anna@example.com", password: "secret123" });
-        expect(await screen.findByText("Dashboard page")).toBeInTheDocument();
+        expect(await screen.findByText("Home page")).toBeInTheDocument();
         expect(localStorage.getItem("token")).toBe("test-token");
     });
 

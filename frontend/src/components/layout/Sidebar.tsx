@@ -40,7 +40,7 @@ const Sidebar = ({ user, isOpen, onClose }: SidebarProps) => {
     const sidebarClass = `sidebar${isOpen ? " open" : ""}`;
     const isAdminPage = isAdminPath(location.pathname);
 
-    // Section headers ("Dashboard", "Admin") get their own class, plus "active" on their own page.
+    // Section headers ("Hem", "Admin") get their own class, plus "active" on their own page.
     const headerClass = ({ isActive }: { isActive: boolean }) =>
         `sidebar-section-header${isActive ? " active" : ""}`;
 
