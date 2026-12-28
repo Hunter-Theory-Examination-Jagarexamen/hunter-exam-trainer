@@ -3,8 +3,8 @@
 | Field                | Value               |
 |----------------------|---------------------|
 | **Project Name**     | JägarQuizzen        |
-| **Document Version** | 1.5                 |
-| **Date**             | 22 December 2026    |
+| **Document Version** | 1.6                 |
+| **Date**             | 29 December 2026    |
 | **Status**           | Draft               |     
 
 ---
@@ -18,6 +18,7 @@
 | 1.3 | 16 November 2026 | Hans, Fadi | — | — | App renamed JägarQuizzen, new menu and user names; result sharing (FR-053) |
 | 1.4 | 19 December 2026 | Hans | — | — | Subjects described in general terms; wording updated; clickable table of contents |
 | 1.5 | 22 December 2026 | Hans | — | — | Archive and restore questions (FR-055, AC-008); only unused questions can be deleted (FR-037) |
+| 1.6 | 29 December 2026 | Hans | — | — | Same names as in the app: "participant" (was "student" and "learner"), "home page" (was "dashboard") and "administration pages"; no requirement changed |
 
 ---
 
@@ -37,7 +38,7 @@
 
 ## 1.1 Purpose
 
-The purpose of this Software Requirements Specification (SRS) is to define the functional and non-functional requirements for JägarQuizzen, a Progressive Web Application (PWA) designed to help learners prepare for the Swedish Hunter Examination (Jägarexamen) theoretical knowledge test.
+The purpose of this Software Requirements Specification (SRS) is to define the functional and non-functional requirements for JägarQuizzen, a Progressive Web Application (PWA) designed to help participants prepare for the Swedish Hunter Examination (Jägarexamen) theoretical knowledge test.
 
 This document serves as the primary reference for the development team, project coordinator, and other stakeholders throughout the project lifecycle. It establishes a common understanding of the project's objectives, system functionality, user requirements, and project scope before development begins.
 
@@ -61,7 +62,7 @@ The application will be developed as a **Progressive Web Application (PWA)**, en
 
 ## 1.3 Project Goals
 
-The project aims to develop a responsive Progressive Web Application that supports students preparing for the Swedish Hunter Examination by providing interactive practice quizzes, realistic exam simulations (mock exams), performance tracking, and an administration interface for managing educational content.
+The project aims to develop a responsive Progressive Web Application that supports participants preparing for the Swedish Hunter Examination by providing interactive practice quizzes, realistic exam simulations (mock exams), performance tracking, and an administration interface for managing educational content.
 
 ## 1.4 Objectives
 
@@ -71,7 +72,7 @@ The primary objectives are:
 - Support the theoretical subject areas of the examination, organised into the subjects of the course's question bank; administrators can add, edit and remove subjects.
 - Improve learning through immediate feedback and performance tracking.
 - Simulate the official examination experience.
-- Enable instructors to manage questions and monitor learner progress.
+- Enable instructors to manage questions and monitor participant progress.
 - Deliver a responsive application that works across desktop and mobile devices.
 
 ## 1.5 Definitions
@@ -97,9 +98,9 @@ The following documents were used while preparing this Software Requirements Spe
 
 ## 2.1 Product Overview
 
-The application is a web-based educational application developed to support students preparing for the Swedish Hunter Examination. It complements traditional classroom instruction by providing an interactive platform where learners can practice theoretical questions at their own pace.
+The application is a web-based educational application developed to support participants preparing for the Swedish Hunter Examination. It complements traditional classroom instruction by providing an interactive platform where participants can practice theoretical questions at their own pace.
 
-Unlike printed study materials, the application offers immediate feedback, performance tracking, and realistic exam simulations (mock exams), helping learners identify strengths and areas for improvement before taking the official examination.
+Unlike printed study materials, the application offers immediate feedback, performance tracking, and realistic exam simulations (mock exams), helping participants identify strengths and areas for improvement before taking the official examination.
 
 The application follows a client-server architecture, where the frontend communicates with the backend through a REST API. The backend manages user authentication, retrieves questions from the database, evaluates submitted answers, calculates scores, and stores user progress.
 
@@ -107,11 +108,11 @@ The application follows a client-server architecture, where the frontend communi
 
 The application supports two primary user groups.
 
-### Student
+### Participant
 
-Students use the application to prepare for the theoretical hunter examination.
+Participants use the application to prepare for the theoretical hunter examination.
 
-Students can:
+Participants can:
 
 - Create an account and log in
 - Practice questions by category
@@ -123,7 +124,7 @@ Students can:
 
 ### Administrator / Instructor
 
-Administrators manage the educational content and monitor learner performance.
+Administrators manage the educational content and monitor participant performance.
 
 Administrators can:
 
@@ -131,9 +132,9 @@ Administrators can:
 - Edit existing questions
 - Delete outdated questions
 - Organize questions into categories
-- Review learner performance
+- Review participant performance
 - Monitor overall statistics
-- Read and handle feedback and question reports from students
+- Read and handle feedback and question reports from participants
 
 ## 2.3 Product Features
 
@@ -149,7 +150,7 @@ The application provides the following core features:
 - Responsive user interface
 - Progressive Web Application support
 - Administration panel for question management
-- Student feedback and question reports, handled by administrators
+- Participant feedback and question reports, handled by administrators
 
 ## 2.4 Operating Environment
 
@@ -194,13 +195,13 @@ The development of JägarQuizzen is subject to the following constraints:
 
 # 3 Functional Requirements
 
-This chapter describes the functional requirements of the application. These requirements define the core functionalities that the system shall provide to support students preparing for the Swedish Hunter Examination and administrators responsible for managing the application.
+This chapter describes the functional requirements of the application. These requirements define the core functionalities that the system shall provide to support participants preparing for the Swedish Hunter Examination and administrators responsible for managing the application.
 
 Each requirement is assigned a unique identifier to support implementation, testing, and future maintenance.
 
 ## 3.1 User Authentication
 
-The system shall provide secure user authentication to allow students and administrators to access features based on their assigned roles.
+The system shall provide secure user authentication to allow participants and administrators to access features based on their assigned roles.
 
 | ID     | Requirement                                                                                  | Priority |
 |--------|----------------------------------------------------------------------------------------------|----------|
@@ -208,18 +209,18 @@ The system shall provide secure user authentication to allow students and admini
 | FR-002 | The system shall allow registered users to log in using valid credentials.                   | High     |
 | FR-003 | The system shall allow users to log out securely.                                            | High     |
 | FR-004 | The system shall prevent unauthorized access to protected pages.                             | High     |
-| FR-005 | The system shall distinguish between Student and Administrator roles after successful login. | High     |
+| FR-005 | The system shall distinguish between Participant and Administrator roles after successful login. | High     |
 
-## 3.2 Dashboard
+## 3.2 Home Page
 
-After successful authentication, users shall be redirected to a dashboard that provides access to the application's main features.
+After successful authentication, users shall be redirected to a home page that provides access to the application's main features.
 
 | ID     | Requirement                                                  | Priority |
 |--------|--------------------------------------------------------------|----------|
-| FR-006 | The system shall display a dashboard after successful login. | High     |  
-| FR-007 | The dashboard shall provide access to all practice modes.    | High     |
-| FR-008 | The dashboard shall display the user's recent activity.      | Medium   |
-| FR-009 | The dashboard shall provide quick access to user statistics. | Medium   |
+| FR-006 | The system shall display a home page after successful login. | High     |  
+| FR-007 | The home page shall provide access to all practice modes.    | High     |
+| FR-008 | The home page shall display the user's recent activity.      | Medium   |
+| FR-009 | The home page shall provide quick access to user statistics. | Medium   |
 
 ## 3.3 Practice Mode (Subject-wise)
 
@@ -272,19 +273,19 @@ The system shall provide each user with a personal profile containing account in
 | FR-031 | The system shall allow users to update their personal information.        | Low      |
 | FR-032 | The system shall allow users to change their password.                    | Medium   |
 | FR-033 | The system shall display the total number of quizzes and exams completed. | Medium   |
-| FR-053 | The system shall let students choose, per result category, which of their results course leaders may see, and let them change that choice at any time. | High |
+| FR-053 | The system shall let participants choose, per result category, which of their results course leaders may see, and let them change that choice at any time. | High |
 
 Result sharing granularity: two categories — **subject statistics**
 (the per-subject statistics count practice and mock exam answers together, so
 those cannot be separated) and **mock exam results**. The default is **private** for new and
-existing students: nothing is shared until the student opts in. Students always
+existing participants: nothing is shared until the participant opts in. Participants always
 see all of their own results; the sharing choice only controls what course
 leaders receive. These are technical controls, not a guarantee of GDPR
 compliance.
 
 ## 3.7 Administration Panel
 
-The system shall provide an administration interface that enables instructors to manage the application content and monitor learner performance.
+The system shall provide an administration interface that enables instructors to manage the application content and monitor participant performance.
 
 | ID     | Requirement                                                                      | Priority |
 |--------|----------------------------------------------------------------------------------|---------|
@@ -295,13 +296,13 @@ The system shall provide an administration interface that enables instructors to
 | FR-038 | The system shall allow administrators to assign questions to subject categories. | High    |
 | FR-039 | The system shall allow administrators to search and filter questions.            | Medium  |
 | FR-055 | The system shall allow administrators to archive a question, so participants no longer get it, and to restore it. Earlier results shall not change. | Medium  |
-| FR-040 | The system shall display learner performance statistics.                         | Medium  |
+| FR-040 | The system shall display participant performance statistics.                         | Medium  |
 | FR-041 | The system shall display the number of registered users.                         | Low     |
-| FR-048 | The system shall allow administrators to view each learner's progress across subjects. | Medium  |
-| FR-050 | The system shall allow administrators to read student feedback, filter it by type and mark it as handled, without seeing who sent it. | High    |
+| FR-048 | The system shall allow administrators to view each participant's progress across subjects. | Medium  |
+| FR-050 | The system shall allow administrators to read participant feedback, filter it by type and mark it as handled, without seeing who sent it. | High    |
 | FR-051 | The system shall let administrators open a reported question from the feedback. | Medium  |
 | FR-052 | The system shall list all users by name, administrators first, so administrators can see who has admin access and open each user's progress. | Medium  |
-| FR-054 | The system shall show administrators a student's results only for the categories the student has shared, and shall never return hidden results in an admin response. | High    |
+| FR-054 | The system shall show administrators a participant's results only for the categories the participant has shared, and shall never return hidden results in an admin response. | High    |
 
 
 ## 3.8 General System Functions
@@ -316,11 +317,11 @@ The system shall provide general functionality required to support usability, ac
 | FR-045 | The system shall securely store user data in the database.                               | High     |
 | FR-046 | The system shall maintain user sessions until logout or session expiration.              | Medium   |
 | FR-047 | The system shall support future expansion without significant architectural changes.     | Low      |
-| FR-049 | The system shall allow students to send feedback to the course leaders from any page, and to report a problem with a specific question during practice. | High     |
+| FR-049 | The system shall allow participants to send feedback to the course leaders from any page, and to report a problem with a specific question during practice. | High     |
 
 ### Summary
 
-JägarQuizzen includes functional requirements grouped into eight functional areas. These requirements define the expected behavior of the application from both the student and administrator perspectives. Each requirement will serve as a reference during system design, implementation, testing, and project evaluation.
+JägarQuizzen includes functional requirements grouped into eight functional areas. These requirements define the expected behavior of the application from both the participant and administrator perspectives. Each requirement will serve as a reference during system design, implementation, testing, and project evaluation.
 
 ---
 
@@ -423,7 +424,7 @@ The Login page allows registered users to securely access the application.
 
 ### Navigation
 
-Successful login redirects the user to the Dashboard.
+Successful login redirects the user to the home page.
 
 ## 5.3 Registration Page
 
@@ -445,11 +446,11 @@ Allows new users to create an account.
 - Create a new account
 - Return to the Login page
 
-## 5.4 Dashboard
+## 5.4 Home Page
 
 ### Purpose
 
-The Dashboard serves as the main entry point after login.
+The home page serves as the main entry point after login.
 
 ### Components
 
@@ -526,12 +527,12 @@ Displays the user's performance after completing a quiz or examination.
 - Incorrect answers
 - Percentage score
 - Review Answers button
-- Return to Dashboard button
+- Return to Home button
 
 ### User Actions
 
 - Review results
-- Return to dashboard
+- Return to the home page
 - Review incorrect answers
 
 ## 5.8 Statistics Page
@@ -574,11 +575,11 @@ Displays user account information.
 - Change password
 - Logout
 
-## 5.10 Administrator Dashboard
+## 5.10 Administration Pages
 
 ### Purpose
 
-Allows administrators to manage questions and monitor learner performance.
+Allows administrators to manage questions and monitor participant performance.
 
 ### Components
 
@@ -597,7 +598,7 @@ Allows administrators to manage questions and monitor learner performance.
 - Update questions
 - Delete questions
 - Archive and restore questions
-- View learner statistics
+- View participant statistics
 
 ## 5.11 Responsive Design
 
@@ -632,7 +633,7 @@ The user interface should follow basic accessibility principles.
 
 ### Summary
 
-The user interface requirements define the expected layout and interaction behavior for JägarQuizzen. The interface is designed to provide a consistent and user-friendly experience across desktop and mobile devices while supporting both students and administrators.
+The user interface requirements define the expected layout and interaction behavior for JägarQuizzen. The interface is designed to provide a consistent and user-friendly experience across desktop and mobile devices while supporting both participants and administrators.
 
 ---
 
@@ -675,7 +676,7 @@ JägarQuizzen shall be considered complete when all mandatory functional and non
 | AC-018 | Error messages are clear and understandable.                     |        |
 | AC-019 | The application performs without major bugs during user testing. |        |
 | AC-020 | All mandatory project documentation has been completed.          |        |
-| AC-021 | Administrators can view each learner's progress across subjects. | |
+| AC-021 | Administrators can view each participant's progress across subjects. | |
 
 ## 6.5 Documentation Deliverables
 
