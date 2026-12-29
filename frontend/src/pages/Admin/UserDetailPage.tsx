@@ -51,9 +51,9 @@ const UserDetailPage = () => {
             {error && <p role="alert">{error}</p>}
 
             {progress && <>
-                {/* The person's details, in the same rows as on Profil. The name is
-                    the page's heading, but looks like the other cards' headings. */}
-                <section className="profile-card">
+                {/* Who the page is about. The name is the page's heading, but looks
+                    like the other cards' headings. The rows are the same as on Profil. */}
+                <section className="profile-card user-details">
                     <h1 className="user-name">{progress.fullName}</h1>
                     <div className="profile-row">
                         <span>{t("profile.emailLabel")}</span>
@@ -61,7 +61,7 @@ const UserDetailPage = () => {
                     </div>
                     <div className="profile-row">
                         <span>{t("profile.roleLabel")}</span>
-                        <strong>{t(progress.role === "ADMIN"
+                        <strong className="user-role">{t(progress.role === "ADMIN"
                             ? "adminUsers.detail.roleAdmin" : "adminUsers.detail.roleParticipant")}</strong>
                     </div>
                 </section>

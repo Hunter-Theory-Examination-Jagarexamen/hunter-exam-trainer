@@ -321,7 +321,7 @@ describe("UserDetailPage", () => {
 
         fireEvent.click(screen.getByText("Ta bort konto"));
 
-        expect(await screen.findByText("Kontot finns inte längre. Ladda om listan med deltagare.")).toBeInTheDocument();
+        expect(await screen.findByText("Kontot finns inte längre. Ladda om listan med användare.")).toBeInTheDocument();
         expect(screen.queryByText("User not found")).not.toBeInTheDocument();
         expect(navigate).not.toHaveBeenCalled();
     });

@@ -45,6 +45,6 @@ describe("UsersPage (list)", () => {
         vi.mocked(apiClient).mockImplementation(() => Promise.reject(Object.assign(new Error("boom"), { status: 500 })));
         renderPage();
 
-        expect(await screen.findByRole("alert")).toHaveTextContent("Kunde inte ladda deltagarnas framsteg. Försök igen.");
+        expect(await screen.findByRole("alert")).toHaveTextContent("Kunde inte ladda uppgifterna. Försök igen.");
     });
 });

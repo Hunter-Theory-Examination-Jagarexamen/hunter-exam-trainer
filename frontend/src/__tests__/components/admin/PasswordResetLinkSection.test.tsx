@@ -57,6 +57,6 @@ describe("PasswordResetLinkSection", () => {
         fireEvent.click(screen.getByRole("button", { name: "Skapa länk" }));
 
         expect((await screen.findByRole("alert")).textContent)
-            .toBe("Kontot finns inte längre. Ladda om listan med deltagare.");
+            .toBe("Kontot finns inte längre. Ladda om listan med användare.");
     });
 });

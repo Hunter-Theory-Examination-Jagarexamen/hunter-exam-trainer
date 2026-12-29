@@ -322,11 +322,35 @@
     color: var(--color-link-hover);
 }
 
-/* User detail page: the name on top of the details card. A long name breaks
-   onto the next line instead of running past the card. */
+/* User detail page: the card with the name, email and role. A long name
+   or email breaks onto the next line instead of running past the card. */
+.user-details {
+    overflow-wrap: anywhere;
+}
+
 .user-name {
     font-size: 1.25rem;
-    overflow-wrap: anywhere;
+}
+
+/* Phones: only the values, close together. An email address and a role under a
+   name explain themselves, and the labels would take a line each. */
+@media (max-width: 480px) {
+    .user-details .profile-row {
+        padding: 0.25rem 0 0;
+        border-bottom: none;
+    }
+
+    .user-details .profile-row span {
+        display: none;
+    }
+
+    .user-details .profile-row strong {
+        font-weight: normal;
+    }
+
+    .user-details .profile-row .user-role {
+        color: var(--color-label);
+    }
 }
 
 /* User detail page: promote / demote a participant's role */
@@ -383,6 +407,11 @@
     background: var(--color-field-bg);
     border: 1px solid var(--color-border);
     border-radius: 8px;
+}
+
+/* The two groups on the users page, and the name on a user's page: centred */
+.main-content[data-section="admin"] :is(.user-group h2, .user-name) {
+    text-align: center;
 }
 
 /* The subject cards already have a plate around name + count */
