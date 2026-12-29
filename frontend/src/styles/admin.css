@@ -322,6 +322,13 @@
     color: var(--color-link-hover);
 }
 
+/* User detail page: the name on top of the details card. A long name breaks
+   onto the next line instead of running past the card. */
+.user-name {
+    font-size: 1.25rem;
+    overflow-wrap: anywhere;
+}
+
 /* User detail page: promote / demote a participant's role */
 .role-change {
     margin-top: var(--space-5);
@@ -369,7 +376,7 @@
    ========================= */
 
 /* Card headings on a black name plate, so they stand out from the green card */
-.main-content[data-section="admin"] :is(.card-title, .user-group h2, .role-change h2),
+.main-content[data-section="admin"] :is(.card-title, .user-name, .user-group h2, .role-change h2),
 .admin-feedback-meta {
     margin: 0 0 0.5rem;
     padding: 0.6rem 1rem;
@@ -394,10 +401,8 @@
     margin-inline: 0;
 }
 
-/* A participant's page starts with the link back to the list; below the title,
-   the first card has only the title's own space above it */
+/* A user's page starts with the link back to the list */
 .main-content[data-section="admin"] .statistics > p:first-child,
-.main-content[data-section="admin"] .page-title + .page-section,
 .main-content[data-section="admin"] .statistics-card > p:first-child {
     margin-top: 0;
 }

@@ -253,7 +253,7 @@
     "navAdmin": "Admin",
     "navQuestions": "Frågor",
     "navSubjects": "Ämnen",
-    "navUsers": "Deltagare",
+    "navUsers": "Användare",
     "navFeedback": "Feedback",
     "giveFeedback": "Ge feedback",
     "logout": "Logga ut"
@@ -294,7 +294,7 @@
     "tryAgain": "Försök igen"
   },
   "adminUsers": {
-    "title": "Deltagarnas framsteg",
+    "title": "Användare",
     "loading": "Laddar deltagare...",
     "lastActivity": "Senaste aktivitet:",
     "never": "Aldrig",
@@ -310,13 +310,13 @@
     "notShared": "Inte delad av deltagaren.",
     "noSharedActivity": "Ingen aktivitet i de delade resultaten.",
     "loadFailed": "Kunde inte ladda deltagarnas framsteg. Försök igen.",
-    "backToList": "Tillbaka till listan",
+    "backToList": "Alla användare",
     "loadingOne": "Laddar...",
     "notFound": "Användaren finns inte.",
     "admins": "Administratörer",
     "participants": "Deltagare",
     "noParticipants": "Inga deltagare ännu.",
-    "listSubtitle": "Välj en person för att se framstegen.",
+    "listSubtitle": "Välj ett konto för att se detaljer och alternativ.",
     "detail": {
       "dangerZoneTitle": "Riskzon",
       "dangerZoneText": "Om du tar bort kontot raderas det permanent. Alla deltagarens svar och all statistik försvinner. Detta kan inte ångras.",

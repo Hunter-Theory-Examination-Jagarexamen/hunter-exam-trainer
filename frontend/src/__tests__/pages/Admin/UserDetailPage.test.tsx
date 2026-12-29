@@ -153,7 +153,7 @@ describe("UserDetailPage", () => {
         expect(await screen.findByRole("heading", { name: "Test Participant" })).toBeInTheDocument();
         expect(screen.getByText("test@participant.com")).toBeInTheDocument();
         expect(apiClient).toHaveBeenCalledWith("/api/admin/users/1");
-        expect(screen.getByRole("link", { name: "Tillbaka till listan" })).toHaveAttribute("href", "/admin/users");
+        expect(screen.getByRole("link", { name: "Alla användare" })).toHaveAttribute("href", "/admin/users");
     });
 
     it.each([

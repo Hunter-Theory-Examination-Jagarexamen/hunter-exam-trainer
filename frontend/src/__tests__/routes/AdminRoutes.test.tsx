@@ -35,7 +35,7 @@ describe("Admin navigation and routing", () => {
         mockUser(UserRole.ADMIN);
         render(<AppRoutes />);
         await userEvent.click(await screen.findByRole("link", {name: /^Admin$/i}));
-        expect(await screen.findByRole("heading", {name: /Deltagarnas framsteg/i})).toBeInTheDocument();
+        expect(await screen.findByRole("heading", {name: "Användare"})).toBeInTheDocument();
         expect(window.location.pathname).toBe("/admin/users");
     });
 
@@ -84,7 +84,7 @@ describe("Admin navigation and routing", () => {
         window.history.replaceState({}, "", "/admin");
         mockUser(UserRole.ADMIN);
         render(<AppRoutes />);
-        expect(await screen.findByRole("heading", {name: /Deltagarnas framsteg/i})).toBeInTheDocument();
+        expect(await screen.findByRole("heading", {name: "Användare"})).toBeInTheDocument();
         expect(window.location.pathname).toBe("/admin/users");
     });
 

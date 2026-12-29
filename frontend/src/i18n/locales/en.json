@@ -253,7 +253,7 @@
     "navAdmin": "Admin",
     "navQuestions": "Questions",
     "navSubjects": "Subjects",
-    "navUsers": "Participants",
+    "navUsers": "Users",
     "navFeedback": "Feedback",
     "giveFeedback": "Give feedback",
     "logout": "Log out"
@@ -294,7 +294,7 @@
     "tryAgain": "Try again"
   },
   "adminUsers": {
-    "title": "Participant Progress",
+    "title": "Users",
     "loading": "Loading participants...",
     "lastActivity": "Last activity:",
     "never": "Never",
@@ -310,13 +310,13 @@
     "notShared": "Not shared by the participant.",
     "noSharedActivity": "No activity in the shared results.",
     "loadFailed": "Failed to load participant progress. Please try again.",
-    "backToList": "Back to the list",
+    "backToList": "All users",
     "loadingOne": "Loading...",
     "notFound": "The user doesn't exist.",
     "admins": "Administrators",
     "participants": "Participants",
     "noParticipants": "No participants yet.",
-    "listSubtitle": "Choose a person to see their progress.",
+    "listSubtitle": "Choose an account to see its details and options.",
     "detail": {
       "dangerZoneTitle": "Danger zone",
       "dangerZoneText": "Deleting this account is permanent. All of the participant's answers and statistics will be removed. This cannot be undone.",

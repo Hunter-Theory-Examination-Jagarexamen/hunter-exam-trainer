@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams, useOutletContext } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import PageTitle from "../../components/common/PageTitle";
+import { ArrowLeft } from "lucide-react";
 import UserProgressCard from "../../components/admin/UserProgressCard";
 import RoleChangeSection from "../../components/admin/RoleChangeSection";
 import PasswordResetLinkSection from "../../components/admin/PasswordResetLinkSection";
@@ -40,15 +40,21 @@ const UserDetailPage = () => {
 
     return (
         <div className="statistics">
-            <p><Link className="btn btn-secondary" to="/admin/users">{t("adminUsers.backToList")}</Link></p>
+            <p>
+                <Link className="btn btn-secondary" to="/admin/users">
+                    <ArrowLeft size={18} aria-hidden="true" />
+                    {t("adminUsers.backToList")}
+                </Link>
+            </p>
 
             {!progress && !error && <p role="status">{t("adminUsers.loadingOne")}</p>}
             {error && <p role="alert">{error}</p>}
 
             {progress && <>
-                <PageTitle title={progress.fullName} />
-                {/* The person's details, in the same rows as on Profil */}
-                <section className="page-section profile-card">
+                {/* The person's details, in the same rows as on Profil. The name is
+                    the page's heading, but looks like the other cards' headings. */}
+                <section className="profile-card">
+                    <h1 className="user-name">{progress.fullName}</h1>
                     <div className="profile-row">
                         <span>{t("profile.emailLabel")}</span>
                         <strong>{progress.email}</strong>
