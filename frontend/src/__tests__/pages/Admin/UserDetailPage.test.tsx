@@ -156,6 +156,15 @@ describe("UserDetailPage", () => {
         expect(screen.getByRole("link", { name: "Tillbaka till listan" })).toHaveAttribute("href", "/admin/users");
     });
 
+    it.each([
+        ["PARTICIPANT", "Deltagare"],
+        ["ADMIN", "Administratör"],
+    ] as const)("shows the role %s as %s", async (role, text) => {
+        vi.mocked(apiClient).mockResolvedValue({ ...participantProgress(), role });
+        renderPage();
+        expect(await screen.findByText(text)).toBeInTheDocument();
+    });
+
     it("says when the user doesn't exist", async () => {
         vi.mocked(apiClient).mockImplementation(() =>
             Promise.reject(Object.assign(new Error("not found"), { status: 404 })));

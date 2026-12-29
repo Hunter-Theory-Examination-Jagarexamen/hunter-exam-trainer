@@ -10,6 +10,7 @@ import { errorStatus } from "../../services/apiErrors";
 import type { CurrentUserContext } from "../../types/user";
 import type { UserProgress } from "../../types/userProgress";
 import DeleteParticipantSection from "../../components/admin/DeleteParticipantSection.tsx";
+import "../../styles/profile.css";
 
 const UserDetailPage = () => {
     const { t } = useTranslation();
@@ -39,13 +40,25 @@ const UserDetailPage = () => {
 
     return (
         <div className="statistics">
-            <p><Link to="/admin/users">{t("adminUsers.backToList")}</Link></p>
+            <p><Link className="btn btn-secondary" to="/admin/users">{t("adminUsers.backToList")}</Link></p>
 
             {!progress && !error && <p role="status">{t("adminUsers.loadingOne")}</p>}
             {error && <p role="alert">{error}</p>}
 
             {progress && <>
-                <PageTitle title={progress.fullName} subtitle={progress.email} />
+                <PageTitle title={progress.fullName} />
+                {/* The person's details, in the same rows as on Profil */}
+                <section className="page-section profile-card">
+                    <div className="profile-row">
+                        <span>{t("profile.emailLabel")}</span>
+                        <strong>{progress.email}</strong>
+                    </div>
+                    <div className="profile-row">
+                        <span>{t("profile.roleLabel")}</span>
+                        <strong>{t(progress.role === "ADMIN"
+                            ? "adminUsers.detail.roleAdmin" : "adminUsers.detail.roleParticipant")}</strong>
+                    </div>
+                </section>
                 <UserProgressCard progress={progress} />
                 <RoleChangeSection
                     userId={progress.userId}

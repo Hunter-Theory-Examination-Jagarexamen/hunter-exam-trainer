@@ -407,12 +407,6 @@
     margin-bottom: 0;
 }
 
-/* The user's e-mail under the name: brass, so it doesn't fade into the page */
-.main-content[data-section="admin"] .statistics h1 + p {
-    color: var(--color-label);
-    font-size: 1.1rem;
-}
-
 /* Tabs between the admin pages, above every admin page: a strip joined to
    the header and the sidebar, in their dark lacquer with the same thin brass
    lines. The lines are drawn inside the strip, behind the tabs, and the strip

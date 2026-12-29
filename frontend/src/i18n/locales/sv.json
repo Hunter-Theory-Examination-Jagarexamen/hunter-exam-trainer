@@ -331,6 +331,8 @@
       "deleteFailed": "Kunde inte ta bort kontot. Försök igen.",
       "deleteNotFound": "Kontot finns inte längre. Ladda om listan med deltagare.",
       "deleteNotParticipant": "Kontot är inte längre ett deltagarkonto och kan inte tas bort här. Ladda om sidan.",
+      "roleAdmin": "Administratör",
+      "roleParticipant": "Deltagare",
       "roleChangeTitle": "Behörighet",
       "promoteButton": "Gör till administratör",
       "demoteButton": "Gör till deltagare",
