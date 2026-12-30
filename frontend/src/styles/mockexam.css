@@ -1,7 +1,6 @@
+/* One narrow column, as wide as Hem (home.css) */
 .mockExam {
-    /* As wide as the widest part needs, like Profil (layout.css sets the
-       maximum); the instructions card stretches to that same width */
-    width: fit-content;
+    --page-width: 480px;
 }
 
 /* The first section follows the page title, which has its own space below */
@@ -19,18 +18,18 @@
     box-shadow: var(--shadow-card);
 }
 
-/* Exam Overview */
+/* Exam Overview: the three facts side by side, across the whole width */
 
 .exam-details {
     display: flex;
-    gap: 2rem;
     flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
 }
 
 .exam-detail {
     display: flex;
     flex-direction: column;
-    min-width: 180px;
 }
 
 .exam-detail .label {
@@ -44,24 +43,13 @@
     color: var(--color-text);
 }
 
-/* Phone: the three facts side by side instead of one per row (the 180 px
-   minimum width put each on its own line, with a lot of empty space). */
-@media (max-width: 768px) {
-    .exam-details {
-        justify-content: space-between;   /* across the whole width */
-        gap: 0.75rem 1.5rem;
-    }
-
-    .exam-detail {
-        min-width: 0;
-    }
-}
-
 /* Instructions */
 
+/* The list is centred as one block, so its lines still start at the same place */
 .instructions-list {
-    margin: 0;
-    padding: 0 0.5rem 0 1.25rem;   /* just room for the bullets, even on both sides */
+    width: fit-content;
+    margin: 0 auto;
+    padding: 0 0 0 1.25rem;   /* just room for the bullets */
 }
 
 /* The instructions card: heading centred over the list */
@@ -70,7 +58,16 @@
 }
 
 .instructions-list li {
-    margin-bottom: .75rem;
+    margin-bottom: .5rem;
     line-height: 1.5;
 }
 
+/* The card's own padding is enough below the last line */
+.instructions-list li:last-child {
+    margin-bottom: 0;
+}
+
+/* The start button: ends at the card's right edge */
+.mockExam-start {
+    text-align: right;
+}

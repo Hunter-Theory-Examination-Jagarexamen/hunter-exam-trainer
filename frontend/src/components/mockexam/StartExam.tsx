@@ -9,7 +9,7 @@ const StartExam = ({ onStartExam }: StartExamProps) => {
     const { t } = useTranslation();
 
     return (
-        <section className="mockexam-section">
+        <section className="mockExam-start">
 
             <button
                 className="btn btn-primary"
