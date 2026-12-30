@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { updateUserRole } from "../../services/adminUserService";
 import { backendCode, errorStatus } from "../../services/apiErrors";
+import Dialog from "../common/Dialog";
 import "../../styles/admin.css";
-import "../../styles/feedback.css";
 
 type Role = "PARTICIPANT" | "ADMIN";
 
@@ -34,7 +34,7 @@ interface RoleChangeSectionProps {
  * <p>
  * The action always asks for confirmation first (the dialog explains that
  * administrators can see participants' information and results), and the
- * request is only sent from that dialog. While the request is pending both
+ * request is only sent from that dialog. While the request is pending its
  * buttons are disabled, so a double click cannot send it twice.
  * <p>
  * On their own page an administrator can step down. That dialog warns that
@@ -58,33 +58,11 @@ const RoleChangeSection = ({
     const [success, setSuccess] = useState<string | null>(null);
     const [password, setPassword] = useState("");
 
-    // Focus moves into the dialog when it opens (autoFocus below) and back to
-    // the button that opened it when it closes, so keyboard and screen reader
-    // users don't get lost on the page behind. The button is disabled while
-    // saving, so the return waits until saving is done.
-    const openButtonRef = useRef<HTMLButtonElement>(null);
-    const wasConfirming = useRef(false);
-    useEffect(() => {
-        if (isSaving) return;
-        if (wasConfirming.current && !isConfirming) openButtonRef.current?.focus();
-        wasConfirming.current = isConfirming;
-    }, [isConfirming, isSaving]);
-
     const closeDialog = () => {
         setIsConfirming(false);
         setError(null);
         setPassword("");
     };
-
-    // Escape closes the confirmation (matches FeedbackDialog / DeleteParticipantSection).
-    useEffect(() => {
-        if (!isConfirming) return;
-        const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key === "Escape" && !isSaving) closeDialog();
-        };
-        window.addEventListener("keydown", onKeyDown);
-        return () => window.removeEventListener("keydown", onKeyDown);
-    }, [isConfirming, isSaving]);
 
     const handleConfirm = async () => {
         if (isSaving || (steppingDown && !password.trim())) return;
@@ -118,11 +96,9 @@ const RoleChangeSection = ({
             {success && <p className="success-banner" role="status">{success}</p>}
 
             <button
-                ref={openButtonRef}
                 type="button"
                 className="btn btn-primary"
                 onClick={() => { setError(null); setIsConfirming(true); }}
-                disabled={isSaving}
             >
                 {t(promoting
                     ? "adminUsers.detail.promoteButton"
@@ -132,81 +108,72 @@ const RoleChangeSection = ({
             </button>
 
             {isConfirming && (
-                <div className="feedback-backdrop">
-                    <div
-                        className="feedback-dialog"
-                        role="dialog"
-                        aria-modal="true"
-                        aria-labelledby="role-change-title"
-                    >
-                        <h2 id="role-change-title">
-                            {t(
-                                promoting
-                                    ? "adminUsers.detail.promoteConfirmTitle"
-                                    : steppingDown
-                                        ? "adminUsers.detail.stepDownConfirmTitle"
-                                        : "adminUsers.detail.demoteConfirmTitle",
-                                { name: userName }
-                            )}
-                        </h2>
-                        <p>
-                            {t(
-                                promoting
-                                    ? "adminUsers.detail.promoteConfirmText"
-                                    : steppingDown
-                                        ? "adminUsers.detail.stepDownConfirmText"
-                                        : "adminUsers.detail.demoteConfirmText",
-                                { name: userName }
-                            )}
-                        </p>
-                        {steppingDown && (
-                            <div className="role-change-password">
-                                <label htmlFor="step-down-password">
-                                    {t("adminUsers.detail.stepDownPasswordLabel")}
-                                </label>
-                                <input
-                                    id="step-down-password"
-                                    type="password"
-                                    autoComplete="current-password"
-                                    autoFocus
-                                    value={password}
-                                    onChange={event => setPassword(event.target.value)}
-                                    onKeyDown={event => { if (event.key === "Enter") void handleConfirm(); }}
-                                    disabled={isSaving}
-                                />
-                            </div>
+                <Dialog
+                    title={t(
+                        promoting
+                            ? "adminUsers.detail.promoteConfirmTitle"
+                            : steppingDown
+                                ? "adminUsers.detail.stepDownConfirmTitle"
+                                : "adminUsers.detail.demoteConfirmTitle",
+                        { name: userName }
+                    )}
+                    busy={isSaving}
+                    onClose={closeDialog}
+                >
+                    <p>
+                        {t(
+                            promoting
+                                ? "adminUsers.detail.promoteConfirmText"
+                                : steppingDown
+                                    ? "adminUsers.detail.stepDownConfirmText"
+                                    : "adminUsers.detail.demoteConfirmText",
+                            { name: userName }
                         )}
-                        {error && <p className="feedback-error" role="alert">{error}</p>}
-                        <div className="feedback-actions">
-                            <button
-                                type="button"
-                                className="btn btn-secondary"
-                                // The safe choice gets focus; stepping down focuses the password instead.
-                                autoFocus={!steppingDown}
-                                onClick={closeDialog}
+                    </p>
+                    {steppingDown && (
+                        <div className="admin-field">
+                            <label htmlFor="step-down-password">
+                                {t("adminUsers.detail.stepDownPasswordLabel")}
+                            </label>
+                            <input
+                                id="step-down-password"
+                                type="password"
+                                autoComplete="current-password"
+                                value={password}
+                                onChange={event => setPassword(event.target.value)}
+                                onKeyDown={event => { if (event.key === "Enter") void handleConfirm(); }}
                                 disabled={isSaving}
-                            >
-                                {t("adminUsers.detail.roleConfirmCancel")}
-                            </button>
-                            <button
-                                type="button"
-                                className="btn btn-primary"
-                                onClick={handleConfirm}
-                                disabled={isSaving || (steppingDown && !password.trim())}
-                            >
-                                {isSaving
-                                    ? t("adminUsers.detail.roleSaving")
-                                    : t(
-                                        promoting
-                                            ? "adminUsers.detail.promoteConfirmButton"
-                                            : steppingDown
-                                                ? "adminUsers.detail.stepDownConfirmButton"
-                                                : "adminUsers.detail.demoteConfirmButton"
-                                    )}
-                            </button>
+                            />
                         </div>
+                    )}
+                    {error && <p className="dialog-error" role="alert">{error}</p>}
+                    <div className="dialog-actions">
+                        <button
+                            type="button"
+                            className="btn btn-secondary"
+                            onClick={closeDialog}
+                            disabled={isSaving}
+                        >
+                            {t("adminUsers.detail.roleConfirmCancel")}
+                        </button>
+                        <button
+                            type="button"
+                            className="btn btn-primary"
+                            onClick={handleConfirm}
+                            disabled={isSaving || (steppingDown && !password.trim())}
+                        >
+                            {isSaving
+                                ? t("adminUsers.detail.roleSaving")
+                                : t(
+                                    promoting
+                                        ? "adminUsers.detail.promoteConfirmButton"
+                                        : steppingDown
+                                            ? "adminUsers.detail.stepDownConfirmButton"
+                                            : "adminUsers.detail.demoteConfirmButton"
+                                )}
+                        </button>
                     </div>
-                </div>
+                </Dialog>
             )}
         </section>
     );

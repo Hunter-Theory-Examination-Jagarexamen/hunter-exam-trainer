@@ -362,6 +362,15 @@
     background: var(--color-surface);
 }
 
+/* Phones: the buttons in the cards on a user's page fill the width, like the
+   stacked buttons in the pop-ups */
+@media (max-width: 480px) {
+    .role-change > .btn,
+    .admin-delete-zone > .btn {
+        width: 100%;
+    }
+}
+
 /* The smallest phones: tighter, so the longest words ("återställningslänk",
    "administratörsrollen") stay inside the card,
    and inside the buttons of its pop-up */
@@ -370,14 +379,6 @@
         padding-inline: 0.5rem;
         letter-spacing: 0.06em;
     }
-}
-
-/* Password field in the step-down dialog: label above a full-width field */
-.role-change-password {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    margin-bottom: 1rem;
 }
 
 /* The created reset link: label above a full-width read-only field */

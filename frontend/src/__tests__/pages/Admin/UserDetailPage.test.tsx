@@ -4,6 +4,7 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Outlet, Route, Routes } from "react-router-dom";
 import UserDetailPage from "../../../pages/Admin/UserDetailPage";
 import apiClient from "../../../api/apiClient.ts";
@@ -483,10 +484,10 @@ describe("UserDetailPage", () => {
         renderPage(adminUser);
 
         const openButton = await screen.findByText("Gör till administratör");
-        fireEvent.click(openButton);
+        await userEvent.click(openButton);
         expect(within(screen.getByRole("dialog")).getByText("Avbryt")).toHaveFocus();
 
-        fireEvent.keyDown(window, { key: "Escape" });
+        await userEvent.keyboard("{Escape}");
         expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
         expect(openButton).toHaveFocus();
     });
