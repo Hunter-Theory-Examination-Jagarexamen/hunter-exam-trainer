@@ -1,48 +1,34 @@
-import React, { useEffect } from "react";
+import { useRef } from "react";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import Dialog from "../common/Dialog";
 import "../../styles/legal.css";
 
 interface LegalDialogProps {
     title: string;
     onClose: () => void;
-    children: React.ReactNode;
+    children: ReactNode;
 }
 
-// A pop-up (modal) for the Terms of Use and Privacy Policy, so users
-// read them without leaving the registration form or the installed app.
-// Closes with the close button, the Escape key, or a click outside the card.
+// A pop-up for the Terms of Use and Privacy Policy, so users read them without
+// leaving the registration form or the installed app. Closes with the close
+// button, the Escape key, or a click outside the box.
 const LegalDialog = ({ title, onClose, children }: LegalDialogProps) => {
     const { t } = useTranslation("legal");
-
-    // Escape closes the dialog. The listener is removed again when the dialog closes.
-    useEffect(() => {
-        const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key === "Escape") onClose();
-        };
-        window.addEventListener("keydown", onKeyDown);
-        return () => window.removeEventListener("keydown", onKeyDown);
-    }, [onClose]);
+    // The first text gets the focus: on the close button, below the long text, the
+    // pop-up would open scrolled to its end.
+    const firstTextRef = useRef<HTMLParagraphElement>(null);
 
     return (
-        // A click on the dark backdrop closes; clicks inside the card don't reach it.
-        <div className="legal-backdrop" onClick={onClose}>
-            <div
-                className="legal-dialog"
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="legal-title"
-                onClick={(event) => event.stopPropagation()}
-            >
-                <h2 id="legal-title">{title}</h2>
-                <p className="legal-temporary">{t("temporaryNote")}</p>
-                {children}
-                <div className="legal-actions">
-                    <button type="button" className="btn btn-primary" onClick={onClose}>
-                        {t("close")}
-                    </button>
-                </div>
+        <Dialog title={title} initialFocusRef={firstTextRef} wide closeOnClickOutside onClose={onClose}>
+            <p ref={firstTextRef} tabIndex={-1} className="legal-temporary">{t("temporaryNote")}</p>
+            <div className="legal-text">{children}</div>
+            <div className="dialog-actions">
+                <button type="button" className="btn btn-primary" onClick={onClose}>
+                    {t("close")}
+                </button>
             </div>
-        </div>
+        </Dialog>
     );
 };
 

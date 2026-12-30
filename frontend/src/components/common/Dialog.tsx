@@ -1,9 +1,9 @@
 import { useEffect, useId, useLayoutEffect, useRef } from "react";
-import type { KeyboardEvent, ReactNode, RefObject, SyntheticEvent } from "react";
+import type { KeyboardEvent, MouseEvent, ReactNode, RefObject, SyntheticEvent } from "react";
 
 interface DialogProps {
     title: string;
-    // Called when the user presses Escape. The parent then stops showing the pop-up.
+    // Called when the user closes it with Escape. The parent then stops showing the pop-up.
     onClose: () => void;
     // True while the pop-up is saving or deleting something: it can't be closed then.
     busy?: boolean;
@@ -12,6 +12,8 @@ interface DialogProps {
     initialFocusRef?: RefObject<HTMLElement | null>;
     // For a large text field or long texts: a wider box, whatever its content is.
     wide?: boolean;
+    // For pop-ups that are only read: a click on the dimmed background closes it too.
+    closeOnClickOutside?: boolean;
     // The texts, fields and buttons.
     children: ReactNode;
 }
@@ -21,7 +23,15 @@ const FOCUSABLE = "input:enabled, select:enabled, textarea:enabled, button:enabl
 // The box, heading, dimmed background and keyboard behaviour of every pop-up.
 // Open for as long as it is rendered. It uses the browser's own <dialog>, which
 // blocks the page behind and gives the focus back when it closes.
-const Dialog = ({ title, onClose, busy = false, initialFocusRef, wide = false, children }: DialogProps) => {
+const Dialog = ({
+    title,
+    onClose,
+    busy = false,
+    initialFocusRef,
+    wide = false,
+    closeOnClickOutside = false,
+    children,
+}: DialogProps) => {
     const titleId = useId();
     const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -53,6 +63,16 @@ const Dialog = ({ title, onClose, busy = false, initialFocusRef, wide = false, c
         if (event.key === "Escape") requestClose(event);
     };
 
+    // The dimmed background belongs to the <dialog>, and so does the box's own padding:
+    // only the position tells a click outside the box from one on its padding.
+    const handleClick = (event: MouseEvent<HTMLDialogElement>) => {
+        if (!closeOnClickOutside || event.target !== event.currentTarget) return;
+        const box = event.currentTarget.getBoundingClientRect();
+        const isInside = event.clientX >= box.left && event.clientX <= box.right
+            && event.clientY >= box.top && event.clientY <= box.bottom;
+        if (!isInside) requestClose(event);
+    };
+
     return (
         <dialog
             ref={dialogRef}
@@ -60,6 +80,7 @@ const Dialog = ({ title, onClose, busy = false, initialFocusRef, wide = false, c
             aria-labelledby={titleId}
             tabIndex={-1}
             onKeyDown={handleKeyDown}
+            onClick={handleClick}
             // The other ways to close, such as the back gesture on Android.
             onCancel={requestClose}
         >

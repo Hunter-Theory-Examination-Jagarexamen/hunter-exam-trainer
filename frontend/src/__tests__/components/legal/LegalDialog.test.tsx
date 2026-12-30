@@ -1,7 +1,7 @@
 // Tests for src/components/legal/LegalDialog.tsx
 
 import { describe, it, expect, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import LegalDialog from "../../../components/legal/LegalDialog";
 
@@ -40,15 +40,23 @@ describe("LegalDialog", () => {
         expect(onClose).toHaveBeenCalledTimes(1);
     });
 
-    it("closes on a click outside the card, but not inside it", async () => {
+    it("starts at the top of the text, not at the close button below it", () => {
+        renderDialog();
+
+        expect(screen.getByText(/Tillfällig version/)).toHaveFocus();
+    });
+
+    it("closes on a click outside the box, but not inside it", async () => {
         const onClose = renderDialog();
         const dialog = screen.getByRole("dialog");
 
+        dialog.getBoundingClientRect = () => new DOMRect(100, 100, 300, 200);
+
         await userEvent.click(screen.getByText("Some legal text"));
+        fireEvent.click(dialog, { clientX: 110, clientY: 110 });   // the box's padding
         expect(onClose).not.toHaveBeenCalled();
 
-        // The backdrop is the element around the card.
-        await userEvent.click(dialog.parentElement!);
+        fireEvent.click(dialog, { clientX: 50, clientY: 110 });    // the dimmed background
         expect(onClose).toHaveBeenCalledTimes(1);
     });
 });
