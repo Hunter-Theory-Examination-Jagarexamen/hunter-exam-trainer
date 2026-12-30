@@ -362,6 +362,16 @@
     background: var(--color-surface);
 }
 
+/* The smallest phones: tighter, so the longest words ("återställningslänk",
+   "administratörsrollen") stay inside the card,
+   and inside the buttons of its pop-up */
+@media (max-width: 400px) {
+    .role-change .btn {
+        padding-inline: 0.5rem;
+        letter-spacing: 0.06em;
+    }
+}
+
 /* Password field in the step-down dialog: label above a full-width field */
 .role-change-password {
     display: flex;
@@ -378,7 +388,8 @@
     margin-bottom: 1rem;
 }
 
-.role-change h2 {
+/* Only the card's own heading: its pop-up is inside the card too */
+.role-change > h2 {
     margin-top: 0;
     font-size: 1.1rem;
 }
@@ -400,7 +411,7 @@
    ========================= */
 
 /* Card headings on a black name plate, so they stand out from the green card */
-.main-content[data-section="admin"] :is(.card-title, .user-name, .user-group h2, .role-change h2),
+.main-content[data-section="admin"] :is(.card-title, .user-name, .user-group h2, .role-change > h2),
 .admin-feedback-meta {
     margin: 0 0 0.5rem;
     padding: 0.6rem 1rem;

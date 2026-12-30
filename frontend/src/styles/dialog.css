@@ -15,13 +15,19 @@
 }
 
 .confirm-dialog {
-    /* Same green on every page: pin the surface instead of taking the section colour */
+    /* Same colours on every page: pin the green surface and the black fields
+       instead of taking the section colour */
     --color-surface: var(--color-dialog-surface);
+    --color-field-bg: var(--color-lacquer-dark);
     background: var(--color-surface);
     border-radius: 12px;
     padding: 1.5rem;
     max-width: 28rem;
     width: 100%;
+    /* Scrolls when it is taller than the screen, e.g. on a phone held sideways:
+       the screen minus the space around the box and its own padding */
+    max-height: calc(100vh - 5rem);
+    overflow-y: auto;
     border: 1px solid var(--color-border);
     box-shadow: var(--shadow-dialog);
     /* Not the page's own rule: with "anywhere" the buttons shrink until "Avbryt" splits */
@@ -53,10 +59,16 @@
     gap: 0.75rem;
 }
 
-/* Phones: less space beside the button texts, so two buttons fit on one row
-   without splitting a text like "Ta bort fråga" */
+/* Phones: the buttons of every pop-up under each other, as wide as the box. Less
+   space beside the texts, so the long ones stay on one line. */
 @media (max-width: 480px) {
-    .confirm-actions .btn {
+    .confirm-actions,
+    .feedback-actions {
+        flex-direction: column;
+    }
+
+    .confirm-actions .btn,
+    .feedback-actions .btn {
         padding-inline: 0.75rem;
     }
 }
