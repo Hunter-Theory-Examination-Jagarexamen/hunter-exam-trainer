@@ -8,8 +8,11 @@
     --color-surface: var(--color-dialog-surface);
     --color-field-bg: var(--color-lacquer-dark);
     box-sizing: border-box;
-    width: calc(100% - 2rem);
-    max-width: 31rem;
+    /* As wide as its content, so a short text doesn't leave half the box empty.
+       On phones: as wide as the screen, minus the space beside the box. */
+    width: fit-content;
+    min-width: min(24.5rem, 100% - 2rem);
+    max-width: min(31rem, 100% - 2rem);
     /* Scrolls when it is taller than the screen, e.g. on a phone held sideways */
     max-height: calc(100dvh - 2rem);
     overflow-y: auto;
