@@ -137,6 +137,7 @@ describe("Subject management", () => {
         vi.mocked(apiClient).mockRejectedValueOnce(httpError(409, '{"message":"This change conflicts with existing data"}'));
         await userEvent.click(screen.getByRole("button", {name: "Ta bort ämne"}));
         expect(await screen.findByRole("alert")).toHaveTextContent("Ämnet kan inte tas bort just nu eftersom det används av frågor eller övningsresultat. Inget ämne togs bort.");
+        expect(screen.getByRole("button", {name: "Avbryt"})).toHaveFocus();
         expect(screen.getByRole("heading", {name: "Safety"})).toBeInTheDocument();
         expect(screen.queryByRole("status")).not.toBeInTheDocument();
     });

@@ -292,7 +292,13 @@ describe("Admin question CRUD", () => {
         if (mode !== "delete") fireEvent.submit(screen.getByRole("form"));
         expect(mutations()).toHaveLength(1);
         expect(button).toBeDisabled();
-        expect(screen.getByLabelText("Ämne")).toBeDisabled();
+        // The page can't be used meanwhile: the pop-up covers it, the form disables its controls.
+        if (mode === "delete") {
+            await userEvent.keyboard("{Escape}");
+            expect(screen.getByRole("dialog")).toBeInTheDocument();
+        } else {
+            expect(screen.getByLabelText("Ämne")).toBeDisabled();
+        }
         await act(async () => reject(new Error('{"message":"Database technical details"}')));
         expect(screen.getByRole("alert")).toHaveTextContent("Något gick fel. Försök igen.");
         expect(screen.getByRole("alert")).not.toHaveTextContent("Database technical details");

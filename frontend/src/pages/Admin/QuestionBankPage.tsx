@@ -78,7 +78,9 @@ const QuestionBankPage = () => {
     const archivePending = useRef(false);
     // "Add question", or "Show all questions" when only a linked one is shown.
     const topButton = useRef<HTMLButtonElement>(null);
-    const busy = editor !== null || deleting !== null;
+    // Not while a question is being deleted: that pop-up blocks the page itself, and a
+    // disabled button couldn't get the focus back when it closes.
+    const busy = editor !== null;
 
     // Back to the top of the list, where the message is, when the form closes or a
     // question has been deleted. (A cancelled deletion stays where it was.)
