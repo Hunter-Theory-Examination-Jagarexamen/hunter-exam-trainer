@@ -2,8 +2,8 @@ import { useTranslation } from "react-i18next";
 import type { UserProgress } from "../../types/userProgress";
 import "../../styles/statistics.css";
 
-// One user's progress: last activity, mock exam summary and results per subject.
-// Shown on the admin's detail page for a user.
+// One participant's progress: last activity, mock exam summary and results per
+// subject. Shown on a participant's page in the admin views, not on an administrator's.
 // Sharing: a null category means the user has not shared it, so it is
 // labelled as such instead of being shown as "no results".
 const UserProgressCard = ({ progress }: { progress: UserProgress }) => {

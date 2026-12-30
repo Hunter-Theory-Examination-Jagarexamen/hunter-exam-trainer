@@ -31,6 +31,8 @@ const UserDetailPage = () => {
     }, [userId, t]);
 
     const isSelf = progress !== null && currentUser?.id === progress.userId;
+    // Only participants have results to show and an account that can be deleted here.
+    const isParticipant = progress?.role === "PARTICIPANT";
 
     const handleRoleChanged = (role: UserProgress["role"]) => {
         setProgress(previous => previous ? { ...previous, role } : previous);
@@ -65,7 +67,7 @@ const UserDetailPage = () => {
                             ? "adminUsers.detail.roleAdmin" : "adminUsers.detail.roleParticipant")}</strong>
                     </div>
                 </section>
-                <UserProgressCard progress={progress} />
+                {isParticipant && <UserProgressCard progress={progress} />}
                 <RoleChangeSection
                     userId={progress.userId}
                     userName={progress.fullName}
@@ -78,7 +80,7 @@ const UserDetailPage = () => {
                     userName={progress.fullName}
                     email={progress.email}
                 />
-                {progress.role === "PARTICIPANT" && (
+                {isParticipant && (
                     <DeleteParticipantSection userId={progress.userId} userName={progress.fullName} />
                 )}
             </>}

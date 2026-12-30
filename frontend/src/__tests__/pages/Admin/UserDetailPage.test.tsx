@@ -207,6 +207,17 @@ describe("UserDetailPage", () => {
         expect(screen.queryByText("Aldrig")).not.toBeInTheDocument();
     });
 
+    it("says nothing about sharing or results on an administrator's page", async () => {
+        vi.mocked(apiClient).mockResolvedValue({
+            ...baseUser, role: "ADMIN", lastActivityAt: null, subjectPerformances: null, mockExams: null,
+        });
+        renderPage();
+
+        expect(await screen.findByRole("heading", { name: "Test Participant" })).toBeInTheDocument();
+        expect(screen.queryByText(/dela[td]/i)).not.toBeInTheDocument();
+        expect(screen.queryByText("Senaste aktivitet:")).not.toBeInTheDocument();
+    });
+
     // ─── Admin deletes a participant ───
 
     it("shows the delete button for a participant", async () => {
@@ -404,7 +415,8 @@ describe("UserDetailPage", () => {
             });
         });
         expect(await screen.findByText("Test Participant är nu administratör.")).toBeInTheDocument();
-        // The page now shows the admin view of this person.
+        // The page now shows the admin view of this person: no results, no deletion.
+        expect(screen.queryByText("Senaste aktivitet:")).not.toBeInTheDocument();
         expect(screen.getByText("Gör till deltagare")).toBeInTheDocument();
         expect(screen.queryByText("Ta bort deltagarkonto")).not.toBeInTheDocument();
         expect(screen.queryByText("Gör Test Participant till administratör?")).not.toBeInTheDocument();
