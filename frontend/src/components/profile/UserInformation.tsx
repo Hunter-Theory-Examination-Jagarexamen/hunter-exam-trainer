@@ -58,7 +58,7 @@ const UserInformation = () => {
                 </div>
                 <div className="profile-row">
                     <span>{t("profile.roleLabel")}</span>
-                    <strong>{user.role}</strong>
+                    <strong>{t(`common.roles.${user.role}`)}</strong>
                 </div>
                 <div className="profile-row">
                     <span>{t("profile.memberSinceLabel")}</span>

@@ -63,8 +63,7 @@ const UserDetailPage = () => {
                     </div>
                     <div className="profile-row">
                         <span>{t("profile.roleLabel")}</span>
-                        <strong className="user-role">{t(progress.role === "ADMIN"
-                            ? "adminUsers.detail.roleAdmin" : "adminUsers.detail.roleParticipant")}</strong>
+                        <strong className="user-role">{t(`common.roles.${progress.role}`)}</strong>
                     </div>
                 </section>
                 {isParticipant && <UserProgressCard progress={progress} />}

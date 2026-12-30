@@ -48,7 +48,8 @@
     color: var(--color-text);
 }
 
-.confirm-error {
+/* Named with the box, or the rule for its texts above would win */
+.confirm-dialog .confirm-error {
     color: var(--color-danger);
     font-weight: 600;
 }

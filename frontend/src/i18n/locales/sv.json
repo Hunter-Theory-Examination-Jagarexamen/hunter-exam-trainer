@@ -5,9 +5,14 @@
     "error": "Ett fel uppstod",
     "submit": "Skicka",
     "cancel": "Avbryt",
+    "deleting": "Tar bort...",
     "save": "Spara",
     "back": "Tillbaka",
-    "or": "eller"
+    "or": "eller",
+    "roles": {
+      "ADMIN": "Administratör",
+      "PARTICIPANT": "Deltagare"
+    }
   },
   "notFound": {
     "title": "404 - Sidan hittades inte",
@@ -331,8 +336,6 @@
       "deleteFailed": "Kunde inte ta bort kontot. Försök igen.",
       "deleteNotFound": "Kontot finns inte längre. Ladda om listan med användare.",
       "deleteNotParticipant": "Kontot är inte längre ett deltagarkonto och kan inte tas bort här. Ladda om sidan.",
-      "roleAdmin": "Administratör",
-      "roleParticipant": "Deltagare",
       "roleChangeTitle": "Behörighet",
       "promoteButton": "Gör till administratör",
       "demoteButton": "Gör till deltagare",
@@ -413,9 +416,7 @@
     "page": "Sida {{current}} av {{total}}",
     "deleteTitle": "Ta bort fråga #{{id}}?",
     "deleteWarning": "Detta tar bort frågan permanent. Denna åtgärd kan inte ångras. En fråga som har använts i en övning eller ett övningsprov kan bara arkiveras.",
-    "cancelDeletion": "Avbryt",
     "confirmDeletion": "Ta bort fråga",
-    "deleting": "Tar bort...",
     "saving": "Sparar...",
     "saveQuestion": "Spara fråga",
     "cancel": "Avbryt",
