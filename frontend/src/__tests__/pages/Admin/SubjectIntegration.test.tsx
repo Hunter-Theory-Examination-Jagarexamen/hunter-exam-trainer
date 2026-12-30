@@ -37,7 +37,7 @@ describe("Subject synchronization on navigation", () => {
         render(<AppRoutes />);
         await screen.findByRole("heading", {name: "Safety"}, {timeout: 5000});
         await userEvent.click(screen.getByRole("button", {name: mode === "create" ? "Skapa ämne" : `${mode === "edit" ? "Redigera" : "Ta bort"} ämne Safety`}));
-        if (mode === "delete") await userEvent.click(screen.getByRole("button", {name: "Bekräfta borttagning"}));
+        if (mode === "delete") await userEvent.click(screen.getByRole("button", {name: "Ta bort ämne"}));
         else {
             await userEvent.clear(screen.getByLabelText("Namn (obligatoriskt)"));
             await userEvent.type(screen.getByLabelText("Namn (obligatoriskt)"), "New subject");

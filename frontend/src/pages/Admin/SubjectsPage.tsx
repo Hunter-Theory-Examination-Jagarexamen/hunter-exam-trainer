@@ -1,5 +1,6 @@
 import {useEffect, useRef, useState} from "react";
 import type {FormEvent} from "react";
+import ConfirmDeleteDialog from "../../components/admin/ConfirmDeleteDialog";
 import PageTitle from "../../components/common/PageTitle";
 import type {Subject} from "../../types/subject";
 import {createSubject, deleteSubject, listSubjects, subjectError, updateSubject} from "../../services/adminSubjectService";
@@ -76,10 +77,7 @@ export default function SubjectsPage() {
     const [revision, setRevision] = useState(0);
     const [editor, setEditor] = useState<Subject | "create" | null>(null);
     const [deleting, setDeleting] = useState<Subject | null>(null);
-    const [deleteError, setDeleteError] = useState("");
-    const [submitting, setSubmitting] = useState(false);
     const [success, setSuccess] = useState("");
-    const pending = useRef(false);
     const returnFocus = useRef<HTMLButtonElement | null>(null);
     const createButton = useRef<HTMLButtonElement>(null);
     const busy = editor !== null || deleting !== null;
@@ -103,23 +101,19 @@ export default function SubjectsPage() {
         }
     }, [busy]);
 
-    async function confirmDelete() {
-        if (!deleting || pending.current) return;
-        pending.current = true;
-        setSubmitting(true);
-        setDeleteError("");
+    async function remove(subject: Subject) {
         try {
-            await deleteSubject(deleting.id);
-            setSubjects(previous => previous.filter(subject => subject.id !== deleting.id));
-            setSuccess(t("subjects.successDeleted", {name: deleting.name}));
-            setDeleting(null);
+            await deleteSubject(subject.id);
         } catch (error: unknown) {
-            setDeleteError(subjectError(error, "delete"));
             if (errorStatus(error) === 404) reloadList();
-        } finally {
-            pending.current = false;
-            setSubmitting(false);
+            throw error; // the pop-up shows it
         }
+    }
+
+    function deleted(subject: Subject) {
+        setSubjects(previous => previous.filter(other => other.id !== subject.id));
+        setSuccess(t("subjects.successDeleted", {name: subject.name}));
+        setDeleting(null);
     }
 
     // Every question in the subject, and how many of them are archived (if any).
@@ -152,16 +146,12 @@ export default function SubjectsPage() {
                                                  setSuccess(t(editor === "create" ? "subjects.successCreated" : "subjects.successUpdated", {name: saved.name}));
                                                  setEditor(null);
                                              }} />}
-            {deleting && <section className="card admin-confirmation" role="region" aria-labelledby="delete-subject-title">
-                <h2 id="delete-subject-title">{t("subjects.deleteTitle", {name: deleting.name})}</h2>
+            {deleting && <ConfirmDeleteDialog title={t("subjects.deleteTitle", {name: deleting.name})}
+                confirmText={t("subjects.confirmDeletion")}
+                onDelete={() => remove(deleting)} errorText={error => subjectError(error, "delete")}
+                onDeleted={() => deleted(deleting)} onCancel={() => setDeleting(null)}>
                 <p>{t("subjects.deleteWarning")}</p>
-                {deleteError && <p role="alert">{deleteError}</p>}
-                <div className="admin-actions">
-                    <button autoFocus type="button" className="btn btn-secondary" disabled={submitting} onClick={() => setDeleting(null)}>{t("subjects.cancelDeletion")}</button>
-                    <button type="button" className="btn btn-danger" disabled={submitting} onClick={confirmDelete}>
-                        {submitting ? t("subjects.deleting") : t("subjects.confirmDeletion")}</button>
-                </div>
-            </section>}
+            </ConfirmDeleteDialog>}
             {subjects.length === 0 && <p>{t("subjects.noSubjects")}</p>}
             <div className="admin-list">{subjects.map(subject => <article className="card" key={subject.id}>
                 <div className="admin-card-header">
@@ -175,7 +165,7 @@ export default function SubjectsPage() {
                         returnFocus.current = event.currentTarget; setSuccess(""); setEditor(subject);
                     }}>{t("subjects.edit")}</button>
                     <button type="button" disabled={busy} className="btn btn-danger" aria-label={t("subjects.deleteAria", {name: subject.name})} onClick={event => {
-                        returnFocus.current = event.currentTarget; setSuccess(""); setDeleteError(""); setDeleting(subject);
+                        returnFocus.current = event.currentTarget; setSuccess(""); setDeleting(subject);
                     }}>{t("subjects.delete")}</button>
                 </div>
             </article>)}</div>
