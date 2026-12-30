@@ -181,6 +181,19 @@ describe("PracticeQuestionsPage", () => {
         expect(calledEndpoints()).not.toContain("/api/practice/attempts/10/finish");
     });
 
+    it("stays in the round when Escape closes the quit dialog", async () => {
+        renderPage();
+
+        const quitButton = await screen.findByRole("button", { name: "Avsluta omgången" });
+        await userEvent.click(quitButton);
+        expect(screen.getByRole("button", { name: "Fortsätt Quiz" })).toHaveFocus();
+        await userEvent.keyboard("{Escape}");
+
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+        expect(quitButton).toHaveFocus();
+        expect(calledEndpoints()).not.toContain("/api/practice/attempts/10/finish");
+    });
+
     it("never loads the full question list", async () => {
         renderPage();
 

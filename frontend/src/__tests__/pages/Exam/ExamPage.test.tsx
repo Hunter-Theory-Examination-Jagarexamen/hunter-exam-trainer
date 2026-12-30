@@ -621,6 +621,20 @@ describe("Exam page", () => {
         expect(calledEndpoints()).not.toContain("/api/exam/attempt-1/abandon");
     });
 
+    it("stays in the exam when Escape closes the leave dialog", async () => {
+        mockBackend();
+        const router = renderExam();
+        await screen.findByText("First question?");
+        await act(() => router.navigate("/statistics"));
+        expect(await screen.findByRole("button", { name: "Stanna kvar" })).toHaveFocus();
+
+        await userEvent.keyboard("{Escape}");
+
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+        expect(router.state.location.pathname).toBe("/exam");
+        expect(calledEndpoints()).not.toContain("/api/exam/attempt-1/abandon");
+    });
+
     it("abandons the exam when leaving through the menu is confirmed", async () => {
         mockBackend();
         const router = renderExam();
