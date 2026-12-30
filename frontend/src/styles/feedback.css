@@ -32,30 +32,32 @@
     font-size: 1.25rem;
 }
 
-.feedback-dialog form {
+/* The form in the feedback pop-up */
+.feedback-form {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
 }
 
-.feedback-dialog label {
+.feedback-form label {
     font-weight: 600;
 }
 
-.feedback-dialog input,
-.feedback-dialog select,
-.feedback-dialog textarea {
-    font: inherit;
-    padding: 0.5rem;
-    border: 1px solid var(--color-field-border);
-    border-radius: 8px;
-    background: var(--color-field-bg);
-    box-shadow: var(--shadow-field);
-    color: var(--color-text);
+.feedback-form select,
+.feedback-form textarea {
+    padding: 0.75rem;
 }
 
-.feedback-dialog textarea {
+.feedback-form textarea {
     resize: vertical;
+}
+
+.feedback-form .dialog-error {
+    margin: 0;
+}
+
+.feedback-form .dialog-actions {
+    margin-top: 0.5rem;
 }
 
 .feedback-meta {

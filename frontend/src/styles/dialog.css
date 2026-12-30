@@ -29,6 +29,11 @@
     overflow-wrap: break-word;
 }
 
+.dialog-wide {
+    width: 35rem;
+    max-width: min(35rem, 100% - 2rem);
+}
+
 .dialog::backdrop {
     background: var(--color-backdrop);
 }

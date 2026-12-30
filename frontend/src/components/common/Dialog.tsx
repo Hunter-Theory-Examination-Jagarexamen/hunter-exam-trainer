@@ -10,6 +10,8 @@ interface DialogProps {
     // What gets the keyboard focus when the pop-up opens, and again after an error.
     // Without it: the first field or button.
     initialFocusRef?: RefObject<HTMLElement | null>;
+    // For a large text field or long texts: a wider box, whatever its content is.
+    wide?: boolean;
     // The texts, fields and buttons.
     children: ReactNode;
 }
@@ -19,7 +21,7 @@ const FOCUSABLE = "input:enabled, select:enabled, textarea:enabled, button:enabl
 // The box, heading, dimmed background and keyboard behaviour of every pop-up.
 // Open for as long as it is rendered. It uses the browser's own <dialog>, which
 // blocks the page behind and gives the focus back when it closes.
-const Dialog = ({ title, onClose, busy = false, initialFocusRef, children }: DialogProps) => {
+const Dialog = ({ title, onClose, busy = false, initialFocusRef, wide = false, children }: DialogProps) => {
     const titleId = useId();
     const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -54,7 +56,7 @@ const Dialog = ({ title, onClose, busy = false, initialFocusRef, children }: Dia
     return (
         <dialog
             ref={dialogRef}
-            className="dialog"
+            className={wide ? "dialog dialog-wide" : "dialog"}
             aria-labelledby={titleId}
             tabIndex={-1}
             onKeyDown={handleKeyDown}
