@@ -3,6 +3,7 @@ import ExamHeader from "../../components/exam/ExamHeader";
 import QuestionPanel from "../../components/exam/QuestionPanel";
 import ExamNavigation from "../../components/exam/ExamNavigation";
 import ExamOverview from "../../components/exam/ExamOverview";
+import Dialog from "../../components/common/Dialog";
 import LeaveExamDialog from "../../components/exam/LeaveExamDialog";
 import ExamEnded, { type ExamEndReason } from "../../components/exam/ExamEnded";
 import { useExamBookmarks } from "../../hooks/useExamBookmarks";
@@ -320,19 +321,6 @@ const ExamPage = () => {
         setShowConfirmModal(false);
     }
 
-    // The "Submit Exam?" pop-up: move focus into it when it opens, so keyboard
-    // and screen reader users land in it, and let Escape close it.
-    const confirmDialogRef = useRef<HTMLDivElement>(null);
-    useEffect(() => {
-        if (!showConfirmModal) return;
-        confirmDialogRef.current?.focus();
-        const closeOnEscape = (e: KeyboardEvent) => {
-            if (e.key === "Escape") setShowConfirmModal(false);
-        };
-        window.addEventListener("keydown", closeOnEscape);
-        return () => window.removeEventListener("keydown", closeOnEscape);
-    }, [showConfirmModal]);
-
     const currentQuestion = questions[currentQuestionIndex];
 
     // Keeps the question in view above the bottom bar on a phone.
@@ -485,33 +473,23 @@ const ExamPage = () => {
             )}
 
             {showConfirmModal && (
-                <div className="confirm-backdrop">
-                    <div
-                        ref={confirmDialogRef}
-                        className="confirm-dialog"
-                        role="dialog"
-                        aria-modal="true"
-                        aria-labelledby="submit-exam-title"
-                        tabIndex={-1}
-                    >
-                        <h2 id="submit-exam-title">{t("exam.confirm.title")}</h2>
-                        <p>
+                <Dialog title={t("exam.confirm.title")} onClose={handleCancelSubmit}>
+                    <p>
+                        {unansweredCount > 0
+                            ? t("exam.confirm.unanswered", { count: unansweredCount })
+                            : t("exam.confirm.allAnswered")}
+                    </p>
+                    <div className="dialog-actions">
+                        <button type="button" className="btn btn-secondary" onClick={handleCancelSubmit}>
+                            {t("exam.confirm.goBack")}
+                        </button>
+                        <button type="button" className="btn btn-primary" onClick={handleConfirmSubmit}>
                             {unansweredCount > 0
-                                ? t("exam.confirm.unanswered", { count: unansweredCount })
-                                : t("exam.confirm.allAnswered")}
-                        </p>
-                        <div className="confirm-actions">
-                            <button type="button" className="btn btn-secondary" onClick={handleCancelSubmit}>
-                                {t("exam.confirm.goBack")}
-                            </button>
-                            <button type="button" className="btn btn-primary" onClick={handleConfirmSubmit}>
-                                {unansweredCount > 0
-                                    ? t("exam.confirm.submitAnyway")
-                                    : t("exam.navigation.submit")}
-                            </button>
-                        </div>
+                                ? t("exam.confirm.submitAnyway")
+                                : t("exam.navigation.submit")}
+                        </button>
                     </div>
-                </div>
+                </Dialog>
             )}
 
             {blocker.state === "blocked" && (

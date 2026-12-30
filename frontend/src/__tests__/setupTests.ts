@@ -11,3 +11,18 @@ import '../i18n/config'
 
 // Remove whatever a test rendered, so tests don't affect each other
 afterEach(() => cleanup())
+
+// jsdom has no showModal() and close() for <dialog>. These do the parts our tests
+// need: open and close it, and give the focus back to where it was.
+const focusBeforeDialog = new WeakMap<HTMLDialogElement, Element | null>()
+
+HTMLDialogElement.prototype.showModal = function () {
+  focusBeforeDialog.set(this, document.activeElement)
+  this.open = true
+}
+
+HTMLDialogElement.prototype.close = function () {
+  this.open = false
+  const previous = focusBeforeDialog.get(this)
+  if (previous instanceof HTMLElement) previous.focus()
+}

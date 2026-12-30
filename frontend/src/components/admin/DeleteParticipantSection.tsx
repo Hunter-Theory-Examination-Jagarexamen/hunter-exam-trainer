@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { deleteParticipant } from "../../services/adminUserService";
 import { backendCode, errorStatus } from "../../services/apiErrors";
 import { getGenitive } from "../../utils/swedishGenitive";
+import Dialog from "../common/Dialog";
 import "../../styles/admin.css";
 import "../../styles/admin-delete.css";
 
@@ -39,21 +40,11 @@ const DeleteParticipantSection = ({ userId, userName }: DeleteParticipantSection
 
     const genitiveName = getGenitive(userName, i18n.language);
 
-    const closeDialog = useCallback(() => {
+    const closeDialog = () => {
         setIsConfirming(false);
         setError(null);
         setPassword("");
-    }, []);
-
-    // Escape closes the confirmation.
-    useEffect(() => {
-        if (!isConfirming) return;
-        const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key === "Escape" && !isDeleting) closeDialog();
-        };
-        window.addEventListener("keydown", onKeyDown);
-        return () => window.removeEventListener("keydown", onKeyDown);
-    }, [isConfirming, isDeleting, closeDialog]);
+    };
 
     const handleConfirm = async () => {
         if (deletingRef.current || !password.trim()) return;
@@ -88,58 +79,52 @@ const DeleteParticipantSection = ({ userId, userName }: DeleteParticipantSection
             </button>
 
             {isConfirming && (
-                <div className="confirm-backdrop">
-                    <div
-                        className="confirm-dialog"
-                        role="dialog"
-                        aria-modal="true"
-                        aria-labelledby="delete-participant-title"
-                    >
-                        <h2 id="delete-participant-title">
-                            {t("adminUsers.detail.deleteConfirmTitle", { name: genitiveName })}
-                        </h2>
-                        <form onSubmit={event => { event.preventDefault(); void handleConfirm(); }}>
-                            <p>
-                                {t("adminUsers.detail.deleteConfirmText", { name: genitiveName })}
-                            </p>
-                            <div className="admin-field">
-                                <label htmlFor="admin-delete-password">
-                                    {t("adminUsers.detail.deletePasswordLabel")}
-                                </label>
-                                <p className="admin-delete-help">{t("adminUsers.detail.deletePasswordHelp")}</p>
-                                <input
-                                    id="admin-delete-password"
-                                    type="password"
-                                    autoComplete="current-password"
-                                    required
-                                    value={password}
-                                    onChange={event => setPassword(event.target.value)}
-                                    disabled={isDeleting}
-                                />
-                            </div>
-                            {error && <p className="confirm-error" role="alert">{error}</p>}
-                            <div className="confirm-actions">
-                                <button
-                                    type="button"
-                                    className="btn btn-secondary"
-                                    onClick={closeDialog}
-                                    disabled={isDeleting}
-                                >
-                                    {t("adminUsers.detail.deleteConfirmCancel")}
-                                </button>
-                                <button
-                                    type="submit"
-                                    className="btn btn-danger"
-                                    disabled={isDeleting || !password.trim()}
-                                >
-                                    {isDeleting
-                                        ? t("adminUsers.detail.deleteConfirmDeleting")
-                                        : t("adminUsers.detail.deleteConfirmButton")}
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
+                <Dialog
+                    title={t("adminUsers.detail.deleteConfirmTitle", { name: genitiveName })}
+                    busy={isDeleting}
+                    onClose={closeDialog}
+                >
+                    <form onSubmit={event => { event.preventDefault(); void handleConfirm(); }}>
+                        <p>
+                            {t("adminUsers.detail.deleteConfirmText", { name: genitiveName })}
+                        </p>
+                        <div className="admin-field">
+                            <label htmlFor="admin-delete-password">
+                                {t("adminUsers.detail.deletePasswordLabel")}
+                            </label>
+                            <p className="admin-delete-help">{t("adminUsers.detail.deletePasswordHelp")}</p>
+                            <input
+                                id="admin-delete-password"
+                                type="password"
+                                autoComplete="current-password"
+                                required
+                                value={password}
+                                onChange={event => setPassword(event.target.value)}
+                                disabled={isDeleting}
+                            />
+                        </div>
+                        {error && <p className="dialog-error" role="alert">{error}</p>}
+                        <div className="dialog-actions">
+                            <button
+                                type="button"
+                                className="btn btn-secondary"
+                                onClick={closeDialog}
+                                disabled={isDeleting}
+                            >
+                                {t("adminUsers.detail.deleteConfirmCancel")}
+                            </button>
+                            <button
+                                type="submit"
+                                className="btn btn-danger"
+                                disabled={isDeleting || !password.trim()}
+                            >
+                                {isDeleting
+                                    ? t("adminUsers.detail.deleteConfirmDeleting")
+                                    : t("adminUsers.detail.deleteConfirmButton")}
+                            </button>
+                        </div>
+                    </form>
+                </Dialog>
             )}
         </section>
     );

@@ -4,6 +4,7 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Outlet, Route, Routes } from "react-router-dom";
 import UserDetailPage from "../../../pages/Admin/UserDetailPage";
 import apiClient from "../../../api/apiClient.ts";
@@ -352,10 +353,12 @@ describe("UserDetailPage", () => {
         renderPage();
         fireEvent.click(await screen.findByText("Ta bort deltagarkonto"));
         const passwordField = screen.getByLabelText("Bekräfta med ditt lösenord");
+        expect(passwordField).toHaveFocus();
         fireEvent.change(passwordField, { target: { value: "wrong" } });
         fireEvent.click(screen.getByText("Ta bort konto"));
         expect(await screen.findByRole("alert")).toHaveTextContent("Fel lösenord. Försök igen.");
         expect(screen.getByRole("dialog")).toBeInTheDocument();
+        expect(passwordField).toHaveFocus();
         fireEvent.change(passwordField, { target: { value: "correct" } });
         fireEvent.click(screen.getByText("Ta bort konto"));
         await waitFor(() => expect(navigate).toHaveBeenCalledWith(
@@ -481,10 +484,10 @@ describe("UserDetailPage", () => {
         renderPage(adminUser);
 
         const openButton = await screen.findByText("Gör till administratör");
-        fireEvent.click(openButton);
+        await userEvent.click(openButton);
         expect(within(screen.getByRole("dialog")).getByText("Avbryt")).toHaveFocus();
 
-        fireEvent.keyDown(window, { key: "Escape" });
+        await userEvent.keyboard("{Escape}");
         expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
         expect(openButton).toHaveFocus();
     });

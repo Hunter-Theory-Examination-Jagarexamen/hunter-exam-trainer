@@ -78,6 +78,19 @@ describe("FeedbackDialog", () => {
         expect(screen.getByLabelText("Ditt meddelande")).toHaveValue("Hej");
     });
 
+    it("starts in the message field, and stays open on Escape while sending", async () => {
+        const onClose = vi.fn();
+        apiClientMock.mockReturnValue(new Promise(() => {}));   // never answers
+        render(<FeedbackDialog onClose={onClose} />);
+
+        expect(screen.getByLabelText("Ditt meddelande")).toHaveFocus();
+        await userEvent.type(screen.getByLabelText("Ditt meddelande"), "Hej");
+        await userEvent.click(screen.getByRole("button", { name: "Skicka" }));
+        await userEvent.keyboard("{Escape}");
+
+        expect(onClose).not.toHaveBeenCalled();
+    });
+
     it("closes with the cancel button and with Escape", async () => {
         const onClose = vi.fn();
         render(<FeedbackDialog onClose={onClose} />);

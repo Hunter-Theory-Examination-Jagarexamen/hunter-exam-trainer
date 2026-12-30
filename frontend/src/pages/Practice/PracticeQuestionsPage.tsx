@@ -392,8 +392,7 @@ const PracticeQuestionsPage = ({ mode = "subject" }: PracticeQuestionsProps) => 
             />
 
             <div className="practice-quit-row">
-                <button className="btn btn-secondary" onClick={() => setIsConfirmingQuit(true)}
-                        disabled={isConfirmingQuit}>
+                <button className="btn btn-secondary" onClick={() => setIsConfirmingQuit(true)}>
                     {t("practice.quitRound")}
                 </button>
             </div>

@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { createPasswordResetLink } from "../../services/adminUserService";
 import { errorStatus } from "../../services/apiErrors";
 import type { PasswordResetLink } from "../../types/userProgress";
+import Dialog from "../common/Dialog";
 import "../../styles/admin.css";
-import "../../styles/feedback.css";
 
 interface PasswordResetLinkSectionProps {
     userName: string;
@@ -27,16 +27,6 @@ const PasswordResetLinkSection = ({ userName, userId, email }: PasswordResetLink
     const [resetLink, setResetLink] = useState<PasswordResetLink | null>(null);
     const [copied, setCopied] = useState(false);
     const linkInputRef = useRef<HTMLInputElement>(null);
-
-    // Escape closes the confirmation.
-    useEffect(() => {
-        if (!isConfirming) return;
-        const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key === "Escape" && !isCreating) setIsConfirming(false);
-        };
-        window.addEventListener("keydown", onKeyDown);
-        return () => window.removeEventListener("keydown", onKeyDown);
-    }, [isConfirming, isCreating]);
 
     const handleConfirm = async () => {
         if (isCreating) return;
@@ -96,7 +86,7 @@ const PasswordResetLinkSection = ({ userName, userId, email }: PasswordResetLink
                         value={resetLink.link}
                         onFocus={event => event.target.select()}
                     />
-                    <div className="feedback-actions">
+                    <div className="reset-link-actions">
                         <button type="button" className="btn btn-secondary" onClick={handleCopy}>
                             {copied
                                 ? t("adminUsers.detail.resetLinkCopied")
@@ -111,9 +101,9 @@ const PasswordResetLinkSection = ({ userName, userId, email }: PasswordResetLink
 
             <button
                 type="button"
-                className="btn btn-primary"
+                // Once there is a link, sending it is the main thing to do.
+                className={resetLink ? "btn btn-secondary" : "btn btn-primary"}
                 onClick={() => { setError(null); setIsConfirming(true); }}
-                disabled={isCreating}
             >
                 {t(resetLink
                     ? "adminUsers.detail.resetLinkNewButton"
@@ -121,41 +111,34 @@ const PasswordResetLinkSection = ({ userName, userId, email }: PasswordResetLink
             </button>
 
             {isConfirming && (
-                <div className="feedback-backdrop">
-                    <div
-                        className="feedback-dialog"
-                        role="dialog"
-                        aria-modal="true"
-                        aria-labelledby="reset-link-title"
-                    >
-                        <h2 id="reset-link-title">
-                            {t("adminUsers.detail.resetLinkConfirmTitle", { name: userName })}
-                        </h2>
-                        <p>{t("adminUsers.detail.resetLinkConfirmText", { name: userName })}</p>
-                        {error && <p className="feedback-error" role="alert">{error}</p>}
-                        <div className="feedback-actions">
-                            <button
-                                type="button"
-                                className="btn btn-secondary"
-                                autoFocus
-                                onClick={() => setIsConfirming(false)}
-                                disabled={isCreating}
-                            >
-                                {t("adminUsers.detail.resetLinkCancel")}
-                            </button>
-                            <button
-                                type="button"
-                                className="btn btn-primary"
-                                onClick={handleConfirm}
-                                disabled={isCreating}
-                            >
-                                {isCreating
-                                    ? t("adminUsers.detail.resetLinkCreating")
-                                    : t("adminUsers.detail.resetLinkConfirmButton")}
-                            </button>
-                        </div>
+                <Dialog
+                    title={t("adminUsers.detail.resetLinkConfirmTitle", { name: userName })}
+                    busy={isCreating}
+                    onClose={() => setIsConfirming(false)}
+                >
+                    <p>{t("adminUsers.detail.resetLinkConfirmText", { name: userName })}</p>
+                    {error && <p className="dialog-error" role="alert">{error}</p>}
+                    <div className="dialog-actions">
+                        <button
+                            type="button"
+                            className="btn btn-secondary"
+                            onClick={() => setIsConfirming(false)}
+                            disabled={isCreating}
+                        >
+                            {t("adminUsers.detail.resetLinkCancel")}
+                        </button>
+                        <button
+                            type="button"
+                            className="btn btn-primary"
+                            onClick={handleConfirm}
+                            disabled={isCreating}
+                        >
+                            {isCreating
+                                ? t("adminUsers.detail.resetLinkCreating")
+                                : t("adminUsers.detail.resetLinkConfirmButton")}
+                        </button>
                     </div>
-                </div>
+                </Dialog>
             )}
         </section>
     );

@@ -1,75 +1,83 @@
 /* =========================
-   Confirm pop-ups (leave or submit an exam, quit a Quiz round):
-   a box over a dimmed page, always green
+   Pop-ups (Dialog.tsx): a box over a dimmed page, always green
    ========================= */
 
-.confirm-backdrop {
-    position: fixed;
-    inset: 0;
-    background: var(--color-backdrop);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 1rem;
-    z-index: 200;
-}
-
-.confirm-dialog {
+.dialog {
     /* Same colours on every page: pin the green surface and the black fields
        instead of taking the section colour */
     --color-surface: var(--color-dialog-surface);
     --color-field-bg: var(--color-lacquer-dark);
-    background: var(--color-surface);
-    border-radius: 12px;
-    padding: 1.5rem;
-    max-width: 28rem;
-    width: 100%;
-    /* Scrolls when it is taller than the screen, e.g. on a phone held sideways:
-       the screen minus the space around the box and its own padding */
-    max-height: calc(100vh - 5rem);
+    /* The least space between the box and the edge of the screen */
+    --dialog-margin: 1rem;
+    box-sizing: border-box;
+    /* As wide as its content, so a short text doesn't leave half the box empty.
+       On phones: as wide as the screen, minus the space beside the box. */
+    width: fit-content;
+    min-width: min(24.5rem, 100% - 2 * var(--dialog-margin));
+    max-width: min(31rem, 100% - 2 * var(--dialog-margin));
+    /* Scrolls when it is taller than the screen, e.g. on a phone held sideways */
+    max-height: calc(100dvh - 2 * var(--dialog-margin));
     overflow-y: auto;
+    padding: 1.5rem;
+    background: var(--color-surface);
     border: 1px solid var(--color-border);
+    border-radius: 12px;
     box-shadow: var(--shadow-dialog);
+    /* Not taken from the place on the page where the pop-up is opened */
+    color: var(--color-text);
+    font-size: 1rem;
+    text-align: left;
     /* Not the page's own rule: with "anywhere" the buttons shrink until "Avbryt" splits */
     overflow-wrap: break-word;
 }
 
-.confirm-dialog h2 {
+.dialog-wide {
+    width: 35rem;
+    max-width: min(35rem, 100% - 2 * var(--dialog-margin));
+}
+
+.dialog::backdrop {
+    background: var(--color-backdrop);
+}
+
+/* The box only has the focus while it is saving */
+.dialog:focus {
+    outline: none;
+}
+
+.dialog h2 {
     margin: 0 0 0.75rem;
     font-size: 1.25rem;
 }
 
-.confirm-dialog:focus {
-    outline: none;
-}
-
-.confirm-dialog p {
+.dialog p {
     margin: 0 0 1rem;
-    color: var(--color-text);
 }
 
 /* Named with the box, or the rule for its texts above would win */
-.confirm-dialog .confirm-error {
+.dialog .dialog-error {
     color: var(--color-danger);
     font-weight: 600;
 }
 
-.confirm-actions {
+.dialog-actions {
     display: flex;
     justify-content: flex-end;
     gap: 0.75rem;
 }
 
-/* Phones: the buttons of every pop-up under each other, as wide as the box. Less
-   space beside the texts, so the long ones stay on one line. */
+/* Phones: a wider box, with the buttons under each other, as wide as the box.
+   Less space beside their texts, so the long ones stay on one line. */
 @media (max-width: 480px) {
-    .confirm-actions,
-    .feedback-actions {
+    .dialog {
+        --dialog-margin: 0.5rem;
+    }
+
+    .dialog-actions {
         flex-direction: column;
     }
 
-    .confirm-actions .btn,
-    .feedback-actions .btn {
+    .dialog-actions .btn {
         padding-inline: 0.75rem;
     }
 }
