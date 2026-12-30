@@ -144,6 +144,8 @@ export default function SubjectsPage() {
                                              onSaved={saved => {
                                                  setSubjects(previous => editor === "create" ? [...previous, saved] : previous.map(subject => subject.id === saved.id ? saved : subject));
                                                  setSuccess(t(editor === "create" ? "subjects.successCreated" : "subjects.successUpdated", {name: saved.name}));
+                                                 // Back to the top, where the message is. (Cancel goes back to the subject.)
+                                                 returnFocus.current = createButton.current;
                                                  setEditor(null);
                                              }} />}
             {deleting && <ConfirmDeleteDialog title={t("subjects.deleteTitle", {name: deleting.name})}

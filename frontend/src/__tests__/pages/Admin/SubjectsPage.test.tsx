@@ -83,6 +83,12 @@ describe("Subject management", () => {
         expect(screen.getByText("New description")).toBeInTheDocument();
         expect(screen.queryByRole("heading", {name: "Safety"})).not.toBeInTheDocument();
         expect(screen.getByRole("status")).toHaveTextContent("uppdaterades");
+        expect(screen.getByRole("button", {name: "Skapa ämne"})).toHaveFocus();
+    });
+    it("goes back to the subject when editing is cancelled", async () => {
+        await open("edit");
+        await userEvent.click(screen.getByRole("button", {name: "Avbryt"}));
+        expect(screen.getByRole("button", {name: "Redigera ämne Safety"})).toHaveFocus();
     });
     it.each(["create", "edit"] as const)("translates a 409 duplicate name on %s and preserves inputs", async mode => {
         await open(mode); fill();
