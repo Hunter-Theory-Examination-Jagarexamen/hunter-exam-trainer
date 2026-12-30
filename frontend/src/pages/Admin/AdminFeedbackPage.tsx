@@ -91,7 +91,7 @@ const AdminFeedbackPage = () => {
 
 
             {isLoading && <p role="status">{t("feedback.admin.loading")}</p>}
-            {!isLoading && loadFailed && <p className="feedback-error" role="alert">{t("feedback.admin.loadFailed")}</p>}
+            {!isLoading && loadFailed && <p role="alert">{t("feedback.admin.loadFailed")}</p>}
             {!isLoading && !loadFailed && items.length === 0 && <p>{t("feedback.admin.empty")}</p>}
 
             {!isLoading && !loadFailed && items.length > 0 && (
@@ -118,7 +118,7 @@ const AdminFeedbackPage = () => {
                             {item.questionId !== null && <ReportedQuestion questionId={item.questionId} />}
 
                             {failedId === item.id &&
-                                <p className="feedback-error" role="alert">{t("feedback.admin.updateFailed")}</p>}
+                                <p role="alert">{t("feedback.admin.updateFailed")}</p>}
 
                             <button type="button" className="btn btn-secondary"
                                     onClick={() => void toggleHandled(item)}>

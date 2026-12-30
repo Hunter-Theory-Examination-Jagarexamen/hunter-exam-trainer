@@ -389,6 +389,19 @@
     margin-bottom: 1rem;
 }
 
+.reset-link-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+
+@media (max-width: 480px) {
+    .reset-link-actions {
+        flex-direction: column;
+    }
+}
+
 /* Only the card's own heading: its pop-up is inside the card too */
 .role-change > h2 {
     margin-top: 0;

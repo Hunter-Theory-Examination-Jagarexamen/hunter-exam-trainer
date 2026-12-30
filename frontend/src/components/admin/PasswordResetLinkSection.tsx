@@ -5,7 +5,6 @@ import { errorStatus } from "../../services/apiErrors";
 import type { PasswordResetLink } from "../../types/userProgress";
 import Dialog from "../common/Dialog";
 import "../../styles/admin.css";
-import "../../styles/feedback.css";
 
 interface PasswordResetLinkSectionProps {
     userName: string;
@@ -87,7 +86,7 @@ const PasswordResetLinkSection = ({ userName, userId, email }: PasswordResetLink
                         value={resetLink.link}
                         onFocus={event => event.target.select()}
                     />
-                    <div className="feedback-actions">
+                    <div className="reset-link-actions">
                         <button type="button" className="btn btn-secondary" onClick={handleCopy}>
                             {copied
                                 ? t("adminUsers.detail.resetLinkCopied")
