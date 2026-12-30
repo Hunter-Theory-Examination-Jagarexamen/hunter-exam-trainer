@@ -352,10 +352,12 @@ describe("UserDetailPage", () => {
         renderPage();
         fireEvent.click(await screen.findByText("Ta bort deltagarkonto"));
         const passwordField = screen.getByLabelText("Bekräfta med ditt lösenord");
+        expect(passwordField).toHaveFocus();
         fireEvent.change(passwordField, { target: { value: "wrong" } });
         fireEvent.click(screen.getByText("Ta bort konto"));
         expect(await screen.findByRole("alert")).toHaveTextContent("Fel lösenord. Försök igen.");
         expect(screen.getByRole("dialog")).toBeInTheDocument();
+        expect(passwordField).toHaveFocus();
         fireEvent.change(passwordField, { target: { value: "correct" } });
         fireEvent.click(screen.getByText("Ta bort konto"));
         await waitFor(() => expect(navigate).toHaveBeenCalledWith(

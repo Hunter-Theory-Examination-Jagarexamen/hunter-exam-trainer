@@ -14,7 +14,7 @@
 }
 
 /* The short help text between the password label and its field, in the pop-up */
-.confirm-dialog .admin-delete-help {
+.dialog .admin-delete-help {
     margin: 0;
     font-size: 0.9em;
 }
