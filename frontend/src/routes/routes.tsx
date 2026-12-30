@@ -68,7 +68,7 @@ export const routes = createRoutesFromElements(
                         <Route path="/profile" element={<ProfilePage />} />
 
                         <Route element={<AdminRoute />}>
-                            {/* Admin opens Deltagare; the old start page address still works */}
+                            {/* Admin opens Användare; the old start page address still works */}
                             <Route path="/admin" element={<Navigate to={ADMIN_START_PATH} replace />} />
                             <Route path="/admin/subjects" element={<SubjectsPage />} />
                             <Route path="/admin/questions" element={<QuestionBankPage />} />

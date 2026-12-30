@@ -37,9 +37,9 @@ flowchart TD
 
     J --> M[View Statistics]
 
-    J --> N[Participants list, admins included]
+    J --> N[Users list: administrators and participants]
 
-    N --> Q[Participant progress: one user]
+    N --> Q["One user: details, role and login help; for participants also results and deletion"]
 
     J --> O[Review Feedback]
 
