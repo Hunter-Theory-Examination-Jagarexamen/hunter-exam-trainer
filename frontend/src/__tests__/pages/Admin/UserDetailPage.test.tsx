@@ -37,7 +37,7 @@ const emptyMockExams = {
 };
 
 function renderPage(currentUser?: User | null, setUser: (user: User) => void = vi.fn()) {
-    render(
+    return render(
         <MemoryRouter initialEntries={["/admin/users/1"]}>
             <Routes>
                 <Route element={<CurrentUserOutlet user={currentUser ?? null} setUser={setUser} />}>
@@ -113,9 +113,10 @@ describe("UserDetailPage", () => {
             subjectPerformances: [{ subjectId: 3, subjectName: "Ekologi", mastered: 16, total: 20, answered: 20, percentage: 80 }],
             mockExams: emptyMockExams,
         });
-        renderPage();
+        const { container } = renderPage();
         expect(await screen.findByText("Ekologi")).toBeInTheDocument();
         expect(screen.getByText("80%")).toBeInTheDocument();
+        expect(container.querySelector(".progress-fill")).toHaveStyle({ width: "80%" });
         expect(screen.getByText("Inga övningsprov ännu.")).toBeInTheDocument();
     });
 

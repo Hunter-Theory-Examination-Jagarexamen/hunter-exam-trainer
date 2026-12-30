@@ -17,13 +17,6 @@
     gap: 1rem 2rem;
     max-width: var(--chart-card-width);
 }
-.subject-performance-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1rem;
-    margin-bottom: 0.5rem;
-}
 
 .subject-progress {
     margin-top: 0;
@@ -46,11 +39,8 @@
     font-weight: 600;
 }
 
-/* Subject name in capitals, like the headings (game-like look, easier to
-   scan): Statistics (.subject-header) and the admin's page
-   (.subject-performance-header) */
-.subject-header span:first-child,
-.subject-performance-header span:first-child {
+/* Subject name in capitals, like the headings (game-like look, easier to scan) */
+.subject-header span:first-child {
     text-transform: uppercase;
     letter-spacing: 0.06em;
 }
