@@ -355,6 +355,7 @@ page shows the exam as ended.
   - `mockExams` — mock exam summary (count, latest/best score, latest pass/fail), scored mock exams only; `null` when the user has not shared this category
   - `lastActivityAt` — the latest counted answer (practice or mock exam) or mock exam submit **among the shared categories**; `null` if there is none (including when nothing is shared)
 
+The app shows these results only on participants' pages, not on administrators'.
 Which categories a user shares is described in the next section.
 
 ## Result sharing: what course leaders see
@@ -678,7 +679,7 @@ authenticated endpoint then answers `401` with:
 
 An ordinary `401` (token missing, expired or invalid) has no body.
 
-_Used by the participant detail page (Admin → Deltagare → name). The confirmation naming
+_Used by a participant's page (Admin → Användare → name). The confirmation naming
 the participant and the danger-zone styling are frontend-only._
 
 ## Role changes (promote / demote / step down): request and response
@@ -729,7 +730,7 @@ regular endpoints (`GET /api/admin/...` answers `403`, `GET /api/users/me`
 still answers `200`). Promotions work the same way in reverse with a fresh
 request.
 
-_Used by the role section on the participant detail page (Admin → Deltagare →
+_Used by the role section on a user's page (Admin → Användare →
 name): a confirmation dialog naming the participant; on your own page, a
 step-down dialog that asks for your password and then leaves the admin views.
 The list page re-reads roles (admins first) the next time it is opened._
@@ -793,8 +794,8 @@ own new password on the normal reset page (`POST /api/auth/reset-password`),
 so the administrator never sets or sees the password. Only a hash of the
 token is stored.
 
-_Used by the "Hjälp att logga in" section on the participant detail page
-(Admin → Deltagare → name): a confirmation dialog, then the link with its
+_Used by the "Hjälp att logga in" section on a user's page
+(Admin → Användare → name): a confirmation dialog, then the link with its
 expiry time, a copy button and a button that opens the administrator's own
 mail program with the link filled in._
 

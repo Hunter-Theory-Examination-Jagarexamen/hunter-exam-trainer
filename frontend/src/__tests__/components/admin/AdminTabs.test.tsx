@@ -28,7 +28,7 @@ describe("AdminTabs", () => {
         const links = within(screen.getByRole("navigation")).getAllByRole("link");
         expect(links.map(link => link.getAttribute("href")))
             .toEqual(["/admin/users", "/admin/feedback", "/admin/questions", "/admin/subjects"]);
-        // A participant's page belongs to Deltagare.
+        // A user's page belongs to Användare.
         expect(links[0]).toHaveAttribute("aria-current", "page");
         expect(links[1]).not.toHaveAttribute("aria-current");
     });

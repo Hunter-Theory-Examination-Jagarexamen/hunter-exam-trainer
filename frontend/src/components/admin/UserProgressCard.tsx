@@ -1,9 +1,10 @@
 import { useTranslation } from "react-i18next";
+import ProgressBar from "../statistics/ProgressBar";
 import type { UserProgress } from "../../types/userProgress";
 import "../../styles/statistics.css";
 
-// One user's progress: last activity, mock exam summary and results per subject.
-// Shown on the admin's detail page for a user.
+// One participant's progress: last activity, mock exam summary and results per
+// subject. Shown on a participant's page in the admin views, not on an administrator's.
 // Sharing: a null category means the user has not shared it, so it is
 // labelled as such instead of being shown as "no results".
 const UserProgressCard = ({ progress }: { progress: UserProgress }) => {
@@ -67,22 +68,13 @@ const UserProgressCard = ({ progress }: { progress: UserProgress }) => {
             ) : (
                 <div className="subject-performance-grid">
                     {subjectPerformances.map((subject) => (
-                        <div
+                        <ProgressBar
                             key={subject.subjectId}
-                            className="subject-performance-item"
-                        >
-                            <div className="subject-performance-header">
-                                <span>{subject.subjectName}</span>
-                                <span>{subject.percentage}%</span>
-                            </div>
-                            <p>{t("statistics.masteredCount", { mastered: subject.mastered, total: subject.total })}</p>
-                            <div className="progress-bar-track">
-                                <div
-                                    className="progress-bar-fill"
-                                    style={{ width: `${subject.percentage}%` }}
-                                />
-                            </div>
-                        </div>
+                            subject={subject.subjectName}
+                            mastered={subject.mastered}
+                            total={subject.total}
+                            percentage={subject.percentage}
+                        />
                     ))}
                 </div>
             )}

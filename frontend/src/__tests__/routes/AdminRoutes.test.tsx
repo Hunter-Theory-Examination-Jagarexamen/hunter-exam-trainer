@@ -31,11 +31,11 @@ function mockUser(role: typeof UserRole[keyof typeof UserRole]) {
 }
 
 describe("Admin navigation and routing", () => {
-    it("leads ADMIN from the sidebar's Admin link to Deltagare", async () => {
+    it("leads ADMIN from the sidebar's Admin link to Användare", async () => {
         mockUser(UserRole.ADMIN);
         render(<AppRoutes />);
         await userEvent.click(await screen.findByRole("link", {name: /^Admin$/i}));
-        expect(await screen.findByRole("heading", {name: /Deltagarnas framsteg/i})).toBeInTheDocument();
+        expect(await screen.findByRole("heading", {name: "Användare"})).toBeInTheDocument();
         expect(window.location.pathname).toBe("/admin/users");
     });
 
@@ -80,11 +80,11 @@ describe("Admin navigation and routing", () => {
         expect(screen.queryByRole("button", {name: /Skapa fråga|Create/i})).not.toBeInTheDocument();
     });
 
-    it("sends an ADMIN opening the old /admin address to Deltagare", async () => {
+    it("sends an ADMIN opening the old /admin address to Användare", async () => {
         window.history.replaceState({}, "", "/admin");
         mockUser(UserRole.ADMIN);
         render(<AppRoutes />);
-        expect(await screen.findByRole("heading", {name: /Deltagarnas framsteg/i})).toBeInTheDocument();
+        expect(await screen.findByRole("heading", {name: "Användare"})).toBeInTheDocument();
         expect(window.location.pathname).toBe("/admin/users");
     });
 

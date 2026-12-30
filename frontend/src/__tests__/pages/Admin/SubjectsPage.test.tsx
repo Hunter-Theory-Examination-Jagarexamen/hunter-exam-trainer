@@ -83,6 +83,12 @@ describe("Subject management", () => {
         expect(screen.getByText("New description")).toBeInTheDocument();
         expect(screen.queryByRole("heading", {name: "Safety"})).not.toBeInTheDocument();
         expect(screen.getByRole("status")).toHaveTextContent("uppdaterades");
+        expect(screen.getByRole("button", {name: "Skapa ämne"})).toHaveFocus();
+    });
+    it("goes back to the subject when editing is cancelled", async () => {
+        await open("edit");
+        await userEvent.click(screen.getByRole("button", {name: "Avbryt"}));
+        expect(screen.getByRole("button", {name: "Redigera ämne Safety"})).toHaveFocus();
     });
     it.each(["create", "edit"] as const)("translates a 409 duplicate name on %s and preserves inputs", async mode => {
         await open(mode); fill();
@@ -108,15 +114,19 @@ describe("Subject management", () => {
     });
     it("requires named confirmation, cancels without a request and deletes only on success", async () => {
         await open("delete");
-        expect(screen.getByRole("region", {name: /Ta bort ämne|Delete subject/i})).toBeInTheDocument();
-        expect(screen.getByRole("button", {name: /Avbryt borttagning|Cancel/i})).toHaveFocus();
+        expect(screen.getByRole("dialog", {name: 'Ta bort ämne "Safety"?'})).toBeInTheDocument();
+        expect(screen.getByRole("button", {name: "Avbryt"})).toHaveFocus();
         expect(mutations()).toHaveLength(0);
-        await userEvent.click(screen.getByRole("button", {name: /Avbryt borttagning|Cancel/i}));
+        await userEvent.click(screen.getByRole("button", {name: "Avbryt"}));
         expect(mutations()).toHaveLength(0);
         expect(screen.getByRole("button", {name: "Ta bort ämne Safety"})).toHaveFocus();
         await userEvent.click(screen.getByRole("button", {name: "Ta bort ämne Safety"}));
+        await userEvent.keyboard("{Escape}");
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+        expect(mutations()).toHaveLength(0);
+        await userEvent.click(screen.getByRole("button", {name: "Ta bort ämne Safety"}));
         vi.mocked(apiClient).mockResolvedValueOnce(null);
-        await userEvent.click(screen.getByRole("button", {name: /Bekräfta borttagning|Confirm/i}));
+        await userEvent.click(screen.getByRole("button", {name: "Ta bort ämne"}));
         expect(apiClient).toHaveBeenCalledWith("/api/admin/subjects/1", {method: "DELETE"});
         expect(await screen.findByRole("status")).toHaveTextContent('Ämne "Safety" har tagits bort.');
         expect(screen.queryByRole("heading", {name: "Safety"})).not.toBeInTheDocument();
@@ -125,7 +135,7 @@ describe("Subject management", () => {
     it("preserves the subject when deletion is refused with 409 (subject in use)", async () => {
         await open("delete");
         vi.mocked(apiClient).mockRejectedValueOnce(httpError(409, '{"message":"This change conflicts with existing data"}'));
-        await userEvent.click(screen.getByRole("button", {name: /Bekräfta borttagning|Confirm/i}));
+        await userEvent.click(screen.getByRole("button", {name: "Ta bort ämne"}));
         expect(await screen.findByRole("alert")).toHaveTextContent("Ämnet kan inte tas bort just nu eftersom det används av frågor eller övningsresultat. Inget ämne togs bort.");
         expect(screen.getByRole("heading", {name: "Safety"})).toBeInTheDocument();
         expect(screen.queryByRole("status")).not.toBeInTheDocument();
@@ -135,7 +145,7 @@ describe("Subject management", () => {
         if (mode !== "delete") fill();
         let reject!: (error: Error) => void;
         vi.mocked(apiClient).mockImplementationOnce(() => new Promise((_resolve, rejectRequest) => { reject = rejectRequest; }));
-        const button = screen.getByRole("button", {name: mode === "delete" ? /Bekräfta borttagning|Confirm/i : "Spara ämne"});
+        const button = screen.getByRole("button", {name: mode === "delete" ? "Ta bort ämne" : "Spara ämne"});
         fireEvent.click(button); fireEvent.click(button);
         if (mode !== "delete") fireEvent.submit(screen.getByRole("form"));
         expect(mutations()).toHaveLength(1);

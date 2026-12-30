@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { deleteParticipant } from "../../services/adminUserService";
 import { backendCode, errorStatus } from "../../services/apiErrors";
 import { getGenitive } from "../../utils/swedishGenitive";
+import "../../styles/admin.css";
 import "../../styles/admin-delete.css";
 
 // Our own text for a refused deletion, so the message follows the app language.
@@ -87,9 +88,9 @@ const DeleteParticipantSection = ({ userId, userName }: DeleteParticipantSection
             </button>
 
             {isConfirming && (
-                <div className="admin-delete-backdrop">
+                <div className="confirm-backdrop">
                     <div
-                        className="admin-delete-dialog"
+                        className="confirm-dialog"
                         role="dialog"
                         aria-modal="true"
                         aria-labelledby="delete-participant-title"
@@ -101,21 +102,23 @@ const DeleteParticipantSection = ({ userId, userName }: DeleteParticipantSection
                             <p>
                                 {t("adminUsers.detail.deleteConfirmText", { name: genitiveName })}
                             </p>
-                            <label htmlFor="admin-delete-password">
-                                {t("adminUsers.detail.deletePasswordLabel")}
-                            </label>
-                            <p className="admin-delete-help">{t("adminUsers.detail.deletePasswordHelp")}</p>
-                            <input
-                                id="admin-delete-password"
-                                type="password"
-                                autoComplete="current-password"
-                                required
-                                value={password}
-                                onChange={event => setPassword(event.target.value)}
-                                disabled={isDeleting}
-                            />
-                            {error && <p className="admin-delete-error" role="alert">{error}</p>}
-                            <div className="admin-delete-actions">
+                            <div className="admin-field">
+                                <label htmlFor="admin-delete-password">
+                                    {t("adminUsers.detail.deletePasswordLabel")}
+                                </label>
+                                <p className="admin-delete-help">{t("adminUsers.detail.deletePasswordHelp")}</p>
+                                <input
+                                    id="admin-delete-password"
+                                    type="password"
+                                    autoComplete="current-password"
+                                    required
+                                    value={password}
+                                    onChange={event => setPassword(event.target.value)}
+                                    disabled={isDeleting}
+                                />
+                            </div>
+                            {error && <p className="confirm-error" role="alert">{error}</p>}
+                            <div className="confirm-actions">
                                 <button
                                     type="button"
                                     className="btn btn-secondary"

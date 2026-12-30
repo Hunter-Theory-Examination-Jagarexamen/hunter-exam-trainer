@@ -128,7 +128,7 @@
     margin: 1rem 0;
 }
 
-.admin-editor, .admin-confirmation {
+.admin-editor {
     margin: 1rem 0;
 }
 
@@ -322,6 +322,37 @@
     color: var(--color-link-hover);
 }
 
+/* User detail page: the card with the name, email and role. A long name
+   or email breaks onto the next line instead of running past the card. */
+.user-details {
+    overflow-wrap: anywhere;
+}
+
+.user-name {
+    font-size: 1.25rem;
+}
+
+/* Phones: only the values, close together. An email address and a role under a
+   name explain themselves, and the labels would take a line each. */
+@media (max-width: 480px) {
+    .user-details .profile-row {
+        padding: 0.25rem 0 0;
+        border-bottom: none;
+    }
+
+    .user-details .profile-row span {
+        display: none;
+    }
+
+    .user-details .profile-row strong {
+        font-weight: normal;
+    }
+
+    .user-details .profile-row .user-role {
+        color: var(--color-label);
+    }
+}
+
 /* User detail page: promote / demote a participant's role */
 .role-change {
     margin-top: var(--space-5);
@@ -329,6 +360,16 @@
     border: 1px solid var(--color-border);
     border-radius: 12px;
     background: var(--color-surface);
+}
+
+/* The smallest phones: tighter, so the longest words ("återställningslänk",
+   "administratörsrollen") stay inside the card,
+   and inside the buttons of its pop-up */
+@media (max-width: 400px) {
+    .role-change .btn {
+        padding-inline: 0.5rem;
+        letter-spacing: 0.06em;
+    }
 }
 
 /* Password field in the step-down dialog: label above a full-width field */
@@ -347,7 +388,8 @@
     margin-bottom: 1rem;
 }
 
-.role-change h2 {
+/* Only the card's own heading: its pop-up is inside the card too */
+.role-change > h2 {
     margin-top: 0;
     font-size: 1.1rem;
 }
@@ -369,13 +411,18 @@
    ========================= */
 
 /* Card headings on a black name plate, so they stand out from the green card */
-.main-content[data-section="admin"] :is(.card-title, .user-group h2, .role-change h2),
+.main-content[data-section="admin"] :is(.card-title, .user-name, .user-group h2, .role-change > h2),
 .admin-feedback-meta {
     margin: 0 0 0.5rem;
     padding: 0.6rem 1rem;
     background: var(--color-field-bg);
     border: 1px solid var(--color-border);
     border-radius: 8px;
+}
+
+/* The two groups on the users page, and the name on a user's page: centred */
+.main-content[data-section="admin"] :is(.user-group h2, .user-name) {
+    text-align: center;
 }
 
 /* The subject cards already have a plate around name + count */
@@ -394,10 +441,8 @@
     margin-inline: 0;
 }
 
-/* A participant's page starts with the link back to the list; below the title,
-   the first card has only the title's own space above it */
+/* A user's page starts with the link back to the list */
 .main-content[data-section="admin"] .statistics > p:first-child,
-.main-content[data-section="admin"] .page-title + .page-section,
 .main-content[data-section="admin"] .statistics-card > p:first-child {
     margin-top: 0;
 }
@@ -405,12 +450,6 @@
 /* A card with a single line of text: the same space above and below it */
 .main-content[data-section="admin"] .statistics-card > p:only-child {
     margin-bottom: 0;
-}
-
-/* The user's e-mail under the name: brass, so it doesn't fade into the page */
-.main-content[data-section="admin"] .statistics h1 + p {
-    color: var(--color-label);
-    font-size: 1.1rem;
 }
 
 /* Tabs between the admin pages, above every admin page: a strip joined to

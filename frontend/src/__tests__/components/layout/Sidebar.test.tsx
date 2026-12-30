@@ -37,7 +37,7 @@ describe("Sidebar feedback entries", () => {
         expect(screen.queryByRole("link", { name: "Admin" })).not.toBeInTheDocument();
     });
 
-    it("leads admins to Deltagare through one Admin link", () => {
+    it("leads admins to Användare through one Admin link", () => {
         renderSidebar(admin);
         expect(screen.getByRole("link", { name: "Admin" })).toHaveAttribute("href", "/admin/users");
         expect(screen.queryByRole("link", { name: "Feedback" })).not.toBeInTheDocument();

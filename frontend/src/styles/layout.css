@@ -35,9 +35,9 @@
 }
 
 /* Except where black reads better: the type filter and the type and date
-   plate on feedback items, the group headings on Deltagare, and the question
-   bank's subject list and search field */
-.main-content[data-section="admin"] :is(.admin-feedback-meta, #feedback-type-filter, .user-group h2, #question-subject, #question-search) {
+   plate on feedback items, the group headings on Användare, the name on a
+   user's page, and the question bank's subject list and search field */
+.main-content[data-section="admin"] :is(.admin-feedback-meta, #feedback-type-filter, .user-group h2, .user-name, #question-subject, #question-search) {
     background: var(--color-lacquer-dark);
 }
 

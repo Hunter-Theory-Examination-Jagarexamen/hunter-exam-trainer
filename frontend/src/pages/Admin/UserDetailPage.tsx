@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams, useOutletContext } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import PageTitle from "../../components/common/PageTitle";
+import { ArrowLeft } from "lucide-react";
 import UserProgressCard from "../../components/admin/UserProgressCard";
 import RoleChangeSection from "../../components/admin/RoleChangeSection";
 import PasswordResetLinkSection from "../../components/admin/PasswordResetLinkSection";
@@ -10,6 +10,7 @@ import { errorStatus } from "../../services/apiErrors";
 import type { CurrentUserContext } from "../../types/user";
 import type { UserProgress } from "../../types/userProgress";
 import DeleteParticipantSection from "../../components/admin/DeleteParticipantSection.tsx";
+import "../../styles/profile.css";
 
 const UserDetailPage = () => {
     const { t } = useTranslation();
@@ -30,6 +31,8 @@ const UserDetailPage = () => {
     }, [userId, t]);
 
     const isSelf = progress !== null && currentUser?.id === progress.userId;
+    // Only participants have results to show and an account that can be deleted here.
+    const isParticipant = progress?.role === "PARTICIPANT";
 
     const handleRoleChanged = (role: UserProgress["role"]) => {
         setProgress(previous => previous ? { ...previous, role } : previous);
@@ -39,14 +42,31 @@ const UserDetailPage = () => {
 
     return (
         <div className="statistics">
-            <p><Link to="/admin/users">{t("adminUsers.backToList")}</Link></p>
+            <p>
+                <Link className="btn btn-secondary" to="/admin/users">
+                    <ArrowLeft size={18} aria-hidden="true" />
+                    {t("adminUsers.backToList")}
+                </Link>
+            </p>
 
             {!progress && !error && <p role="status">{t("adminUsers.loadingOne")}</p>}
             {error && <p role="alert">{error}</p>}
 
             {progress && <>
-                <PageTitle title={progress.fullName} subtitle={progress.email} />
-                <UserProgressCard progress={progress} />
+                {/* Who the page is about. The name is the page's heading, but looks
+                    like the other cards' headings. The rows are the same as on Profil. */}
+                <section className="profile-card user-details">
+                    <h1 className="user-name">{progress.fullName}</h1>
+                    <div className="profile-row">
+                        <span>{t("profile.emailLabel")}</span>
+                        <strong>{progress.email}</strong>
+                    </div>
+                    <div className="profile-row">
+                        <span>{t("profile.roleLabel")}</span>
+                        <strong className="user-role">{t(`common.roles.${progress.role}`)}</strong>
+                    </div>
+                </section>
+                {isParticipant && <UserProgressCard progress={progress} />}
                 <RoleChangeSection
                     userId={progress.userId}
                     userName={progress.fullName}
@@ -59,7 +79,7 @@ const UserDetailPage = () => {
                     userName={progress.fullName}
                     email={progress.email}
                 />
-                {progress.role === "PARTICIPANT" && (
+                {isParticipant && (
                     <DeleteParticipantSection userId={progress.userId} userName={progress.fullName} />
                 )}
             </>}

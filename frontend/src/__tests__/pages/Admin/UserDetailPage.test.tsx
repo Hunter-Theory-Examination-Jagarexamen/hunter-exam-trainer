@@ -37,7 +37,7 @@ const emptyMockExams = {
 };
 
 function renderPage(currentUser?: User | null, setUser: (user: User) => void = vi.fn()) {
-    render(
+    return render(
         <MemoryRouter initialEntries={["/admin/users/1"]}>
             <Routes>
                 <Route element={<CurrentUserOutlet user={currentUser ?? null} setUser={setUser} />}>
@@ -113,9 +113,10 @@ describe("UserDetailPage", () => {
             subjectPerformances: [{ subjectId: 3, subjectName: "Ekologi", mastered: 16, total: 20, answered: 20, percentage: 80 }],
             mockExams: emptyMockExams,
         });
-        renderPage();
+        const { container } = renderPage();
         expect(await screen.findByText("Ekologi")).toBeInTheDocument();
         expect(screen.getByText("80%")).toBeInTheDocument();
+        expect(container.querySelector(".progress-fill")).toHaveStyle({ width: "80%" });
         expect(screen.getByText("Inga övningsprov ännu.")).toBeInTheDocument();
     });
 
@@ -153,7 +154,16 @@ describe("UserDetailPage", () => {
         expect(await screen.findByRole("heading", { name: "Test Participant" })).toBeInTheDocument();
         expect(screen.getByText("test@participant.com")).toBeInTheDocument();
         expect(apiClient).toHaveBeenCalledWith("/api/admin/users/1");
-        expect(screen.getByRole("link", { name: "Tillbaka till listan" })).toHaveAttribute("href", "/admin/users");
+        expect(screen.getByRole("link", { name: "Alla användare" })).toHaveAttribute("href", "/admin/users");
+    });
+
+    it.each([
+        ["PARTICIPANT", "Deltagare"],
+        ["ADMIN", "Administratör"],
+    ] as const)("shows the role %s as %s", async (role, text) => {
+        vi.mocked(apiClient).mockResolvedValue({ ...participantProgress(), role });
+        renderPage();
+        expect(await screen.findByText(text)).toBeInTheDocument();
     });
 
     it("says when the user doesn't exist", async () => {
@@ -196,6 +206,17 @@ describe("UserDetailPage", () => {
         // Last activity only covers shared results, so it says so instead of "never".
         expect(screen.getByText("Ingen aktivitet i de delade resultaten.")).toBeInTheDocument();
         expect(screen.queryByText("Aldrig")).not.toBeInTheDocument();
+    });
+
+    it("says nothing about sharing or results on an administrator's page", async () => {
+        vi.mocked(apiClient).mockResolvedValue({
+            ...baseUser, role: "ADMIN", lastActivityAt: null, subjectPerformances: null, mockExams: null,
+        });
+        renderPage();
+
+        expect(await screen.findByRole("heading", { name: "Test Participant" })).toBeInTheDocument();
+        expect(screen.queryByText(/dela[td]/i)).not.toBeInTheDocument();
+        expect(screen.queryByText("Senaste aktivitet:")).not.toBeInTheDocument();
     });
 
     // ─── Admin deletes a participant ───
@@ -312,7 +333,7 @@ describe("UserDetailPage", () => {
 
         fireEvent.click(screen.getByText("Ta bort konto"));
 
-        expect(await screen.findByText("Kontot finns inte längre. Ladda om listan med deltagare.")).toBeInTheDocument();
+        expect(await screen.findByText("Kontot finns inte längre. Ladda om listan med användare.")).toBeInTheDocument();
         expect(screen.queryByText("User not found")).not.toBeInTheDocument();
         expect(navigate).not.toHaveBeenCalled();
     });
@@ -395,7 +416,8 @@ describe("UserDetailPage", () => {
             });
         });
         expect(await screen.findByText("Test Participant är nu administratör.")).toBeInTheDocument();
-        // The page now shows the admin view of this person.
+        // The page now shows the admin view of this person: no results, no deletion.
+        expect(screen.queryByText("Senaste aktivitet:")).not.toBeInTheDocument();
         expect(screen.getByText("Gör till deltagare")).toBeInTheDocument();
         expect(screen.queryByText("Ta bort deltagarkonto")).not.toBeInTheDocument();
         expect(screen.queryByText("Gör Test Participant till administratör?")).not.toBeInTheDocument();

@@ -11,8 +11,10 @@
 }
 
 .feedback-dialog {
-    /* Same green on every page: pin the surface instead of taking the section colour */
+    /* Same colours on every page: pin the green surface and the black fields
+       instead of taking the section colour */
     --color-surface: var(--color-dialog-surface);
+    --color-field-bg: var(--color-lacquer-dark);
     background: var(--color-surface);
     color: var(--color-text);
     border-radius: 12px;

@@ -882,7 +882,7 @@ The app is set up for a test period. Before real users rely on it, the owner sho
   an empty database, set `ADMIN_EMAIL` and `ADMIN_PASSWORD` on the backend's host; the
   backend creates that admin at startup. Log in with it and change the password in Profil
   right away. Course leaders register as participants, and an admin promotes them under
-  Deltagare. Once an admin exists, the two variables have no effect, and `ADMIN_PASSWORD`
+  Användare. Once an admin exists, the two variables have no effect, and `ADMIN_PASSWORD`
   can be removed from the host. The last admin can't step down or be demoted, so the app
   always keeps one; an admin who loses access uses "Glömt lösenord".
 - **The server-start message and time limits assume a host that sleeps.** The test
