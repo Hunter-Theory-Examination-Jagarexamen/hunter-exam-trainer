@@ -127,7 +127,6 @@ export default function SubjectsPage() {
 
     return <div className="admin-page">
         <PageTitle title={t("subjects.title")} subtitle={t("subjects.subtitle")} />
-        {success && <p role="status">{success}</p>}
         {loading ? <p role="status">{t("subjects.loading")}</p> : error ? <>
             <p role="alert">{error}</p>
             <div className="admin-actions"><button type="button" className="btn btn-primary" onClick={() => {
@@ -139,6 +138,7 @@ export default function SubjectsPage() {
                     returnFocus.current = event.currentTarget; setSuccess(""); setEditor("create");
                 }}>{t("subjects.createSubject")}</button>
             </div>
+            {success && <p className="success-banner" role="status">{success}</p>}
             {editor !== null && <SubjectForm subject={editor === "create" ? undefined : editor} onCancel={() => setEditor(null)}
                                              onGone={reloadList}
                                              onSaved={saved => {
