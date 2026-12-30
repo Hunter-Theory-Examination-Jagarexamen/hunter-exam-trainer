@@ -1,4 +1,74 @@
 /* =========================
+   Pop-ups (Dialog.tsx): a box over a dimmed page, always green
+   ========================= */
+
+.dialog {
+    /* Same colours on every page: pin the green surface and the black fields
+       instead of taking the section colour */
+    --color-surface: var(--color-dialog-surface);
+    --color-field-bg: var(--color-lacquer-dark);
+    box-sizing: border-box;
+    width: calc(100% - 2rem);
+    max-width: 31rem;
+    /* Scrolls when it is taller than the screen, e.g. on a phone held sideways */
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+    padding: 1.5rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    box-shadow: var(--shadow-dialog);
+    /* Not taken from the place on the page where the pop-up is opened */
+    color: var(--color-text);
+    font-size: 1rem;
+    text-align: left;
+    /* Not the page's own rule: with "anywhere" the buttons shrink until "Avbryt" splits */
+    overflow-wrap: break-word;
+}
+
+.dialog::backdrop {
+    background: var(--color-backdrop);
+}
+
+/* The box only has the focus while it is saving */
+.dialog:focus {
+    outline: none;
+}
+
+.dialog h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.25rem;
+}
+
+.dialog p {
+    margin: 0 0 1rem;
+}
+
+/* Named with the box, or the rule for its texts above would win */
+.dialog .dialog-error {
+    color: var(--color-danger);
+    font-weight: 600;
+}
+
+.dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+}
+
+/* Phones: the buttons under each other, as wide as the box. Less space beside
+   the texts, so the long ones stay on one line. */
+@media (max-width: 480px) {
+    .dialog-actions {
+        flex-direction: column;
+    }
+
+    .dialog-actions .btn {
+        padding-inline: 0.75rem;
+    }
+}
+
+/* =========================
    Confirm pop-ups (leave or submit an exam, quit a Quiz round):
    a box over a dimmed page, always green
    ========================= */
