@@ -355,10 +355,6 @@
 /* User detail page: promote / demote a participant's role */
 .role-change {
     margin-top: var(--space-5);
-    padding: 1.5rem;
-    border: 1px solid var(--color-border);
-    border-radius: 12px;
-    background: var(--color-surface);
 }
 
 /* Phones: the buttons in the cards on a user's page fill the width, like the
@@ -403,7 +399,6 @@
 
 /* Only the card's own heading: its pop-up is inside the card too */
 .role-change > h2 {
-    margin-top: 0;
     font-size: 1.1rem;
 }
 
@@ -455,14 +450,8 @@
 }
 
 /* A user's page starts with the link back to the list */
-.main-content[data-section="admin"] .statistics > p:first-child,
-.main-content[data-section="admin"] .statistics-card > p:first-child {
+.main-content[data-section="admin"] .statistics > p:first-child {
     margin-top: 0;
-}
-
-/* A card with a single line of text: the same space above and below it */
-.main-content[data-section="admin"] .statistics-card > p:only-child {
-    margin-bottom: 0;
 }
 
 /* Tabs between the admin pages, above every admin page: a strip joined to

@@ -65,7 +65,7 @@ const ResultSharingSettings = () => {
     return (
         <section className="profile-section">
             <h2>{t("profile.resultSharingTitle")}</h2>
-            <div className="profile-card">
+            <div className="card">
                 <p className="result-sharing-intro">{t("profile.resultSharingText")}</p>
 
                 {isLoading && <p role="status">{t("profile.resultSharingLoading")}</p>}

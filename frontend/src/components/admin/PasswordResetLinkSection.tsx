@@ -69,7 +69,7 @@ const PasswordResetLinkSection = ({ userName, userId, email }: PasswordResetLink
             { name: userName, link: resetLink.link, time: expiresAt }))}`;
 
     return (
-        <section className="role-change">
+        <section className="card role-change">
             <h2>{t("adminUsers.detail.resetLinkTitle")}</h2>
             <p>{t("adminUsers.detail.resetLinkText")}</p>
 

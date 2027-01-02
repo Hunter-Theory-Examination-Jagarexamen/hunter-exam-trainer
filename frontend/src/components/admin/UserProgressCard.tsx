@@ -18,14 +18,14 @@ const UserProgressCard = ({ progress }: { progress: UserProgress }) => {
 
     if (nothingShared) {
         return (
-            <section className="page-section statistics-card">
+            <section className="page-section card">
                 <p>{t("adminUsers.nothingShared")}</p>
             </section>
         );
     }
 
     return (
-        <section className="page-section statistics-card">
+        <section className="page-section card">
             <p>
                 <strong>{t("adminUsers.lastActivity")}</strong>{" "}
                 {progress.lastActivityAt

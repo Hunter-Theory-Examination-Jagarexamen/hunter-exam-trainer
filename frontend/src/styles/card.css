@@ -13,6 +13,27 @@
     box-shadow: var(--shadow-card);
 }
 
+/* The card's padding is the space above and below its content. Not a pop-up
+   opened from the card: its margins centre it on the screen. */
+.card > :first-child {
+    margin-top: 0;
+}
+
+.card > :last-child:not(dialog) {
+    margin-bottom: 0;
+}
+
+/* Something that can't be undone, e.g. deleting an account: wine background
+   with a light red edge, like the error messages */
+.card-danger {
+    background: var(--color-danger-bg);
+    border-color: var(--color-danger);
+}
+
+.card-danger > h2 {
+    color: var(--color-danger);
+}
+
 .card-title {
     margin-top: 0;
     margin-bottom: 0.75rem;

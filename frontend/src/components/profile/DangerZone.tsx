@@ -43,7 +43,7 @@ const DangerZone = () => {
     };
 
     return (
-        <section className="danger-zone">
+        <section className="card card-danger">
             <h2>{t("profile.dangerZoneTitle")}</h2>
             <p>{t("profile.dangerZoneText")}</p>
 

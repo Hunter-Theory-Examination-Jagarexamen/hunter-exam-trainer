@@ -55,7 +55,7 @@ const UserDetailPage = () => {
             {progress && <>
                 {/* Who the page is about. The name is the page's heading, but looks
                     like the other cards' headings. The rows are the same as on Profil. */}
-                <section className="profile-card user-details">
+                <section className="card user-details">
                     <h1 className="user-name">{progress.fullName}</h1>
                     <div className="profile-row">
                         <span>{t("profile.emailLabel")}</span>

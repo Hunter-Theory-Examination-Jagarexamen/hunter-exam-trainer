@@ -1,16 +1,5 @@
-/* The section box */
 .admin-delete-zone {
     margin-top: var(--space-5);
-    padding: 1.5rem;
-    border: 1px solid var(--color-danger);
-    border-radius: 8px;
-    background: var(--color-danger-bg);
-}
-
-/* Only the box's own heading: the pop-up is inside the box too */
-.admin-delete-zone > h2 {
-    color: var(--color-danger);
-    margin-top: 0;
 }
 
 /* The short help text between the password label and its field, in the pop-up */
