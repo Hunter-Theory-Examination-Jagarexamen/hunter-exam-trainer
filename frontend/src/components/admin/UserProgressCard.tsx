@@ -25,60 +25,65 @@ const UserProgressCard = ({ progress }: { progress: UserProgress }) => {
     }
 
     return (
-        <section className="page-section card">
-            <p>
-                <strong>{t("adminUsers.lastActivity")}</strong>{" "}
-                {progress.lastActivityAt
-                    ? new Date(progress.lastActivityAt).toLocaleDateString("sv-SE")
-                    : partlyHidden
-                        ? t("adminUsers.noSharedActivity")
-                        : t("adminUsers.never")}
-            </p>
+        <>
+            <section className="page-section card">
+                <p>
+                    <strong>{t("adminUsers.lastActivity")}</strong>{" "}
+                    {progress.lastActivityAt
+                        ? new Date(progress.lastActivityAt).toLocaleDateString("sv-SE")
+                        : partlyHidden
+                            ? t("adminUsers.noSharedActivity")
+                            : t("adminUsers.never")}
+                </p>
 
-            {/* Mock exam summary */}
-            <div className="mock-exam-summary">
-                {mockExams === null ? (
-                    <p className="mock-exam-empty">{t("adminUsers.notShared")}</p>
-                ) : mockExams.count === 0 ? (
-                    <p className="mock-exam-empty">{t("adminUsers.noMockExams")}</p>
-                ) : (
-                    <>
-                        <p className="mock-exam-line">
-                            <strong>{t("adminUsers.mockExamsCount")}</strong> {mockExams.count} {t("adminUsers.taken")}
-                        </p>
-                        <p className="mock-exam-line">
-                            <strong>{t("adminUsers.latest")}</strong> {mockExams.latestScore}%{" "}
-                            ({new Date(mockExams.latestAt!).toLocaleDateString("sv-SE")})
-                            {mockExams.latestPassed
-                                ? <span className="mock-exam-pass">{t("adminUsers.passed")}</span>
-                                : <span className="mock-exam-fail">{t("adminUsers.notPassed")}</span>}
-                        </p>
-                        <p className="mock-exam-line">
-                            <strong>{t("adminUsers.best")}</strong> {mockExams.bestScore}%
-                        </p>
-                    </>
-                )}
-            </div>
-
-            {/* Practice subjects */}
-            {subjectPerformances === null ? (
-                <p>{t("adminUsers.notShared")}</p>
-            ) : subjectPerformances.length === 0 ? (
-                <p>{t("adminUsers.noAnswers")}</p>
-            ) : (
-                <div className="subject-performance-grid">
-                    {subjectPerformances.map((subject) => (
-                        <ProgressBar
-                            key={subject.subjectId}
-                            subject={subject.subjectName}
-                            mastered={subject.mastered}
-                            total={subject.total}
-                            percentage={subject.percentage}
-                        />
-                    ))}
+                {/* Mock exam summary */}
+                <div className="mock-exam-summary">
+                    {mockExams === null ? (
+                        <p className="mock-exam-empty">{t("adminUsers.notShared")}</p>
+                    ) : mockExams.count === 0 ? (
+                        <p className="mock-exam-empty">{t("adminUsers.noMockExams")}</p>
+                    ) : (
+                        <>
+                            <p className="mock-exam-line">
+                                <strong>{t("adminUsers.mockExamsCount")}</strong> {mockExams.count} {t("adminUsers.taken")}
+                            </p>
+                            <p className="mock-exam-line">
+                                <strong>{t("adminUsers.latest")}</strong> {mockExams.latestScore}%{" "}
+                                ({new Date(mockExams.latestAt!).toLocaleDateString("sv-SE")})
+                                {mockExams.latestPassed
+                                    ? <span className="mock-exam-pass">{t("adminUsers.passed")}</span>
+                                    : <span className="mock-exam-fail">{t("adminUsers.notPassed")}</span>}
+                            </p>
+                            <p className="mock-exam-line">
+                                <strong>{t("adminUsers.best")}</strong> {mockExams.bestScore}%
+                            </p>
+                        </>
+                    )}
                 </div>
-            )}
-        </section>
+            </section>
+
+            {/* Practice subjects: each is a card of its own, as on the Statistics page */}
+            <section className="page-section">
+                <h2>{t("statistics.subjectPerformanceTitle")}</h2>
+                {subjectPerformances === null ? (
+                    <p>{t("adminUsers.notShared")}</p>
+                ) : subjectPerformances.length === 0 ? (
+                    <p>{t("adminUsers.noAnswers")}</p>
+                ) : (
+                    <div className="subject-performance-grid">
+                        {subjectPerformances.map((subject) => (
+                            <ProgressBar
+                                key={subject.subjectId}
+                                subject={subject.subjectName}
+                                mastered={subject.mastered}
+                                total={subject.total}
+                                percentage={subject.percentage}
+                            />
+                        ))}
+                    </div>
+                )}
+            </section>
+        </>
     );
 };
 
