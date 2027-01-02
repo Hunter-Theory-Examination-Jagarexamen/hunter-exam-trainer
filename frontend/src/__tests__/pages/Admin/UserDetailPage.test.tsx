@@ -100,10 +100,10 @@ describe("UserDetailPage", () => {
             mockExams: { count: 2, latestScore: 89, latestAt: "2026-10-15T10:00:00", bestScore: 92, latestPassed: true },
         });
         renderPage();
-        expect(await screen.findByText(/2 genomförda/)).toBeInTheDocument();
+        expect(await screen.findByText("Antal: 2")).toBeInTheDocument();
         expect(screen.getByText(/89%/)).toBeInTheDocument();
         expect(screen.getByText(/92%/)).toBeInTheDocument();
-        expect(screen.getByText(/· Godkänd/)).toBeInTheDocument();
+        expect(screen.getByRole("img", { name: "Godkänt" })).toBeInTheDocument();
         expect(screen.getByText("Inga svar ännu.")).toBeInTheDocument();
     });
 
@@ -129,8 +129,8 @@ describe("UserDetailPage", () => {
             mockExams: { count: 1, latestScore: 89, latestAt: "2026-10-15T10:00:00", bestScore: 89, latestPassed: true },
         });
         renderPage();
-        expect(await screen.findByText(/1 genomförda/)).toBeInTheDocument();
-        expect(screen.getByText(/· Godkänd/)).toBeInTheDocument();
+        expect(await screen.findByText("Antal: 1")).toBeInTheDocument();
+        expect(screen.getByRole("img", { name: "Godkänt" })).toBeInTheDocument();
         expect(screen.getByText("Ekologi")).toBeInTheDocument();
         expect(screen.queryByText("Inga övningsprov ännu.")).not.toBeInTheDocument();
         expect(screen.queryByText("Inga svar ännu.")).not.toBeInTheDocument();
@@ -144,7 +144,7 @@ describe("UserDetailPage", () => {
             mockExams: { count: 1, latestScore: 84, latestAt: "2026-10-15T10:00:00", bestScore: 84, latestPassed: false },
         });
         renderPage();
-        expect(await screen.findByText(/Ej godkänd/)).toBeInTheDocument();
+        expect(await screen.findByRole("img", { name: "Ej godkänt" })).toBeInTheDocument();
     });
 
     it("asks for the user from the address and shows their name and email", async () => {
@@ -217,7 +217,7 @@ describe("UserDetailPage", () => {
 
         expect(await screen.findByRole("heading", { name: "Test Participant" })).toBeInTheDocument();
         expect(screen.queryByText(/dela[td]/i)).not.toBeInTheDocument();
-        expect(screen.queryByText("Senaste aktivitet:")).not.toBeInTheDocument();
+        expect(screen.queryByText("Senaste aktivitet")).not.toBeInTheDocument();
     });
 
     // ─── Admin deletes a participant ───
@@ -420,7 +420,7 @@ describe("UserDetailPage", () => {
         });
         expect(await screen.findByText("Test Participant är nu administratör.")).toBeInTheDocument();
         // The page now shows the admin view of this person: no results, no deletion.
-        expect(screen.queryByText("Senaste aktivitet:")).not.toBeInTheDocument();
+        expect(screen.queryByText("Senaste aktivitet")).not.toBeInTheDocument();
         expect(screen.getByText("Gör till deltagare")).toBeInTheDocument();
         expect(screen.queryByText("Ta bort deltagarkonto")).not.toBeInTheDocument();
         expect(screen.queryByText("Gör Test Participant till administratör?")).not.toBeInTheDocument();

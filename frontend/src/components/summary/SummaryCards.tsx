@@ -1,6 +1,6 @@
-import Card from "../common/Card.tsx";
+import Card, {CardRow} from "../common/Card.tsx";
 import "../../styles/summary-cards.css";
-import {type ReactNode, useEffect, useState} from "react";
+import {useEffect, useState} from "react";
 import {useTranslation} from "react-i18next";
 import PassMark from "../statistics/PassMark.tsx";
 import apiClient from "../../api/apiClient.ts";
@@ -21,20 +21,6 @@ const masteredPercentage = (subjects: SubjectPerformance[]): number | null => {
     const total = subjects.reduce((sum, subject) => sum + subject.total, 0);
     return total === 0 ? null : Math.round((mastered / total) * 100);
 };
-
-interface RowProps {
-    label: string;
-    /** The value; a row without one is a label only. */
-    children?: ReactNode;
-}
-
-/** One row of a card: a label, and its value on the line under it. */
-const Row = ({label, children}: RowProps) => (
-    <div className="card-row">
-        <span>{label}</span>
-        {children !== undefined && <span>{children}</span>}
-    </div>
-);
 
 const SummaryCards = ({subjects, latestExam}: SummaryCardsProps) => {
     const {t} = useTranslation();
@@ -90,13 +76,13 @@ const SummaryCards = ({subjects, latestExam}: SummaryCardsProps) => {
                     <p className="card-empty">{t("statistics.noSubjectPerformance")}</p>
                 ) : (
                     <>
-                        <Row label={t("statistics.strongestSubject")}>
+                        <CardRow label={t("statistics.strongestSubject")}>
                             {summary.strongest.subjectName}
-                        </Row>
+                        </CardRow>
                         {summary.weakest && (
-                            <Row label={t("statistics.weakestSubject")}>
+                            <CardRow label={t("statistics.weakestSubject")}>
                                 {summary.weakest.subjectName}
-                            </Row>
+                            </CardRow>
                         )}
                     </>
                 )}
@@ -109,16 +95,16 @@ const SummaryCards = ({subjects, latestExam}: SummaryCardsProps) => {
                     <p className="card-empty">{t("summary.noMockExams")}</p>
                 ) : (
                     <>
-                        <Row label={t("summary.mockExamBest")}>
+                        <CardRow label={t("summary.mockExamBest")}>
                             {correctOfTotal(data.bestCorrectAnswers, data.bestTotalQuestions)}
                             <PassMark passed={data.bestPassed} />
-                        </Row>
+                        </CardRow>
                         {latestExam && (
                             <>
-                                <Row label={t("summary.mockExamLatest")}>
+                                <CardRow label={t("summary.mockExamLatest")}>
                                     {correctOfTotal(latestExam.correctAnswers, latestExam.totalQuestions)}
                                     <PassMark passed={latestExam.passed} />
-                                </Row>
+                                </CardRow>
                             </>
                         )}
                     </>

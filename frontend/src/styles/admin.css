@@ -151,33 +151,6 @@
     resize: vertical;
 }
 
-.mock-exam-summary {
-    margin: 1rem 0;
-    padding: 0.75rem 1rem;
-    border-radius: 8px;
-    background: var(--color-field-bg);   /* an inset panel inside the card */
-}
-
-.mock-exam-line {
-    margin: 0.25rem 0;
-}
-
-.mock-exam-pass {
-    color: var(--color-success);
-    font-weight: 600;
-}
-
-.mock-exam-fail {
-    color: var(--color-danger);
-    font-weight: 600;
-}
-
-.mock-exam-empty {
-    margin: 0;
-    color: var(--color-text-muted);
-    font-style: italic;
-}
-
 /* The subject menu above the list, with its label inside the bar: the box is
    the field (edge, black background), and the menu itself has none of its own. */
 .question-subject-field {
@@ -315,8 +288,8 @@
     color: var(--color-link-hover);
 }
 
-/* User detail page: the card with the name, email and role. A long name
-   or email breaks onto the next line instead of running past the card. */
+/* User detail page: the card with the name, email, role and last activity. A long
+   name or email breaks onto the next line instead of running past the card. */
 .user-details {
     overflow-wrap: anywhere;
 }
@@ -326,15 +299,21 @@
 }
 
 /* Phones: only the values, close together. An email address and a role under a
-   name explain themselves, and the labels would take a line each. */
+   name explain themselves, and the labels would take a line each. A date
+   doesn't, so the last activity keeps its label, on the same line. */
 @media (max-width: 480px) {
     .user-details .profile-row {
         padding: 0.25rem 0 0;
         border-bottom: none;
     }
 
-    .user-details .profile-row span {
+    .user-details .profile-row:not(.user-last-activity) span {
         display: none;
+    }
+
+    .user-details .user-last-activity {
+        flex-flow: row wrap;
+        gap: 0 0.5rem;
     }
 
     .user-details .profile-row strong {
