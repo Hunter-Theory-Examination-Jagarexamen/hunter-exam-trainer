@@ -98,3 +98,17 @@
         flex: 1 1 auto;
     }
 }
+
+/* The narrowest phones (below 360px): tighter still, so three buttons share one
+   row, e.g. on a question in the question bank */
+@media (max-width: 359px) {
+    .card-actions {
+        gap: 0.375rem;
+    }
+
+    .card-actions > .btn {
+        padding-inline: 0.25rem;
+        font-size: 0.85rem;
+        letter-spacing: 0.02em;
+    }
+}
