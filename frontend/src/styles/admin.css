@@ -280,10 +280,6 @@
 
 /* /admin/users: names in two groups (admins, participants) */
 .user-group {
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: 12px;
-    padding: 1rem 1.5rem;
     margin-bottom: var(--space-3);
 }
 
