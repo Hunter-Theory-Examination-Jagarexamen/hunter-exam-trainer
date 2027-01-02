@@ -170,7 +170,7 @@ const AccountSettings = () => {
                             </p>
                         )}
 
-                        <div className="change-password-actions">
+                        <div className="card-actions">
                             <button
                                 type="button"
                                 className="btn btn-secondary"

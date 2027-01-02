@@ -65,3 +65,36 @@
     justify-content: space-between;
     gap: 1rem;
 }
+
+/* The buttons at the bottom of a card: <div className="card-actions">.
+   A single button can also stand directly in the card. */
+.card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+}
+
+/* Phones: the buttons fill the width of the card. Two or three share a row when
+   they fit; otherwise they go under each other. Slightly smaller, tighter
+   capitals, so a long text stays on one line. */
+@media (max-width: 480px) {
+    .card > .btn,
+    .card-actions > .btn {
+        padding-inline: 0.5rem;
+        font-size: 0.9rem;
+        letter-spacing: 0.04em;
+    }
+
+    .card > .btn {
+        width: 100%;
+    }
+
+    .card-actions {
+        gap: 0.5rem;
+    }
+
+    .card-actions > .btn {
+        flex: 1 1 auto;
+    }
+}

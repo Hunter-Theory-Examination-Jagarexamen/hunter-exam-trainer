@@ -78,20 +78,6 @@ Change Password
 }
 
 /* Side by side where both labels fit on one line, otherwise one per row */
-.change-password-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 8px;
-}
-
-/* Phones: the buttons fill the row */
-@media (max-width: 768px) {
-    .change-password-actions .btn {
-        flex: 1 1 auto;
-    }
-}
-
 .password-error {
     color: var(--color-danger);
     margin: 0;

@@ -107,7 +107,7 @@ export default function QuestionForm({question, subjectId, subjects, onSaved, on
             </div>
         </fieldset>
         {error && <p role="alert">{error}</p>}
-        <div className="admin-actions">
+        <div className="card-actions">
             <button type="submit" className="btn btn-primary" disabled={submitting}>{submitting ? t("questionBank.saving") : t("questionBank.saveQuestion")}</button>
             <button type="button" className="btn btn-secondary" disabled={submitting} onClick={onCancel}>{t("questionBank.cancel")}</button>
         </div>

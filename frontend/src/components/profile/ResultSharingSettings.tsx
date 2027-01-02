@@ -93,7 +93,7 @@ const ResultSharingSettings = () => {
 
                         {message && <p className="password-success" role="status">{message}</p>}
 
-                        <div className="change-password-actions">
+                        <div className="card-actions">
                             <button type="submit" className="btn btn-primary" disabled={isSaving}>
                                 <Share2 size={16} />
                                 {isSaving

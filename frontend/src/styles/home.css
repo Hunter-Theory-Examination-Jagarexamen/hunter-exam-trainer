@@ -221,7 +221,8 @@
     background: var(--color-accent);
 }
 
-/* Sits under the text, not stretched across the card */
+/* Sits under the text. Fills the card on phones, like the buttons in other cards
+   (card.css). */
 .next-step-button {
     align-self: flex-start;
 }

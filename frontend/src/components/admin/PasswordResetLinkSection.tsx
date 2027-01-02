@@ -86,7 +86,7 @@ const PasswordResetLinkSection = ({ userName, userId, email }: PasswordResetLink
                         value={resetLink.link}
                         onFocus={event => event.target.select()}
                     />
-                    <div className="reset-link-actions">
+                    <div className="card-actions reset-link-actions">
                         <button type="button" className="btn btn-secondary" onClick={handleCopy}>
                             {copied
                                 ? t("adminUsers.detail.resetLinkCopied")

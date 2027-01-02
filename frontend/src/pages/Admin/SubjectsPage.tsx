@@ -62,7 +62,7 @@ function SubjectForm({subject, onSaved, onCancel, onGone}: {
             </label>
         </fieldset>
         {error && <p role="alert">{error}</p>}
-        <div className="admin-actions">
+        <div className="card-actions">
             <button type="submit" className="btn btn-primary" disabled={submitting}>{submitting ? t("subjects.saving") : t("subjects.saveSubject")}</button>
             <button type="button" className="btn btn-secondary" disabled={submitting} onClick={onCancel}>{t("subjects.cancel")}</button>
         </div>
@@ -162,7 +162,7 @@ export default function SubjectsPage() {
                 </div>
                 <p>{subject.description}</p>
                 {!subject.includedInMockExam && <p>{t("subjects.notInMockExam")}</p>}
-                <div className="admin-actions">
+                <div className="card-actions">
                     <button type="button" className="btn btn-secondary" disabled={busy} aria-label={t("subjects.editAria", {name: subject.name})} onClick={event => {
                         returnFocus.current = event.currentTarget; setSuccess(""); setEditor(subject);
                     }}>{t("subjects.edit")}</button>
