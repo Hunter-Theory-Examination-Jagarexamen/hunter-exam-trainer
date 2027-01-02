@@ -6,7 +6,7 @@
 }
 
 .summary-cards .card {
-    justify-content: flex-start;
+    min-height: 100px;
 }
 
 /* A row: the label, and its value on the line under it, right-aligned.

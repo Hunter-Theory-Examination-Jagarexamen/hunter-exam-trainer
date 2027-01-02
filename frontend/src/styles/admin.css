@@ -40,12 +40,11 @@
     outline: none;
 }
 
-/* Cards in the admin lists: content from the top with even spacing,
-   instead of spread out over the card's minimum height */
+/* Cards in the admin lists: even spacing between the parts of a card */
 .admin-list .card {
-    justify-content: flex-start;
+    display: flex;
+    flex-direction: column;
     gap: 0.5rem;
-    min-height: 0;
 }
 
 .admin-list .card p {

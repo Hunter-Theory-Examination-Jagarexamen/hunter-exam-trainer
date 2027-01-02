@@ -1,5 +1,4 @@
 import * as React from "react";
-import "../../styles/card.css";
 
 interface CardProps {
     title: string;

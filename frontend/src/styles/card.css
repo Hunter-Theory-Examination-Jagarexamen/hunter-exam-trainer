@@ -1,14 +1,15 @@
+/*
+ * The shared card. Use it for every box that holds a section of a page:
+ *   <section className="card">
+ * It sets the look and the padding. A page class beside it may only add what is
+ * special for that card (its layout inside, another background), not padding.
+ */
 .card {
-    background-color: var(--color-surface);
-    border-radius: 12px;
-    padding: 1rem;
-    min-height: 100px;
-
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-
+    --text-inset: 0rem;    /* the text already has the card's padding beside it */
+    padding: var(--card-padding);
+    background: var(--color-surface);
     border: 1px solid var(--color-border);
+    border-radius: 12px;
     box-shadow: var(--shadow-card);
 }
 
