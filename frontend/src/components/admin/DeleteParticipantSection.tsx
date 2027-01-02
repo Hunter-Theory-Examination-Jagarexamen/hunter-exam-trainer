@@ -67,7 +67,7 @@ const DeleteParticipantSection = ({ userId, userName }: DeleteParticipantSection
     };
 
     return (
-        <section className="page-section card card-danger admin-delete-zone">
+        <section className="page-section card card-danger">
             <h2>{t("adminUsers.detail.dangerZoneTitle")}</h2>
             <p>{t("adminUsers.detail.dangerZoneText")}</p>
             <button

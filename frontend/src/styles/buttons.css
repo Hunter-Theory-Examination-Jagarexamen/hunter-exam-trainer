@@ -87,10 +87,15 @@
     filter: brightness(1.08);
 }
 
-/* A page's main action outside a card, e.g. "Skapa ämne": fills the width on
-   phones, like the buttons in cards (card.css) */
+/* A page's main action outside a card, e.g. "Skapa ämne": wide and centred on
+   phones, but narrower than the cards */
 @media (max-width: 480px) {
     .page-action {
-        width: 100%;
+        display: flex;          /* a block of its own, so the margins can centre it */
+        width: fit-content;     /* grows with a longer text, within these limits */
+        min-width: 80%;
+        max-width: 100%;
+        margin-inline: auto;
+        padding-inline: 0.5rem; /* a long text stays on one line */
     }
 }
