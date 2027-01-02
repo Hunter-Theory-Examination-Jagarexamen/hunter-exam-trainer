@@ -43,7 +43,7 @@
 
 .main-content {
     flex: 1;
-    padding: 2rem;
+    padding: var(--page-edge);
     /* no background: the lacquer gradient on <body> shows through */
 }
 
@@ -59,12 +59,5 @@
 @media (max-width: 1023px) {
     .layout-body {
         flex-direction: column;
-    }
-}
-
-/* Phone: less space around the page */
-@media (max-width: 768px) {
-    .main-content {
-        padding: 1rem;
     }
 }

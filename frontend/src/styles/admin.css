@@ -472,13 +472,13 @@
    lies 1px over the header's (and the sidebar's) line, so there is one line
    everywhere and the current tab's own edge covers it. Pinned at the top
    while the page scrolls (the app header scrolls away). The negative margins
-   undo .main-content's padding (layout.css: 2rem, 1rem on a phone), so the
-   first tab starts at the edge. */
+   undo .main-content's padding (--page-edge), so the first tab starts at
+   the edge. */
 .admin-tabs {
     position: sticky;
     top: var(--sticky-top);    /* under the pinned header, where there is one */
     z-index: 5;
-    margin: calc(-2rem - 1px) -2rem var(--space-4);
+    margin: calc(-1 * var(--page-edge) - 1px) calc(-1 * var(--page-edge)) var(--space-4);
     background: var(--color-lacquer-dark);
     box-shadow: inset 0 1px 0 var(--color-border), inset 0 -1px 0 var(--color-border);
 }
@@ -486,7 +486,7 @@
 /* Beside the sidebar: over its line too */
 @media (min-width: 1024px) {
     .admin-tabs {
-        margin-left: calc(-2rem - 1px);
+        margin-left: calc(-1 * var(--page-edge) - 1px);
         box-shadow: inset 0 1px 0 var(--color-border), inset 0 -1px 0 var(--color-border),
                     inset 1px 0 0 var(--color-border);
     }
@@ -576,7 +576,7 @@
    crowded. */
 @media (max-width: 768px) {
     .admin-tabs {
-        margin: calc(-1rem - 1px) -1rem var(--space-3);
+        margin-bottom: var(--space-3);
     }
 
     .admin-tab {
