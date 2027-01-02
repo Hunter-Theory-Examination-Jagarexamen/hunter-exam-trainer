@@ -12,7 +12,7 @@ const StartExam = ({ onStartExam }: StartExamProps) => {
         <section className="page-section mockExam-start">
 
             <button
-                className="btn btn-primary"
+                className="btn btn-primary page-action"
                 onClick={onStartExam}
             >
                 {t("mockExam.startButton")}

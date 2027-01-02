@@ -86,3 +86,11 @@
 .btn-danger:hover:not(:disabled) {
     filter: brightness(1.08);
 }
+
+/* A page's main action outside a card, e.g. "Skapa ämne": fills the width on
+   phones, like the buttons in cards (card.css) */
+@media (max-width: 480px) {
+    .page-action {
+        width: 100%;
+    }
+}

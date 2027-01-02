@@ -134,7 +134,7 @@ export default function SubjectsPage() {
             }}>{t("subjects.retry")}</button></div>
         </> : <>
             <div className="admin-actions">
-                <button ref={createButton} type="button" className="btn btn-primary" disabled={busy} onClick={event => {
+                <button ref={createButton} type="button" className="btn btn-primary page-action" disabled={busy} onClick={event => {
                     returnFocus.current = event.currentTarget; setSuccess(""); setEditor("create");
                 }}>{t("subjects.createSubject")}</button>
             </div>

@@ -216,7 +216,7 @@ const QuestionBankPage = () => {
                         onClick={() => { setFilter(value); setPage(0); }}>
                         {t(`questionBank.filter.${value}`, {count: counts[value]})}</button>)}
                 </div>
-                <button ref={topButton} type="button" className="btn btn-primary" disabled={busy}
+                <button ref={topButton} type="button" className="btn btn-primary page-action" disabled={busy}
                     onClick={() => { setSuccess(""); setEditor("create"); }}>{t("questionBank.addQuestion")}</button>
             </div>
             {renderForms(allSubjects)}
