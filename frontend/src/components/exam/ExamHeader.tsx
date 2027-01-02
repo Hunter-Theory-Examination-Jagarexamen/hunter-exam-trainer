@@ -24,7 +24,7 @@ const ExamHeader = (
     const formattedTime = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 
     return (
-        <section className="exam-header">
+        <section className="card exam-header">
             <div className="exam-header-top">
                 {/* The bookmark sits next to the number of the question it marks */}
                 <div className="exam-header-title">

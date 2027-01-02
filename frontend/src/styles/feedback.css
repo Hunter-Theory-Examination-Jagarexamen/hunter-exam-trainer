@@ -113,20 +113,13 @@
     color: var(--color-link-hover);
 }
 
-/* Feedback prompt under a mock exam result: a card with the same width and look
-   as the result cards above it (.result-summary, .result-details in result.css). */
+/* Feedback prompt under a mock exam result */
 .result-feedback {
-    max-width: 500px;
-    box-sizing: border-box;
     margin-top: 24px;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: 1rem;
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: 12px;
-    padding: 1.5rem;
 }
 
 .result-feedback p {
