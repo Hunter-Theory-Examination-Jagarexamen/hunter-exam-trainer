@@ -91,10 +91,6 @@
     filter: brightness(0.85);
 }
 
-.page-section:not(:first-child) {
-    margin-top: var(--space-5);
-}
-
 /* "Recommended for you": one full-width card per suggestion, dark lacquer with
    a brass edge like the stat cards, each card one link to where it leads */
 .recommended-cards {
@@ -111,7 +107,7 @@
     align-items: center;
     gap: 0.875rem;
     min-height: 56px;                     /* well above the 44 px tap target */
-    padding: 0.75rem 1rem;
+    padding: 0.75rem var(--card-padding);  /* lower than the big card, with the text in line with it */
     border-radius: 12px;
     border: 1px solid var(--color-border);
     background: var(--color-lacquer-dark);
@@ -161,13 +157,8 @@
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
-    box-sizing: border-box;               /* padding inside the column's width, like the cards below */
     margin-bottom: 1.5rem;
-    padding: 1rem 1.25rem;
-    border-radius: 12px;
-    border: 1px solid var(--color-border);
     background: var(--color-lacquer-dark);
-    box-shadow: var(--shadow-card);
     color: var(--color-text);
     text-decoration: none;
 }
@@ -236,10 +227,8 @@
     align-self: flex-start;
 }
 
-/* Less space between the tiles and "Recommended for you". statistics.css has a
-   rule of the same strength for .page-section, and whichever file loads
-   last would win, so .home in front makes this one stronger. */
-.home .home-tiles + .page-section {
+/* The tiles have their own space below */
+.home-tiles + .page-section {
     margin-top: 0;
 }
 
@@ -251,11 +240,7 @@
     align-items: flex-start;
     gap: 0.75rem;
     margin-bottom: 1.5rem;
-    padding: 1rem 1.25rem;
-    border-radius: 12px;
-    border: 1px solid var(--color-brass-mid);
     background: var(--color-lacquer-dark);
-    box-shadow: var(--shadow-card);
 }
 
 .install-hint-body {

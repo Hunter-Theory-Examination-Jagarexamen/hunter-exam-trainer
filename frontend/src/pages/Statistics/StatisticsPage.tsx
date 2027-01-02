@@ -51,7 +51,7 @@ const StatisticsPage = () => {
                 </div>
                 <p>{t("statistics.progressOverTimeDescription")}</p>
 
-                <div className="statistics-card">
+                <div className="card">
                     {isLoadingProgressOverTime && <p>{t("statistics.loadingProgress")}</p>}
 
                     {!isLoadingProgressOverTime && progressOverTimeError && (
@@ -67,7 +67,7 @@ const StatisticsPage = () => {
             <section className="page-section">
                 <h2>{t("statistics.recentResultsTitle")}</h2>
 
-                <div className="statistics-card">
+                <div className="card">
                     {isLoadingRecent && (
                         <p>{t("statistics.loadingRecentResults")}</p>
                     )}

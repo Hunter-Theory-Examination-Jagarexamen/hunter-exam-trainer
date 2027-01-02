@@ -2,7 +2,6 @@
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 1.5rem;
-    max-width: var(--chart-card-width, none); /* set by the Statistik page */
 }
 
 .summary-cards .card {

@@ -34,6 +34,11 @@ h1, h2, h3, h4 {
     line-height: 1.3;
 }
 
+/* A section of a page: the space above it */
+.page-section:not(:first-child) {
+    margin-top: var(--space-5);
+}
+
 /* The title at the top of a page, with its subtitle (PageTitle.tsx) */
 .page-title {
     margin-bottom: var(--space-4);

@@ -13,7 +13,7 @@ const NextStepCard = ({card}: NextStepCardProps) => {
     const {to, title, text, Icon, percentage} = toRecommendationView(card, t);
 
     return (
-        <Link to={to} className="next-step-card">
+        <Link to={to} className="card next-step-card">
             <span className="next-step-body">
                 <span className="next-step-header">
                     <span className="next-step-label">{t("home.recommended.nextStepLabel")}</span>
