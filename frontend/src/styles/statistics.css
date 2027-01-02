@@ -65,6 +65,7 @@
 }
 
 .statistics-card {
+    --text-inset: 0rem;    /* also when the section itself is the card */
     max-width: 64rem;      /* don't stretch the chart across very wide screens */
     background: var(--color-surface);
     border: 1px solid var(--color-border);
@@ -114,6 +115,7 @@
     border: 1px solid var(--color-danger);
 }
 .section-header {
+    padding-inline: var(--text-inset);
     max-width: var(--chart-card-width); /* week picker above the chart's right edge */
     display: flex;
     flex-wrap: wrap; /* on a narrow screen the picker goes under the title */

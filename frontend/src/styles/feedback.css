@@ -46,6 +46,7 @@
 
 /* Admin page: /admin/feedback */
 .admin-feedback-filters {
+    padding-inline: var(--text-inset);
     display: flex;
     flex-wrap: wrap;
     align-items: center;

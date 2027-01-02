@@ -55,6 +55,15 @@
     margin-inline: auto;
 }
 
+/* Text that stands on the page itself, not in a card: titles, section headings,
+   loading and empty texts. On phones it gets a little more space at the sides
+   than the cards. A line with only a button stays in line with the cards.
+   :where() gives the rule zero specificity, so any class can set its own. */
+:where(.page-title, .main-content > p),
+:where(.main-content > *, .page-section, .profile-section, .mockExam-header) > :where(h1, h2, p:not(:has(> .btn))) {
+    padding-inline: var(--text-inset);
+}
+
 /* Burger menu: no sidebar beside the page */
 @media (max-width: 1023px) {
     .layout-body {

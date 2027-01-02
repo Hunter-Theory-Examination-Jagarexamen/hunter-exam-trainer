@@ -21,6 +21,7 @@
 /* Exam Overview: the three facts side by side, across the whole width */
 
 .exam-details {
+    padding-inline: var(--text-inset);
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
