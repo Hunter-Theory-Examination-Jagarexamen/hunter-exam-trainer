@@ -44,10 +44,10 @@ const UserInformation = () => {
     }
 
     return (
-        <section className="profile-section">
+        <section className="page-section">
             <h2>{t("profile.userInformationTitle")}</h2>
 
-            <div className="profile-card">
+            <div className="card">
                 <div className="profile-row">
                     <span>{t("profile.nameLabel")}</span>
                     <strong>{user.fullName}</strong>

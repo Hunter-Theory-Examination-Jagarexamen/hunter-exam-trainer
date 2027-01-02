@@ -43,7 +43,7 @@ const DangerZone = () => {
     };
 
     return (
-        <section className="danger-zone">
+        <section className="page-section card card-danger">
             <h2>{t("profile.dangerZoneTitle")}</h2>
             <p>{t("profile.dangerZoneText")}</p>
 
@@ -74,7 +74,7 @@ const DangerZone = () => {
                         />
                     </div>
                     {error && <p className="password-error">{error}</p>}
-                    <div className="change-password-actions">
+                    <div className="card-actions">
                         <button type="button" className="btn btn-secondary" onClick={cancel} disabled={busy}>
                             {t("common.cancel")}
                         </button>

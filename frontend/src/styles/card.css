@@ -1,15 +1,37 @@
+/*
+ * The shared card. Use it for every box that holds a section of a page:
+ *   <section className="card">
+ * It sets the look and the padding. A page class beside it may only add what is
+ * special for that card (its layout inside, another background), not padding.
+ */
 .card {
-    background-color: var(--color-surface);
-    border-radius: 12px;
-    padding: 1rem;
-    min-height: 100px;
-
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-
+    --text-inset: 0rem;    /* the text already has the card's padding beside it */
+    padding: var(--card-padding);
+    background: var(--color-surface);
     border: 1px solid var(--color-border);
+    border-radius: 12px;
     box-shadow: var(--shadow-card);
+}
+
+/* The card's padding is the space above and below its content. Not a pop-up
+   opened from the card: its margins centre it on the screen. */
+.card > :first-child {
+    margin-top: 0;
+}
+
+.card > :last-child:not(dialog) {
+    margin-bottom: 0;
+}
+
+/* Something that can't be undone, e.g. deleting an account: wine background
+   with a light red edge, like the error messages */
+.card-danger {
+    background: var(--color-danger-bg);
+    border-color: var(--color-danger);
+}
+
+.card-danger > h2 {
+    color: var(--color-danger);
 }
 
 .card-title {
@@ -42,4 +64,51 @@
     display: flex;
     justify-content: space-between;
     gap: 1rem;
+}
+
+/* The buttons at the bottom of a card: <div className="card-actions">.
+   A single button can also stand directly in the card. */
+.card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+}
+
+/* Phones: the buttons fill the width of the card. Two or three share a row when
+   they fit; otherwise they go under each other. Slightly smaller, tighter
+   capitals, so a long text stays on one line. */
+@media (max-width: 480px) {
+    .card > .btn,
+    .card-actions > .btn {
+        padding-inline: 0.5rem;
+        font-size: 0.9rem;
+        letter-spacing: 0.04em;
+    }
+
+    .card > .btn {
+        width: 100%;
+    }
+
+    .card-actions {
+        gap: 0.5rem;
+    }
+
+    .card-actions > .btn {
+        flex: 1 1 auto;
+    }
+}
+
+/* The narrowest phones (below 360px): tighter still, so three buttons share one
+   row, e.g. on a question in the question bank */
+@media (max-width: 359px) {
+    .card-actions {
+        gap: 0.375rem;
+    }
+
+    .card-actions > .btn {
+        padding-inline: 0.25rem;
+        font-size: 0.85rem;
+        letter-spacing: 0.02em;
+    }
 }

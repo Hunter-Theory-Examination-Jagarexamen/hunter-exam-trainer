@@ -5,16 +5,11 @@
 .result-summary {
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
+    gap: var(--card-gap);
 }
 
 .result-score {
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: 12px;
-    padding: 2.0rem;
     text-align: center;
-    box-shadow: var(--shadow-card);
 }
 
 .result-score span {
@@ -40,11 +35,6 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: 12px;
-    padding: 1.5rem;
-    box-shadow: var(--shadow-card);
 }
 
 .result-details div {
@@ -56,6 +46,15 @@
 
 .result-details div:not(:last-child) {
     border-bottom: 1px solid var(--color-border);
+}
+
+/* The card's own padding is the space above the first row and below the last */
+.result-details div:first-child {
+    padding-top: 0;
+}
+
+.result-details div:last-child {
+    padding-bottom: 0;
 }
 
 .result-details span {
@@ -91,15 +90,10 @@
     color: var(--color-text);
 }
 
-/* The bookmarked questions are a section of their own below the cards */
-.result h2 {
-    margin-top: var(--space-5);
-}
-
 .result-bookmarked {
     list-style: none;
     padding: 0;
-    margin: 0 0 1.5rem;
+    margin: 0;
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -110,10 +104,6 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 8px;
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: 12px;
-    padding: 1rem 1.25rem;
 }
 
 .result-bookmarked span {
@@ -123,5 +113,5 @@
 
 /* The way on from the result page, below everything else */
 .result-back-button {
-    margin-top: 1.5rem;
+    margin-top: var(--section-gap);
 }

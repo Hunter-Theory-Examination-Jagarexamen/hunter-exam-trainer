@@ -1,21 +1,13 @@
 .exam {
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: var(--card-gap);
     --page-width: 900px;   /* room for the question and the overview beside it */
 }
 
 /* =========================
    Exam Header
    ========================= */
-
-.exam-header {
-    background: var(--color-surface);
-    padding: 1.5rem;
-    border: 1px solid var(--color-border);
-    border-radius: 12px;
-    box-shadow: var(--shadow-card);
-}
 
 .exam-header-top {
     display: flex;
@@ -87,15 +79,6 @@
     gap: 1rem;
 }
 
-.question-card {
-    background-color: var(--color-surface);
-    padding: 2rem;
-    border: 1px solid var(--color-border);
-    border-radius: 12px;
-
-    box-shadow: var(--shadow-card);
-}
-
 .question-card h3 {
     margin: 0;
     font-size: 1.15rem;
@@ -106,13 +89,6 @@
     font-weight: 600;
     letter-spacing: normal;
     color: var(--color-text);
-}
-
-/* Phones: less padding, so the question and its answers get the room */
-@media (max-width: 768px) {
-    .question-card {
-        padding: 1rem;
-    }
 }
 
 /* =========================
@@ -132,7 +108,7 @@
 
     background-color: var(--color-surface);
 
-    padding: 1rem 1.25rem;
+    padding: 1rem var(--card-padding);   /* in line with the question above */
 
     border: 1px solid var(--color-border);
     border-radius: 8px;
@@ -184,19 +160,8 @@
    Exam Ended
    ========================= */
 
-.exam-ended {
-    background: var(--color-surface);
-    padding: 1.5rem;
-    border: 1px solid var(--color-border);
-    border-radius: 12px;
-    box-shadow: var(--shadow-card);
-}
-
 .exam-ended-actions {
-    display: flex;
-    flex-wrap: wrap;   /* under each other when a phone is too narrow */
     justify-content: flex-end;
-    gap: 0.75rem;
     margin-top: 1.5rem;
 }
 
@@ -207,14 +172,14 @@
 .exam-with-overview {
     display: grid;
     grid-template-columns: 1fr 240px;
-    gap: 1.5rem;
+    gap: var(--card-gap);
     align-items: start;
 }
 
 .exam-main {
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: var(--card-gap);
     min-width: 0;   /* prevents overflow */
     /* At least one screen tall, so the bottom bar's natural place is always
        below the screen's bottom edge and sticky keeps it pinned there, even

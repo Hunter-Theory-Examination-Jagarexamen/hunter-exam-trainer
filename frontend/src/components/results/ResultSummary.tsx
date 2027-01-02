@@ -23,7 +23,7 @@ const ResultSummary = ({
     return (
         <section className="result-summary">
 
-            <div className={`result-score ${score < 80 ? "result-score--low" : ""}`}>
+            <div className={`card result-score ${score < 80 ? "result-score--low" : ""}`}>
                 <span>{score}%</span>
                 <p>
                     {t("result.correctFraction", { correct: correctAnswers, total: totalQuestions })}
@@ -37,7 +37,7 @@ const ResultSummary = ({
                 {passed ? t("result.passed") : t("result.failed")}
             </p>
 
-            <div className="result-details">
+            <div className="card result-details">
 
                 <div>
                     <span>{t("result.correctAnswers")}</span>

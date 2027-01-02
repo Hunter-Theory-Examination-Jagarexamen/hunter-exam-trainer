@@ -45,7 +45,7 @@ const InstallHint = () => {
     };
 
     return (
-        <section className="install-hint" aria-labelledby="install-hint-title">
+        <section className="card install-hint" aria-labelledby="install-hint-title">
             <div className="install-hint-body">
                 <h2 id="install-hint-title" className="install-hint-title">{t("home.installHint.title")}</h2>
                 <p className="install-hint-text">{t(PLATFORM_TEXT_KEYS[platform])}</p>

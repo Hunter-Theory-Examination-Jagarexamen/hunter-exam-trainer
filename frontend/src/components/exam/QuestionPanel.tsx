@@ -36,7 +36,7 @@ const QuestionPanel = ({
     return (
         <section className="question-panel">
 
-            <div className="question-card">
+            <div className="card question-card">
                 <QuestionImage imageUrl={question.imageUrl} questionText={question.questionText} />
                 <h3>{question.questionText}</h3>
             </div>

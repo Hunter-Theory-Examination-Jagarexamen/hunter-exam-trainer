@@ -1,12 +1,16 @@
 .summary-cards {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 1.5rem;
-    max-width: var(--chart-card-width, none); /* set by the Statistik page */
+    gap: var(--card-gap);
 }
 
 .summary-cards .card {
-    justify-content: flex-start;
+    min-height: 100px;
+}
+
+/* A card on its own (a user's page in the admin panel): the full width */
+.summary-cards > .card:only-child {
+    grid-column: 1 / -1;
 }
 
 /* A row: the label, and its value on the line under it, right-aligned.
@@ -61,6 +65,14 @@
 @media (max-width: 768px) {
     .summary-cards {
         grid-template-columns: 1fr;
+    }
+}
+
+/* The full-width card has room for the label and its value on one line */
+@media (min-width: 769px) {
+    .summary-cards > .card:only-child .card-row {
+        flex-direction: row;
+        align-items: baseline;
         gap: 1rem;
     }
 }

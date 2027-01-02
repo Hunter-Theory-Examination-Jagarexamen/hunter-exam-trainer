@@ -60,7 +60,7 @@ const PracticeQuestionCard = ({
     return (
         <section className="practice-question">
 
-            <div className="practice-question-card" ref={cardRef}>
+            <div className="card practice-question-card" ref={cardRef}>
                 <QuestionImage imageUrl={question.imageUrl} questionText={question.question} />
                 <h2>{question.question}</h2>
 

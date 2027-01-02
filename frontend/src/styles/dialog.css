@@ -70,7 +70,7 @@
    Less space beside their texts, so the long ones stay on one line. */
 @media (max-width: 480px) {
     .dialog {
-        --dialog-margin: 0.5rem;
+        --dialog-margin: var(--page-edge);   /* in line with the cards on the page */
     }
 
     .dialog-actions {

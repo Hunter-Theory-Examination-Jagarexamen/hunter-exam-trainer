@@ -1,5 +1,3 @@
-@import "./card.css";
-
 .admin-page {
     width: 100%;
     overflow-wrap: anywhere;
@@ -29,7 +27,7 @@
 
 .admin-list {
     display: grid;
-    gap: 1rem;
+    gap: var(--card-gap);
     /* Scrolled to just below the pinned admin tabs (at least 52 px tall,
        see .admin-tab) and, on a phone, the header above them. */
     scroll-margin-top: calc(var(--sticky-top) + 52px + 1rem);
@@ -40,12 +38,11 @@
     outline: none;
 }
 
-/* Cards in the admin lists: content from the top with even spacing,
-   instead of spread out over the card's minimum height */
+/* Cards in the admin lists: even spacing between the parts of a card */
 .admin-list .card {
-    justify-content: flex-start;
+    display: flex;
+    flex-direction: column;
     gap: 0.5rem;
-    min-height: 0;
 }
 
 .admin-list .card p {
@@ -54,10 +51,6 @@
 
 .admin-list .card ol {
     margin-block: 0;       /* the card's gap separates the answers */
-}
-
-.admin-list .card .admin-actions {
-    margin: 0.5rem 0 0;
 }
 
 /* A subject's name and question count on a black name plate, so they
@@ -152,33 +145,6 @@
 .admin-field textarea {
     min-height: 5rem;
     resize: vertical;
-}
-
-.mock-exam-summary {
-    margin: 1rem 0;
-    padding: 0.75rem 1rem;
-    border-radius: 8px;
-    background: var(--color-field-bg);   /* an inset panel inside the card */
-}
-
-.mock-exam-line {
-    margin: 0.25rem 0;
-}
-
-.mock-exam-pass {
-    color: var(--color-success);
-    font-weight: 600;
-}
-
-.mock-exam-fail {
-    color: var(--color-danger);
-    font-weight: 600;
-}
-
-.mock-exam-empty {
-    margin: 0;
-    color: var(--color-text-muted);
-    font-style: italic;
 }
 
 /* The subject menu above the list, with its label inside the bar: the box is
@@ -281,11 +247,7 @@
 
 /* /admin/users: names in two groups (admins, participants) */
 .user-group {
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: 12px;
-    padding: 1rem 1.5rem;
-    margin-bottom: var(--space-3);
+    margin-bottom: var(--card-gap);
 }
 
 .user-group h2 {
@@ -322,8 +284,8 @@
     color: var(--color-link-hover);
 }
 
-/* User detail page: the card with the name, email and role. A long name
-   or email breaks onto the next line instead of running past the card. */
+/* User detail page: the card with the name, email, role and last activity. A long
+   name or email breaks onto the next line instead of running past the card. */
 .user-details {
     overflow-wrap: anywhere;
 }
@@ -333,15 +295,21 @@
 }
 
 /* Phones: only the values, close together. An email address and a role under a
-   name explain themselves, and the labels would take a line each. */
+   name explain themselves, and the labels would take a line each. A date
+   doesn't, so the last activity keeps its label, on the same line. */
 @media (max-width: 480px) {
     .user-details .profile-row {
         padding: 0.25rem 0 0;
         border-bottom: none;
     }
 
-    .user-details .profile-row span {
+    .user-details .profile-row:not(.user-last-activity) span {
         display: none;
+    }
+
+    .user-details .user-last-activity {
+        flex-flow: row wrap;
+        gap: 0 0.5rem;
     }
 
     .user-details .profile-row strong {
@@ -353,29 +321,10 @@
     }
 }
 
-/* User detail page: promote / demote a participant's role */
-.role-change {
-    margin-top: var(--space-5);
-    padding: 1.5rem;
-    border: 1px solid var(--color-border);
-    border-radius: 12px;
-    background: var(--color-surface);
-}
-
-/* Phones: the buttons in the cards on a user's page fill the width, like the
-   stacked buttons in the pop-ups */
-@media (max-width: 480px) {
-    .role-change > .btn,
-    .admin-delete-zone > .btn {
-        width: 100%;
-    }
-}
-
 /* The smallest phones: tighter, so the longest words ("återställningslänk",
-   "administratörsrollen") stay inside the card,
-   and inside the buttons of its pop-up */
+   "administratörsrollen") stay inside the buttons of the pop-ups */
 @media (max-width: 400px) {
-    .role-change .btn {
+    .role-change .dialog .btn {
         padding-inline: 0.5rem;
         letter-spacing: 0.06em;
     }
@@ -390,21 +339,11 @@
 }
 
 .reset-link-actions {
-    display: flex;
     justify-content: flex-end;
-    gap: 0.75rem;
-    margin-top: 1rem;
-}
-
-@media (max-width: 480px) {
-    .reset-link-actions {
-        flex-direction: column;
-    }
 }
 
 /* Only the card's own heading: its pop-up is inside the card too */
 .role-change > h2 {
-    margin-top: 0;
     font-size: 1.1rem;
 }
 
@@ -456,14 +395,8 @@
 }
 
 /* A user's page starts with the link back to the list */
-.main-content[data-section="admin"] .statistics > p:first-child,
-.main-content[data-section="admin"] .statistics-card > p:first-child {
+.main-content[data-section="admin"] .statistics > p:first-child {
     margin-top: 0;
-}
-
-/* A card with a single line of text: the same space above and below it */
-.main-content[data-section="admin"] .statistics-card > p:only-child {
-    margin-bottom: 0;
 }
 
 /* Tabs between the admin pages, above every admin page: a strip joined to
@@ -472,13 +405,13 @@
    lies 1px over the header's (and the sidebar's) line, so there is one line
    everywhere and the current tab's own edge covers it. Pinned at the top
    while the page scrolls (the app header scrolls away). The negative margins
-   undo .main-content's padding (layout.css: 2rem, 1rem on a phone), so the
-   first tab starts at the edge. */
+   undo .main-content's padding (--page-edge), so the first tab starts at
+   the edge. */
 .admin-tabs {
     position: sticky;
     top: var(--sticky-top);    /* under the pinned header, where there is one */
     z-index: 5;
-    margin: calc(-2rem - 1px) -2rem var(--space-4);
+    margin: calc(-1 * var(--page-edge) - 1px) calc(-1 * var(--page-edge)) var(--space-4);
     background: var(--color-lacquer-dark);
     box-shadow: inset 0 1px 0 var(--color-border), inset 0 -1px 0 var(--color-border);
 }
@@ -486,7 +419,7 @@
 /* Beside the sidebar: over its line too */
 @media (min-width: 1024px) {
     .admin-tabs {
-        margin-left: calc(-2rem - 1px);
+        margin-left: calc(-1 * var(--page-edge) - 1px);
         box-shadow: inset 0 1px 0 var(--color-border), inset 0 -1px 0 var(--color-border),
                     inset 1px 0 0 var(--color-border);
     }
@@ -576,7 +509,7 @@
    crowded. */
 @media (max-width: 768px) {
     .admin-tabs {
-        margin: calc(-1rem - 1px) -1rem var(--space-3);
+        margin-bottom: var(--space-3);
     }
 
     .admin-tab {

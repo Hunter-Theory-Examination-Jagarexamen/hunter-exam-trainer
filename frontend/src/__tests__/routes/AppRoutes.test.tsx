@@ -1,5 +1,5 @@
-import { render, screen } from "@testing-library/react";
-import {describe, it, expect} from "vitest";
+import { act, render, screen } from "@testing-library/react";
+import {describe, it, expect, vi} from "vitest";
 import {createMemoryRouter, RouterProvider} from "react-router-dom";
 import {routes} from "../../routes/routes";
 
@@ -11,5 +11,19 @@ describe("AppRoutes - Unknown routes", () => {
         render(<RouterProvider router={router} />);
         expect(screen.getByText(/404 - Sidan hittades inte/i)).toBeInTheDocument();
         expect(router.state.location.pathname).toBe("/some-unknown-page-123");
+    });
+});
+
+describe("AppRoutes - Scroll position", () => {
+    it("starts a new page at the top", async () => {
+        const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+        const router = createMemoryRouter(routes, {initialEntries: ["/login"]});
+        render(<RouterProvider router={router} />);
+        scrollTo.mockClear();
+
+        await act(() => router.navigate("/forgot-password"));
+
+        expect(scrollTo).toHaveBeenCalledWith(0, 0);
+        scrollTo.mockRestore();
     });
 });

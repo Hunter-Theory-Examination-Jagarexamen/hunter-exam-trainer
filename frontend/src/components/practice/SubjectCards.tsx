@@ -58,7 +58,7 @@ const SubjectCards = () => {
 
                 return (
 
-                    <div className="subject-card" key={subject.id}>
+                    <div className="card subject-card" key={subject.id}>
                         <div className="subject-card-header">
                             <div className="subject-icon">
                                 <Icon size={24} />

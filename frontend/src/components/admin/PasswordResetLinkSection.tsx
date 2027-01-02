@@ -69,7 +69,7 @@ const PasswordResetLinkSection = ({ userName, userId, email }: PasswordResetLink
             { name: userName, link: resetLink.link, time: expiresAt }))}`;
 
     return (
-        <section className="role-change">
+        <section className="page-section card role-change">
             <h2>{t("adminUsers.detail.resetLinkTitle")}</h2>
             <p>{t("adminUsers.detail.resetLinkText")}</p>
 
@@ -86,7 +86,7 @@ const PasswordResetLinkSection = ({ userName, userId, email }: PasswordResetLink
                         value={resetLink.link}
                         onFocus={event => event.target.select()}
                     />
-                    <div className="reset-link-actions">
+                    <div className="card-actions reset-link-actions">
                         <button type="button" className="btn btn-secondary" onClick={handleCopy}>
                             {copied
                                 ? t("adminUsers.detail.resetLinkCopied")

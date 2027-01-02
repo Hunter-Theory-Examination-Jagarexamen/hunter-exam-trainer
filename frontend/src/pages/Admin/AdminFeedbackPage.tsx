@@ -97,7 +97,7 @@ const AdminFeedbackPage = () => {
             {!isLoading && !loadFailed && items.length > 0 && (
                 <ul className="admin-feedback-list">
                     {items.map(item => (
-                        <li key={item.id} className={`admin-feedback-item${item.handled ? " is-handled" : ""}`}>
+                        <li key={item.id} className={`card admin-feedback-item${item.handled ? " is-handled" : ""}`}>
                             <div className="admin-feedback-meta">
                                 <strong>{t(TYPE_LABEL_KEYS[item.type])}</strong>
                                 <span>{new Date(item.createdAt).toLocaleString("sv-SE")}</span>

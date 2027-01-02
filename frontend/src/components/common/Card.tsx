@@ -1,5 +1,4 @@
 import * as React from "react";
-import "../../styles/card.css";
 
 interface CardProps {
     title: string;
@@ -22,5 +21,19 @@ const Card = ({ title, value, children }: CardProps) => {
         </div>
     );
 };
+
+interface CardRowProps {
+    label: string;
+    /** The value; a row without one is a label only. */
+    children?: React.ReactNode;
+}
+
+/** One row of a card: a label, and its value on the line under it. */
+export const CardRow = ({label, children}: CardRowProps) => (
+    <div className="card-row">
+        <span>{label}</span>
+        {children !== undefined && <span>{children}</span>}
+    </div>
+);
 
 export default Card;

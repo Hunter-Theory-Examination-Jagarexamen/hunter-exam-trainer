@@ -40,7 +40,7 @@ const UsersPage = () => {
     const participants = users.filter(user => user.role === "PARTICIPANT");
 
     const group = (id: string, heading: string, people: UserSummary[]) => (
-        <section className="user-group" aria-labelledby={id}>
+        <section className="card user-group" aria-labelledby={id}>
             <h2 id={id}>{heading} ({people.length})</h2>
             <ul className="user-list">
                 {people.map(person => (

@@ -88,10 +88,10 @@ const AccountSettings = () => {
     };
 
     return (
-        <section className="profile-section">
+        <section className="page-section">
             <h2>{t("profile.accountSettingsTitle")}</h2>
 
-            <div className="profile-card account-settings">
+            <div className="card account-settings">
 
                 {!showChangePassword && message && (
                     <p className="password-success" role="status">
@@ -170,7 +170,7 @@ const AccountSettings = () => {
                             </p>
                         )}
 
-                        <div className="change-password-actions">
+                        <div className="card-actions">
                             <button
                                 type="button"
                                 className="btn btn-secondary"

@@ -18,9 +18,9 @@ const ExamEnded = ({ reason }: ExamEndedProps) => {
     return (
         <div className="exam">
             <PageTitle title={t("exam.ended.title")} />
-            <section className="exam-ended">
+            <section className="card">
                 <p role="alert">{t(`exam.ended.${reason}`)}</p>
-                <div className="exam-ended-actions">
+                <div className="card-actions exam-ended-actions">
                     <Link to="/home" className="btn btn-secondary">
                         {t("notFound.homeButton")}
                     </Link>

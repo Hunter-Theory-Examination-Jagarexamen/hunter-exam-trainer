@@ -4,23 +4,8 @@
     width: fit-content;
 }
 
-/* The first section follows the page title, which has its own space below */
-.profile > section + section,
 .profile > .legal-links {
-    margin-top: var(--space-5);
-}
-
-.profile-card {
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: 12px;
-    padding: 1.5rem;
-    box-shadow: var(--shadow-card);
-}
-
-/* The card's padding is the space above its content */
-.profile-card > :first-child {
-    margin-top: 0;
+    margin-top: var(--section-gap);
 }
 
 .profile-row {
@@ -93,20 +78,6 @@ Change Password
 }
 
 /* Side by side where both labels fit on one line, otherwise one per row */
-.change-password-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 8px;
-}
-
-/* Phones: the buttons fill the row */
-@media (max-width: 768px) {
-    .change-password-actions .btn {
-        flex: 1 1 auto;
-    }
-}
-
 .password-error {
     color: var(--color-danger);
     margin: 0;
@@ -126,7 +97,6 @@ Change Password
 Result sharing
  */
 .result-sharing-intro {
-    margin-top: 0;
     max-width: 60ch;
 }
 
@@ -140,18 +110,6 @@ Result sharing
 
 .result-sharing-option {
     font-weight: 500;
-}
-
-/* Delete account: wine background with a light red edge, like other errors */
-.danger-zone {
-    padding: 1.5rem;
-    border: 1px solid var(--color-danger);
-    border-radius: 12px;
-    background: var(--color-danger-bg);
-}
-
-.danger-zone h2 {
-    color: var(--color-danger);
 }
 
 .danger-warning {

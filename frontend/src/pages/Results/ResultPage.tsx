@@ -48,20 +48,20 @@ const ResultPage = () => {
             />
 
             {/* Only after the exam, never during it; no specific question is attached. */}
-            <div className="result-feedback">
+            <section className="page-section card result-feedback">
                 <p>{t("feedback.afterExamText")}</p>
                 <button type="button" className="btn btn-secondary"
                         onClick={() => setIsGivingFeedback(true)}>
                     {t("feedback.afterExamButton")}
                 </button>
-            </div>
+            </section>
 
             {result.bookmarkedQuestions && result.bookmarkedQuestions.length > 0 && (
-                <>
+                <section className="page-section">
                     <h2>{t("result.bookmarkedTitle")}</h2>
                     <ul className="result-bookmarked">
                         {result.bookmarkedQuestions.map(question => (
-                            <li key={question.id}>
+                            <li key={question.id} className="card">
                                 <span>{question.questionText}</span>
                                 <button type="button" className="btn btn-secondary"
                                         onClick={() => setReportedQuestionId(question.id)}>
@@ -70,7 +70,7 @@ const ResultPage = () => {
                             </li>
                         ))}
                     </ul>
-                </>
+                </section>
             )}
 
             <button type="button" className="btn btn-primary result-back-button"

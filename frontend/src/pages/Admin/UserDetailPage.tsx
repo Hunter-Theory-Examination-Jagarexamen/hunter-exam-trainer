@@ -34,6 +34,15 @@ const UserDetailPage = () => {
     // Only participants have results to show and an account that can be deleted here.
     const isParticipant = progress?.role === "PARTICIPANT";
 
+    // Last activity only covers what the participant shares; with nothing shared it isn't shown.
+    const sharesSomething = progress !== null && (progress.mockExams !== null || progress.subjectPerformances !== null);
+    const sharesAll = progress !== null && progress.mockExams !== null && progress.subjectPerformances !== null;
+
+    const lastActivity = (at: string | null) => {
+        if (at) return new Date(at).toLocaleDateString("sv-SE");
+        return t(sharesAll ? "adminUsers.never" : "adminUsers.noSharedActivity");
+    };
+
     const handleRoleChanged = (role: UserProgress["role"]) => {
         setProgress(previous => previous ? { ...previous, role } : previous);
         // Stepped down: with the new role, AdminRoute sends the user to Hem.
@@ -54,8 +63,8 @@ const UserDetailPage = () => {
 
             {progress && <>
                 {/* Who the page is about. The name is the page's heading, but looks
-                    like the other cards' headings. The rows are the same as on Profil. */}
-                <section className="profile-card user-details">
+                    like the other cards' headings. Email and role are the same rows as on Profil. */}
+                <section className="card user-details">
                     <h1 className="user-name">{progress.fullName}</h1>
                     <div className="profile-row">
                         <span>{t("profile.emailLabel")}</span>
@@ -65,6 +74,12 @@ const UserDetailPage = () => {
                         <span>{t("profile.roleLabel")}</span>
                         <strong className="user-role">{t(`common.roles.${progress.role}`)}</strong>
                     </div>
+                    {isParticipant && sharesSomething && (
+                        <div className="profile-row user-last-activity">
+                            <span>{t("adminUsers.lastActivity")}</span>
+                            <strong>{lastActivity(progress.lastActivityAt)}</strong>
+                        </div>
+                    )}
                 </section>
                 {isParticipant && <UserProgressCard progress={progress} />}
                 <RoleChangeSection

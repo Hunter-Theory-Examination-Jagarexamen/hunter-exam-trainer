@@ -3,24 +3,10 @@
     --page-width: 480px;
 }
 
-/* The first section follows the page title, which has its own space below */
-.mockExam > section + section {
-    margin-top: var(--space-5);
-}
-
-/* Common Section */
-
-.mockExam-section {
-    background: var(--color-surface);
-    padding: 1.15rem;
-    border: 1px solid var(--color-border);
-    border-radius: 12px;
-    box-shadow: var(--shadow-card);
-}
-
 /* Exam Overview: the three facts side by side, across the whole width */
 
 .exam-details {
+    padding-inline: var(--text-inset);
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
@@ -53,7 +39,7 @@
 }
 
 /* The instructions card: heading centred over the list */
-.mockExam-section:has(.instructions-list) h2 {
+.exam-instructions h2 {
     text-align: center;
 }
 
