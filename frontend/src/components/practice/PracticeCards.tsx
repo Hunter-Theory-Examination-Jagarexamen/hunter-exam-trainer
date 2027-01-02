@@ -12,7 +12,7 @@ const PracticeCards = () => {
         <section className="practice-cards">
 
             {practiceCards.map((card) => (
-                <div className={`practice-card practice-card--${card.mode}`} key={card.title}>
+                <div className={`card practice-card practice-card--${card.mode}`} key={card.title}>
 
                     <div className="icon-circle">
                         <card.icon size={28} />

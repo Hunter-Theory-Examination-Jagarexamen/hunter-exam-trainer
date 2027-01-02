@@ -17,7 +17,7 @@ const PracticeRoundResult = ({ result, onBack, backLabelKey = "practice.backToSu
     const allAnswered = answeredQuestions === totalQuestions;
 
     return (
-        <section className="practice-question-card" aria-labelledby="round-result-title">
+        <section className="card practice-question-card" aria-labelledby="round-result-title">
             <h2 id="round-result-title">{t("practice.resultTitle")}</h2>
             <p>
                 {allAnswered

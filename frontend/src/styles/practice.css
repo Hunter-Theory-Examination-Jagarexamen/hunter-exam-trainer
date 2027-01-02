@@ -16,16 +16,11 @@
     --mode-color: var(--color-surface);
     background: linear-gradient(160deg, var(--mode-color),
                                 color-mix(in srgb, var(--mode-color) 60%, var(--color-lacquer-dark)));
-    border: 1px solid var(--color-border);
-    border-radius: 12px;
-    padding: 1.75rem 1.25rem;
 
     display: flex;
     flex-direction: column;
     align-items: center;
     text-align: center;
-
-    box-shadow: var(--shadow-card);
 }
 
 .icon-circle {
@@ -100,10 +95,6 @@ Subject Cards
     /* A navigation card like .practice-card: darkens towards the bottom */
     background: linear-gradient(160deg, var(--color-surface),
                                 color-mix(in srgb, var(--color-surface) 60%, var(--color-lacquer-dark)));
-    border: 1px solid var(--color-border);
-    border-radius: 12px;
-    padding: 1.5rem;
-    box-shadow: var(--shadow-card);
 
     display: flex;
     flex-direction: column;
@@ -191,14 +182,6 @@ Practice Subject-Wise Questions
     color: var(--color-text-muted);
     font-weight: 500;
     padding-bottom: 1.5rem;
-}
-
-.practice-question-card {
-    background-color: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: 12px;
-    padding: 1rem;
-    box-shadow: var(--shadow-card);
 }
 
 .practice-question-card h2 {
@@ -300,10 +283,6 @@ Practice Subject-Wise Questions
 
     .practice-cards {
         grid-template-columns: 1fr;
-    }
-
-    .practice-card {
-        padding-inline: 1.75rem;
     }
 
     .subject-cards {
