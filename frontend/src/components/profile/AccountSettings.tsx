@@ -88,7 +88,7 @@ const AccountSettings = () => {
     };
 
     return (
-        <section className="profile-section">
+        <section className="page-section">
             <h2>{t("profile.accountSettingsTitle")}</h2>
 
             <div className="card account-settings">

@@ -4,10 +4,8 @@
     width: fit-content;
 }
 
-/* The first section follows the page title, which has its own space below */
-.profile > section + section,
 .profile > .legal-links {
-    margin-top: var(--space-5);
+    margin-top: var(--section-gap);
 }
 
 .profile-row {

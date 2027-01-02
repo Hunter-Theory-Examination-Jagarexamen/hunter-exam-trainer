@@ -27,7 +27,7 @@
 
 .admin-list {
     display: grid;
-    gap: 1rem;
+    gap: var(--card-gap);
     /* Scrolled to just below the pinned admin tabs (at least 52 px tall,
        see .admin-tab) and, on a phone, the header above them. */
     scroll-margin-top: calc(var(--sticky-top) + 52px + 1rem);
@@ -251,7 +251,7 @@
 
 /* /admin/users: names in two groups (admins, participants) */
 .user-group {
-    margin-bottom: var(--space-3);
+    margin-bottom: var(--card-gap);
 }
 
 .user-group h2 {
@@ -323,11 +323,6 @@
     .user-details .profile-row .user-role {
         color: var(--color-label);
     }
-}
-
-/* User detail page: promote / demote a participant's role */
-.role-change {
-    margin-top: var(--space-5);
 }
 
 /* Phones: the buttons in the cards on a user's page fill the width, like the

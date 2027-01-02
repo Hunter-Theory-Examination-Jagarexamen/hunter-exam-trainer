@@ -63,7 +63,7 @@ const ResultSharingSettings = () => {
     };
 
     return (
-        <section className="profile-section">
+        <section className="page-section">
             <h2>{t("profile.resultSharingTitle")}</h2>
             <div className="card">
                 <p className="result-sharing-intro">{t("profile.resultSharingText")}</p>

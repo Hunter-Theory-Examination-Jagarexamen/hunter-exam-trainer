@@ -87,14 +87,13 @@
     --space-2: 0.5rem;    /* a title and its subtitle */
     --space-3: 1rem;      /* a section heading and its content */
     --space-4: 1.5rem;    /* the page title and the page's content */
-    --space-5: 2rem;      /* between the sections of a page */
-    --space-6: 3rem;
 
     /* The space around and inside the cards. Smaller on tablets and phones, see
        the end of this file. */
     --page-edge: 2rem;       /* between the page's content and the edge of the screen */
     --card-padding: 1.5rem;  /* inside a card that holds a section of a page */
     --section-gap: 2rem;     /* between the sections of a page */
+    --card-gap: 1.5rem;      /* between cards in the same section */
     --text-inset: 0rem;      /* extra space beside text that isn't in a card */
 
     /* ---- Layout ---- */
@@ -140,6 +139,7 @@
         --page-edge: 0.5rem;
         --card-padding: 1rem;
         --section-gap: 1.5rem;
+        --card-gap: 1rem;
         --text-inset: 0.5rem;   /* the page edge is thin: keeps the text off the screen's edge */
     }
 }

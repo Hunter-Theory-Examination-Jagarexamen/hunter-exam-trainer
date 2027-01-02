@@ -90,7 +90,7 @@ const RoleChangeSection = ({
     };
 
     return (
-        <section className="card role-change">
+        <section className="page-section card role-change">
             <h2>{t("adminUsers.detail.roleChangeTitle")}</h2>
 
             {success && <p className="success-banner" role="status">{success}</p>}

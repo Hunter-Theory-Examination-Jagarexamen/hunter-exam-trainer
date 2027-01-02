@@ -34,9 +34,14 @@ h1, h2, h3, h4 {
     line-height: 1.3;
 }
 
-/* A section of a page: the space above it */
+/* A section of a page: <section className="page-section">. It sets the space
+   above it, except first on a page, where the page title has its own below. */
 .page-section:not(:first-child) {
-    margin-top: var(--space-5);
+    margin-top: var(--section-gap);
+}
+
+.page-title + .page-section {
+    margin-top: 0;
 }
 
 /* The title at the top of a page, with its subtitle (PageTitle.tsx) */

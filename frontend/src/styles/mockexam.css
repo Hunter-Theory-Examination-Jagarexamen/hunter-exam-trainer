@@ -3,11 +3,6 @@
     --page-width: 480px;
 }
 
-/* The first section follows the page title, which has its own space below */
-.mockExam > section + section {
-    margin-top: var(--space-5);
-}
-
 /* Exam Overview: the three facts side by side, across the whole width */
 
 .exam-details {

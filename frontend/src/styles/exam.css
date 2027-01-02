@@ -1,7 +1,7 @@
 .exam {
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: var(--card-gap);
     --page-width: 900px;   /* room for the question and the overview beside it */
 }
 
@@ -175,14 +175,14 @@
 .exam-with-overview {
     display: grid;
     grid-template-columns: 1fr 240px;
-    gap: 1.5rem;
+    gap: var(--card-gap);
     align-items: start;
 }
 
 .exam-main {
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: var(--card-gap);
     min-width: 0;   /* prevents overflow */
     /* At least one screen tall, so the bottom bar's natural place is always
        below the screen's bottom edge and sticky keeps it pinned there, even

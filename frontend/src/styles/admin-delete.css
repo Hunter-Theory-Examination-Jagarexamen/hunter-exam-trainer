@@ -1,7 +1,3 @@
-.admin-delete-zone {
-    margin-top: var(--space-5);
-}
-
 /* The short help text between the password label and its field, in the pop-up */
 .dialog .admin-delete-help {
     margin: 0;

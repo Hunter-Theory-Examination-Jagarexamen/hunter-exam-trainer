@@ -5,7 +5,7 @@ const MockExamHeader = () => {
     const { t } = useTranslation();
 
     return (
-        <section className="mockExam-header" >
+        <section className="page-section">
             <h2>{t("mockExam.headerTitle")}</h2>
 
             <div className="exam-details">

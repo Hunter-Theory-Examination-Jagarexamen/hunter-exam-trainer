@@ -7,7 +7,7 @@
 .practice-cards {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 20px;
+    gap: var(--card-gap);
 }
 
 .practice-card {
@@ -88,7 +88,7 @@ Subject Cards
 .subject-cards {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 1.5rem;
+    gap: var(--card-gap);
 }
 
 .subject-card {

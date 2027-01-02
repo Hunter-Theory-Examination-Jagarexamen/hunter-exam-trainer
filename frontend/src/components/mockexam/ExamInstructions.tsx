@@ -5,7 +5,7 @@ const ExamInstructions = () => {
     const { t } = useTranslation();
 
     return (
-        <section className="card exam-instructions">
+        <section className="page-section card exam-instructions">
 
             <h2>{t("exam.instructions.title")}</h2>
 
